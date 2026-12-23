@@ -109,7 +109,7 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     em->be_flag &= ~0x1000000;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->drop_timer = 0;
     wk->in_water = 0;
@@ -293,7 +293,7 @@ void cEmWep::move()
     if (wk->parent) {
         alpha = wk->parent->alpha;
         alpha2 = wk->parent->alpha2;
-        if (wk->parent->be_flag & 2) {
+        if (wk->parent->be_flag & BE_TRANS) {
             em->setTrans(true);
         } else {
             em->setTrans(false);
@@ -302,7 +302,7 @@ void cEmWep::move()
     if (wk->flag & EM_WEP_FLAG_NO_TRANS) {
         em->setTrans(false);
     }
-    if (em->be_flag & 2) {
+    if (em->be_flag & BE_TRANS) {
         if (wk->eff_always[0] != 0xFF && wk->eff_always[1] != 0xFF && wk->eff_timer) {
             wk->eff_timer--;
             if (wk->eff_timer == 0) {
@@ -363,7 +363,7 @@ static void r1_wait(cEmWep* em)
         break;
     }
     em->partsWorldCalc();
-    if (em->type == 1 && !(em->be_flag & 2)) {
+    if (em->type == 1 && !(em->be_flag & BE_TRANS)) {
         em->hp = 0;
         em->r_no[0] = 1;
         em->r_no[1] = 2;
@@ -423,8 +423,8 @@ static void r1_lost(cEmWep* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag &= ~2;
-        em->be_flag &= ~0x20;
+        em->be_flag &= ~BE_TRANS;
+        em->be_flag &= ~BE_MOVE;
         em->hp = 0;
         em->setStatus(EM_STATUS_1);
         EffectEspDelete(0, wk->esp_no, em, NULL);
@@ -2242,7 +2242,7 @@ void cEmWep::setTransMode(u32 on)
 
     if (on) {
         this->wk.flag &= ~EM_WEP_FLAG_NO_TRANS;
-        be_flag |= 2;
+        be_flag |= BE_TRANS;
     } else {
         wk->flag |= EM_WEP_FLAG_NO_TRANS;
     }
@@ -2255,7 +2255,7 @@ void cEmWep::setAtNo(int no)
 
 void cEmWep::setLost()
 {
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     hp = 0;
     r_no[0] = 1;
     r_no[1] = 2;

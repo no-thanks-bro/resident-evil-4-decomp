@@ -94,7 +94,7 @@ static void doorEvent()
     TransMatrix(mtx, pl_pos);
     PSMTXMultVec(mtx, &sub_ofs, &sub_pos);
     setPosAng(pSUB, sub_pos, pPL->ang);
-    pSUB->be_flag |= 0x200000;
+    pSUB->be_flag |= BE_CLOTH_RESET;
     pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 10, 0, 1, 0);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 10, 0, 1, 0);
 

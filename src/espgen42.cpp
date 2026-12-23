@@ -77,13 +77,13 @@ int GetWaterHeight(tagVec& pos, float* height)
     water_found = 0;
     water_height = -100000000.0f;
     water_pos = pos;
-    if (g_pWater && (g_pWater->isEmpty() || g_pWater->be_flag & 2) && g_pWater45 && (g_pWater45->isEmpty() || g_pWater45->be_flag & 2)) {
+    if (g_pWater && (g_pWater->isEmpty() || g_pWater->be_flag & GEN_BE_DIE) && g_pWater45 && (g_pWater45->isEmpty() || g_pWater45->be_flag & GEN_BE_DIE)) {
         return 0;
     }
-    if (g_pWater && g_pWater->be_flag & 1 && !(g_pWater->be_flag & 2)) {
+    if (g_pWater && g_pWater->be_flag & GEN_BE_ALIVE && !(g_pWater->be_flag & GEN_BE_DIE)) {
         GetWaterHeightSub(g_pWater);
     }
-    if (g_pWater45 && g_pWater45->be_flag & 1 && !(g_pWater45->be_flag & 2)) {
+    if (g_pWater45 && g_pWater45->be_flag & GEN_BE_ALIVE && !(g_pWater45->be_flag & GEN_BE_DIE)) {
         ESPGEN_WATER_WORK* wk = (ESPGEN_WATER_WORK*)g_pWater45->work;
         if (wk->flag & 1) {
             GetWaterHeightSub(g_pWater45);
@@ -157,13 +157,13 @@ int GetWaterCrossPos(const tagVec& start, const tagVec& dir, tagVec& cross)
     cross_found = 0;
     line_start = start;
     PSVECAdd(&start, &dir, &line_end);
-    if (g_pWater && (g_pWater->isEmpty() || g_pWater->be_flag & 2) && g_pWater45 && (g_pWater45->isEmpty() || g_pWater45->be_flag & 2)) {
+    if (g_pWater && (g_pWater->isEmpty() || g_pWater->be_flag & GEN_BE_DIE) && g_pWater45 && (g_pWater45->isEmpty() || g_pWater45->be_flag & GEN_BE_DIE)) {
         return 0;
     }
-    if (g_pWater && g_pWater->be_flag & 1 && !(g_pWater->be_flag & 2)) {
+    if (g_pWater && g_pWater->be_flag & GEN_BE_ALIVE && !(g_pWater->be_flag & GEN_BE_DIE)) {
         GetWaterCrossPosSub(g_pWater);
     }
-    if (g_pWater45 && g_pWater45->be_flag & 1 && !(g_pWater45->be_flag & 2)) {
+    if (g_pWater45 && g_pWater45->be_flag & GEN_BE_ALIVE && !(g_pWater45->be_flag & GEN_BE_DIE)) {
         GetWaterCrossPosSub(g_pWater45);
     }
     cross = cross_pos;

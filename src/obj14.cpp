@@ -115,7 +115,7 @@ static void Bell_Break(cObjBell* obj)
     OBJ_BELL_WORK* wk = &obj->wk;
 
     if (obj->r_no[2] == 0) {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
         if (wk->hit) {
             wk->hit->hp = 0;
         }

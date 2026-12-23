@@ -217,7 +217,7 @@ static void Pl0e_R0_Init(cPl0e* em)
     PL0E_WORK* wk = &em->wk;
 
     em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->ot_kind = 0;
     em->light_info.init2(0, 1, (Vec*)&light_pos, (Vec*)&light_area, 4);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
@@ -432,7 +432,7 @@ static void Pl0e_R1_03(cPl0e* em)
         if (pSUB) {
             SetSubDamage(em, SubBoat_03);
         }
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 4, 0, 0, em, NULL);
         }
         SndCall(8, 9, &em->pos, em->id, 0, em);
@@ -801,14 +801,14 @@ static void PlBoat_00(cPlayer* pl)
         pl->mot_blend = 0.0f;
         pl->atari_info.off();
         pl->waist->ang = 0.0f;
-        pl->be_flag |= 0x200000;
+        pl->be_flag |= BE_CLOTH_RESET;
         pl->body->initWepHand((u32)EmMotion(pl, 7));
         pl->setRightHand(1);
         pl->body->initWepHand(PlData(21));
         pl->setLeftHand(1);
         pl->wep->setTrans(false, 0);
         if (IsValidAdr(pl->body->knife)) {
-            pl->body->knife->be_flag &= ~8;
+            pl->body->knife->be_flag &= ~INFO_BE_TRANS;
         }
         pl->r_no[3]++;
     case 1:
@@ -1057,7 +1057,7 @@ static void SubBoat_00()
         sub->ang.y = 0.0f;
         sub->ang.z = 0.0f;
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 44), NULL, 0, 1, 0);
-        sub->be_flag |= 0x200000;
+        sub->be_flag |= BE_CLOTH_RESET;
         sub->atari_info.off();
         sub->r_no[2]++;
     case 1:
@@ -1386,7 +1386,7 @@ static void Pl0eRailMove(cPl0e* em, int jump)
     ang = GetXZAngle(&wk->rail_now, &v);
     em->ang.y += Muku2(em->ang.y, ang, PI / 32.0f);
     em->ang.y = LIMIT_ANGLE(em->ang.y);
-    if (OnWater(wk) && (em->be_flag & 2)) {
+    if (OnWater(wk) && (em->be_flag & BE_TRANS)) {
         if (wk->rail_speed > 100.0f) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, (u8)0, 0, 0, em, NULL);
         }

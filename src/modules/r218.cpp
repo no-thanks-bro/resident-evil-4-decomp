@@ -49,10 +49,10 @@ void R218Init()
         cObj* fence0 = SmdGetObjPtr(0x28);
         cObj* fence1 = SmdGetObjPtr(0x29);
         if (fence0) {
-            fence0->be_flag &= ~0x2;
+            fence0->be_flag &= ~BE_TRANS;
         }
         if (fence1) {
-            fence1->be_flag &= ~0x2;
+            fence1->be_flag &= ~BE_TRANS;
         }
     }
     if (isEasy() == true) {
@@ -239,13 +239,13 @@ static void closeTask()
     cObj* fence0 = SmdGetObjPtr(0x28);
     cObj* fence1 = SmdGetObjPtr(0x29);
     if (fence0) {
-        fence0->be_flag |= 0x20;
+        fence0->be_flag |= BE_MOVE;
         fence0->setNoSuspend(1);
         pWork->fence_y[0] = fence0->pos.y;
         fence0->pos.y += 2500.0f;
     }
     if (fence1) {
-        fence1->be_flag |= 0x20;
+        fence1->be_flag |= BE_MOVE;
         fence1->setNoSuspend(1);
         pWork->fence_y[1] = fence1->pos.y;
         fence1->pos.y += 2500.0f;

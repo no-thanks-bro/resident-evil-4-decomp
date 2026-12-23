@@ -58,7 +58,7 @@ static void openLid(int now)
 {
     cObj* obj = SmdGetObjPtr(0x17);
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (now == true) {
         obj->ang.y = 2.83f;
     } else {

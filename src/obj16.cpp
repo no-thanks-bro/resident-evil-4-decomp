@@ -150,7 +150,7 @@ cObj* SetObj16(u32 model, u32 tpl, cEm* em, cEm* parent, u32 parts_no, u32 type,
     if (obj->type == 3 || obj->type == 13) {
         obj->motion.state |= 0x80000;
     }
-    if (em->be_flag & 0x800) {
+    if (em->be_flag & BE_NO_SUSPEND) {
         obj->setNoSuspend(1);
     } else {
         obj->setNoSuspend(0);
@@ -298,7 +298,7 @@ void cObj16::move()
         case 3:
             if (wk->die_eff_wait && --wk->die_eff_wait == 0) {
                 wk->die_eff_wait = 2;
-                if (obj->be_flag & 0x800) {
+                if (obj->be_flag & BE_NO_SUSPEND) {
                     OBJ16_EST(0x10, 0x2E, 1, 0);
                 } else {
                     OBJ16_EST(0x10, 0x2E, 0, 0);
@@ -309,7 +309,7 @@ void cObj16::move()
         case 13:
             if (wk->die_eff_wait && --wk->die_eff_wait == 0) {
                 wk->die_eff_wait = 2;
-                if (obj->be_flag & 0x800) {
+                if (obj->be_flag & BE_NO_SUSPEND) {
                     OBJ16_EST(0x31, 0x16, 1, 0);
                 } else {
                     OBJ16_EST(0x31, 0x16, 0, 0);
@@ -322,7 +322,7 @@ void cObj16::move()
     case 1:
         if (wk->eff_wait && --wk->eff_wait == 0) {
             wk->eff_wait = (Rnd() & 3) + 15;
-            if (obj->be_flag & 0x800) {
+            if (obj->be_flag & BE_NO_SUSPEND) {
                 OBJ16_EST(0x10, 0x4, 1, 0);
             } else {
                 OBJ16_EST(0x10, 0x4, 0, 0);
@@ -332,7 +332,7 @@ void cObj16::move()
     case 12:
         if (wk->eff_wait && --wk->eff_wait == 0) {
             wk->eff_wait = (Rnd() & 3) + 15;
-            if (obj->be_flag & 0x800) {
+            if (obj->be_flag & BE_NO_SUSPEND) {
                 OBJ16_EST(0x31, 0x10, 1, 0);
             } else {
                 OBJ16_EST(0x31, 0x10, 0, 0);
@@ -358,7 +358,7 @@ void cObj16::move()
     case 5:
         if (wk->eff_wait && --wk->eff_wait == 0) {
             wk->eff_wait = (Rnd() & 3) + 15;
-            if (obj->be_flag & 0x800) {
+            if (obj->be_flag & BE_NO_SUSPEND) {
                 OBJ16_EST(0x1A, 0xE, 1, 0);
             } else {
                 OBJ16_EST(0x1A, 0xE, 0, 0);
@@ -368,7 +368,7 @@ void cObj16::move()
     case 6:
         if (wk->eff_wait && --wk->eff_wait == 0) {
             wk->eff_wait = (Rnd() & 3) + 9;
-            if (obj->be_flag & 0x800) {
+            if (obj->be_flag & BE_NO_SUSPEND) {
                 OBJ16_EST(0x1A, 0xF, 1, 0);
             } else {
                 OBJ16_EST(0x1A, 0xF, 0, 0);
@@ -377,7 +377,7 @@ void cObj16::move()
         break;
     }
     if (wk->em) {
-        if (wk->em->be_flag & 0x800) {
+        if (wk->em->be_flag & BE_NO_SUSPEND) {
             obj->setNoSuspend(1);
         } else {
             obj->setNoSuspend(0);

@@ -107,7 +107,7 @@ void Cloth::Set(tagVec ang, tagVec pos, u8 x, u8 y, float x_len, float y_len, fl
     this->tex = tex;
     this->tlut_obj = tlut_obj;
     this->tex_obj = tex_obj;
-    be_flag = 0x31;
+    be_flag = CLOTH_BE_ALIVE | CLOTH_BE_TRANS | 0x10;
     r = 0x80;
     g = 0x80;
     b = 0x80;
@@ -193,7 +193,7 @@ int PullCloth(Cloth** cloth)
     *cloth = NULL;
     Cloth* p = ClothWk;
     for (int i = 0; i < 8; i++, p++) {
-        if ((p->be_flag & 1) == 0) {
+        if ((p->be_flag & CLOTH_BE_ALIVE) == 0) {
             *cloth = p;
             return 1;
         }
@@ -235,7 +235,7 @@ void ClothDraw()
 {
     Cloth* cloth = ClothWk;
     for (int i = 0; i < 8; i++, cloth++) {
-        if (cloth->be_flag & 0x20) {
+        if (cloth->be_flag & CLOTH_BE_TRANS) {
             if (pG->room_no == 0x100) {
                 cloth->otw.Append(cloth, clothTrans, (OT_TYPE)0xB, 0);
             } else {

@@ -33,7 +33,7 @@ void R40bInit()
     }
     cObj* obj = SmdGetObjPtr(6);
     if (obj) {
-        obj->be_flag &= ~0x2;
+        obj->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 0)) {
         SceExec(SCE_TASK_ANY, (void*)setEnemies, NULL, 0, SCE_PRIORITY_2, NULL);

@@ -49,7 +49,7 @@ cObj* SetObj08(cEm* em, u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 type, 
             ObjMgr.destroy(obj);
             return NULL;
         }
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
     } else {
         if (!obj->modelInit(model, tpl)) {
             ObjMgr.destroy(obj);

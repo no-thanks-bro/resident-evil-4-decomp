@@ -61,9 +61,9 @@ void R200Init()
             SceAtSetEnable(0x8A, false);
         }
     } else {
-        SmdGetObjPtr(8)->be_flag |= 0x20;
+        SmdGetObjPtr(8)->be_flag |= BE_MOVE;
         SmdGetObjPtr(8)->parts->ang.x = -0.87266463f;
-        SmdGetObjPtr(9)->be_flag |= 0x20;
+        SmdGetObjPtr(9)->be_flag |= BE_MOVE;
         SmdGetObjPtr(9)->parts->ang.x = 0.87266463f;
     }
     EvtMgr.SetFunc("evt_r200s00_func", (u32)Evt_R200S00_Func);
@@ -105,7 +105,7 @@ static void openLid(int no, int now)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (now == true) {
             obj->parts->ang.x = ang;
         } else {

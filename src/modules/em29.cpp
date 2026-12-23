@@ -110,7 +110,7 @@ static void Em29DamageCk(cEm29* em)
     if (wk->flag & 0x20) {
         state = 2;
     }
-    if ((em->be_flag & 2) && em->hp > 0) {
+    if ((em->be_flag & BE_TRANS) && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
         case 2:
         case 6:
@@ -308,7 +308,7 @@ void cEm29::move()
     Em29HitMove(this);
     atari_info.move();
     SatMgr.checkAir(this, 0);
-    if (hp > 0 && (be_flag & 2)) {
+    if (hp > 0 && (be_flag & BE_TRANS)) {
         Ctrl12Set(w->ctrl12, CTRL12_ID_3, 2);
     }
     if (!Em29AliveCk(this)) {
@@ -326,7 +326,7 @@ static void Em29_R0_Init(cEm29* em)
         em->r_no[0] = 0xFF;
         return;
     }
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->parts_tbl = (s32)Em29_parts_tbl;
     em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 300.0f, 300.0f, 300.0f }, 2);
@@ -768,7 +768,7 @@ static void Em29_R1_Dm_00(cEm29* em)
     case 4:
         attr = em->r_no[3] ? 0x41 : 1;
         MotionSetCore(em, &em->motion, EmMotion(em, 23), NULL, 3, attr, 0);
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             SndCall(8, 0xF, &em->pos, em->id, 0, em);
         }
         em->r_no[2]++;
@@ -831,7 +831,7 @@ static void Em29_R1_Dm_01(cEm29* em)
     case 2:
         attr = em->r_no[3] ? 0x41 : 1;
         MotionSetCore(em, &em->motion, EmMotion(em, 23), NULL, 3, attr, 0);
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             SndCall(8, 0xF, &em->pos, em->id, 0, em);
         }
         em->r_no[2]++;
@@ -957,7 +957,7 @@ static void Em29_R1_Die_01(cEm29* em)
         em->hp = 1000;
         em->atari_info.flag |= 0x100;
         em->alpha = 0.0f;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->r_no[2]++;
     case 1:
         em->alpha += 0.1f;
@@ -1090,16 +1090,16 @@ static void Em29HitMove(cEm29* em)
     if (em->hp <= 0) {
         return;
     }
-    if (!(em->be_flag & 2)) {
+    if (!(em->be_flag & BE_TRANS)) {
         return;
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.at(i);
 
-        if (!(e->be_flag & 1)) {
+        if (!(e->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(e->be_flag & 0x20)) {
+        if (!(e->be_flag & BE_MOVE)) {
             continue;
         }
         if (e->id != 0x29) {
@@ -1157,10 +1157,10 @@ static bool Em29LastCk(cEm29* em)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.at(i);
 
-        if (!(e->be_flag & 1)) {
+        if (!(e->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(e->be_flag & 0x20)) {
+        if (!(e->be_flag & BE_MOVE)) {
             continue;
         }
         if (e->id != 0x29) {
@@ -1169,7 +1169,7 @@ static bool Em29LastCk(cEm29* em)
         if (e->hp <= 0) {
             continue;
         }
-        if (!(e->be_flag & 2)) {
+        if (!(e->be_flag & BE_TRANS)) {
             continue;
         }
         if (e->parts == NULL) {
@@ -1192,10 +1192,10 @@ static bool Em29AliveCk(cEm29* em)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.at(i);
 
-        if (!(e->be_flag & 1)) {
+        if (!(e->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(e->be_flag & 0x20)) {
+        if (!(e->be_flag & BE_MOVE)) {
             continue;
         }
         if (e->id != 0x29) {

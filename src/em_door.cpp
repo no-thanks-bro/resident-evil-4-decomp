@@ -179,7 +179,7 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->lock_ang = 0.0f;
     wk->lock_back_ang = 0.0f;
     wk->chain_ang = 0.0f;
@@ -1853,7 +1853,7 @@ static void r1_broken(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0: {
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->hp = 0;
         em->clearStatus(EM_STATUS_5);
         offSat(em);

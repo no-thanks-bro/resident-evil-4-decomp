@@ -94,9 +94,9 @@ void R21bInit()
     pWork->hit[0]->setParent((cEm*)SmdGetObjPtr(0xC8), 0, 0);
     YarareInit(pWork->hit[0], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
     if (RSF_CK(pG->room_no, 0)) {
-        SmdGetObjPtr(0xB9)->be_flag &= ~0x2;
+        SmdGetObjPtr(0xB9)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(2, false);
-        SmdGetObjPtr(0xAF)->be_flag &= ~0x2;
+        SmdGetObjPtr(0xAF)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(3, false);
     } else {
         SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)openTask, NULL, 1);
@@ -222,7 +222,7 @@ static void switchTask(int no)
     }
     EstSet(NULL, 0xFFFFFFFF, pos, NULL, 1, 0x12, 0, 0, NULL, NULL);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         RoomSeCall(4, pos, 0, 0, NULL);
         while (obj->ang.x <= PI / 2) {
             obj->ang.x += PI / 40;
@@ -230,7 +230,7 @@ static void switchTask(int no)
         }
         obj->ang.x = PI / 2;
         SceSleep(2);
-        obj->be_flag &= ~0x20;
+        obj->be_flag &= ~BE_MOVE;
     }
     if (no == 0) {
         while (!SceAtHitCheck(6)) {
@@ -256,7 +256,7 @@ static void openTask()
     }
     RSF_ON(pG->room_no, 0);
     SceEventStart(true);
-    wall->be_flag |= 0x20;
+    wall->be_flag |= BE_MOVE;
     pWork->se_id = 0;
     SceSetEventCancel(true, (void*)openEventEnd, NULL, 0, true);
     CamCtrl.CutCall(1);
@@ -283,8 +283,8 @@ static void openEventEnd()
             pWork->se_id = 0;
         }
     }
-    wall->be_flag &= ~0x2;
-    wall->be_flag &= ~0x20;
+    wall->be_flag &= ~BE_TRANS;
+    wall->be_flag &= ~BE_MOVE;
     SceAtSetEnable(2, false);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -296,7 +296,7 @@ static void doorTask()
     cObj* door = SmdGetObjPtr(0xAF);
 
     SceAtSetEnable(4, false);
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     RoomSeCall(6, NULL, 0, 0, NULL);
     while (door->pos.x > -203800.0f) {
         door->pos.x -= 60.0f;
@@ -326,7 +326,7 @@ static void stopEvent()
     cEmWrap em;
 
     lever->ang.x = PI / 2;
-    lever->be_flag |= 0x20;
+    lever->be_flag |= BE_MOVE;
     while (pWork->trolley->motion.seq_frame <= 1878.0f) {
         SceSleep(1);
     }

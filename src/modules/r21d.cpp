@@ -61,7 +61,7 @@ struct TRAP {
     void init(TRAP_DATA* data)
     {
         obj = SmdGetObjPtr(data->obj);
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         org_y = obj->pos.y;
         at = data->at;
         at_hit = data->at_hit;
@@ -337,23 +337,23 @@ static void setWall(int open)
 {
     if (open == 0) {
         if (SmdGetObjPtr(0x1F)) {
-            SmdGetObjPtr(0x1F)->be_flag |= 2;
+            SmdGetObjPtr(0x1F)->be_flag |= BE_TRANS;
         }
         if (SmdGetObjPtr(0x20)) {
-            SmdGetObjPtr(0x20)->be_flag |= 2;
+            SmdGetObjPtr(0x20)->be_flag |= BE_TRANS;
         }
         if (SmdGetObjPtr(4)) {
-            SmdGetObjPtr(4)->be_flag &= ~2;
+            SmdGetObjPtr(4)->be_flag &= ~BE_TRANS;
         }
     } else {
         if (SmdGetObjPtr(0x1F)) {
-            SmdGetObjPtr(0x1F)->be_flag &= ~2;
+            SmdGetObjPtr(0x1F)->be_flag &= ~BE_TRANS;
         }
         if (SmdGetObjPtr(0x20)) {
-            SmdGetObjPtr(0x20)->be_flag |= 2;
+            SmdGetObjPtr(0x20)->be_flag |= BE_TRANS;
         }
         if (SmdGetObjPtr(4)) {
-            SmdGetObjPtr(4)->be_flag |= 2;
+            SmdGetObjPtr(4)->be_flag |= BE_TRANS;
         }
         SceAtSetEnable(0, false);
         SceAtSetEnable(0xA, false);
@@ -682,7 +682,7 @@ static void liftTask(int leave)
         }
         SceExit();
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     pPL->setNoSuspend(1);
     Vec move = { 0.0f, 3000.0f, 0.0f };
     cSceObj lift;

@@ -58,7 +58,7 @@ void cPlayer::weaponRelease()
     }
     Flg_off(&pl_flag, 27);
     if ((u32)body->knife >= 0x100000 && (u32)body->knife <= 0x7FFFFFF) {
-        body->knife->be_flag &= ~0x8;
+        body->knife->be_flag &= ~INFO_BE_TRANS;
     }
     if ((pl_flag & 1) == 0) {
         switch (pG->loaded_wep_no) {

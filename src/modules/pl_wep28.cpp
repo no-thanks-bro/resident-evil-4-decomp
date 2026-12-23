@@ -53,7 +53,7 @@ void cObjBow::moveReady()
             cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
             if (IsValidAdr(arrow)) {
-                arrow->be_flag |= 8;
+                arrow->be_flag |= INFO_BE_TRANS;
             }
         }
     }
@@ -80,7 +80,7 @@ void cObjBow::moveFire()
             cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
             if (IsValidAdr(arrow)) {
-                arrow->be_flag &= ~8;
+                arrow->be_flag &= ~INFO_BE_TRANS;
             }
         }
         SndCall(2, 1, &parts->world, 0, 0, NULL);
@@ -165,13 +165,13 @@ void cObjBow::setMotion(cPlayer* pl)
         cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
         if (IsValidAdr(arrow)) {
-            arrow->be_flag |= 8;
+            arrow->be_flag |= INFO_BE_TRANS;
         }
     } else {
         cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
         if (IsValidAdr(arrow)) {
-            arrow->be_flag &= ~8;
+            arrow->be_flag &= ~INFO_BE_TRANS;
         }
     }
 }
@@ -275,7 +275,7 @@ extern "C" void _epilog()
     cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
     if (IsValidAdr(arrow)) {
-        arrow->be_flag &= ~8;
+        arrow->be_flag &= ~INFO_BE_TRANS;
     }
     ObjInitFunc[cObjMgr::ID_ADA_BOW] = NULL;
     ObjInitFunc[cObjMgr::ID_ADA_ALLOW] = NULL;

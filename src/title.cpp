@@ -139,21 +139,21 @@ static inline int titleVoice(u16 no)
 
 static inline void unitOn(u8 no, int cls)
 {
-    IdSys.unitPtr(no, (ID_CLASS)cls)->be_flag |= 8;
+    IdSys.unitPtr(no, (ID_CLASS)cls)->be_flag |= ID_BE_TRANS;
 }
 
 static inline void unitOff(u8 no, int cls)
 {
-    IdSys.unitPtr(no, (ID_CLASS)cls)->be_flag &= ~8;
+    IdSys.unitPtr(no, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
 }
 
 /* Only the line that is chosen is lit. */
 #define LINE_DISP(line)                              \
     for (int i = 0; i < work->num; i++) {            \
         if (i == work->line) {                       \
-            work->unit[i]->be_flag |= 8;          \
+            work->unit[i]->be_flag |= ID_BE_TRANS;   \
         } else {                                     \
-            work->unit[i]->be_flag &= ~8;         \
+            work->unit[i]->be_flag &= ~ID_BE_TRANS;  \
         }                                            \
     }
 
@@ -482,15 +482,15 @@ static void mainInit(TITLE_WORK* work, int init)
 
         ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_TITLE_MENU);
         if (isExtraNew(0) || isExtraNew(1) || isExtraNew(2)) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_TITLE_MENU);
         if (isExtraNew(3)) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     } else {
         IdSys.set((_ID_FILE_HEADER*)TitleData(8), 0xFF, (ID_CLASS)ID_TITLE_MENU, 13, 5, 0);
@@ -604,9 +604,9 @@ static void levelInit(TITLE_WORK* work, int init)
 
     ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(0)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
 
     if (isJapanese()) {
@@ -841,33 +841,33 @@ static void extraInit(TITLE_WORK* work, int init)
 
     ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(4)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(5)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSys.unitPtr(0xFC, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(6)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSys.unitPtr(0xFB, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(7) || isExtraNew(8)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSys.unitPtr(0xFA, (ID_CLASS)ID_TITLE_MENU);
     if (isExtraNew(9)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     LINE_DISP(extra_line);
 }
@@ -1297,13 +1297,13 @@ static void scrollMove(TITLE_WORK* work)
     for (int i = 0; i < 5; i++) {
         unit = IdSys.unitPtr(i + 1, (ID_CLASS)ID_TITLE);
 
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         float x = unit->parent->pos.x + unit->pos.x;
         if (x > 780.0f) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         if (x < -780.0f) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
 }
@@ -1620,36 +1620,36 @@ static void stageLockDisp()
 {
     ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_EXTRA_STAGE);
     if (!Flg_ck(pSys->extra_flag, 4)) {
-        unit0->be_flag &= ~8;
+        unit0->be_flag &= ~ID_BE_TRANS;
     } else {
-        unit0->be_flag |= 8;
+        unit0->be_flag |= ID_BE_TRANS;
     }
     unit0->ptn_no = 0;
     unit0->anm_flag |= 2;
 
     ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_EXTRA_STAGE);
     if (!Flg_ck(pSys->extra_flag, 6)) {
-        unit1->be_flag &= ~8;
+        unit1->be_flag &= ~ID_BE_TRANS;
     } else {
-        unit1->be_flag |= 8;
+        unit1->be_flag |= ID_BE_TRANS;
     }
     unit1->ptn_no = 1;
     unit1->anm_flag |= 2;
 
     ID_UNIT* unit2 = IdSys.unitPtr(3, (ID_CLASS)ID_EXTRA_STAGE);
     if (!Flg_ck(pSys->extra_flag, 5)) {
-        unit2->be_flag &= ~8;
+        unit2->be_flag &= ~ID_BE_TRANS;
     } else {
-        unit2->be_flag |= 8;
+        unit2->be_flag |= ID_BE_TRANS;
     }
     unit2->ptn_no = 2;
     unit2->anm_flag |= 2;
 
     ID_UNIT* unit3 = IdSys.unitPtr(4, (ID_CLASS)ID_EXTRA_STAGE);
     if (!Flg_ck(pSys->extra_flag, 7)) {
-        unit3->be_flag &= ~8;
+        unit3->be_flag &= ~ID_BE_TRANS;
     } else {
-        unit3->be_flag |= 8;
+        unit3->be_flag |= ID_BE_TRANS;
     }
     unit3->ptn_no = 3;
     unit3->anm_flag |= 2;
@@ -1709,9 +1709,9 @@ static int stageMove(TITLE_WORK* work)
     for (int i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 0x21, (ID_CLASS)ID_EXTRA_STAGE);
         if (work->stage == i) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         }
     }
     unitOff(0x31, ID_EXTRA_STAGE);
@@ -1720,7 +1720,7 @@ static int stageMove(TITLE_WORK* work)
     unitOff(0x34, ID_EXTRA_STAGE);
     if (ret == 1) {
         ID_UNIT* unit = IdSys.unitPtr(work->stage + 0x31, (ID_CLASS)ID_EXTRA_STAGE);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         IdSys.setTime(unit, 0);
     }
     stageLockDisp();
@@ -1766,7 +1766,7 @@ static int stageMove(TITLE_WORK* work)
             }
         } else {
             ID_UNIT* unit = IdSys.unitPtr(i * 16 + 0x88, (ID_CLASS)ID_EXTRA_STAGE);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             IdSetNum(&IdSys, i * 16 + 0x81, (ID_CLASS)ID_EXTRA_STAGE, save.best[i].point, 9999999, 7, 0);
         }

@@ -917,10 +917,10 @@ static void setRunner()
     if (info) {
         pWork->runner->addModel(info);
     }
-    pWork->runner->be_flag |= 0x1000;
+    pWork->runner->be_flag |= BE_NO_CLIP;
     pWork->runner->light_info.flag = 4;
-    pWork->runner->be_flag |= 0x10;
-    pWork->runner->be_flag &= ~2;
+    pWork->runner->be_flag |= BE_FOOT_SHADOW;
+    pWork->runner->be_flag &= ~BE_TRANS;
 }
 
 static void moveRunner(u32 mot)
@@ -928,7 +928,7 @@ static void moveRunner(u32 mot)
     if (!pWork->runner) {
         SceExit();
     }
-    pWork->runner->be_flag |= 2;
+    pWork->runner->be_flag |= BE_TRANS;
     pWork->runner->motionSet(mot, 0, 0, 1, 0);
     SceExec(SCE_TASK_ANY, (void*)runnerTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }

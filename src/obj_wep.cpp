@@ -72,9 +72,9 @@ void cObjWep::move()
     moveAll();
     if (!ckFlag(4) || !ckFlag(8) || !ckFlag(0x10) ||
         (parent_model && (!parent_model->isTrans() || DPF_CK(DISP_FLAG_01)))) {
-        be_flag &= ~2;
+        be_flag &= ~BE_TRANS;
     } else {
-        be_flag |= 2;
+        be_flag |= BE_TRANS;
     }
     if (parent_model) {
         alpha = parent_model->alpha;
@@ -385,7 +385,7 @@ void cObjWep::interrupt()
 {
     setDisp(1, true);
     setDisp(2, true);
-    be_flag |= 2;
+    be_flag |= BE_TRANS;
     if (mode == 5) {
         endReload(0);
     }

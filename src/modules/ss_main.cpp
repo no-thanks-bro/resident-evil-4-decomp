@@ -131,9 +131,9 @@ void dispScrollBar(u32 top, u32 disp_num, u32 num, ID_UNIT* bar, ID_UNIT* upper,
         bar->height = rate * (upper->pos.y - lower->pos.y);
         rate = (float)top / (float)num;
         bar->pos.y = upper->now_pos.y - rate * (upper->pos.y - lower->pos.y);
-        bar->be_flag |= 8;
+        bar->be_flag |= ID_BE_TRANS;
     } else {
-        bar->be_flag &= ~8;
+        bar->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -312,13 +312,13 @@ void SubScreenTask()
             }
             for (i = 0; i < MONEY_DIGITS; i++) {
                 unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->anm_flag |= 2;
                 unit->ptn_no = digit[i];
             }
             for (i = MONEY_DIGITS - 1; i > 0 && digit[i] == 0; i--) {
                 unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             }
         }
         Cckpt.move();
@@ -590,7 +590,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         if (Key.trg & (KEY_CANCEL | KEY_DECIDE)) {
             examine.quit();
             LightMgr.offKind(0x7F);
-            wk->examine_model->be_flag &= ~2;
+            wk->examine_model->be_flag &= ~BE_TRANS;
             change(0, wk);
             if (itemType(id) == ITEM_TYPE_13) {
                 SndStrReq(voice, 8, 0, 0);
@@ -602,14 +602,14 @@ void SsItemExamine::move(SUB_SCREEN* wk)
     }
 }
 
-/* Draws a model; while STATUS_FLAG_23 is on, only those with 0x800. */
+/* Draws a model; while STATUS_FLAG_23 is on, only those with BE_NO_SUSPEND. */
 static void appendModelOt(cModel* model)
 {
-    if (STA_CK(STATUS_FLAG_23) && !(model->be_flag & 0x800)) {
+    if (STA_CK(STATUS_FLAG_23) && !(model->be_flag & BE_NO_SUSPEND)) {
         return;
     }
-    if (model->be_flag & 2) {
-        if (model->be_flag & 4) {
+    if (model->be_flag & BE_TRANS) {
+        if (model->be_flag & BE_MODEL) {
             AppendModelOt(model);
         }
     }
@@ -692,11 +692,11 @@ static void mainMenuDisp(SUB_SCREEN* wk, bool is_on)
 
     for (int i = 0; i < SS_MAIN_MENU_NUM; i++) {
         unit = IdSub.unitPtr(i, (ID_CLASS)0);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     if (is_on) {
         unit = IdSub.unitPtr(wk->menu_cursor, (ID_CLASS)0);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         IdSub.setTime(unit, 0);
     }
 }
@@ -756,7 +756,7 @@ void IdNumErase()
 void sscrnModelClear(SUB_SCREEN* wk)
 {
     for (int i = 4; i < SS_MODEL_NUM; i++) {
-        MapMgr.at(i)->be_flag &= ~2;
+        MapMgr.at(i)->be_flag &= ~BE_TRANS;
     }
 }
 
@@ -801,7 +801,7 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
     ID_UNIT* unit;
 
     unit = numParent(id_class);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     if (pos) {
         s8 digit[3];
         bool is_none = num == NUM_NONE;
@@ -811,7 +811,7 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
 
         for (i = 1; i < 4; i++) {
             unit = IdNum.unitPtr(i, id_class);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
             if (flag & 2) {
                 unit->r0 = color2->r0;
                 unit->g0 = color2->g0;
@@ -826,7 +826,7 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
         }
         for (i = 0x11; i < 0x14; i++) {
             unit = IdNum.unitPtr(i, id_class);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         if (is_none) {
             digit[0] = 13;
@@ -847,14 +847,14 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
                 is_begun = true;
             }
             unit = IdNum.unitPtr(i + 1, id_class);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
             unit = IdNum.unitPtr(i + 0x11, id_class);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         }
         unit = numParent(id_class);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->pos = *pos;
     }
 }
@@ -932,13 +932,13 @@ static void weaponChangeTask()
             }
             if (wk->wep_time <= 0) {
                 if (g_pPl) {
-                    g_pPl->be_flag &= ~2;
+                    g_pPl->be_flag &= ~BE_TRANS;
                 }
                 if (g_wp_flag) {
-                    g_pWp->be_flag &= ~2;
+                    g_pWp->be_flag &= ~BE_TRANS;
                 }
                 if (g_bl_flag) {
-                    g_pBl->be_flag &= ~2;
+                    g_pBl->be_flag &= ~BE_TRANS;
                 }
                 wk->wep_step++;
             }
@@ -990,15 +990,15 @@ static void weaponChangeTask()
                 break;
             }
             if (g_pPl) {
-                g_pPl->be_flag |= 2;
+                g_pPl->be_flag |= BE_TRANS;
                 g_pPl->alpha = 0.0f;
             }
             if (g_wp_flag) {
-                g_pWp->be_flag |= 2;
+                g_pWp->be_flag |= BE_TRANS;
                 g_pWp->alpha = 0.0f;
             }
             if (g_bl_flag) {
-                g_pBl->be_flag |= 2;
+                g_pBl->be_flag |= BE_TRANS;
                 g_pBl->alpha = 0.0f;
             }
             weaponMotionMove();

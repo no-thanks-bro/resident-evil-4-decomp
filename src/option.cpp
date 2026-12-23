@@ -74,12 +74,12 @@ static inline int optionSe(u16 no)
 
 static inline void unitOn(u8 no)
 {
-    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag |= 8;
+    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag |= ID_BE_TRANS;
 }
 
 static inline void unitOff(u8 no)
 {
-    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag &= ~8;
+    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag &= ~ID_BE_TRANS;
 }
 
 /* The line that is chosen has the colour of the cursor, which changes all the time */
@@ -1109,7 +1109,7 @@ static int soundMove(OptionScreen* opt)
         unit = IdSys.unitPtr(0xA, (ID_CLASS)ID_OPTION);
         break;
     }
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
 
     u8 mes[4] = { 0x9D, 0x9D, 0x9D, 0x95 };
 
@@ -1291,10 +1291,10 @@ static void dispNumber(int num, int keta, int zero, u8 id, ID_CLASS cls, int lef
         }
 
         if (!on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             on = 1;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -1340,11 +1340,11 @@ int GameResult::move()
     dispNumber(minute, 2, 0, 0x33, (ID_CLASS)ID_RESULT, 0);
     dispNumber(sec, 2, 0, 0x31, (ID_CLASS)ID_RESULT, 0);
     unit = IdSys.unitPtr(0x30, (ID_CLASS)ID_RESULT);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->anm_flag |= 2;
     unit->ptn_no = 11;
     unit = IdSys.unitPtr(0, (ID_CLASS)ID_RESULT);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     time++;
     if (time > result_time) {
         time = result_time;
@@ -1375,8 +1375,8 @@ void GameResult::omake_init(u32* file, bool off)
     IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     if (off == true) {
-        IdSys.unitPtr(0x20, (ID_CLASS)ID_RESULT)->be_flag &= ~8;
-        IdSys.unitPtr(0x21, (ID_CLASS)ID_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0x20, (ID_CLASS)ID_RESULT)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x21, (ID_CLASS)ID_RESULT)->be_flag &= ~ID_BE_TRANS;
     }
     time = 0;
 }
@@ -1446,10 +1446,10 @@ static inline void dispKill(int cnt, int id0, int id1, int id2, int id3)
         ID_UNIT* unit = IdSys.unitPtr(id, (ID_CLASS)cls);
 
         if (!on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             on = 1;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }

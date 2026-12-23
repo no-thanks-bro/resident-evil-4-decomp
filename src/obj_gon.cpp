@@ -87,7 +87,7 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
     wk->smd = smd;
     if (smd) {
         SceAtSetParent(sce_at_no[no], smd, 0);
-        smd->be_flag &= ~2;
+        smd->be_flag &= ~BE_TRANS;
     }
     wk->no = no;
     obj->setRno(0, 0, 0, 0);
@@ -178,14 +178,14 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
 int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
 {
     if (obj->wk.no == 3 && model->model_type == 0) {
-        model->be_flag &= ~0x100000;
+        model->be_flag &= ~BE_CARRIED;
         ((cEm*)model)->carry_flag &= ~1;
         Vec zero = { 0.0f, 0.0f, 0.0f };
         ((cEm*)model)->carry_move = zero;
         if (IsGanado(model->id) == 1 && model->id != 0x18) {
             cEm* wep = ((cEm10*)model)->wep;
             if (wep) {
-                wep->be_flag &= ~0x100000;
+                wep->be_flag &= ~BE_CARRIED;
                 wep->carry_flag &= ~1;
                 Vec zero = { 0.0f, 0.0f, 0.0f };
                 wep->carry_move = zero;
@@ -199,7 +199,7 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
         PSVECAdd(&model->pos, (Vec*)move, &new_pos);
         model->setPos(new_pos);
         if (model->model_type == 0) {
-            model->be_flag |= 0x100000;
+            model->be_flag |= BE_CARRIED;
             ((cEm*)model)->carry_flag |= 1;
             ((cEm*)model)->carry_move = *move;
             PSVECAdd(&((cEm*)model)->catch_pos, (Vec*)move, &((cEm*)model)->catch_pos);
@@ -217,7 +217,7 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
                         parts->mat[3][2] = trans.z;
                         parts->mat[3][3] = 1.0f;
                     }
-                    wep->be_flag |= 0x100000;
+                    wep->be_flag |= BE_CARRIED;
                     wep->carry_flag |= 1;
                     wep->carry_move = *move;
                 }

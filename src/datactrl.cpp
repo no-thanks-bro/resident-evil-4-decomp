@@ -48,9 +48,9 @@ DATA_CONDITION cDataUnit::getCondition()
 
 void cDataUnit::checkMallocRelease()
 {
-    if (be_flag & 2) {
+    if (be_flag & DATA_BE_ALLOC) {
         Mem_free_h(alloc_addr, heap);
-        be_flag &= ~2;
+        be_flag &= ~DATA_BE_ALLOC;
     }
 }
 
@@ -60,9 +60,9 @@ void cDataUnit::setMallocInfo(bool on, void* p)
         checkMallocRelease();
     }
     if (on == true) {
-        be_flag |= 2;
+        be_flag |= DATA_BE_ALLOC;
     } else {
-        be_flag &= ~2;
+        be_flag &= ~DATA_BE_ALLOC;
     }
     alloc_addr = p;
     heap = MemGetCurrentHeap();
@@ -328,7 +328,7 @@ bool cDataUnit::setDelete()
 {
     setClear();
     size = 0;
-    be_flag &= ~1;
+    be_flag &= ~DATA_BE_ALIVE;
     return true;
 }
 
@@ -552,7 +552,7 @@ void cDataCtrl::initDataUnit()
     active = true;
     for (u32 i = 0; i < DATA_UNIT_NUM; i++) {
         memset(&unit[i], 0, sizeof(cDataUnit));
-        unit[i].be_flag &= ~1;
+        unit[i].be_flag &= ~DATA_BE_ALIVE;
         unit[i].setCondition(DATA_CONDITION_NONE);
         unit[i].setCommand(DATA_COMMAND_NONE, NULL, 0);
         unit[i].error = DATA_ERROR_NONE;
@@ -587,7 +587,7 @@ cDataUnit* cDataCtrl::getNewUnit()
     for (u32 i = 0; i < DATA_UNIT_NUM; i++) {
         cDataUnit* p = &unit[i];
         if (!p->isUsed()) {
-            p->be_flag |= 1;
+            p->be_flag |= DATA_BE_ALIVE;
             p->setCondition(DATA_CONDITION_NONE);
             p->setCommand(DATA_COMMAND_NONE, NULL, 0);
             p->error = DATA_ERROR_NONE;

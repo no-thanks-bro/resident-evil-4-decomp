@@ -258,8 +258,8 @@ static void moveDoor(int no, int opened)
         break;
     }
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (opened == 1) {
             left->parts->ang.y = RAD(-110.0f);
             right->parts->ang.y = RAD(110.0f);
@@ -409,7 +409,7 @@ static void objTask()
         SceExit();
     }
     pWork->obj = obj;
-    pWork->obj->be_flag |= 0x1000;
+    pWork->obj->be_flag |= BE_NO_CLIP;
     cParts* parts0 = GetPartsAddr(obj->parts, 0);
     cParts* parts2 = GetPartsAddr(obj->parts, 2);
     cParts* parts1 = GetPartsAddr(obj->parts, 1);

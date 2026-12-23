@@ -36,10 +36,10 @@ void Trans()
         if (DPF_CK(DISP_FLAG_04)) {
             continue;
         }
-        if (STA_CK(STATUS_FLAG_23) && !(obj->be_flag & 0x800)) {
+        if (STA_CK(STATUS_FLAG_23) && !(obj->be_flag & BE_NO_SUSPEND)) {
             continue;
         }
-        if (~obj->be_flag & 0x6) {
+        if (~obj->be_flag & (BE_TRANS | BE_MODEL)) {
             continue;
         }
         AppendModelOt(obj);
@@ -51,10 +51,10 @@ void Trans()
         if (DPF_CK(DISP_FLAG_03)) {
             continue;
         }
-        if (STA_CK(STATUS_FLAG_23) && !(obj->be_flag & 0x800)) {
+        if (STA_CK(STATUS_FLAG_23) && !(obj->be_flag & BE_NO_SUSPEND)) {
             continue;
         }
-        if (~obj->be_flag & 0x6) {
+        if (~obj->be_flag & (BE_TRANS | BE_MODEL)) {
             continue;
         }
         AppendModelOt(obj);
@@ -76,10 +76,10 @@ void Trans()
                 continue;
             }
         }
-        if (STA_CK(STATUS_FLAG_23) && !(em->be_flag & 0x800)) {
+        if (STA_CK(STATUS_FLAG_23) && !(em->be_flag & BE_NO_SUSPEND)) {
             continue;
         }
-        if (~em->be_flag & 0x6) {
+        if (~em->be_flag & (BE_TRANS | BE_MODEL)) {
             continue;
         }
         AppendModelOt(em);

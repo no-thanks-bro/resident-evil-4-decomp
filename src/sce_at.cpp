@@ -2887,7 +2887,7 @@ int SceAtCreateItemAt(const tagVec& pos, u16 id, u32 num, s8 eff_type, int save_
     }
     if (at->item.eff_type != 7 && at->item.eff_type != 8) {
         if (at->item.model) {
-            at->item.model->be_flag &= ~2;
+            at->item.model->be_flag &= ~BE_TRANS;
         }
     }
     itemParentSet(at);
@@ -3665,7 +3665,7 @@ static void itemCreate(SCE_AT_DATA* at)
                 }
             }
         } else {
-            item->model->be_flag |= 0x2;
+            item->model->be_flag |= BE_TRANS;
             if (item->eff_core_kind == 0) {
                 itemEffSet(at, NULL);
             }
@@ -3674,7 +3674,7 @@ static void itemCreate(SCE_AT_DATA* at)
     } else {
         at->flag &= ~1;
         if (item->model) {
-            item->model->be_flag &= ~0x2;
+            item->model->be_flag &= ~BE_TRANS;
         }
     }
 }
@@ -3696,7 +3696,7 @@ static void itemDelete(SCE_AT_DATA* at)
 
     itemEffDelete(item);
     if (item->model) {
-        item->model->be_flag &= ~2;
+        item->model->be_flag &= ~BE_TRANS;
     }
 }
 
@@ -4236,8 +4236,8 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     pPL->setAng(ang);
     pl->setLeftHand(7);
     pPL->dmg_info.set(0, 0x80);
-    pPL->be_flag &= ~0x10;
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
+    pPL->be_flag |= BE_CLOTH_RESET;
     pPL->matUpdate();
 
     obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_WEP);
@@ -4252,7 +4252,7 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     Vec rot = { 0.0f, 0.0f, 0.0f };
     obj->parentSet(pPL, 0x10, &pos, &rot);
     obj->setNoSuspend(1);
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->setPos(pos);
 
     if (WireDataTbl[wire->id].type == 1) {
@@ -4339,7 +4339,7 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     }
 
     SPF_OFF(STOP_FLAG_00);
-    pPL->be_flag |= 0x10;
+    pPL->be_flag |= BE_FOOT_SHADOW;
     pl->dmg_info.clear();
     pPL->endEvent(2);
     pPL->setNoSuspend(0);

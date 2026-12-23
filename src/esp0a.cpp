@@ -110,7 +110,7 @@ void Esp0a_Trans(cEsp* esp)
                 break;
             }
         }
-        if (moved->be_flag & 1) {
+        if (moved->be_flag & ESP_BE_ALIVE) {
             PushEsp(moved);
         }
         break;
@@ -155,7 +155,7 @@ int cEsp0a::SetFreeWork(cEspSeqTbl* tbl, u32*)
                 break;
             }
         }
-        if (moved->be_flag & 1) {
+        if (moved->be_flag & ESP_BE_ALIVE) {
             PushEsp(moved);
         }
         break;

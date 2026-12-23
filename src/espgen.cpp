@@ -64,7 +64,7 @@ static inline bool isStopped(const cEffectCore& core) { return (core.flag & 1) =
 /* Is it in use, and not stopped by an event? */
 static inline int ESPGEN_IsActive(cEspgen* gen)
 {
-    if (gen->isEmpty() || gen->be_flag & 2) {
+    if (gen->isEmpty() || gen->be_flag & GEN_BE_DIE) {
         return 0;
     }
     if (STA_CK(STATUS_FLAG_23)) {
@@ -131,9 +131,9 @@ int PullEspgen(cEspgen** out)
     *out = &g_DmyEspgen;
     cEspgen* gen = &top[espgen_num - 1];
     for (u32 i = 0; i < espgen_num; i++, gen--) {
-        if (gen->isEmpty() || gen->be_flag & 2) {
+        if (gen->isEmpty() || gen->be_flag & GEN_BE_DIE) {
             memset(gen, 0, sizeof(cEspgen));
-            gen->be_flag |= 1;
+            gen->be_flag |= GEN_BE_ALIVE;
             *out = gen;
             break;
         }
@@ -143,8 +143,8 @@ int PullEspgen(cEspgen** out)
 
 void PushEspgen(cEspgen* gen)
 {
-    if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
-        gen->be_flag |= 2;
+    if (gen->be_flag & GEN_BE_ALIVE && !(gen->be_flag & GEN_BE_DIE)) {
+        gen->be_flag |= GEN_BE_DIE;
         if (GetEspgenIdMax() > gen->id) {
             if (gen->id < 0x40) {
                 ESPGEN_FUNC func = EspgenDestructTbl[gen->id];
@@ -169,9 +169,9 @@ int PullEspgenFront(cEspgen** out)
     *out = &g_DmyEspgen;
     cEspgen* gen = top;
     for (u32 i = 0; i < espgen_num; i++, gen++) {
-        if (gen->isEmpty() || gen->be_flag & 2) {
+        if (gen->isEmpty() || gen->be_flag & GEN_BE_DIE) {
             memset(gen, 0, sizeof(cEspgen));
-            gen->be_flag |= 1;
+            gen->be_flag |= GEN_BE_ALIVE;
             *out = gen;
             break;
         }
@@ -195,8 +195,8 @@ int EspgenMove()
 
     for (u32 i = 0; i < espgen_num; i++, gen++) {
         gen->moved = 0;
-        if (gen->be_flag & 2) {
-            gen->be_flag &= ~3;
+        if (gen->be_flag & GEN_BE_DIE) {
+            gen->be_flag &= ~(GEN_BE_ALIVE | GEN_BE_DIE);
             continue;
         }
         if (!ESPGEN_IsActive(gen)) {
@@ -211,7 +211,7 @@ int EspgenMove()
             } else {
                 EspgenMoveTblApp[gen->id - 0x40](gen);
             }
-            if (!(gen->be_flag & 2)) {
+            if (!(gen->be_flag & GEN_BE_DIE)) {
                 gen->moved = 1;
             }
         }
@@ -247,7 +247,7 @@ void EspgenDelete(u16 flag, u8 kind, void* owner)
     cEspgen* gen = espgen_array;
 
     for (u32 i = 0; i < espgen_num; i++, gen++) {
-        if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
+        if (gen->be_flag & GEN_BE_ALIVE && !(gen->be_flag & GEN_BE_DIE)) {
             if (flag && (gen->core.flag & ~0x700) != flag) {
                 continue;
             }
@@ -268,7 +268,7 @@ void EspgenDeleteEvent()
     cEspgen* gen = espgen_array;
 
     for (u32 i = 0; i < espgen_num; i++, gen++) {
-        if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
+        if (gen->be_flag & GEN_BE_ALIVE && !(gen->be_flag & GEN_BE_DIE)) {
             if (isStopped(gen->core) && !(gen->core.flag & 0x800)) {
                 PushEspgen(gen);
             }

@@ -103,7 +103,7 @@ void R307Init()
         SceAtSetEnable(2, false);
         cObj* obj = SmdGetObjPtr(6);
         if (obj) {
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
         }
         EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
         if (!CkEmDie(0x32)) {
@@ -428,7 +428,7 @@ static void appearTask()
     SndCall(6, 0, &pos, 0, 0, NULL);
     cObj* obj = SmdGetObjPtr(6);
     if (obj) {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
     cEmWrap em;

@@ -309,7 +309,7 @@ void R31bInit()
         pWork->rope = SetObjSmd(DataAdr(pG->room_data, 39), DataAdr(pG->room_data, 40), pos, ang, 0x10, true);
         cObj* rope = pWork->rope;
         if (rope) {
-            rope->be_flag |= 0x1000;
+            rope->be_flag |= BE_NO_CLIP;
             MotionSetCore(rope, &rope->motion, (void*)DataAdr(pG->room_data, 42), NULL, 0, 5, 0);
         }
         for (int i = 0; i < PANEL_NUM; i++) {
@@ -1170,7 +1170,7 @@ static void ropeTask()
 
         while (obj) {
             MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 38), NULL, 0, 0x201, 0);
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
             obj = SmdGetGroupNext(obj);
         }
     }
@@ -1216,7 +1216,7 @@ static void ropeEnd()
     pPL->setAng(0.0f, 0.72f, 0.0f);
     cEm* em = pWork->boss.getPtr();
     if (em) {
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->setNoSuspend(0);
     }
     cObj* rope = pWork->rope;
@@ -1268,7 +1268,7 @@ static void shutterEscape()
         SndCall(6, 0xE, &pPL->pos, 0, 0, NULL);
         pWork->shutter_pos = obj->pos;
         obj->setPos(zero);
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 35), NULL, 0, 1, 0);
     }
     SceSetEventCancel(true, (void*)shutterEscapeEnd, NULL, -1, true);
@@ -1371,7 +1371,7 @@ static void gateTask()
     cEm32* em = (cEm32*)pWork->boss.getPtr();
     if (em) {
         em->setNext(4);
-        em->be_flag |= 0x2;
+        em->be_flag |= BE_TRANS;
     }
     pWork->boss.setFlag(1);
     pWork->boss.setNoSuspend(true);

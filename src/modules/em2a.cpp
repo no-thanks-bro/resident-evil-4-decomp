@@ -228,7 +228,7 @@ static void Em2a_R0_Init(cEm2a* em)
         em->getPartsPtr(2)->pos.z *= scale;
         break;
     }
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     switch (em->type) {
     case 0:
     default:

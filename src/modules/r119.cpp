@@ -114,9 +114,9 @@ void R119Init()
         SmdSetTrans(0x24, 0);
         SmdSetTrans(0x25, 0);
     }
-    SmdGetObjPtr(0x2C)->be_flag |= 0x20;
-    SmdGetObjPtr(0x25)->be_flag |= 0x20;
-    SmdGetObjPtr(0x24)->be_flag |= 0x20;
+    SmdGetObjPtr(0x2C)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x25)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x24)->be_flag |= BE_MOVE;
     SceExec(SCE_TASK_ANY, (void*)hutTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 31), 0, &hut_pos[0], &hut_ang[0], 0);
     pWork->sat[1] = SatMgr.create(DataAdr(pG->room_data, 31), 0, &hut_pos[1], &hut_ang[1], 0);

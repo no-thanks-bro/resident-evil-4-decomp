@@ -205,10 +205,10 @@ static void Em30_R0_Init(cEm30* em)
     wk->neck_ang = 0.0f;
     if (em->em_flag & 0x80000000) {
         if (wk->add_model0) {
-            wk->add_model0->be_flag &= ~8;
+            wk->add_model0->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->add_model1) {
-            wk->add_model1->be_flag &= ~8;
+            wk->add_model1->be_flag &= ~INFO_BE_TRANS;
         }
         Em30ParasiteSet(em, 0);
         Em30ParasiteSet(em, 1);
@@ -336,7 +336,7 @@ static void Em30_R1_Die_00(cEm30* em)
             em->alpha -= 0.02f;
             if (em->alpha < 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
             }
         }
         break;

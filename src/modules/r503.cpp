@@ -81,7 +81,7 @@ void R503Init()
 {
     pWork = (R503_WORK*)mem_calloc(sizeof(R503_WORK), NULL, 0, true, 13, 16);
     pWork->obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), obj_pos, obj_ang, 0x10, true);
-    pWork->obj->be_flag |= 0x1000;
+    pWork->obj->be_flag |= BE_NO_CLIP;
     SceAtSetEnable(23, false);
     puzzleInit();
     closeDoor();
@@ -239,8 +239,8 @@ static void closeDoor()
 {
     SceAtSetEnable(9, false);
     SceAtSetEnable(10, false);
-    SmdGetObjPtr(1)->be_flag &= ~2;
-    SmdGetObjPtr(2)->be_flag &= ~2;
+    SmdGetObjPtr(1)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(2)->be_flag &= ~BE_TRANS;
     SceAtSetEnable(12, false);
     SceAtSetEnable(13, false);
     SceAtSetEnable(4, false);
@@ -250,8 +250,8 @@ static void closeDoor()
 
 static void openDoor()
 {
-    SmdGetObjPtr(1)->be_flag |= 2;
-    SmdGetObjPtr(2)->be_flag |= 2;
+    SmdGetObjPtr(1)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(2)->be_flag |= BE_TRANS;
     SmdGetObjPtr(1)->pos = pWork->door_pos[0];
     SmdGetObjPtr(2)->pos = pWork->door_pos[1];
 }
@@ -453,8 +453,8 @@ static void puzzleMain()
         pWork->se = RoomSeCall(13, NULL, 0, 0, NULL);
         SceSetEventCancel(true, (void*)puzzleEnd, (void*)true, -1, true);
         EstSet(NULL, -1, NULL, NULL, 1, 0x2A, 1, 4, NULL, NULL);
-        SmdGetObjPtr(1)->be_flag |= 2;
-        SmdGetObjPtr(2)->be_flag |= 2;
+        SmdGetObjPtr(1)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(2)->be_flag |= BE_TRANS;
         SmdGetObjPtr(1)->pos.y += 2640.0f;
         SmdGetObjPtr(2)->pos.y += 2640.0f;
         for (i = 30; i < 150; i++) {

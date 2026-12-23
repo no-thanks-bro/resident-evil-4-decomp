@@ -66,7 +66,7 @@ void Espgen43_Move(cEspgen* gen)
 
 void Espgen43_Trans(cEspgen* gen)
 {
-    if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
+    if (gen->be_flag & GEN_BE_ALIVE && !(gen->be_flag & GEN_BE_DIE)) {
         Espgen43_TransSub(gen);
     }
 }

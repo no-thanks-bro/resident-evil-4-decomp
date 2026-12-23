@@ -247,7 +247,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
 
     cModel* owner = (cModel*)core->owner;
     if (owner && obj) {
-        if (owner->be_flag & 1 && owner->be_flag & 8) {
+        if (owner->be_flag & BE_ALIVE && owner->be_flag & BE_ADD_COLOR) {
             obj->setAddColor(owner->add_r, owner->add_g, owner->add_b);
         }
     }
@@ -354,7 +354,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     PSVECScale(&w->rate, &w->rate, 0.1f);
     if (!(w->flag & 0x40)) {
         obj->light_info.mask = 0;
-        obj->be_flag |= 0x20000;
+        obj->be_flag |= BE_FLAT_COLOR;
     }
     if (w->flag & 0x200000) {
         obj->z_mask = 1;
@@ -506,7 +506,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     obj->model_info->alpha_type = tbl->blend;
     if (!(w->flag & 0x40)) {
         obj->light_info.mask = 0;
-        obj->be_flag |= 0x20000;
+        obj->be_flag |= BE_FLAT_COLOR;
     }
     w->center.x = tbl->prm_vec[0].x;
     w->center.y = tbl->prm_vec[0].y;
@@ -572,7 +572,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     if (tbl->prm_sub[2]) {
         EfmSetTexRender(obj, tbl->prm_sub[2] - 1);
     }
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->move();
     return obj;
 }
@@ -584,7 +584,7 @@ static float box_inertia_rate = 2.0f;
 static cObj* Efm09Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx* mtx, u32 no, float rate)
 {
     OBJ09_WORK* w = &((cObj09*)obj)->wk;
-    obj->be_flag |= 0x10;
+    obj->be_flag |= BE_FOOT_SHADOW;
     w->core = *core;
     w->pos.x = tbl->pos.x;
     w->pos.y = tbl->pos.y;

@@ -184,10 +184,10 @@ void cEsp16::Destruct()
 {
     ESP16_WORK* wk = &work;
 
-    if (wk->pos_buf && (wk->pos_buf->be_flag & 1)) {
+    if (wk->pos_buf && (wk->pos_buf->be_flag & ESP_BE_ALIVE)) {
         PushEsp(wk->pos_buf);
     }
-    if (wk->speed_buf && (wk->speed_buf->be_flag & 1)) {
+    if (wk->speed_buf && (wk->speed_buf->be_flag & ESP_BE_ALIVE)) {
         PushEsp(wk->speed_buf);
     }
 }

@@ -606,10 +606,10 @@ void SsFileMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 7), 0xFF, ID_FILE, 3, 2, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 9), 0xFF, ID_PAPER, 13, 4, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 8), 0xFF, ID_PAGE, 13, 2, 0);
-    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~8;
-    IdSub.unitPtr(0, ID_PAGE)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0, ID_PAGE)->stop_flag |= 0xF;
-    IdSub.unitPtr(4, ID_PAGE)->be_flag &= ~8;
+    IdSub.unitPtr(4, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
     if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
         wk->pl_fade_out = 0;
@@ -806,9 +806,9 @@ static void fileListDisp(SUB_SCREEN* wk, int disp_num)
 
     dispScrollBar(top, disp_num, num, IdSub.unitPtr(0xFC, ID_FILE), IdSub.unitPtr(0xFE, ID_FILE), IdSub.unitPtr(0xFD, ID_FILE));
     if (file->step == 2) {
-        IdSub.unitPtr(1, ID_FILE)->be_flag &= ~8;
+        IdSub.unitPtr(1, ID_FILE)->be_flag &= ~ID_BE_TRANS;
     } else {
-        IdSub.unitPtr(1, ID_FILE)->be_flag |= 8;
+        IdSub.unitPtr(1, ID_FILE)->be_flag |= ID_BE_TRANS;
     }
     if (file->step == 0) {
         ID_UNIT* unit = IdSub.unitPtr(0x10, ID_FILE);
@@ -1095,8 +1095,8 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     if (!wk->file->is_ex) {
         cMes.MesSet(wk->file->mes_no + wk->file->page, x, y, wk->file->attr, 0, wk->file->color, 2);
     }
-    IdSub.unitPtr(0, ID_PAPER)->be_flag |= 8;
-    IdSub.unitPtr(0, ID_PAGE)->be_flag |= 8;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag |= ID_BE_TRANS;
+    IdSub.unitPtr(0, ID_PAGE)->be_flag |= ID_BE_TRANS;
     IdSub.unitPtr(0, ID_PAGE)->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFC, ID_PAGE);
     if (wk->file->layout == 1) {
@@ -1240,13 +1240,13 @@ void MessageDisplay::move(SUB_SCREEN* wk)
     }
 
     if (file->is_log || file->is_ex) {
-        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag &= ~8;
+        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
     } else {
         int page_digit[2];
         int num_digit[2];
         int num;
 
-        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag |= 8;
+        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag |= ID_BE_TRANS;
         num = file->page + 1;
         for (int i = 0; i < 2; i++) {
             page_digit[i] = num % 10;
@@ -1258,13 +1258,13 @@ void MessageDisplay::move(SUB_SCREEN* wk)
             num /= 10;
         }
         if (file->page_num < 10) {
-            IdSub.unitPtr(0x10, ID_PAGE)->be_flag &= ~8;
-            IdSub.unitPtr(0x13, ID_PAGE)->be_flag &= ~8;
+            IdSub.unitPtr(0x10, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
+            IdSub.unitPtr(0x13, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
             PAGE_DIGIT(0x11, page_digit[0])
             PAGE_DIGIT(0x12, num_digit[0])
         } else {
-            IdSub.unitPtr(0x10, ID_PAGE)->be_flag |= 8;
-            IdSub.unitPtr(0x13, ID_PAGE)->be_flag |= 8;
+            IdSub.unitPtr(0x10, ID_PAGE)->be_flag |= ID_BE_TRANS;
+            IdSub.unitPtr(0x13, ID_PAGE)->be_flag |= ID_BE_TRANS;
             PAGE_DIGIT(0x10, page_digit[1])
             PAGE_DIGIT(0x11, page_digit[0])
             PAGE_DIGIT(0x12, num_digit[1])
@@ -1274,26 +1274,26 @@ void MessageDisplay::move(SUB_SCREEN* wk)
 
     ID_UNIT* prev = IdSub.unitPtr(1, ID_PAGE);
     if (file->page == 0) {
-        prev->be_flag &= ~8;
+        prev->be_flag &= ~ID_BE_TRANS;
     } else {
-        prev->be_flag |= 8;
+        prev->be_flag |= ID_BE_TRANS;
     }
     ID_UNIT* next_page = IdSub.unitPtr(2, ID_PAGE);
     ID_UNIT* end = IdSub.unitPtr(3, ID_PAGE);
     if (isLastPage(wk)) {
-        next_page->be_flag &= ~8;
-        end->be_flag |= 8;
+        next_page->be_flag &= ~ID_BE_TRANS;
+        end->be_flag |= ID_BE_TRANS;
     } else {
-        next_page->be_flag |= 8;
-        end->be_flag &= ~8;
+        next_page->be_flag |= ID_BE_TRANS;
+        end->be_flag &= ~ID_BE_TRANS;
     }
     if (file->is_log == 1) {
-        prev->be_flag &= ~8;
+        prev->be_flag &= ~ID_BE_TRANS;
     }
 }
 
 void MessageDisplay::quit(SUB_SCREEN* wk)
 {
     cMes.DeleteAll();
-    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~ID_BE_TRANS;
 }

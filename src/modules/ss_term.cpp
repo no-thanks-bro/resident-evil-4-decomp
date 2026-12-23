@@ -229,11 +229,11 @@ int SsTermMain::OpeMesMove()
         is_model = 1;
         unit = IdSub.unitPtr(0x13, ID_TERM);
         IdSub.setTime(unit, 0);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->stop_flag &= 0xF0;
         unit = IdSub.unitPtr(0x14, ID_TERM);
         IdSub.setTime(unit, 0);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->stop_flag &= 0xF0;
     }
     if (!ope.flagCk(OPE_SKIP)) {
@@ -260,16 +260,16 @@ int SsTermMain::OpeMesMove()
         case 13:
             if (picture_time[0] == ope.time) {
                 unit = IdSub.unitPtr(0x12, ID_TERM);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
             break;
         case 14:
             if (picture_time[1] == ope.time) {
-                IdSub.unitPtr(0x16, ID_TERM)->be_flag &= ~8;
+                IdSub.unitPtr(0x16, ID_TERM)->be_flag &= ~ID_BE_TRANS;
                 unit = IdSub.unitPtr(0x15, ID_TERM);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
@@ -277,7 +277,7 @@ int SsTermMain::OpeMesMove()
         case 15:
             if (picture_time[2] == ope.time) {
                 unit = IdSub.unitPtr(0x17, ID_TERM);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
@@ -285,7 +285,7 @@ int SsTermMain::OpeMesMove()
         case 17:
             if (picture_time[3] == ope.time) {
                 unit = IdSub.unitPtr(0x12, ID_TERM);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
@@ -538,24 +538,24 @@ void SsTermMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 8), 0xFF, ID_TERM_BACK, 5, 5, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 9), 0xFF, ID_TERM, 8, 2, 0);
     unit = IdSub.unitPtr(0x12, ID_TERM);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x15, ID_TERM);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     unit->stop_flag |= 0xF;
     if (SubScreenWk.ope_mdt_no != 14) {
         unit = IdSub.unitPtr(0x16, ID_TERM);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         unit->stop_flag |= 0xF;
     }
     unit = IdSub.unitPtr(0x17, ID_TERM);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x13, ID_TERM);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x14, ID_TERM);
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     unit->stop_flag |= 0xF;
     SndCall(0, 0x14, NULL, 0, 0, NULL);
     step = 0;
@@ -619,11 +619,11 @@ void SsTermMain::move(SUB_SCREEN* wk)
             is_skip = 1;
             unit = IdSub.unitPtr(0x13, ID_TERM);
             IdSub.setTime(unit, 0);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->stop_flag &= 0xF0;
             unit = IdSub.unitPtr(0x14, ID_TERM);
             IdSub.setTime(unit, 0);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->stop_flag &= 0xF0;
         }
         MotionMove(MapMgr.at(MODEL_TEL), NULL);

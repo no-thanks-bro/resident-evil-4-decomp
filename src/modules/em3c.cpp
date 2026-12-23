@@ -560,7 +560,7 @@ void Em3c_R0_Init(cEm3c* em)
         em->setStatus(EM_STATUS_B);
         em->atari_info.setPriority(cAtariInfo::PRIORITY_2);
         em->atari_info.offSca();
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         wk->flag |= 0x400;
         em->r_no[0] = 1;
         em->r_no[1] = 1;
@@ -1641,7 +1641,7 @@ void Em3c_R1_Die_00(cEm3c* em)
         }
         SndCall(8, 4, &em->pos, em->id, 0, em);
         if (wk->add_model) {
-            wk->add_model->be_flag &= ~8;
+            wk->add_model->be_flag &= ~INFO_BE_TRANS;
         }
         em->atari_info.off();
         if (wk->parasite) {
@@ -2036,7 +2036,7 @@ void Em3cPartsFallMove(cEm3c* em)
     float val;
     float add;
 
-    if (!(em->be_flag & 2)) {
+    if (!(em->be_flag & BE_TRANS)) {
         return;
     }
     for (u32 i = 0; i < sizeof(Em3c_fall_parts); i++) {

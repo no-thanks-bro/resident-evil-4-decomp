@@ -153,7 +153,7 @@ static void meetEvent()
     pSUB = pWork->ashley;
     pSUB->atari_info.onSca();
     MotionClear(pSUB, 1);
-    pSUB->be_flag |= 0x200000;
+    pSUB->be_flag |= BE_CLOTH_RESET;
     pSUB->dmg_info.time = 0;
     SubCharCtrl((SCC_MODE)4, 0);
     SndBgmTblSet(0x30C, 1);

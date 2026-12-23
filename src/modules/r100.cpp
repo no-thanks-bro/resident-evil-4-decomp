@@ -125,16 +125,16 @@ void R100Init()
             cEm* p = &em;
             em.motion_data = mod->data;
             pWork->tree = SetObjSmd(DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 48), pos, ang, 0x10, true);
-            pWork->tree->be_flag |= 0x1000;
+            pWork->tree->be_flag |= BE_NO_CLIP;
             cObj* obj = SetObjSmd(DataAdr(pG->room_data, 49), (u32)EmMotion(p, 597), pos, ang, 0x10, true);
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             SetSstDispFlag(0x12, 1);
         }
     }
-    SmdGetObjPtr(0x37)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x38)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x23)->be_flag |= 0x2;
-    SmdGetObjPtr(0x44)->be_flag |= 0x2;
+    SmdGetObjPtr(0x37)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x38)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x23)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x44)->be_flag |= BE_TRANS;
     setTexBlend();
     SceAtSetEnable(1, false);
     if (!RSF_CK(pG->room_no, 10)) {
@@ -178,7 +178,7 @@ void R100Init()
     if (!obj) {
         return;
     }
-    pWork->car->be_flag |= 0x10;
+    pWork->car->be_flag |= BE_FOOT_SHADOW;
     pWork->car->parts[10].ang.x = RAD(25.0f);
     pWork->car->parts[11].sca.x = 0.0f;
     pWork->car->parts[11].sca.y = 0.0f;
@@ -201,7 +201,7 @@ void R100Init()
     if (!obj) {
         return;
     }
-    pWork->truck->be_flag |= 0x10;
+    pWork->truck->be_flag |= BE_FOOT_SHADOW;
     obj->setNoSuspend(0);
     if (RSF_CK(pG->room_no, 10)) {
         setCarFallen();
@@ -391,7 +391,7 @@ static void startTask()
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(1);
-    SmdGetObjPtr(0x44)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x44)->be_flag &= ~BE_TRANS;
     STA_ON(STATUS_FLAG_34);
     DPF_ON(DISP_FLAG_0E);
     bool skip = SYS_CK(SYSTEM_FLAG_19) != 0;
@@ -400,7 +400,7 @@ static void startTask()
     } else {
         SYS_OFF(SYSTEM_FLAG_15);
     }
-    SmdGetObjPtr(0x44)->be_flag |= 0x2;
+    SmdGetObjPtr(0x44)->be_flag |= BE_TRANS;
     STA_OFF(STATUS_FLAG_34);
     pPL->setPos(-99685.0f, -484.0f, -1343.0f);
     pPL->setAng(0.0f, 2.246f, 0.0f);
@@ -768,15 +768,15 @@ static void setCarFallen()
     SceAtSetEnable(0x27, false);
     SceAtSetEnable(5, false);
     SceAtSetEnable(0x25, false);
-    SmdGetObjPtr(0x23)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x44)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x37)->be_flag |= 0x2;
-    SmdGetObjPtr(0x38)->be_flag |= 0x2;
+    SmdGetObjPtr(0x23)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x44)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x37)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x38)->be_flag |= BE_TRANS;
     if (pWork->police0) {
-        pWork->police0->be_flag &= ~0x2;
+        pWork->police0->be_flag &= ~BE_TRANS;
     }
     if (pWork->police1) {
-        pWork->police1->be_flag &= ~0x2;
+        pWork->police1->be_flag &= ~BE_TRANS;
     }
 }
 

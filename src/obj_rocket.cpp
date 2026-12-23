@@ -51,9 +51,9 @@ void cObjRocket::move()
     switch (r_no[0]) {
     case 0:
         if (pl->wep->obj && pl->wep->obj->isTrans()) {
-            be_flag |= 2;
+            be_flag |= BE_TRANS;
         } else {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
         matUpdate();
         break;
@@ -279,7 +279,7 @@ void cObjLauncher::launch()
     rocket->ang.z = 0.0f;
     rocket->pos = start;
     rocket->parts->parent = rocket;
-    rocket->be_flag |= 2;
+    rocket->be_flag |= BE_TRANS;
     rocket->fire();
     rocket = NULL;
     flag |= 1;

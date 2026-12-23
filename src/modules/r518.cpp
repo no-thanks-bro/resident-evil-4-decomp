@@ -155,7 +155,7 @@ void R518Init()
     cEmWindow* window;
     if (getRoomEtcWindow(0x1E, &window, 1)) {
         window->SetBreakModel();
-        window->be_flag &= ~2;
+        window->be_flag &= ~BE_TRANS;
     }
     SmdSetTrans(0x25, 0);
     SmdSetTrans(0x27, 0);
@@ -171,9 +171,9 @@ void R518Init()
     SceAtSetEnable(40, true);
     SmdSetTrans(0x17, 0);
     SceAtSetEnable(41, true);
-    SmdGetObjPtr(OBJ_LEVER0)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LEVER1)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LEVER2)->be_flag |= 0x20;
+    SmdGetObjPtr(OBJ_LEVER0)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LEVER1)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LEVER2)->be_flag |= BE_MOVE;
     if (!RSF_CK(pG->room_no, 11)) {
         SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)atLever0, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 3, NULL, NULL);
@@ -210,7 +210,7 @@ void R518Init()
         pWork->rope->light_info.flag = 4;
         pWork->rope->motionSet(DataAdr(pG->room_data, 37), 10, 0, 1, 0);
         pWork->rope->motion.seq_speed = 0.0f;
-        pWork->rope->be_flag |= 0x1000;
+        pWork->rope->be_flag |= BE_NO_CLIP;
     }
     SmdSetTrans(0x22, 0);
     for (u32 i = 0; i < 64; i++) {
@@ -298,10 +298,10 @@ static void setPlace()
     }
     if (getRoomEtcDram(0x23, &barrel, 1)) {
         barrel->hp = 0;
-        barrel->be_flag &= ~2;
+        barrel->be_flag &= ~BE_TRANS;
         barrel->atari_info.off();
         barrel->pos.x = 73000.0f;
-        barrel->be_flag |= 0x10000000;
+        barrel->be_flag |= BE_NO_AIM;
     }
     SceAtSetEnable(15, false);
     SceAtSetEnable(16, false);
@@ -339,7 +339,7 @@ static void ropeTask()
     pPL->atari_info.offOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     pPL->dmg_info.set(0, 0x80);
-    pl->be_flag &= ~0x10;
+    pl->be_flag &= ~BE_FOOT_SHADOW;
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
@@ -371,7 +371,7 @@ static void ropeTask()
     pPL->atari_info.onSca();
     pPL->atari_info.onOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
-    pl->be_flag |= 0x10;
+    pl->be_flag |= BE_FOOT_SHADOW;
     pWork->rope->setNoSuspend(true);
     SceExit();
 }
@@ -383,7 +383,7 @@ static void moveLever(cObj* lever, float from, float to)
     float accel;
     float* p;
 
-    lever->be_flag |= 0x20;
+    lever->be_flag |= BE_MOVE;
     SndCall(6, 15, &lever->pos, 0, 0, NULL);
     p = &lever->parts->ang.z;
     accel = lever_accel;
@@ -487,7 +487,7 @@ static void openWall0(int now)
     Flg_on(pG->door_flag, 150);
     showObj();
     wall = SmdGetObjPtr(OBJ_WALL0);
-    wall->be_flag |= 0x20;
+    wall->be_flag |= BE_MOVE;
     if (!now) {
         SceEventStart(true);
         CamCtrl.CutCall(21);
@@ -516,7 +516,7 @@ static void closeWall0()
     CamCtrl.CutCall(23);
     EstSet(NULL, -1, NULL, NULL, 1, 25, 1, 7, NULL, NULL);
     wall = SmdGetObjPtr(OBJ_WALL0);
-    wall->be_flag |= 0x20;
+    wall->be_flag |= BE_MOVE;
     pWork->wall0_se = SndCall(6, 18, &wall->pos, 0, 0, NULL);
     while (wall->pos.y > 8124.0f) {
         wall->pos.y -= 100.0f - fRand0_1() * 100.0f;
@@ -538,7 +538,7 @@ static void openWall1(int now)
     RMF_ON(36);
     Flg_on(pG->door_flag, 152);
     wall = SmdGetObjPtr(OBJ_WALL1);
-    wall->be_flag |= 0x20;
+    wall->be_flag |= BE_MOVE;
     if (!now) {
         SceEventStart(true);
         CamCtrl.CutCall(22);
@@ -579,7 +579,7 @@ static void closeWall1()
     EstSet(NULL, -1, NULL, NULL, 1, 11, 1, 5, NULL, NULL);
     SndCall(6, 20, NULL, 0, 0, NULL);
     wall = SmdGetObjPtr(OBJ_WALL1);
-    wall->be_flag |= 0x20;
+    wall->be_flag |= BE_MOVE;
     pWork->wall1_se = SndCall(6, 16, &wall->pos, 0, 0, NULL);
     while (wall->pos.y > 8184.0f) {
         wall->pos.y -= 100.0f - fRand0_1() * 100.0f;
@@ -618,7 +618,7 @@ static void openDoor()
     SndCall(6, 27, &SmdGetObjPtr(OBJ_DOOR)->pos, 0, 0, NULL);
     door = SmdGetObjPtr(OBJ_DOOR);
     end = door->parts->pos.x - 1140.0f;
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     while (door->parts->pos.x > end) {
         door->parts->pos.x -= 38.0f - fRand0_1() * 38.0f;
         SceSleep(1);
@@ -636,7 +636,7 @@ static void setOpenedDoor()
 {
     SceAtSetEnable(44, false);
     SceAtSetEnable(17, false);
-    SmdGetObjPtr(OBJ_DOOR)->be_flag |= 0x20;
+    SmdGetObjPtr(OBJ_DOOR)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_DOOR)->parts->pos.x -= 1140.0f;
     EstSet(NULL, -1, NULL, NULL, 1, 20, 1, 6, NULL, NULL);
 }
@@ -1023,7 +1023,7 @@ static void barrelFall()
     if (!getRoomEtcDram(0x23, &barrel, 1)) {
         SceExit();
     }
-    barrel->be_flag |= 2;
+    barrel->be_flag |= BE_TRANS;
     pWork->fall_speed = 0.0f;
     while (barrel->pos.y > 10470.0f) {
         barrel->pos.y -= pWork->fall_speed;
@@ -1044,7 +1044,7 @@ static void barrelFall()
     if (!RMF_CK(0)) {
         SndCall(6, 0, &barrel->pos, 0, 0, NULL);
     }
-    barrel->be_flag &= ~2;
+    barrel->be_flag &= ~BE_TRANS;
     SceExit();
 }
 

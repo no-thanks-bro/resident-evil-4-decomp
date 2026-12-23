@@ -151,7 +151,7 @@ static void Rocket_ready03(cPlayer* pl)
     if (MotionCheckCrossFrame(&pl->motion, 5.0f)) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
     }
     if (MotionCheckCrossFrame(&pl->motion, 14.0f)) {
@@ -163,7 +163,7 @@ static void Rocket_ready03(cPlayer* pl)
     if (!joyKamae()) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         getLauncher(pl)->grip(false);
         pl->wep->obj->resetMotion();
@@ -399,7 +399,7 @@ static void Rocket_down03(cPlayer* pl)
     if (MotionCheckCrossFrame(&pl->motion, 13.0f)) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag |= 8;
+            info->be_flag |= INFO_BE_TRANS;
         }
     }
     if (!joyLKamae()) {
@@ -407,7 +407,7 @@ static void Rocket_down03(cPlayer* pl)
 
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         pl->setRno(0, 0, 0, 0);
     }

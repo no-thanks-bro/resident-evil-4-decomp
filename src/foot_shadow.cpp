@@ -73,7 +73,7 @@ void DrawFootShadow(cModel* model)
             cnt++;
         }
         LIGHT_SHADOW_WORK* wk = (LIGHT_SHADOW_WORK*)light->work;
-        if (!(light->be_flag & 1) || !(light->be_flag & 2) || light->id != 4) {
+        if (!(light->be_flag & BE_ALIVE) || !(light->be_flag & LIGHT_BE_TRANS) || light->id != 4) {
             continue;
         }
         if (!(light->mask & model->light_info.flag)) {

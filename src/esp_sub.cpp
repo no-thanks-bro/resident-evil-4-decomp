@@ -1110,7 +1110,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
     }
     if (ret == 0) {
         *out = EspGetDmyPtr();
-        if (esp->be_flag & 1) {
+        if (esp->be_flag & ESP_BE_ALIVE) {
             PushEsp(esp);
         }
         return 0;

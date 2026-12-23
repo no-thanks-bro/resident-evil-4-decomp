@@ -96,7 +96,7 @@ void R11fInit()
         pWork->window->SetEnableDamage(false);
         pWork->window->SetEtcFlag((cEmWindow::EtfWindow)3, true);
         pWork->window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
-        pWork->window->be_flag &= ~2;
+        pWork->window->be_flag &= ~BE_TRANS;
         pWork->window->hp = 0;
     }
     if (!getRoomEtcDram(9, &pWork->dram, 1)) {
@@ -133,19 +133,19 @@ static void setFire()
     SmdSetTrans(2, 0);
     obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 33), 3, 0, 1, 0);
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 36), 3, 0, 1, 0);
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 39), 3, 0, 1, 0);
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 40), DataAdr(pG->room_data, 41), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 42), 3, 0, 1, 0);
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->model_type = 6;
 }
 

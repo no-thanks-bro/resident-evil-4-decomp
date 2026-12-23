@@ -517,7 +517,7 @@ static void Em4e_R1_Die_00(cEm4e* em)
         EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, est[em->type], 4, 0, 0, NULL, NULL);
         SndStop(wk->se, 0);
         SndCall(6, 19, &em->pos, 0, 0, NULL);
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->r_no[2]++;
     case 1:

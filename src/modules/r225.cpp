@@ -71,7 +71,7 @@ void R225Init()
         SceAtSetEnable(5, true);
         SceAtSetEnable(6, true);
         SceAtSetEnable(0xA, false);
-        SmdGetObjPtr(0x27)->be_flag |= 0x20;
+        SmdGetObjPtr(0x27)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x27)->pos.x = 1393.0f;
     }
     if (!RSF_CK(pG->room_no, 1)) {
@@ -79,7 +79,7 @@ void R225Init()
         SceExec(SCE_TASK_ANY, (void*)waitKey, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0xD, true);
     } else {
-        SmdGetObjPtr(0x25)->be_flag |= 0x20;
+        SmdGetObjPtr(0x25)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x25)->pos.y = 4579.0f;
         SceAtSetEnable(0xD, false);
     }
@@ -87,7 +87,7 @@ void R225Init()
         RSF_ON(pG->room_no, 2);
     }
     if (RSF_CK(pG->room_no, 2)) {
-        SmdGetObjPtr(0x28)->be_flag |= 0x20;
+        SmdGetObjPtr(0x28)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x28)->pos.x = 71275.0f;
         SceAtSetEnable(9, true);
         SceAtSetEnable(8, true);
@@ -149,7 +149,7 @@ static void openDoor()
     SceEventStart(false);
     CamCtrl.CutCall(7);
     SndCall(6, 5, NULL, 0, 0, NULL);
-    SmdGetObjPtr(0x27)->be_flag |= 0x20;
+    SmdGetObjPtr(0x27)->be_flag |= BE_MOVE;
     while (SmdGetObjPtr(0x27)->pos.x < 1393.0f) {
         SceSleep(1);
         SmdGetObjPtr(0x27)->pos.x += 22.0f;
@@ -171,7 +171,7 @@ static void turnWheel()
     int level_old = 0;
     int wait = 0;
     pWork->wheel = SmdGetObjPtr(0x16);
-    pWork->wheel->be_flag |= 0x20;
+    pWork->wheel->be_flag |= BE_MOVE;
     pPL->beginEvent(0);
     PlSetHand(1, 0);
     pWork->wheel->beginEvent(0);
@@ -256,7 +256,7 @@ static void turnWheel()
             pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 3, frame, 5, (u32)pl_seq);
             pWork->wheel->motionSet(DataAdr(pG->room_data, 42), 3, frame, 5, seq);
         }
-        SmdGetObjPtr(0x27)->be_flag |= 0x20;
+        SmdGetObjPtr(0x27)->be_flag |= BE_MOVE;
         if (SmdGetObjPtr(0x27)->pos.x < 800.0f) {
             SmdGetObjPtr(0x27)->pos.x += (level + 1) * 1.2f;
         } else {
@@ -303,7 +303,7 @@ static void openWall()
     float speed = 0.0f;
     float speed_max = 50.0f;
     SndCall(6, 1, NULL, 0, 0, NULL);
-    SmdGetObjPtr(0x25)->be_flag |= 0x20;
+    SmdGetObjPtr(0x25)->be_flag |= BE_MOVE;
     while (SmdGetObjPtr(0x25)->pos.y < 4579.0f) {
         speed += (speed_max - speed) * 0.1f;
         SmdGetObjPtr(0x25)->pos.y += speed;
@@ -445,7 +445,7 @@ void SceElevator_r225(ElevatorParam* param)
     pPL->beginEvent(0);
     pPL->setPos(param->pl_pos);
     pPL->setAng(param->pl_ang);
-    pPL->be_flag &= ~0x10;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
     if (param->cut_no != -1) {
         CamCtrl.CutCall(param->cut_no);
     }
@@ -553,7 +553,7 @@ void SceElevator_r225(ElevatorParam* param)
         obj->setPos(param->pos);
         pPL->setPos(param->pl_pos);
     }
-    pPL->be_flag |= 0x10;
+    pPL->be_flag |= BE_FOOT_SHADOW;
     SceEventEnd(0);
     SceExit();
 }

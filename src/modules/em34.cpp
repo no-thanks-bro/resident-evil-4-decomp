@@ -488,7 +488,7 @@ static void Em34_R1_Die_00(cEm34* em)
             em->alpha -= 0.02f;
             if (em->alpha < 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
             }
         }
         break;

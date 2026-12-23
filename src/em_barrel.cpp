@@ -81,7 +81,7 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->no = no;
     wk->snd = 0;
@@ -134,7 +134,7 @@ int SetR227Barrel(tagVec* pos, tagVec* ang)
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     em->r_no[0] = 1;
     em->r_no[1] = 2;
@@ -354,7 +354,7 @@ static void breakBarrel(cEmBarrel* em, int)
     EM_BARREL_WORK* wk = &em->wk;
 
     em->hp = 0;
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     SndStop(wk->snd, 0);
     if (em->type != 1) {
         if (wk->eff != 0xFF) {
@@ -439,7 +439,7 @@ static void r1_broken(cEmBarrel* em)
             }
         }
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->atari_info.flag &= ~0x200;
         em->clearStatus(EM_STATUS_5);
         wk->timer = 10;
@@ -638,7 +638,7 @@ static void explode(cEmBarrel* em)
     EM_BARREL_WORK* wk = &em->wk;
 
     em->hp = 0;
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     switch (em->type) {
     case 0:
     default:
@@ -669,7 +669,7 @@ static void explodeR227(cEmBarrel* em)
     EM_BARREL_WORK* wk = &em->wk;
 
     em->hp = 0;
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     switch (em->type) {
     case 0:
     default:

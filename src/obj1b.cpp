@@ -123,14 +123,14 @@ void cObjSpear::move()
     if (w->em) {
         alpha = w->em->alpha;
         alpha2 = w->em->alpha2;
-        if (w->em->be_flag & 2) {
-            be_flag |= 2;
+        if (w->em->be_flag & BE_TRANS) {
+            be_flag |= BE_TRANS;
         } else {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
     }
     if (w->em && w->em->id == 0 && STA_CK(STATUS_FLAG_15)) {
-        be_flag &= ~2;
+        be_flag &= ~BE_TRANS;
     }
 }
 
@@ -190,8 +190,8 @@ static void Spear_Ground(cObjSpear* obj)
 static void Spear_Lost(cObjSpear* obj)
 {
     if (obj->r_no[2] == 0) {
-        obj->be_flag &= ~2;
-        obj->be_flag &= ~0x20;
+        obj->be_flag &= ~BE_TRANS;
+        obj->be_flag &= ~BE_MOVE;
         ObjMgr.destroy(obj);
         obj->r_no[2]++;
     }

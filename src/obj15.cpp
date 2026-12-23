@@ -133,7 +133,7 @@ void cObjGatling::move()
     Gatling_move_tbl[r_no[1]](this);
     atari_info.move();
     if (w->eat) {
-        if (be_flag & 2) {
+        if (be_flag & BE_TRANS) {
             w->eat->flag |= 4;
             w->eat->setCoord(pos, ang);
         } else {
@@ -240,7 +240,7 @@ static void Gatling_Break(cObjGatling* obj)
                 wk->hit[i] = NULL;
             }
         }
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
         obj->atari_info.off();
         if (wk->eat) {
             wk->eat->flag &= ~4;
@@ -456,7 +456,7 @@ void cObjGatling::setBreak()
             w->hit[i] = NULL;
         }
     }
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     if (w->eat) {
         w->eat->flag &= ~4;
     }

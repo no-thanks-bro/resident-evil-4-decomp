@@ -206,7 +206,7 @@ void R332Init()
             if (info) {
                 crane->addModel(info);
             }
-            crane->be_flag |= 0x1000;
+            crane->be_flag |= BE_NO_CLIP;
             MotionSetCore(crane, &crane->motion, (void*)crane_mot[i], NULL, 0, 5, 0);
             crane->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(sizeof(ATTACH_CAMERA), NULL, 0, true, 13, 16);
             pWork->crane_hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
@@ -220,7 +220,7 @@ void R332Init()
                     pWork->beam[i][j] = SetObjSmd(DataAdr(pG->room_data, 56), DataAdr(pG->room_data, 57), pos, ang, 16, false);
                     cObj* beam = pWork->beam[i][j];
                     if (beam) {
-                        beam->be_flag |= 0x1000;
+                        beam->be_flag |= BE_NO_CLIP;
                         MotionSetCore(beam, &beam->motion, (void*)beam_mot[j], NULL, 0, 4, 0);
                         beam->setParent(crane, 4, pos, ang);
                     }
@@ -323,7 +323,7 @@ static void fallMove(cPlayer* pl)
         RMF_ON(12);
         KeyStop(0x540EFCF1000);
         pl->atari_info.off();
-        pl->be_flag &= ~0x10;
+        pl->be_flag &= ~BE_FOOT_SHADOW;
         PlSetDamageSe(10);
         pWork->fall_speed = 100.0f;
         pl->r_no[2]++;
@@ -343,7 +343,7 @@ static void fallMove(cPlayer* pl)
     case 3:
         pl->r_no[3]++;
         if (pl->r_no[3] >= 40) {
-            pl->be_flag &= ~2;
+            pl->be_flag &= ~BE_TRANS;
             STA_ON(STATUS_FLAG_67);
             DiedemoExec(0, 1);
             pl->r_no[2]++;
@@ -408,7 +408,7 @@ static void jumpMove(cPlayer* pl)
         pPL->ang.x = ang[side].x;
         pPL->ang.y = ang[side].y;
         pPL->ang.z = ang[side].z;
-        pPL->be_flag &= ~0x10;
+        pPL->be_flag &= ~BE_FOOT_SHADOW;
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(pG->room_data, 44), NULL, 10, 0x201, 0);
         pWork->push_count = 0;
         pWork->hang_time = 0;
@@ -475,7 +475,7 @@ static void jumpMove(cPlayer* pl)
     case 3:
         pl->dmg_info.time = 120;
         if (MotionMove(pl, NULL)) {
-            pPL->be_flag |= 0x10;
+            pPL->be_flag |= BE_FOOT_SHADOW;
             RMF_OFF(3);
             pl->atari_info.on();
             SPF_OFF(STOP_FLAG_00);
@@ -487,7 +487,7 @@ static void jumpMove(cPlayer* pl)
     case 10:
         pl->dmg_info.time = 120;
         if (MotionMove(pl, NULL)) {
-            pl->be_flag &= ~2;
+            pl->be_flag &= ~BE_TRANS;
             pl->r_no[2]++;
         }
         break;
@@ -861,7 +861,7 @@ static void dieTask(int type)
     }
     RMF_ON(6);
     pPL->setNoSuspend(1);
-    pPL->be_flag &= ~2;
+    pPL->be_flag &= ~BE_TRANS;
     SYS_OFF(SYSTEM_FLAG_15);
     if (type == 0) {
         RMF_ON(15);
@@ -891,7 +891,7 @@ static void dieEnd(int type)
         pWork->field_0x64 = NULL;
     }
     pPL->setNoSuspend(0);
-    pPL->be_flag |= 2;
+    pPL->be_flag |= BE_TRANS;
     pPL->endEvent(0);
     pPL->pos.x = -53000.0f;
     pPL->pos.y = 17500.0f;
@@ -946,7 +946,7 @@ static void moveCraneSwitch(int no, int up)
     float speed = 0.0f;
 
     SndCall(6, 2, &obj->pos, 0, 0, NULL);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     for (;;) {
         speed += accel;
         if (up == 1) {
@@ -1136,7 +1136,7 @@ static void craneTask(int no)
                 RMF_ON(hit_flag);
                 RSF_ON(pG->room_no, broken_flag);
                 for (int i = 0; i < BEAM_NUM; i++) {
-                    pWork->beam[no][i]->be_flag &= ~2;
+                    pWork->beam[no][i]->be_flag &= ~BE_TRANS;
                 }
                 ModelInfoSetTrans(crane, 1, false);
                 EstSet(crane, -1, NULL, NULL, 1, 14, 1, 0, NULL, NULL);

@@ -262,7 +262,7 @@ void R320Init()
     cEmWindow* window;
     if (getRoomEtcWindow(0x1E, &window, 1)) {
         window->SetBreakModel();
-        window->be_flag &= ~0x2;
+        window->be_flag &= ~BE_TRANS;
     }
     EvtMgr.SetFunc("evt_r320s00_func", (u32)evt_r320s00_func);
     EvtMgr.SetFunc("evt_r320s01_func", (u32)evt_r320s01_func);
@@ -479,9 +479,9 @@ void R320Init()
     } else {
         SceAtSetEnable(0x29, false);
     }
-    SmdGetObjPtr(0x2E)->be_flag |= 0x20;
-    SmdGetObjPtr(0x2F)->be_flag |= 0x20;
-    SmdGetObjPtr(0x30)->be_flag |= 0x20;
+    SmdGetObjPtr(0x2E)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x2F)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x30)->be_flag |= BE_MOVE;
     if (!RSF_CK(pG->room_no, 15)) {
         SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)leverTask1, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 3, NULL, NULL);
@@ -499,7 +499,7 @@ void R320Init()
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0xC, 1, 5, NULL, NULL);
     cObj* gate = SmdGetObjPtr(0x2B);
-    gate->be_flag |= 0x20;
+    gate->be_flag |= BE_MOVE;
     gate->pos.y = 10961.0f;
     SceAtSetEnable(0x20, false);
     if (!RSF_CK(pG->room_no, 16) || !RSF_CK(pG->room_no, 17)) {
@@ -531,7 +531,7 @@ void R320Init()
     pWork->rope->light_info.flag = 4;
     pWork->rope->motionSet(DataAdr(pG->room_data, 43), 0xA, 0, 1, 0);
     pWork->rope->motion.seq_speed = 0.0f;
-    pWork->rope->be_flag |= 0x1000;
+    pWork->rope->be_flag |= BE_NO_CLIP;
     EstSet(NULL, -1, NULL, NULL, 1, 0xE, 0x2001, 6, NULL, NULL);
     SmdSetTrans(0x22, 0);
     for (u32 i = 0; i < 64; i++) {
@@ -945,7 +945,7 @@ void R320Main()
         }
     }
     pWork->em_num = SceCountEmAliveV2(0x10, 0x20);
-    if (pWork->gatling[4] && !(pWork->gatling[4]->be_flag & 0x2)) {
+    if (pWork->gatling[4] && !(pWork->gatling[4]->be_flag & BE_TRANS)) {
         SceAtSetEnable(0x36, false);
     }
 }
@@ -1392,7 +1392,7 @@ static void moveLever(cObj* obj, float start, float end)
 {
     float speed = 0.0f;
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     SndCall(6, 0xF, &obj->pos, 0, 0, NULL);
     float* ang = &obj->parts->ang.z;
     float accel = leverAccel;
@@ -1555,7 +1555,7 @@ static void ropeTask()
     pPL->atari_info.offOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     pPL->dmg_info.set(0, 0x80);
-    pl->be_flag &= ~0x10;
+    pl->be_flag &= ~BE_FOOT_SHADOW;
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
@@ -1584,7 +1584,7 @@ static void ropeTask()
     pPL->atari_info.onSca();
     pPL->atari_info.onOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
-    pl->be_flag |= 0x10;
+    pl->be_flag |= BE_FOOT_SHADOW;
     pWork->rope->setNoSuspend(1);
     SceExit();
 }
@@ -1594,7 +1594,7 @@ static void openGate(int is_opened)
     Flg_on(pG->door_flag, 0x6D);
     showTower();
     cObj* obj = SmdGetObjPtr(0x2A);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (is_opened == 0) {
         SceEventStart(true);
         CamCtrl.CutCall(0x15);
@@ -1620,7 +1620,7 @@ static void closeGate()
     pPL->setNoSuspend(1);
     CamCtrl.CutCall(0x17);
     cObj* obj = SmdGetObjPtr(0x2A);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     SndCall(6, 0x12, &obj->pos, 0, 0, NULL);
     while (obj->pos.y > 8124.0f) {
         obj->pos.y -= 100.0f;
@@ -1641,7 +1641,7 @@ static void openTowerGate()
     SceEventStart(true);
     CamCtrl.CutCall(0x16);
     cObj* obj = SmdGetObjPtr(0x2B);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     SndCall(6, 0x10, &obj->pos, 0, 0, NULL);
     while (obj->pos.y < 10961.0f) {
         obj->pos.y += 100.0f;
@@ -1660,13 +1660,13 @@ static void closeTowerGate()
     RMF_ON(35);
     Flg_off(pG->door_flag, 0x6C);
     if (pWork->gatling[2]) {
-        pWork->gatling[2]->be_flag &= ~0x20;
+        pWork->gatling[2]->be_flag &= ~BE_MOVE;
     }
     if (pWork->gatling[3]) {
-        pWork->gatling[3]->be_flag &= ~0x20;
+        pWork->gatling[3]->be_flag &= ~BE_MOVE;
     }
     if (pWork->gatling[4]) {
-        pWork->gatling[4]->be_flag &= ~0x20;
+        pWork->gatling[4]->be_flag &= ~BE_MOVE;
     }
     SceEventStart(true);
     CamCtrl.CutCall(0x1F);
@@ -1679,7 +1679,7 @@ static void closeTowerGate()
     EstSet(NULL, -1, NULL, NULL, 1, 0xB, 1, 5, NULL, NULL);
     SndCall(6, 0x14, NULL, 0, 0, NULL);
     cObj* obj = SmdGetObjPtr(0x2B);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     SndCall(6, 0x10, &obj->pos, 0, 0, NULL);
     while (obj->pos.y > 8184.0f) {
         obj->pos.y -= 100.0f;
@@ -1692,13 +1692,13 @@ static void closeTowerGate()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     if (pWork->gatling[2]) {
-        pWork->gatling[2]->be_flag |= 0x20;
+        pWork->gatling[2]->be_flag |= BE_MOVE;
     }
     if (pWork->gatling[3]) {
-        pWork->gatling[3]->be_flag |= 0x20;
+        pWork->gatling[3]->be_flag |= BE_MOVE;
     }
     if (pWork->gatling[4]) {
-        pWork->gatling[4]->be_flag |= 0x20;
+        pWork->gatling[4]->be_flag |= BE_MOVE;
     }
     SceExit();
 }
@@ -2179,7 +2179,7 @@ static void shutterTask()
     SceSleep(15);
     SndCall(6, 0x1A, &SmdGetObjPtr(0x36)->pos, 0, 0, NULL);
     SndCall(6, 0x1B, &SmdGetObjPtr(0x36)->pos, 0, 0, NULL);
-    SmdGetObjPtr(0x36)->be_flag |= 0x20;
+    SmdGetObjPtr(0x36)->be_flag |= BE_MOVE;
     for (u32 i = 0; i < 30; i++) {
         SmdGetObjPtr(0x36)->parts->pos.x -= 38.0f;
         SceSleep(1);
@@ -2196,7 +2196,7 @@ static void shutterOpenTask()
 {
     SceSleep(1);
     SceAtSetEnable(0x2C, false);
-    SmdGetObjPtr(0x36)->be_flag |= 0x20;
+    SmdGetObjPtr(0x36)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x36)->parts->pos.x -= 1140.0f;
     EstSet(NULL, -1, NULL, NULL, 1, 0x14, 1, 6, NULL, NULL);
     SceExit();
@@ -2233,23 +2233,23 @@ static void streamTask()
 static void lookGateTask()
 {
     if (pWork->gatling[2]) {
-        pWork->gatling[2]->be_flag &= ~0x20;
+        pWork->gatling[2]->be_flag &= ~BE_MOVE;
     }
     if (pWork->gatling[3]) {
-        pWork->gatling[3]->be_flag &= ~0x20;
+        pWork->gatling[3]->be_flag &= ~BE_MOVE;
     }
     if (pWork->gatling[4]) {
-        pWork->gatling[4]->be_flag &= ~0x20;
+        pWork->gatling[4]->be_flag &= ~BE_MOVE;
     }
     SceUpCut(1, 0x1F, -1, (UP_CUT_ATTR)0);
     if (pWork->gatling[2]) {
-        pWork->gatling[2]->be_flag |= 0x20;
+        pWork->gatling[2]->be_flag |= BE_MOVE;
     }
     if (pWork->gatling[3]) {
-        pWork->gatling[3]->be_flag |= 0x20;
+        pWork->gatling[3]->be_flag |= BE_MOVE;
     }
     if (pWork->gatling[4]) {
-        pWork->gatling[4]->be_flag |= 0x20;
+        pWork->gatling[4]->be_flag |= BE_MOVE;
     }
     SceExit();
 }

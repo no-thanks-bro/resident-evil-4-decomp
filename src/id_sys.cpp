@@ -49,7 +49,7 @@ void IDSystem::roomInit()
     use_num = 0;
     for (int i = 0; i < unit_num; i++) {
         memset(&unit_buff[i], 0, sizeof(ID_UNIT));
-        unit_buff[i].be_flag = 0xFF;
+        unit_buff[i].be_flag = ID_BE_FREE;
     }
     memset(hide_flag, 0, sizeof(hide_flag));
     memset(set_flag, 0, sizeof(set_flag));
@@ -82,7 +82,7 @@ void IDSystem::dispSw(ID_CLASS id, bool on)
 
 void IDSystem::unitPush(ID_UNIT* u)
 {
-    if (u->be_flag == 0xFF) {
+    if (u->be_flag == ID_BE_FREE) {
         return;
     }
 
@@ -91,7 +91,7 @@ void IDSystem::unitPush(ID_UNIT* u)
         next = child->next_unit;
         unitPush(child);
     }
-    u->be_flag = 0xFF;
+    u->be_flag = ID_BE_FREE;
     use_num--;
 
     ID_UNIT* prev = u->prev_unit;
@@ -120,9 +120,9 @@ ID_UNIT* IDSystem::unitPull()
     ID_UNIT* unit = unit_buff;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag == 0xFF) {
+        if (unit->be_flag == ID_BE_FREE) {
             memset(unit, 0, sizeof(ID_UNIT));
-            unit->be_flag = 0xD;
+            unit->be_flag = ID_BE_ALIVE | ID_BE_MOVE | ID_BE_TRANS;
             unit->u0 = 0.0f;
             unit->v0 = 0.0f;
             unit->u1 = 1.0f;
@@ -164,7 +164,7 @@ ID_UNIT* IDSystem::unitPtr(u8 no, ID_CLASS id)
     static ID_UNIT dummy;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag == 0xFF) {
+        if (unit->be_flag == ID_BE_FREE) {
             continue;
         }
         if (no != unit->no) {
@@ -281,15 +281,15 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                 } else {
                     unit->ang_time = NULL;
                 }
-                    unit->be_flag |= 0xF;
+                    unit->be_flag |= ID_BE_ALIVE | ID_BE_NEW | ID_BE_MOVE | ID_BE_TRANS;
                 if (data1->parent != 0xFF) {
                     for (int j = 0; j < unit_num; j++) {
                         p = &unit_buff[j];
 
-                        if (p->be_flag == 0xFF) {
+                        if (p->be_flag == ID_BE_FREE) {
                             continue;
                         }
-                        if (!(p->be_flag & 2)) {
+                        if (!(p->be_flag & ID_BE_NEW)) {
                             continue;
                         }
                         if (data1->parent == p->link_no) {
@@ -404,15 +404,15 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                 } else {
                     unit->ang_time = NULL;
                 }
-                    unit->be_flag |= 0xF;
+                    unit->be_flag |= ID_BE_ALIVE | ID_BE_NEW | ID_BE_MOVE | ID_BE_TRANS;
                 if (data2->parent != 0xFF) {
                     for (int j = 0; j < unit_num; j++) {
                         p = &unit_buff[j];
 
-                        if (p->be_flag == 0xFF) {
+                        if (p->be_flag == ID_BE_FREE) {
                             continue;
                         }
-                        if (!(p->be_flag & 2)) {
+                        if (!(p->be_flag & ID_BE_NEW)) {
                             continue;
                         }
                         if (data2->parent == p->link_no) {
@@ -467,11 +467,11 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
         for (i = 0; i < unit_num; i++) {
             p = &unit_buff[i];
 
-            if (p->be_flag == 0xFF) {
+            if (p->be_flag == ID_BE_FREE) {
                 continue;
             }
-            if (p->be_flag & 2) {
-                    p->be_flag &= ~2;
+            if (p->be_flag & ID_BE_NEW) {
+                    p->be_flag &= ~ID_BE_NEW;
             }
         }
     }
@@ -482,7 +482,7 @@ void IDSystem::kill(u8 no, ID_CLASS id)
     ID_UNIT* unit = unit_buff;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag != 0xFF) {
+        if (unit->be_flag != ID_BE_FREE) {
             if (id == 0xFF) {
                 unitPush(unit);
             } else if ((u8)id == unit->id_class) {
@@ -500,10 +500,10 @@ void IDSystem::kill(u8 no, ID_CLASS id)
 /* The unit, its children and all behind it */
 static void moveUnit(ID_UNIT* u)
 {
-    if (u == NULL || u->be_flag == 0xFF || !(u->be_flag & 1)) {
+    if (u == NULL || u->be_flag == ID_BE_FREE || !(u->be_flag & ID_BE_ALIVE)) {
         return;
     }
-    if (u->be_flag & 4) {
+    if (u->be_flag & ID_BE_MOVE) {
         movePath(u);
         moveScale(u);
         moveColor(u);
@@ -543,7 +543,7 @@ void IDSystem::beMove(ID_UNIT* u, bool on)
     ID_UNIT* unit = unit_buff;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
+        if (unit->be_flag == ID_BE_FREE || !(unit->be_flag & ID_BE_ALIVE)) {
             continue;
         }
         if (u == unit->parent) {
@@ -552,10 +552,10 @@ void IDSystem::beMove(ID_UNIT* u, bool on)
     }
     switch (on) {
     case true:
-        u->be_flag |= 4;
+        u->be_flag |= ID_BE_MOVE;
         break;
     case false:
-        u->be_flag &= ~4;
+        u->be_flag &= ~ID_BE_MOVE;
         break;
     }
 }
@@ -565,7 +565,7 @@ void IDSystem::setTime(ID_UNIT* u, short time)
     ID_UNIT* unit = unit_buff;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
+        if (unit->be_flag == ID_BE_FREE || !(unit->be_flag & ID_BE_ALIVE)) {
             continue;
         }
         if (u == unit->parent) {
@@ -584,7 +584,7 @@ void IDSystem::movePos(ID_UNIT* u)
     ID_UNIT* unit = unit_buff;
 
     for (int i = 0; i < unit_num; i++, unit++) {
-        if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
+        if (unit->be_flag == ID_BE_FREE || !(unit->be_flag & ID_BE_ALIVE)) {
             continue;
         }
         if (u == unit->parent) {
@@ -907,7 +907,7 @@ static void moveAnm(ID_UNIT* u)
         return;
     }
     if (!IdGetAnmAddr(u->tex_no, &anm)) {
-        u->be_flag &= ~8;
+        u->be_flag &= ~ID_BE_TRANS;
         return;
     }
     if (!(u->anm_flag & 2)) {
@@ -940,10 +940,10 @@ void IDSystem::unitTrans(ID_UNIT* u)
 {
     int disp = 1;
 
-    if (u == NULL || u->be_flag == 0xFF || !(u->be_flag & 1)) {
+    if (u == NULL || u->be_flag == ID_BE_FREE || !(u->be_flag & ID_BE_ALIVE)) {
         return;
     }
-    if (!(u->be_flag & 8)) {
+    if (!(u->be_flag & ID_BE_TRANS)) {
         disp = 0;
     }
     u8 type = u->type;

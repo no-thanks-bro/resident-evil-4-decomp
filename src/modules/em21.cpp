@@ -669,7 +669,7 @@ static void Em21_R1_07(cEm21* em)
         em->alpha -= 0.1f;
         if (em->alpha <= 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
         }
         break;
@@ -1131,10 +1131,10 @@ static void Em21EscapeCall(cEm21* em)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* p = EmMgr.at(i);
 
-        if (!(p->be_flag & 1)) {
+        if (!(p->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(p->be_flag & 0x20)) {
+        if (!(p->be_flag & BE_MOVE)) {
             continue;
         }
         if (p->id != 0x21) {
@@ -1200,10 +1200,10 @@ static bool Em21TrapCk(cEm21* em)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* p = EmMgr.at(i);
 
-        if (!(p->be_flag & 1)) {
+        if (!(p->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(p->be_flag & 0x20)) {
+        if (!(p->be_flag & BE_MOVE)) {
             continue;
         }
         if (p->id != 0x2A) {

@@ -88,7 +88,7 @@ void R405Init()
     }
     SceSetRoomExitFunc((void*)leaveRoom, NULL);
     if (pG->room_no_old == 0x406) {
-        SmdGetObjPtr(0x42)->be_flag |= 0x20;
+        SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x42)->pos.y += 3000.0f;
     }
     if (pG->room_no_old == 0x406) {
@@ -191,7 +191,7 @@ static void openGate()
     em3.setGoto(&pPL->pos, 7);
     SceEventStart(false);
     CamCtrl.CutCall(14);
-    SmdGetObjPtr(0x42)->be_flag |= 0x20;
+    SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
     SndCall(6, 13, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
     for (u32 i = 0; i < 25; i++) {
         SmdGetObjPtr(0x42)->pos.y += 120.0f;

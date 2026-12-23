@@ -66,7 +66,7 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     em->be_flag &= ~0x1000000;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->fall_timer = 0;
     wk->parent = NULL;
@@ -130,14 +130,14 @@ void cEmTree::move()
         if (p->parent) {
             alpha = p->parent->alpha;
             alpha2 = p->parent->alpha2;
-            if (p->parent->be_flag & 2) {
-                be_flag |= 2;
+            if (p->parent->be_flag & BE_TRANS) {
+                be_flag |= BE_TRANS;
             } else {
-                be_flag &= ~2;
+                be_flag &= ~BE_TRANS;
             }
         }
         if (p->flag & 2) {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
     }
 }
@@ -207,7 +207,7 @@ static void r1_lost(cEmTree* em)
     case 0:
         em->hp = 0;
         em->atari_info.flag &= ~0x200;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->timer = 30;
         em->r_no[2]++;
     case 1:
@@ -338,7 +338,7 @@ static void r1_fall(cEmTree* em)
                 }
                 if (wk->ground_est_id != 0xFF && wk->ground_est_no != 0xFF) {
                     EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
-                    em->be_flag &= ~2;
+                    em->be_flag &= ~BE_TRANS;
                     em->r_no[0] = 1;
                     em->r_no[1] = 2;
                     em->r_no[2] = 0;
@@ -631,7 +631,7 @@ void cEmTree::setCatch()
 
 void cEmTree::setLost()
 {
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     hp = 0;
     atari_info.flag &= ~0x200;
     setRno(1, 2, 0, 0);

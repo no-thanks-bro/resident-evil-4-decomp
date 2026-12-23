@@ -188,7 +188,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
-    if (em->be_flag & 0x200000) {
+    if (em->be_flag & BE_CLOTH_RESET) {
         PenClothReset(em, info);
     }
     bool use_at = !(info->flag & 1);
@@ -216,7 +216,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
             length = 100.0f;
         }
         length *= 0.01f * 5.0f;
-        if (em->be_flag & 0x100000) {
+        if (em->be_flag & BE_CARRIED) {
             length = 0.0f;
         } else {
             PSVECScale(&move, &move, info->move_rate);
@@ -516,7 +516,7 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
-    if (em->be_flag & 0x200000) {
+    if (em->be_flag & BE_CLOTH_RESET) {
         PenClothReset(em, info);
     }
     bool use_at = !(info->flag & 1);
@@ -536,7 +536,7 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
         parts->cloth.at_flag = 0;
     }
     if (!(info->flag & 0x20)) {
-        if (em->be_flag & 0x100000) {
+        if (em->be_flag & BE_CARRIED) {
             cParts* root = em->getPartsPtr(0);
             PSVECSubtract(&root->world, &root->old_world, &move);
         } else {
@@ -819,7 +819,7 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool at_ck)
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
-    if (em->be_flag & 0x200000) {
+    if (em->be_flag & BE_CLOTH_RESET) {
         PenClothReset(em, info);
     }
     bool use_at = !(info->flag & 1);
@@ -840,7 +840,7 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool at_ck)
         parts->cloth.at_flag = 0;
     }
     if (!(info->flag & 0x20)) {
-        if (em->be_flag & 0x100000) {
+        if (em->be_flag & BE_CARRIED) {
             cParts* root = em->getPartsPtr(0);
             PSVECSubtract(&root->world, &root->old_world, &move);
         } else {

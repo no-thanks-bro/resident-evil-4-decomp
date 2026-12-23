@@ -337,7 +337,7 @@ void cR216Pole::init(u32 pole_no)
     on = 1;
     for (u32 i = 0; i < 3; i++) {
         obj[i] = SmdGetObjPtr(pole_obj[no][i]);
-        obj[i]->be_flag |= 0x20;
+        obj[i]->be_flag |= BE_MOVE;
     }
 }
 
@@ -479,7 +479,7 @@ void cR216Door::init()
     on = 0;
     obj = SmdGetObjPtr(0xA);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         org_pos = obj->pos;
         height = 2400.0f;
         mode = 0;
@@ -503,7 +503,7 @@ void cR216Door::open()
     switch (step) {
     case 0:
         se_id = RoomSeCall(0x24, &obj->pos, 0, 0, obj);
-        SmdGetObjPtr(0xB)->be_flag &= ~0x2;
+        SmdGetObjPtr(0xB)->be_flag &= ~BE_TRANS;
         step++;
     case 1:
         obj->pos.y += 22.0f;
@@ -534,7 +534,7 @@ void cR216Door::close()
             step++;
             timer = 5;
             se_id = RoomSeCall(0x27, &obj->pos, 0, 0, obj);
-            SmdGetObjPtr(0xB)->be_flag |= 0x2;
+            SmdGetObjPtr(0xB)->be_flag |= BE_TRANS;
         }
         break;
     case 2:
@@ -584,7 +584,7 @@ void cR216Door::setOpened()
         status = R216_OPENED;
         obj->pos.y = org_pos.y + height;
         SceAtSetEnable(1, false);
-        SmdGetObjPtr(0xB)->be_flag &= ~0x2;
+        SmdGetObjPtr(0xB)->be_flag &= ~BE_TRANS;
         mode = 0;
         step = 0;
         SndStop(se_id, 0);
@@ -597,7 +597,7 @@ void cR216Door::setClosed()
         status = R216_CLOSED;
         obj->pos.y = org_pos.y;
         SceAtSetEnable(1, true);
-        SmdGetObjPtr(0xB)->be_flag |= 0x2;
+        SmdGetObjPtr(0xB)->be_flag |= BE_TRANS;
         mode = 0;
         step = 0;
         SndStop(se_id, 0);

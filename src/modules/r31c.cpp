@@ -289,7 +289,7 @@ void R31cInit()
             pWork->card[0] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[0]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[0]);
             if (!RSF_CK(pG->room_no, 3)) {
-                pWork->card[0]->be_flag &= ~0x2;
+                pWork->card[0]->be_flag &= ~BE_TRANS;
             }
         }
         if (ItemGetBinTplAddr(0x86, &bin, &tpl) == 1) {
@@ -299,7 +299,7 @@ void R31cInit()
             pWork->card[1] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[1]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[1]);
             if (!RSF_CK(pG->room_no, 4)) {
-                pWork->card[1]->be_flag &= ~0x2;
+                pWork->card[1]->be_flag &= ~BE_TRANS;
             }
         }
         if (ItemGetBinTplAddr(0x87, &bin, &tpl) == 1) {
@@ -309,7 +309,7 @@ void R31cInit()
             pWork->card[2] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[2]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[2]);
             if (!RSF_CK(pG->room_no, 5)) {
-                pWork->card[2]->be_flag &= ~0x2;
+                pWork->card[2]->be_flag &= ~BE_TRANS;
             }
         }
     }
@@ -418,7 +418,7 @@ static void setCard(u32 no)
     }
     CamCtrl.CutCall(0x17);
     SceSleep(15);
-    pWork->card[no]->be_flag |= 0x2;
+    pWork->card[no]->be_flag |= BE_TRANS;
     RoomSeCall(9, NULL, 0, 0, NULL);
     SceSleep(30);
     while (!CamCtrl.IsMotionEnd()) {
@@ -1059,8 +1059,8 @@ static void rackTask()
     cObj* lid = SmdGetObjPtr(0x69);
     cObj* lift = SmdGetObjPtr(0x6A);
 
-    lid->be_flag |= 0x20;
-    lift->be_flag |= 0x20;
+    lid->be_flag |= BE_MOVE;
+    lift->be_flag |= BE_MOVE;
     SceSleep(30);
     SceExec(SCE_TASK_ANY, (void*)talkTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
     while (em->ckHide() != 1) {
@@ -1099,7 +1099,7 @@ static void rackTaskEnd()
         SndStop(pWork->se, 0);
         deleteEffect(1, 2);
     }
-    SmdGetObjPtr(0x69)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x69)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(0x6A)->pos.y = 5200.0f;
     if (pWork->rack) {
         pWork->rack->pos.y = 5200.0f;
@@ -1383,7 +1383,7 @@ static void bombEnd()
         is_die = 1;
     }
     if (is_die) {
-        pPL->be_flag &= ~0x2;
+        pPL->be_flag &= ~BE_TRANS;
         DiedemoExec(0, 0);
     } else {
         SceEventEnd(0);
@@ -1760,7 +1760,7 @@ void cR31CPost::init(u32 no)
         type = TYPE_LOW;
         obj = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             if (RSF_CK(pG->room_no, 0)) {
                 atari_set();
             }
@@ -1774,7 +1774,7 @@ void cR31CPost::init(u32 no)
         type = TYPE_HIGH;
         obj = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             if (RSF_CK(pG->room_no, 0)) {
                 atari_set();
             }
@@ -1787,7 +1787,7 @@ void cR31CPost::init(u32 no)
         type = TYPE_WALL;
         obj = SetObjSmd(DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             if (RSF_CK(pG->room_no, 0)) {
                 atari_set();
             }
@@ -1876,7 +1876,7 @@ void cR31CPost::dmg_ck()
 void cR31CPost::die()
 {
     if (r_no1 == 0) {
-        obj->be_flag &= ~0x2;
+        obj->be_flag &= ~BE_TRANS;
         eat->offFlag(4);
         switch (type) {
         case TYPE_LOW:
@@ -1917,7 +1917,7 @@ void cR31CDoor::init(u32 no)
     obj = SmdGetObjPtr(no);
     if (obj) {
         this->no = no;
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         pos = obj->pos;
         switch (this->no) {
         case 0x78:

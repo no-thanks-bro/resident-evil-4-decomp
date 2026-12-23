@@ -3220,7 +3220,7 @@ static void Em31PlClimb(cPlayer* pl)
             Em31_pl_obj->parts->parent = pPL->getPartsPtr(10);
             Em31_pl_obj->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
             Em31_pl_obj->parent_model = pPL;
-            Em31_pl_obj->be_flag &= ~2;
+            Em31_pl_obj->be_flag &= ~BE_TRANS;
             EstSet(pl, -1, NULL, NULL, 0x29, 0x31, 0, 0, pl, NULL);
         }
         pl->r_no[2]++;
@@ -3232,7 +3232,7 @@ static void Em31PlClimb(cPlayer* pl)
         if (pl->motion.seq_frame > 25.0f - 0.3f && pl->motion.seq_frame < 25.0f + 0.3f) {
             pl->wep->setTrans(0, 0);
             if (Em31_pl_obj) {
-                Em31_pl_obj->be_flag |= 2;
+                Em31_pl_obj->be_flag |= BE_TRANS;
             }
         }
         if (pl->motion.seq_frame > 14.0f - 0.3f && pl->motion.seq_frame < 14.0f + 0.3f) {
@@ -5592,10 +5592,10 @@ static void Em31ObjDispCk(cEm31* em)
             EM31_EYE* eye = &wk->eye[i];
             if (eye->obj) {
                 if (STA_CK(STATUS_FLAG_25) && eye->hp > 0 && em->hp > 0 && eye->shut == 0) {
-                    eye->obj->be_flag |= 2;
+                    eye->obj->be_flag |= BE_TRANS;
                     eye->obj->model_type = 0;
                 } else {
-                    eye->obj->be_flag &= ~2;
+                    eye->obj->be_flag &= ~BE_TRANS;
                     eye->obj->model_type = 1;
                 }
             }
@@ -5604,10 +5604,10 @@ static void Em31ObjDispCk(cEm31* em)
     case 1:
         if (wk->obj) {
             if (STA_CK(STATUS_FLAG_25) && em->hp > 0 && em->yarare.flag & 1) {
-                wk->obj->be_flag |= 2;
+                wk->obj->be_flag |= BE_TRANS;
                 wk->obj->model_type = 0;
             } else {
-                wk->obj->be_flag &= ~2;
+                wk->obj->be_flag &= ~BE_TRANS;
                 wk->obj->model_type = 1;
             }
         }

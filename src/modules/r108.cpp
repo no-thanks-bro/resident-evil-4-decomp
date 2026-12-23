@@ -242,11 +242,11 @@ void r108_initPuzzle(u32 dial, u32 left, u32 right, u32 mes)
         sign_tbl[i].core_kind = EspPullCoreKind();
     }
     pDial = SmdGetObjPtr(dial);
-    pDial->be_flag |= 0x20;
+    pDial->be_flag |= BE_MOVE;
     pDoorL = SmdGetObjPtr(left);
     pDoorR = SmdGetObjPtr(right);
-    pDoorL->be_flag |= 0x20;
-    pDoorR->be_flag |= 0x20;
+    pDoorL->be_flag |= BE_MOVE;
+    pDoorR->be_flag |= BE_MOVE;
     mes_no = mes;
     SceAtSetEnable(0x82, true);
     cModel* item = SceAtItemModelPtr(0x82);

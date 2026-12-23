@@ -39,7 +39,7 @@ void cMapMgr::move()
 {
     for (u32 i = 0; i < getArrayNum(); i++) {
         cMap* p = fastAt(i);
-        if (p->isAlive() && p->be_flag & 0x20) {
+        if (p->isAlive() && p->be_flag & BE_MOVE) {
             dieCheck();
             p->move();
         }
@@ -48,9 +48,9 @@ void cMapMgr::move()
 
 cMap::cMap()
 {
-    be_flag |= 0x1003;
+    be_flag |= BE_ALIVE | BE_TRANS | BE_NO_CLIP;
     model_type = 1;
-    be_flag |= 0x20;
+    be_flag |= BE_MOVE;
 }
 
 void cMap::move()

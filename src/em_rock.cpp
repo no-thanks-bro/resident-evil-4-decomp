@@ -125,7 +125,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     cAtariInfo* atari = &em->atari_info;
     atari->setPriority(cAtariInfo::PRIORITY_3);
     atari->flag &= ~0x100;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->fall_timer = 0;
     wk->parent = NULL;
@@ -214,14 +214,14 @@ void cEmRock::move()
     if (p->parent) {
         alpha = p->parent->alpha;
         alpha2 = p->parent->alpha2;
-        if (p->parent->be_flag & 2) {
-            be_flag |= 2;
+        if (p->parent->be_flag & BE_TRANS) {
+            be_flag |= BE_TRANS;
         } else {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
     }
     if (p->flag & 2) {
-        be_flag &= ~2;
+        be_flag &= ~BE_TRANS;
     }
     setAt(this);
 }
@@ -273,7 +273,7 @@ static void r1_lost(cEmRock* em)
     switch (em->r_no[2]) {
     case 0:
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->clearStatus(EM_STATUS_5);
         EffectEspgenDelete(0, wk->esp_no, em);
         em->r_no[2]++;
@@ -344,7 +344,7 @@ static void r1_fall(cEmRock* em)
     adjust.z = 0.0f;
     EatMgr.adjust(&adjust, &em->old_pos, &em->pos, wk->radius, 0x2001, 0);
     if (adjust.x != 0.0f || adjust.y != 0.0f || adjust.z != 0.0f) {
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->pos.x = em->mat[3][0];
         em->pos.y = em->mat[3][1];
         em->pos.z = em->mat[3][2];
@@ -436,7 +436,7 @@ static void r1_throw(cEmRock* em)
         C_VECReflect(&wk->speed, &adjust, &d);
         PSVECScale(&d, &wk->speed, len * 0.99f);
         if (adjust.y < 0.5f) {
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->pos.x = em->mat[3][0];
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
@@ -554,7 +554,7 @@ static void r1_throw2(cEmRock* em)
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 2, 0, 0, NULL, NULL);
         }
         SndCall(6, 0x4A, &em->pos, 0, 0, em);
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->setRno(1, 1, 0, 0);
         return;
     }
@@ -650,7 +650,7 @@ static void r1_roll(cEmRock* em)
             SndStop(wk->roll_snd, 0);
             SndCall(6, 6, &em->pos, 0, 0, em);
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 0x1F, 0, 0, NULL, NULL);
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->setRno(1, 1, 0, 0);
             return;
         }
@@ -744,7 +744,7 @@ static void r1_drop(cEmRock* em)
             dropOnPlayer(em);
             dropOnSub(em);
             if (dropOnEm2b(em)) {
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
                 em->hp = 0;
                 em->atari_info.flag &= ~0x200;
                 em->setRno(1, 1, 0, 0);
@@ -819,7 +819,7 @@ static void r1_drop2(cEmRock* em)
     case 5:
         if (MotionMove(em, NULL)) {
             SndCall(6, 5, &em->pos, 0, 0, em);
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->setRno(1, 1, 0, 0);
             break;
         }
@@ -1815,7 +1815,7 @@ static void setPushMotion(cEmRock* em, u32 frame)
                 break;
             }
             other->em_flag |= 1;
-            other->be_flag |= 2;
+            other->be_flag |= BE_TRANS;
             no++;
             if (no >= 3) {
                 no = 0;
@@ -1968,7 +1968,7 @@ void cEmRock::setBreakR11E()
 
     EstSet(NULL, 0xFFFFFFFF, &getPartsPtr(0)->world, NULL, 1, 2, 0, 0, NULL, NULL);
     SndCall(6, 7, &pos, 0, 0, this);
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     hp = 0;
     atari_info.flag &= ~0x200;
     setRno(1, 1, 0, 0);
@@ -1996,7 +1996,7 @@ static void setAt(cEmRock* em)
 
     if (pG->room_no == 0x11E && em->type == cEmRock::TYPE_BIG) {
         clearAt(em);
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             cParts* parts = em->getPartsPtr(0);
             Vec pos = parts->world;
             Vec ang;

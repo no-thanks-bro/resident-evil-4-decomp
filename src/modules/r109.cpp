@@ -70,19 +70,19 @@ void R109Main()
 
 static void setObjTrans()
 {
-    SmdGetObjPtr(1)->be_flag |= 2;
-    SmdGetObjPtr(4)->be_flag |= 2;
-    SmdGetObjPtr(5)->be_flag |= 2;
-    SmdGetObjPtr(0x27)->be_flag &= ~2;
-    SmdGetObjPtr(0x26)->be_flag &= ~2;
-    SmdGetObjPtr(2)->be_flag |= 2;
-    SmdGetObjPtr(6)->be_flag |= 2;
-    SmdGetObjPtr(7)->be_flag |= 2;
-    SmdGetObjPtr(0x29)->be_flag &= ~2;
-    SmdGetObjPtr(0x28)->be_flag &= ~2;
-    SmdGetObjPtr(3)->be_flag |= 2;
-    SmdGetObjPtr(8)->be_flag |= 2;
-    SmdGetObjPtr(9)->be_flag |= 2;
-    SmdGetObjPtr(0x2B)->be_flag &= ~2;
-    SmdGetObjPtr(0x2A)->be_flag &= ~2;
+    SmdGetObjPtr(1)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(4)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(5)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x27)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x26)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(2)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(6)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(7)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x29)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x28)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(3)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(8)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(9)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x2B)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x2A)->be_flag &= ~BE_TRANS;
 }

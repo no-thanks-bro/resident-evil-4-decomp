@@ -173,8 +173,8 @@ static void openBoxSub(int no, bool opened)
         cObj* obj = SmdGetObjPtr(201);
 
         if (lid && obj) {
-            lid->be_flag |= 0x20;
-            obj->be_flag |= 0x20;
+            lid->be_flag |= BE_MOVE;
+            obj->be_flag |= BE_MOVE;
 
             Vec d;
             Vec zero = { 0.0f, 0.0f, 0.0f };

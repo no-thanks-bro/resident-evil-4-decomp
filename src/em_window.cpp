@@ -247,7 +247,7 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     setStatus(EM_STATUS_B);
     atari_info.setPriority(cAtariInfo::PRIORITY_3);
     atari_info.off();
-    be_flag &= ~0x10;
+    be_flag &= ~BE_FOOT_SHADOW;
     setTarget(0, 0.0f, 0.0f, 0.0f);
     ot_kind = WindowData[this->type].ot_kind;
     setNoSuspend(1);
@@ -741,7 +741,7 @@ int cEmWindow::SetBreakModel()
         u32 tpl = GetEtcAddr(p->no, WindowData[type].break_tpl);
         SetChangeModel(model, tpl);
     } else {
-        be_flag &= ~2;
+        be_flag &= ~BE_TRANS;
     }
     if (WindowData[type].break_eff == 1) {
         EstSet(NULL, 0xFFFFFFFF, &pos, &ang, p->eff, 9, 1, 0, NULL, NULL);

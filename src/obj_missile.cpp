@@ -273,7 +273,7 @@ static void Missile_Delete(cObjMissile* obj)
 {
     OBJ_MISSILE_WORK* wk = &obj->wk;
 
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     if (wk->hit) {
         EmMgr.destroy(wk->hit);
         wk->hit = NULL;

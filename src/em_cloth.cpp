@@ -113,7 +113,7 @@ void Em34ClothMove1(cEm* em, CLOTH_INFO* info)
 void Em34ClothReset(cEm* em)
 {
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static u8 em34Cloth2Parts[2] = {
@@ -269,7 +269,7 @@ void Em18ClothMove(cEm* em, CLOTH_INFO* info)
 {
     PenClothMove3(em, info, false);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static u8 em37HairParts[8] = {
@@ -340,7 +340,7 @@ void Em37HairMove(cEm* em, CLOTH_INFO* info)
 void Em37ClothReset(cEm* em)
 {
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static u8 em37CoatParts[39] = {
@@ -671,7 +671,7 @@ void Em33ClothMove2(cEm* em, CLOTH_INFO* info)
 void Em33ClothReset(cEm* em)
 {
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static u8 em2bRopeParts[5] = {
@@ -906,7 +906,7 @@ void Em30ClothMove2(cEm* em, CLOTH_INFO* info)
 void Em30ClothReset(cEm* em)
 {
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static u8 em3fCloth1Parts[6] = {
@@ -1037,5 +1037,5 @@ void Em3fClothMove2(cEm* em, CLOTH_INFO* info)
 void Em3fClothReset(cEm* em)
 {
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }

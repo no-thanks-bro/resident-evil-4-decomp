@@ -244,7 +244,7 @@ void R208Init()
         if (!RSF_CK(pG->room_no, 6)) {
             SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lookHandle, NULL, 1);
         } else {
-            SmdGetObjPtr(0x21)->be_flag |= 0x20;
+            SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
             SmdGetObjPtr(0x21)->ang.x = RAD(120.0f);
             pWork->bridge->setCoord(bridge_pos, SmdGetObjPtr(0x21)->ang);
             SceAtSetEnable(3, false);
@@ -263,8 +263,8 @@ void R208Init()
         SceAtSetEnable(0x1D, false);
         SceAtSetEnable(0x1E, false);
     }
-    SmdGetObjPtr(0x57)->be_flag |= 0x20;
-    SmdGetObjPtr(0x58)->be_flag |= 0x20;
+    SmdGetObjPtr(0x57)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x58)->be_flag |= BE_MOVE;
     if (!RSF_CK(pG->room_no, 10)) {
         SmdGetObjPtr(0x57)->pos.y = 2900.0f;
     } else {
@@ -494,8 +494,8 @@ void R208Main()
         }
         RMF_OFF(7);
     }
-    SmdGetObjPtr(0x59)->be_flag |= 0x20;
-    SmdGetObjPtr(0x5A)->be_flag |= 0x20;
+    SmdGetObjPtr(0x59)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x5A)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x5A)->pos.y = -pWork->switch_y[0];
     SmdGetObjPtr(0x59)->pos.y = -pWork->switch_y[1];
     Vec pos;
@@ -590,7 +590,7 @@ static void ashleyHandle(cSubChar* sub)
         } else {
             pWork->handle = SmdGetObjPtr(0x52);
         }
-        pWork->handle->be_flag |= 0x20;
+        pWork->handle->be_flag |= BE_MOVE;
         switch (sub->r_no[2]) {
         case 0: {
             sub->motionSet(DataAdr(pG->room_data, 54), 3, 0, 5, DataAdr(pG->room_data, 55));
@@ -618,7 +618,7 @@ static void ashleyHandle(cSubChar* sub)
             }
             if (RMF_CK(4)) {
                 pWork->se_time++;
-                SmdGetObjPtr(0x21)->be_flag |= 0x20;
+                SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
                 if (SmdGetObjPtr(0x21)->ang.x < 1.0f) {
                     cObj* bridge = SmdGetObjPtr(0x21);
                     float speed = 0.0014f;
@@ -738,9 +738,9 @@ static void doorEvent()
     pPL->setAng(0.0f, 1.58f, 0.0f);
     pSUB->setPos(448.0f, 7000.0f, -51764.0f);
     pSUB->setAng(0.0f, 1.44f, 0.0f);
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag |= BE_CLOTH_RESET;
     if (pSUB) {
-        pSUB->be_flag |= 0x200000;
+        pSUB->be_flag |= BE_CLOTH_RESET;
     }
     SetSubAux(ashleyPoint, NULL);
     CamCtrl.CutCall(0xF);
@@ -984,7 +984,7 @@ static void bridgeEvent()
         pWork->em[25].setNoSuspend(true);
         pWork->em[26].setNoSuspend(true);
     }
-    SmdGetObjPtr(0x21)->be_flag |= 0x20;
+    SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
     float speed = 0.021f;
     while (SmdGetObjPtr(0x21)->ang.x < RAD(120.0f)) {
         SceSleep(1);
@@ -1032,8 +1032,8 @@ static void handleEvent()
     CamCtrl.CutCall(8);
     SmdSetTrans(0x4E, 1);
     SmdSetTrans(0x4F, 1);
-    SmdGetObjPtr(0x4E)->be_flag |= 0x20;
-    SmdGetObjPtr(0x4F)->be_flag |= 0x20;
+    SmdGetObjPtr(0x4E)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x4F)->be_flag |= BE_MOVE;
     SceAtSetEnable(0xD, true);
     SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lookHandle, NULL, 1);
     SceSetEventCancel(true, (void*)handleEventEnd, NULL, -1, true);
@@ -1083,7 +1083,7 @@ static void handleTask()
     int speed_old = 0;
     int count = 0;
 
-    SmdGetObjPtr(0x4E)->be_flag |= 0x20;
+    SmdGetObjPtr(0x4E)->be_flag |= BE_MOVE;
     pWork->handle = SmdGetObjPtr(0x4E);
     pPL->beginEvent(0);
     PlSetHand(1, 0);
@@ -1167,7 +1167,7 @@ static void handleTask()
             pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 3, frame, 5, (u32)seq);
             pWork->handle->motionSet(DataAdr(pG->room_data, 42), 3, frame, 5, handle_seq);
         }
-        SmdGetObjPtr(0x21)->be_flag |= 0x20;
+        SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
         pWork->se_time++;
         if (SmdGetObjPtr(0x21)->ang.x < 1.0f) {
             SmdGetObjPtr(0x21)->ang.x += (speed + 1) * 0.00068f;
@@ -1472,7 +1472,7 @@ static void throwEvent()
         setPosAng(pSUB, sub_pos, pPL->ang);
         pPL->cModel::motionSet(DataAdr(pG->room_data, 52), 10, 0, 1, 0);
         pSUB->cModel::motionSet(DataAdr(pG->room_data, 53), 10, 0, 1, 0);
-        pSUB->be_flag |= 0x200000;
+        pSUB->be_flag |= BE_CLOTH_RESET;
 
         u32 max = (u32)MotionGetMaxFrame(&pSUB->motion);
         int frame = 0;

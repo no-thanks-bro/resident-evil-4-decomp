@@ -285,7 +285,7 @@ void R209Init()
         SceAtSetEnable(0x8F, false);
     }
     if (RSF_CK(pG->room_no, 3)) {
-        SmdGetObjPtr(0xAC)->be_flag &= ~2;
+        SmdGetObjPtr(0xAC)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(12, false);
     }
     pWork->panel_base = SmdGetObjPtr(0x84);
@@ -316,8 +316,8 @@ void R209Init()
             SceAtDataSet_exec(0x31, SCE_LEVEL_ANY, 0, (void*)lookPanel, (void*)3, 1);
         }
     }
-    SmdGetObjPtr(2)->be_flag &= ~2;
-    SmdGetObjPtr(3)->be_flag &= ~2;
+    SmdGetObjPtr(2)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(3)->be_flag &= ~BE_TRANS;
     pWork->gap_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 2);
     if (!RSF_CK(pG->room_no, 8)) {
         SmdGetObjPtr(0xAD)->pos.z = 0.0f;
@@ -391,7 +391,7 @@ void R209Main()
     if (!RSF_CK(pG->room_no, 3)) {
         if (!pWork->leader.em.isActive()) {
             RSF_ON(pG->room_no, 3);
-            pWork->leader_obj->be_flag &= ~2;
+            pWork->leader_obj->be_flag &= ~BE_TRANS;
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
@@ -797,7 +797,7 @@ static void liftWallTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    SmdGetObjPtr(0xAC)->be_flag &= ~2;
+    SmdGetObjPtr(0xAC)->be_flag &= ~BE_TRANS;
     CamCtrl.CutCall(13);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -812,7 +812,7 @@ static void liftWallEnd()
 
     if (RMF_CK(11)) {
         setPosAng(em, -20980.0f, 6000.0f, 7828.0f, 1.11f);
-        SmdGetObjPtr(0xAC)->be_flag &= ~2;
+        SmdGetObjPtr(0xAC)->be_flag &= ~BE_TRANS;
         SndStop(pWork->se_id, 0);
     }
     cEm* ptr = GetEmPtrFromList(0x80);
@@ -1200,8 +1200,8 @@ static void gateEnd()
     }
     SceAtSetEnable(0, true);
     pWork->hall_door->setNormal();
-    SmdGetObjPtr(2)->be_flag &= ~2;
-    SmdGetObjPtr(3)->be_flag &= ~2;
+    SmdGetObjPtr(2)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(3)->be_flag &= ~BE_TRANS;
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     RSF_ON(pG->room_no, 4);
@@ -1237,8 +1237,8 @@ static void bridgeTask()
             RMF_OFF(11);
             SceSetEventCancel(true, (void*)bridgeEnd, NULL, 11, true);
             pWork->se_id = RoomSeCall(13, NULL, 0, 0, NULL);
-            bridge->be_flag |= 0x20;
-            bridge2->be_flag |= 0x20;
+            bridge->be_flag |= BE_MOVE;
+            bridge2->be_flag |= BE_MOVE;
             while (bridge->pos.y < 11225.0f) {
                 bridge->pos.y += 50.0f;
                 bridge2->pos.y += 50.0f;
@@ -1273,8 +1273,8 @@ static void bridgeEnd()
     bridge->pos.y = 11225.0f;
     bridge2->pos.y = 8716.0f;
     SceSleep(2);
-    bridge->be_flag &= ~0x20;
-    bridge2->be_flag &= ~0x20;
+    bridge->be_flag &= ~BE_MOVE;
+    bridge2->be_flag &= ~BE_MOVE;
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     pWork->bridge_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 3);
@@ -1322,7 +1322,7 @@ static void bridge2Task()
             CamCtrl.CutCall(14);
             RMF_OFF(11);
             SceSetEventCancel(true, (void*)bridge2End, NULL, 11, true);
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
             pWork->se_id = RoomSeCall(15, NULL, 0, 0, NULL);
             while (obj->pos.z < 3322.0f) {
                 obj->pos.z += 50.0f;
@@ -1356,7 +1356,7 @@ static void bridge2End()
     }
     obj->pos.z = 3322.0f;
     SceSleep(2);
-    obj->be_flag &= ~0x20;
+    obj->be_flag &= ~BE_MOVE;
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     pWork->bridge2_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 4);
@@ -1703,12 +1703,12 @@ static void evtFunc(Event* evt, u32)
     case EVT_FUNC_MOVE:
         break;
     case EVT_FUNC_END:
-        SmdGetObjPtr(2)->be_flag |= 2;
-        SmdGetObjPtr(3)->be_flag |= 2;
+        SmdGetObjPtr(2)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(3)->be_flag |= BE_TRANS;
         break;
     case EVT_FUNC_CANCEL:
-        SmdGetObjPtr(2)->be_flag |= 2;
-        SmdGetObjPtr(3)->be_flag |= 2;
+        SmdGetObjPtr(2)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(3)->be_flag |= BE_TRANS;
         break;
     }
 }
@@ -1815,7 +1815,7 @@ static void panelOpen()
 {
     CamCtrl.CutCall(16);
     RoomSeCall(0x14, NULL, 0, 0, NULL);
-    pWork->panel_base->be_flag |= 0x20;
+    pWork->panel_base->be_flag |= BE_MOVE;
     while (pWork->panel_base->pos.z < 14530.0f) {
         pWork->panel_base->pos.z += 75.0f;
         for (u32 i = 0; i < PANEL_NUM; i++) {
@@ -1943,7 +1943,7 @@ void cR209Door::init(u32 no)
     smd_no = no;
     obj = SmdGetObjPtr(no);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         pos = obj->pos;
         ang_y = obj->ang.y;
         height = 0.0f;

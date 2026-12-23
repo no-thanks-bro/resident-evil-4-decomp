@@ -217,7 +217,7 @@ void cSubWep::addSpeed()
             }
             SndCall(5, 0x24, &pos, 0, 0, NULL);
             AddWaterPower(pos, 0.5f);
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
             r_no[0] = 1;
         } else {
             time = 1;
@@ -269,7 +269,7 @@ void cSubWep::addSpeed()
                     EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x3A, 0, 0, NULL, NULL);
                 }
                 SndCall(5, 0x24, &pos, 0, 0, NULL);
-                be_flag &= ~2;
+                be_flag &= ~BE_TRANS;
                 r_no[0] = 1;
             } else {
                 time = 1;

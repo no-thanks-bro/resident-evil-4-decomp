@@ -380,23 +380,23 @@ void ItemExamine::idSet()
                     unit->ptn_no = digit[j];
                     if (i == 3) {
                         if (!shown && digit[j] == 0) {
-                            unit->be_flag &= ~8;
+                            unit->be_flag &= ~ID_BE_TRANS;
                         } else {
                             shown = 1;
-                            unit->be_flag |= 8;
+                            unit->be_flag |= ID_BE_TRANS;
                         }
                     } else if (i == 0 && j == 2 && digit[2] == 0) {
-                        unit->be_flag &= ~8;
+                        unit->be_flag &= ~ID_BE_TRANS;
                     } else {
-                        unit->be_flag |= 8;
+                        unit->be_flag |= ID_BE_TRANS;
                     }
                 }
                 for (int j = 0; j < 6; j++) {
                     ID_UNIT* unit = id_sys->unitPtr(lamp_no + j, (ID_CLASS)0x27);
                     if (j < WeaponId2MaxLevel(id, i)) {
-                        unit->be_flag |= 8;
+                        unit->be_flag |= ID_BE_TRANS;
                     } else {
-                        unit->be_flag &= ~8;
+                        unit->be_flag &= ~ID_BE_TRANS;
                     }
                     ID_UNIT* over = IdSub.unitPtr(1, (ID_CLASS)0x27);
                     ID_UNIT* on = IdSub.unitPtr(2, (ID_CLASS)0x27);
@@ -413,7 +413,7 @@ void ItemExamine::idSet()
             }
         } else {
             unit = id_sys->unitPtr(0, (ID_CLASS)0x27);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
             unit->stop_flag |= 0xF;
         }
         break;
@@ -493,7 +493,7 @@ void ItemExamine::init(u16 item_id, cModel* item_model, int item_mode)
     model->pos.y = 0.0f;
     model->pos.z = 0.0f;
     model->matUpdate();
-    model->be_flag &= ~0x20;
+    model->be_flag &= ~BE_MOVE;
     cParts* parts = model->getPartsPtr(0);
     if (parts) {
         PSVECScale(&parts->world, &model->pos, -1.0f);

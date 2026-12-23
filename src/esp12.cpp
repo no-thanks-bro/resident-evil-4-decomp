@@ -125,7 +125,7 @@ void cEsp12::Destruct()
 {
     ESP12_WORK* wk = &work;
 
-    if (wk->line && (wk->line->be_flag & 1)) {
+    if (wk->line && (wk->line->be_flag & ESP_BE_ALIVE)) {
         PushEsp(wk->line);
     }
 }

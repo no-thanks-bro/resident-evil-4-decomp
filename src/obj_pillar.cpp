@@ -113,7 +113,7 @@ static void Pillar_Break(cObjPillar* obj)
         obj->r_no[2]++;
     case 1:
         if (MotionMove(obj, NULL)) {
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
             obj->r_no[2]++;
             break;
         }
@@ -131,7 +131,7 @@ static void Pillar_Break(cObjPillar* obj)
             obj->alpha -= 0.1f;
             if (obj->alpha < 0.0f) {
                 obj->alpha = 0.0f;
-                obj->be_flag &= ~2;
+                obj->be_flag &= ~BE_TRANS;
             }
         }
         break;

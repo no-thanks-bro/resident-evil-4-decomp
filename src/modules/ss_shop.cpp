@@ -581,21 +581,21 @@ void SsShopMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 7), 0xFF, ID_SHOP_ITEM, 13, 4, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 9), 0xFF, ID_SHOP_TOTAL, 13, 3, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 5), 0xFF, ID_SHOP_TOP, 15, 1, 0);
-    IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~8;
-    IdSub.unitPtr(0x56, ID_SHOP_TOP)->be_flag &= ~8;
-    IdSub.unitPtr(0x57, ID_SHOP_TOP)->be_flag &= ~8;
+    IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x56, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x57, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
     if (!SYS_CK(SYSTEM_FLAG_13)) {
-        IdSub.unitPtr(1, ID_SHOP_TOP)->be_flag &= ~8;
+        IdSub.unitPtr(1, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
     }
     g_peseta_pos0 = IdSub.unitPtr(0, ID_SHOP_MONEY)->pos;
     dispLvUpItem(wk, false);
-    IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~ID_BE_TRANS;
     for (i = 0; i < KIND_NUM; i++) {
-        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~8;
+        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
     }
-    IdSub.unitPtr(0xFA, ID_SHOP_ITEM)->be_flag &= ~8;
+    IdSub.unitPtr(0xFA, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0xFA, ID_SHOP_ITEM)->stop_flag |= 0xF;
-    IdSub.unitPtr(0xFA, ID_SHOP_LIST)->be_flag &= ~8;
+    IdSub.unitPtr(0xFA, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0xFA, ID_SHOP_LIST)->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x50, ID_SHOP_TOP);
     unit->stop_flag |= 0xF;
@@ -767,12 +767,12 @@ void ShopTopMenu::init(SUB_SCREEN* wk)
     IdSub.unitPtr(0, ID_SHOP_MONEY)->pos = g_peseta_pos0;
     leave = 0;
     if (getTopMes(&mes_num, mes)) {
-        IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag |= 8;
+        IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag |= ID_BE_TRANS;
         mes_step = 0;
         mes_no = 0;
         state = 0;
     } else {
-        IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag &= ~8;
+        IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
         IdSub.unitPtr(0, ID_SHOP_TOP)->stop_flag |= 0xF;
         state = 1;
     }
@@ -799,7 +799,7 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
             if (cMes.getMes(0)->flag & 2) {
                 mes_no++;
                 if (mes_no == mes_num) {
-                    IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag &= ~8;
+                    IdSub.unitPtr(0, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
                     IdSub.unitPtr(0, ID_SHOP_TOP)->stop_flag |= 0xF;
                     state = 1;
                     SndCall(0, 10, NULL, 0, 0, NULL);
@@ -851,15 +851,15 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
                 }
             } else {
                 is_end = true;
-                IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~8;
+                IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
                 return;
             }
             if (leave == 0 && ok == true) {
                 ID_UNIT* unit = NULL;
 
-                IdSub.unitPtr(0x10, ID_SHOP_ITEM)->be_flag &= ~8;
-                IdSub.unitPtr(0x11, ID_SHOP_ITEM)->be_flag &= ~8;
-                IdSub.unitPtr(0x12, ID_SHOP_ITEM)->be_flag &= ~8;
+                IdSub.unitPtr(0x10, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
+                IdSub.unitPtr(0x11, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
+                IdSub.unitPtr(0x12, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
                 switch (cursor) {
                 case 0:
                     unit = IdSub.unitPtr(0x11, ID_SHOP_ITEM);
@@ -871,14 +871,14 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
                     unit = IdSub.unitPtr(0x10, ID_SHOP_ITEM);
                     break;
                 }
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit = IdSub.unitPtr(0x50, ID_SHOP_TOP);
                 unit->stop_flag &= 0xF0;
                 unit = IdSub.unitPtr(0xF4, ID_SHOP_TOP);
                 unit->stop_flag &= 0xF0;
                 unit = IdSub.unitPtr(0, ID_SHOP_MONEY);
                 unit->pos = IdSub.unitPtr(7, ID_SHOP_LIST)->pos;
-                IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~8;
+                IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~ID_BE_TRANS;
                 int mes;
                 switch (cursor) {
                 case 0:
@@ -942,21 +942,21 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
         unit->pos = IdSub.unitPtr(0x54, ID_SHOP_TOP)->pos;
     }
     if (state == 2) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSub.unitPtr(0x56, ID_SHOP_TOP);
     if (wk->merchant->stockNew()) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSub.unitPtr(0x57, ID_SHOP_TOP);
     if (wk->merchant->levelNew()) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -970,7 +970,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
         dispPrice(ID_SHOP_PRICE + i, 0, 0, NULL, 0);
     }
     for (int i = 0; i < LINE_NUM; i++) {
-        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~8;
+        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
     }
     ID_UNIT* bar = IdSub.unitPtr(0xF8, ID_SHOP_LIST);
     ID_UNIT* bar_top = IdSub.unitPtr(0xFD, ID_SHOP_LIST);
@@ -1002,9 +1002,9 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
-            cursor->be_flag |= 8;
+            cursor->be_flag |= ID_BE_TRANS;
         } else {
-            cursor->be_flag &= ~8;
+            cursor->be_flag &= ~ID_BE_TRANS;
         }
         u16 id;
         int price;
@@ -1025,7 +1025,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
-        IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag &= ~8;
+        IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
         if (i == shop->cursor) {
             if (itemType(info->id) == ITEM_TYPE_WEAPON && info->id != 0x41) {
                 if (item) {
@@ -1077,10 +1077,10 @@ void SellMenuSelect::init(SUB_SCREEN* wk)
     merchant->makeList();
     shop->list_num = wk->merchant->exerciseItemNum();
     unit = IdSub.unitPtr(0xFA, ID_SHOP_ITEM);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFA, ID_SHOP_LIST);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     adjustCursor(wk);
     if (merchant->exerciseItemNo(shop->cursor)) {
@@ -1175,7 +1175,7 @@ void SellItemNum::move(SUB_SCREEN* wk)
     int figures = 0;
     int unit_no = 0;
     unit = IdSub.unitPtr(0, ID_SHOP_TOTAL);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->pos = total_pos;
     for (int j = 0; j < 2; j++) {
         switch (j) {
@@ -1195,7 +1195,7 @@ void SellItemNum::move(SUB_SCREEN* wk)
             figure[i] = value % 10;
             value /= 10;
             unit = IdSub.unitPtr(unit_no + i, ID_SHOP_TOTAL);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         bool on = false;
         for (int i = figures - 1; i >= 0; i--) {
@@ -1209,7 +1209,7 @@ void SellItemNum::move(SUB_SCREEN* wk)
                 }
             }
             unit = IdSub.unitPtr(unit_no + i, ID_SHOP_TOTAL);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = figure[i];
         }
@@ -1221,14 +1221,14 @@ void SellItemNum::move(SUB_SCREEN* wk)
         num_max = ItemMgr.num(shop->item->id);
     }
     if (Key.trg & KEY_CANCEL) {
-        IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~8;
+        IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~ID_BE_TRANS;
         change(1, wk);
         SndCall(0, 5, NULL, 0, 0, NULL);
         return;
     }
     if (Key.trg & KEY_OK) {
         if (shop->num == 0) {
-            IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~8;
+            IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~ID_BE_TRANS;
             change(1, wk);
             SndCall(0, 5, NULL, 0, 0, NULL);
             return;
@@ -1346,7 +1346,7 @@ void SellConfirm::move(SUB_SCREEN* wk)
 
 void SellConfirm::quit(SUB_SCREEN* wk)
 {
-    IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_SHOP_TOTAL)->be_flag &= ~ID_BE_TRANS;
 }
 
 static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
@@ -1359,7 +1359,7 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
         dispPrice(ID_SHOP_PRICE + i, 0, 0, NULL, 0);
     }
     for (int i = 0; i < LINE_NUM; i++) {
-        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~8;
+        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
     }
     ID_UNIT* bar = IdSub.unitPtr(0xF8, ID_SHOP_LIST);
     ID_UNIT* bar_top = IdSub.unitPtr(0xFD, ID_SHOP_LIST);
@@ -1383,9 +1383,9 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
-            cursor->be_flag |= 8;
+            cursor->be_flag |= ID_BE_TRANS;
         } else {
-            cursor->be_flag &= ~8;
+            cursor->be_flag &= ~ID_BE_TRANS;
         }
         id = info->id;
         price = merchant->sellPrice(id, 1);
@@ -1401,10 +1401,10 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
             cMes.setOt(no, 13, 6);
         }
         if (wk->merchant->stockNew(info->id)) {
-            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= 8;
+            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= ID_BE_TRANS;
         }
         if (info->id == 0x40) {
-            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= 8;
+            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= ID_BE_TRANS;
         }
         if (i == shop->cursor) {
             if (itemType(info->id) == ITEM_TYPE_WEAPON && info->id != 0x41) {
@@ -1438,13 +1438,13 @@ void BuyMenuSelect::init(SUB_SCREEN* wk)
     merchant->makeList();
     shop->list_num = wk->merchant->sellingItemNum();
     unit = IdSub.unitPtr(0xFA, ID_SHOP_ITEM);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFA, ID_SHOP_LIST);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xF9, ID_SHOP_ITEM);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     dispItemModel(merchant->sellingItemNo(shop->cursor)->id, true);
     IdSub.unitPtr(0xFA, ID_SHOP_LIST)->stop_flag &= 0xF0;
@@ -1832,7 +1832,7 @@ void BuyPuzzleEnd::init(SUB_SCREEN* wk)
 {
     ID_UNIT* unit = IdSub.unitPtr(0xF9, ID_SHOP_ITEM);
 
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
 }
 
@@ -1870,7 +1870,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
     ID_UNIT* bar_bottom = IdSub.unitPtr(0xFE, ID_SHOP_LIST);
     dispScrollBar(top, line_num, shop->list_num, bar, bar_top, bar_bottom);
     for (int i = 0; i < LINE_NUM; i++) {
-        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~8;
+        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
     }
     dispStock(0, false);
     for (int i = top; i < top + line_num; i++) {
@@ -1899,9 +1899,9 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
-            cursor->be_flag |= 8;
+            cursor->be_flag |= ID_BE_TRANS;
         } else {
-            cursor->be_flag &= ~8;
+            cursor->be_flag &= ~ID_BE_TRANS;
         }
         u16 id = info->id;
         {
@@ -1915,7 +1915,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
             cMes.setOt(no, 13, 6);
         }
         if (wk->merchant->levelNew(info->id)) {
-            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= 8;
+            IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= ID_BE_TRANS;
         }
         if (i == shop->cursor) {
             if (itemType(info->id) == ITEM_TYPE_WEAPON && info->id != 0x41) {
@@ -1945,7 +1945,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
     u8 unit_no[2];
 
     for (int i = 0; i < LINE_NUM; i++) {
-        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~8;
+        IdSub.unitPtr(0x80 + i, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
     }
     if (!on) {
         int no = 0;
@@ -1964,7 +1964,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
                 no = 0x70;
                 break;
             }
-            IdSub.unitPtr(no, ID_SHOP_LIST)->be_flag &= ~8;
+            IdSub.unitPtr(no, ID_SHOP_LIST)->be_flag &= ~ID_BE_TRANS;
         }
         return;
     }
@@ -2003,7 +2003,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
             next_unit = IdSub.unitPtr(0x77, ID_SHOP_LIST);
             break;
         }
-        value_unit->be_flag |= 8;
+        value_unit->be_flag |= ID_BE_TRANS;
         switch (kind) {
         case 0:
             level = item->powerLevel() + 1;
@@ -2020,9 +2020,9 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
         }
         int level_max = merchant->levelMax(item->id, kind);
         if (level > level_max || level > WeaponId2MaxLevel(item->id, kind)) {
-            next_unit->be_flag &= ~8;
+            next_unit->be_flag &= ~ID_BE_TRANS;
         } else {
-            next_unit->be_flag |= 8;
+            next_unit->be_flag |= ID_BE_TRANS;
             level_unit->anm_flag |= 2;
             level_unit->ptn_no = level;
         }
@@ -2073,19 +2073,19 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
                 unit->ptn_no = figure[i];
                 if (kind == 3) {
                     if (!shown && figure[i] == 0) {
-                        unit->be_flag &= ~8;
+                        unit->be_flag &= ~ID_BE_TRANS;
                     } else {
                         shown = true;
-                        unit->be_flag |= 8;
+                        unit->be_flag |= ID_BE_TRANS;
                     }
                 } else if (kind == 0) {
                     if (i == 2 && figure[2] == 0) {
-                        unit->be_flag &= ~8;
+                        unit->be_flag &= ~ID_BE_TRANS;
                     } else {
-                        unit->be_flag |= 8;
+                        unit->be_flag |= ID_BE_TRANS;
                     }
                 } else {
-                    unit->be_flag |= 8;
+                    unit->be_flag |= ID_BE_TRANS;
                 }
             }
         }
@@ -2133,13 +2133,13 @@ void LvUpMenuSelect::init(SUB_SCREEN* wk)
 
     shop->list_num = merchant->levelupItemNum();
     for (int i = 0; i < KIND_NUM; i++) {
-        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~8;
+        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
     }
     unit = IdSub.unitPtr(0xFA, ID_SHOP_ITEM);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFA, ID_SHOP_LIST);
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     dispLvUpItem(wk, false);
     dispItemModel(merchant->levelupItemNo(shop->cursor)->id, true);
@@ -2354,10 +2354,10 @@ void LvUpItemSelect::move(SUB_SCREEN* wk)
         }
     }
     for (int i = 0; i < KIND_NUM; i++) {
-        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~8;
+        IdSub.unitPtr(0x21 + i, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
     }
     if (shop->kind != KIND_SPECIAL) {
-        IdSub.unitPtr(0x21 + shop->kind, ID_SHOP_ITEM)->be_flag |= 8;
+        IdSub.unitPtr(0x21 + shop->kind, ID_SHOP_ITEM)->be_flag |= ID_BE_TRANS;
     }
 }
 
@@ -2465,10 +2465,10 @@ static void dispLevel(cItem* item, u16 id, bool on, int first_level)
     int level = 0;
 
     if (!on) {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         return;
     }
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     for (int kind = 0; kind < KIND_NUM; kind++) {
         int bar_no = 0;
         int figure_no = 0;
@@ -2589,9 +2589,9 @@ static void dispLevel(cItem* item, u16 id, bool on, int first_level)
         for (int i = 0; i < 6; i++) {
             ID_UNIT* unit = IdSub.unitPtr(bar_no + i, ID_SHOP_ITEM);
             if (i < WeaponId2MaxLevel(id, kind)) {
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             } else {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             }
             ID_UNIT* special = IdSub.unitPtr(1, ID_SHOP_ITEM);
             ID_UNIT* filled = IdSub.unitPtr(2, ID_SHOP_ITEM);
@@ -2626,15 +2626,15 @@ static void dispLevel(cItem* item, u16 id, bool on, int first_level)
             unit->ptn_no = figure[i];
             if (kind == 3) {
                 if (!shown && figure[i] == 0) {
-                    unit->be_flag &= ~8;
+                    unit->be_flag &= ~ID_BE_TRANS;
                 } else {
                     shown = true;
-                    unit->be_flag |= 8;
+                    unit->be_flag |= ID_BE_TRANS;
                 }
             } else if (kind == 0 && i == 2 && figure[2] == 0) {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             } else {
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             }
         }
     }
@@ -2647,21 +2647,21 @@ static void dispStock(int num, bool on)
     ID_UNIT* digit;
 
     if (!on) {
-        unit->be_flag &= ~8;
-        IdSub.unitPtr(0xF2, ID_SHOP_ITEM)->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
+        IdSub.unitPtr(0xF2, ID_SHOP_ITEM)->be_flag &= ~ID_BE_TRANS;
         return;
     }
     ID_UNIT* sold_out = IdSub.unitPtr(0xF2, ID_SHOP_ITEM);
     if (num != 0) {
-        unit->be_flag |= 8;
-        sold_out->be_flag &= ~8;
+        unit->be_flag |= ID_BE_TRANS;
+        sold_out->be_flag &= ~ID_BE_TRANS;
         int figure[3];
         int rest = num;
         for (int i = 0; i < 3; i++) {
             figure[i] = rest % 10;
             rest /= 10;
             digit = IdSub.unitPtr(0xA1 + i, ID_SHOP_ITEM);
-            digit->be_flag &= ~8;
+            digit->be_flag &= ~ID_BE_TRANS;
         }
         bool shown = false;
         for (int i = 2; i >= 0; i--) {
@@ -2675,13 +2675,13 @@ static void dispStock(int num, bool on)
                 }
             }
             digit = IdSub.unitPtr(0xA1 + i, ID_SHOP_ITEM);
-            digit->be_flag |= 8;
+            digit->be_flag |= ID_BE_TRANS;
             digit->anm_flag |= 2;
             digit->ptn_no = figure[i];
         }
     } else {
-        unit->be_flag &= ~8;
-        sold_out->be_flag |= 8;
+        unit->be_flag &= ~ID_BE_TRANS;
+        sold_out->be_flag |= ID_BE_TRANS;
     }
 }
 
@@ -2692,15 +2692,15 @@ static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
     bool shown;
 
     if (flag == 0) {
-        IdSub.unitPtr(0, (ID_CLASS)cls)->be_flag &= ~8;
+        IdSub.unitPtr(0, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
         return;
     }
-    IdSub.unitPtr(0, (ID_CLASS)cls)->be_flag |= 8;
+    IdSub.unitPtr(0, (ID_CLASS)cls)->be_flag |= ID_BE_TRANS;
     if (pos) {
         IdSub.unitPtr(0, (ID_CLASS)cls)->pos = *pos;
     }
     if (flag & disp_num) {
-        IdSub.unitPtr(0x10, (ID_CLASS)cls)->be_flag |= 8;
+        IdSub.unitPtr(0x10, (ID_CLASS)cls)->be_flag |= ID_BE_TRANS;
         int figure[4];
         int rest = num;
         for (int i = 0; i < 4; i++) {
@@ -2708,7 +2708,7 @@ static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
             rest /= 10;
         }
         for (int i = 0; i < 4; i++) {
-            IdSub.unitPtr(0x11 + i, (ID_CLASS)cls)->be_flag &= ~8;
+            IdSub.unitPtr(0x11 + i, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
         }
         shown = false;
         for (int i = 3; i >= 0; i--) {
@@ -2720,15 +2720,15 @@ static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
                 }
             }
             unit = IdSub.unitPtr(0x11 + i, (ID_CLASS)cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = figure[i];
         }
     } else {
-        IdSub.unitPtr(0x10, (ID_CLASS)cls)->be_flag &= ~8;
+        IdSub.unitPtr(0x10, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
     }
     if (flag & disp_price) {
-        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->be_flag |= 8;
+        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->be_flag |= ID_BE_TRANS;
         int figure[7];
         int rest = price;
         for (int i = 0; i < 7; i++) {
@@ -2736,7 +2736,7 @@ static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
             rest /= 10;
         }
         for (int i = 0; i < 7; i++) {
-            IdSub.unitPtr(1 + i, (ID_CLASS)cls)->be_flag &= ~8;
+            IdSub.unitPtr(1 + i, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
         }
         shown = false;
         for (int i = 6; i >= 0; i--) {
@@ -2748,17 +2748,17 @@ static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
                 }
             }
             unit = IdSub.unitPtr(1 + i, (ID_CLASS)cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = figure[i];
         }
     } else {
-        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->be_flag &= ~8;
+        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
     }
     if (flag & disp_sold_out) {
-        IdSub.unitPtr(0x20, (ID_CLASS)cls)->be_flag |= 8;
+        IdSub.unitPtr(0x20, (ID_CLASS)cls)->be_flag |= ID_BE_TRANS;
     } else {
-        IdSub.unitPtr(0x20, (ID_CLASS)cls)->be_flag &= ~8;
+        IdSub.unitPtr(0x20, (ID_CLASS)cls)->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -2813,18 +2813,18 @@ static void dispItemModel(u16 id, bool on)
     cMap* mod = MapMgr.at(1);
 
     if (!on) {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         mod->setTrans(false);
         return;
     }
     if (getItemTexNo(id)) {
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->anm_flag |= 2;
         unit->ptn_no = getItemTexNo(id);
         mod->setTrans(false);
         return;
     }
-    unit->be_flag &= ~8;
+    unit->be_flag &= ~ID_BE_TRANS;
     ITEM_PIECE_MODEL* model = searchItemModelData(id, piece_info);
     if (model) {
         mod->modelInit(model->bin, model->tpl);

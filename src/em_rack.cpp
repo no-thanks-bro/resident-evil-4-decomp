@@ -93,7 +93,7 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->setStatus(EM_STATUS_B);
     em->range_flag = 0;
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->atari_info.init(0.0f, wk->h * 0.5f, 0.0f, wk->w - 100.0f, wk->d - 100.0f, wk->d - 100.0f, wk->h * 0.5f);
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
@@ -339,7 +339,7 @@ static void r1_broken(cEmRack* em)
 
     if (em->r_no[2] == 0) {
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
         if (flg) {
             *flg |= 1;

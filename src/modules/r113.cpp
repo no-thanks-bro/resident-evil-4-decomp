@@ -115,8 +115,8 @@ void r113_openShelf_main(_SHELF_SMD* smd, bool opened)
     cObj* right = SmdGetObjPtr(smd->right);
 
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (opened == true) {
             left->parts->ang.y = RAD(-110.0f);
             right->parts->ang.y = RAD(110.0f);
@@ -162,7 +162,7 @@ static void hideDoorTask(int close)
 {
     cObj* obj = SmdGetObjPtr(0x55);
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (close == 0) {
         float speed = 0.0f;
 
@@ -237,7 +237,7 @@ static void sceneTask()
     setPosAng(pSUB, sub_pos, pPL->ang);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 10, 0, 1, 0);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 10, 0, 1, 0);
-    pSUB->be_flag |= 0x200000;
+    pSUB->be_flag |= BE_CLOTH_RESET;
     frame = 0;
     while (MotionGetState(pPL) != 4) {
         if (pG->sub_costume == 2) {

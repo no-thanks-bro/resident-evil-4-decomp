@@ -527,9 +527,9 @@ static void Em18SetGoods(cEm18* em, u32 disp)
         wk->goods = info;
     }
     if (!disp) {
-        wk->goods->be_flag &= ~8;
+        wk->goods->be_flag &= ~INFO_BE_TRANS;
     } else {
-        wk->goods->be_flag |= 8;
+        wk->goods->be_flag |= INFO_BE_TRANS;
     }
 }
 

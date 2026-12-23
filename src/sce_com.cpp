@@ -467,7 +467,7 @@ void SceSetItemEvent(int at_no, int item_no, u32 flag_no, int cut_no, void* func
             cModel* model = SceAtItemModelPtr(item_no);
             SceAtSetEnable(item_no, false);
             if (model) {
-                model->be_flag |= 2;
+                model->be_flag |= BE_TRANS;
             }
         }
     }
@@ -800,10 +800,10 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
         item = SceAtItemModelPtr(item_at);
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
     }
     if (obj2) {
-        obj2->be_flag |= 0x20;
+        obj2->be_flag |= BE_MOVE;
     }
     if (!opened) {
         switch (type) {
@@ -1143,7 +1143,7 @@ void SceElevator(ElevatorParam* param)
     pPL->beginEvent(0);
     pPL->setPos(param->pl_pos);
     pPL->setAng(param->pl_ang);
-    pPL->be_flag &= ~0x10;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
     CamCtrl.Comeback(0);
     if (param->cut_no != -1) {
         CamCtrl.CutCall(param->cut_no);
@@ -1246,7 +1246,7 @@ void SceElevator(ElevatorParam* param)
     if (cloth) {
         cloth->flag &= ~0x100;
     }
-    pPL->be_flag |= 0x10;
+    pPL->be_flag |= BE_FOOT_SHADOW;
     SceEventEnd(0);
     SceExit();
 }

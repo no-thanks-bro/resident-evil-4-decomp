@@ -159,13 +159,13 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
 
     mark[0] = IdSub.unitPtr(0x30, (ID_CLASS)ID_MARK);
     mark2[0] = IdSub.unitPtr(0x31, (ID_CLASS)ID_MARK);
-    mark2[0]->be_flag &= ~8;
+    mark2[0]->be_flag &= ~ID_BE_TRANS;
     mark[1] = IdSub.unitPtr(0x40, (ID_CLASS)ID_MARK);
     mark2[1] = IdSub.unitPtr(0x41, (ID_CLASS)ID_MARK);
-    mark2[1]->be_flag &= ~8;
+    mark2[1]->be_flag &= ~ID_BE_TRANS;
     mark[2] = IdSub.unitPtr(0x50, (ID_CLASS)ID_MARK);
     mark2[2] = IdSub.unitPtr(0x51, (ID_CLASS)ID_MARK);
-    mark2[2]->be_flag &= ~8;
+    mark2[2]->be_flag &= ~ID_BE_TRANS;
 
     switch (itemType(ItemMgr.weapon_id)) {
     case ITEM_TYPE_WEAPON:
@@ -186,17 +186,17 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
 
     if (disp && piece) {
         if (piece == player->hand) {
-            mark[0]->be_flag &= ~8;
+            mark[0]->be_flag &= ~ID_BE_TRANS;
         } else {
             pieceCorner(piece, world, CORNER_LU);
             worldToScreen(world, scrn);
-            mark[0]->be_flag |= 8;
+            mark[0]->be_flag |= ID_BE_TRANS;
             mark[0]->pos = scrn[0];
             modelFieldDisp(piece->model, rgba(mark[0]->r0, mark[0]->g0, mark[0]->b0, 0x20),
                 FIELD_EQUIP);
         }
-        mark[1]->be_flag &= ~8;
-        mark[2]->be_flag &= ~8;
+        mark[1]->be_flag &= ~ID_BE_TRANS;
+        mark[2]->be_flag &= ~ID_BE_TRANS;
         for (int i = 0; i < 2; i++) {
             cItem* parts = ItemMgr.weaponParts(ItemMgr.equip, i);
 
@@ -207,7 +207,7 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
             if (parts_piece != player->hand) {
                 pieceCorner(parts_piece, world, CORNER_LU);
                 worldToScreen(world, scrn);
-                mark[i + 1]->be_flag |= 8;
+                mark[i + 1]->be_flag |= ID_BE_TRANS;
                 mark[i + 1]->pos = scrn[0];
                 modelFieldDisp(parts_piece->model,
                     rgba(mark[i + 1]->r0, mark[i + 1]->g0, mark[i + 1]->b0, 0x20),
@@ -215,12 +215,12 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
             }
         }
     } else {
-        mark[0]->be_flag &= ~8;
-        mark2[0]->be_flag &= ~8;
-        mark[1]->be_flag &= ~8;
-        mark2[1]->be_flag &= ~8;
-        mark[2]->be_flag &= ~8;
-        mark2[2]->be_flag &= ~8;
+        mark[0]->be_flag &= ~ID_BE_TRANS;
+        mark2[0]->be_flag &= ~ID_BE_TRANS;
+        mark[1]->be_flag &= ~ID_BE_TRANS;
+        mark2[1]->be_flag &= ~ID_BE_TRANS;
+        mark[2]->be_flag &= ~ID_BE_TRANS;
+        mark2[2]->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -236,9 +236,9 @@ void pzzlCursorDisp(SUB_SCREEN* wk, bool disp)
     pzlPiece* piece;
     u32 color;
 
-    cursor->be_flag &= ~8;
-    cursor2->be_flag &= ~8;
-    combine->be_flag &= ~8;
+    cursor->be_flag &= ~ID_BE_TRANS;
+    cursor2->be_flag &= ~ID_BE_TRANS;
+    combine->be_flag &= ~ID_BE_TRANS;
     if (disp == false) {
         wk->cursor_flag = 0;
         return;
@@ -283,9 +283,9 @@ void pzzlCursorDisp(SUB_SCREEN* wk, bool disp)
         }
         break;
     default:
-        cursor->be_flag &= ~8;
-        cursor2->be_flag &= ~8;
-        combine->be_flag &= ~8;
+        cursor->be_flag &= ~ID_BE_TRANS;
+        cursor2->be_flag &= ~ID_BE_TRANS;
+        combine->be_flag &= ~ID_BE_TRANS;
         pzzlEquipDisp(wk, true);
         cursorVtxInit(wk, vtx);
         cursorCellDisp(wk, wk->pzl_player->board, x, y, vtx, false);
@@ -880,7 +880,7 @@ void pieceModelDisp(SUB_SCREEN* wk)
             int id;
             cItem* item;
 
-            model->be_flag |= 2;
+            model->be_flag |= BE_TRANS;
             id = num + ID_NUM + 1;
             if (hand && piece == hand) {
                 model->pos.z = hand_height;
@@ -924,7 +924,7 @@ void pieceModelDisp(SUB_SCREEN* wk)
                 modelFieldDisp(model, 0, FIELD_CORNER);
             }
         } else {
-            model->be_flag &= ~2;
+            model->be_flag &= ~BE_TRANS;
         }
     }
 }
@@ -938,7 +938,7 @@ void pieceModelInit(SUB_SCREEN* wk)
     pieceTblInit(wk);
     for (i = 0; i < player->getArrayNum(); i++) {
         player->getArray(i)->model = MapMgr.at(i + 5);
-        player->getArray(i)->model->be_flag &= ~2;
+        player->getArray(i)->model->be_flag &= ~BE_TRANS;
     }
     for (i = 0; i < player->pieceNum(); i++) {
         pieceModelSet((itemPiece*)player->piecePtr(i));
@@ -967,7 +967,7 @@ void pieceModelInit(SUB_SCREEN* wk)
     zbufferClear(wk);
     pieceModelDisp(wk);
     pzzlCursorDisp(wk, true);
-    model->be_flag |= 2;
+    model->be_flag |= BE_TRANS;
 }
 
 void pieceModelSet(itemPiece* piece)
@@ -980,8 +980,8 @@ void pieceModelSet(itemPiece* piece)
         Vec size = { 1000.0f, 1000.0f, 0.0f };
         model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &size, 0x10);
         model->field_0x15d = 2;
-        if (model->model_info->be_flag & 2) {
-            model->model_info->be_flag &= ~2;
+        if (model->model_info->be_flag & INFO_BE_SHAPE) {
+            model->model_info->be_flag &= ~INFO_BE_SHAPE;
         }
         model->ot_kind = 3;
     }
@@ -1169,7 +1169,7 @@ void tempSpaceDisp(bool disp)
 
     switch (disp) {
     case true:
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->stop_flag &= 0xF0;
         break;
     case false:
@@ -1297,20 +1297,20 @@ void SsPzzlMain::init(SUB_SCREEN* wk)
             commandUnit(i, unit, &num, side);
             for (int j = 0; j < num * 2 + 6; j++) {
                 unit[j]->stop_flag |= 0xF;
-                unit[j]->be_flag &= ~8;
+                unit[j]->be_flag &= ~ID_BE_TRANS;
             }
         }
         id_class = side == 0 ? ID_COMMAND_L : ID_COMMAND_R;
         no = 0x70;
         for (i = 0; i < CONFIRM_NUM; i++) {
             unit[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            unit[i]->be_flag &= ~8;
+            unit[i]->be_flag &= ~ID_BE_TRANS;
             unit[i]->stop_flag |= 0xF;
         }
         no = 0x80;
         for (i = 0; i < CONFIRM_NUM; i++) {
             unit[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            unit[i]->be_flag &= ~8;
+            unit[i]->be_flag &= ~ID_BE_TRANS;
             unit[i]->stop_flag |= 0xF;
         }
     }
@@ -1399,10 +1399,10 @@ void SsPzzlMain::move(SUB_SCREEN* wk)
     switch (pSys->key_type) {
     case 0:
     default:
-        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag &= ~8;
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag &= ~ID_BE_TRANS;
         break;
     case 1:
-        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag |= 8;
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag |= ID_BE_TRANS;
         break;
     }
 
@@ -2056,7 +2056,7 @@ void PieceCommand::init(SUB_SCREEN* wk)
     commandUnit(type, unit, &num, is_left);
     for (int i = 0; i < num * 2 + 6; i++) {
         unit[i]->stop_flag &= 0xF0;
-        unit[i]->be_flag |= 8;
+        unit[i]->be_flag |= ID_BE_TRANS;
     }
     if (is_left) {
         corner_type = is_up ? CORNER_LD : CORNER_LU;
@@ -2332,9 +2332,9 @@ void PieceCommand::move(SUB_SCREEN* wk)
         if (old_cursor != wk->command_cursor) {
             for (int i = 0; i < num; i++) {
                 if (i == wk->command_cursor) {
-                    unit[i * 2 + 6]->be_flag |= 8;
+                    unit[i * 2 + 6]->be_flag |= ID_BE_TRANS;
                 } else {
-                    unit[i * 2 + 6]->be_flag &= ~8;
+                    unit[i * 2 + 6]->be_flag &= ~ID_BE_TRANS;
                 }
             }
             old_cursor = wk->command_cursor;
@@ -2364,7 +2364,7 @@ void PieceCommand::move(SUB_SCREEN* wk)
         }
         for (int i = 0; i < CONFIRM_NUM; i++) {
             confirm[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            confirm[i]->be_flag |= 8;
+            confirm[i]->be_flag |= ID_BE_TRANS;
             confirm[i]->stop_flag &= 0xF0;
         }
         line = unit[wk->command_cursor * 2 + 6];
@@ -2455,12 +2455,12 @@ void PieceCommand::move(SUB_SCREEN* wk)
             if (old_answer != answer) {
                 SndCall(0, 0xA, NULL, 0, 0, NULL);
             }
-            confirm[5]->be_flag &= ~8;
-            confirm[7]->be_flag &= ~8;
+            confirm[5]->be_flag &= ~ID_BE_TRANS;
+            confirm[7]->be_flag &= ~ID_BE_TRANS;
             if (answer == 0) {
-                confirm[5]->be_flag |= 8;
+                confirm[5]->be_flag |= ID_BE_TRANS;
             } else {
-                confirm[7]->be_flag |= 8;
+                confirm[7]->be_flag |= ID_BE_TRANS;
             }
         }
         break;

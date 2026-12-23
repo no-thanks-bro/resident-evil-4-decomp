@@ -257,10 +257,10 @@ void idR330::move()
     for (int i = 2; i >= 0; i--) {
         unit = IdSys.unitPtr(3 - i, (ID_CLASS)0x2C);
         if (!on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             on = true;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -278,10 +278,10 @@ void idR330::move()
     for (int i = 2; i >= 0; i--) {
         unit = IdSys.unitPtr(7 - i, (ID_CLASS)0x2C);
         if (!on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             on = true;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }

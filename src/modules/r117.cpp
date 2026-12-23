@@ -90,7 +90,7 @@ void R117Init()
     pWork = (R117_WORK*)mem_calloc(sizeof(R117_WORK), NULL, 0, true, 13, 16);
     SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->chandelier = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), chandelier_pos, chandelier_ang, 0x10, true);
-    pWork->chandelier->be_flag |= 0x1000;
+    pWork->chandelier->be_flag |= BE_NO_CLIP;
     initLight();
     if (!SCF_CK(SCENARIO_FLAG_0B)) {
         if (getRoomEtcDoor(0, &door, 1) != 0) {
@@ -107,7 +107,7 @@ void R117Init()
             setEm(0x50, -1, false, true, false);
             setEm(0x51, -1, false, true, false);
         }
-        SmdGetObjPtr(0x2E)->be_flag &= ~2;
+        SmdGetObjPtr(0x2E)->be_flag &= ~BE_TRANS;
         EstSet(NULL, -1, NULL, NULL, 1, 0x27, 1, 2, NULL, NULL);
         SceAtSetEnable(2, false);
     }
@@ -561,8 +561,8 @@ static void openBars()
 {
     SceAtSetEnable(9, false);
     SceAtSetEnable(10, false);
-    SmdGetObjPtr(1)->be_flag &= ~2;
-    SmdGetObjPtr(2)->be_flag &= ~2;
+    SmdGetObjPtr(1)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(2)->be_flag &= ~BE_TRANS;
     SceAtSetEnable(12, false);
     SceAtSetEnable(13, false);
     SceAtSetEnable(4, false);
@@ -706,10 +706,10 @@ void Evt_R117S10_Func(Event* evt, u32 no)
     case EVT_FUNC_MOVE:
         break;
     case EVT_FUNC_END:
-        SmdGetObjPtr(0x2E)->be_flag &= ~2;
+        SmdGetObjPtr(0x2E)->be_flag &= ~BE_TRANS;
         break;
     case EVT_FUNC_CANCEL:
-        SmdGetObjPtr(0x2E)->be_flag &= ~2;
+        SmdGetObjPtr(0x2E)->be_flag &= ~BE_TRANS;
         break;
     }
 }

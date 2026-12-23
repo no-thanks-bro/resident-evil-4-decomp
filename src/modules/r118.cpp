@@ -56,7 +56,7 @@ void R118Init()
     SYS_OFF(SYSTEM_FLAG_14);
     pWork = (R118_WORK*)mem_calloc(sizeof(R118_WORK), NULL, 0, true, 13, 16);
     for (int i = 0; i < NumKageTbl; i++) {
-        SmdGetObjPtr(KageTbl[i])->be_flag &= ~2;
+        SmdGetObjPtr(KageTbl[i])->be_flag &= ~BE_TRANS;
         SmdGetObjPtr(KageTbl[i])->light_info.flag = 0;
     }
     SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -237,7 +237,7 @@ static void doorTask()
 static void lightningOn()
 {
     for (int i = 0; i < NumKageTbl; i++) {
-        SmdGetObjPtr(KageTbl[i])->be_flag |= 2;
+        SmdGetObjPtr(KageTbl[i])->be_flag |= BE_TRANS;
     }
     SmdGetObjPtr(0x64)->model_info->color.r = 0xEB;
     SmdGetObjPtr(0x64)->model_info->color.g = 0xF9;
@@ -247,7 +247,7 @@ static void lightningOn()
 static void lightningOff()
 {
     for (int i = 0; i < NumKageTbl; i++) {
-        SmdGetObjPtr(KageTbl[i])->be_flag &= ~2;
+        SmdGetObjPtr(KageTbl[i])->be_flag &= ~BE_TRANS;
     }
     SmdGetObjPtr(0x64)->model_info->color.r = 0x5F;
     SmdGetObjPtr(0x64)->model_info->color.g = 0x61;

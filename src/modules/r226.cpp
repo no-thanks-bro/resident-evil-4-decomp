@@ -188,7 +188,7 @@ void R226Init()
         EstSet(NULL, -1, NULL, NULL, 1, 0xE, 1, 0, NULL, NULL);
         setSat(pWork->eat[3], false);
         if (door) {
-            door->be_flag &= ~2;
+            door->be_flag &= ~BE_TRANS;
         }
     }
     if (!RSF_CK(pG->room_no, 7)) {
@@ -865,7 +865,7 @@ static void bridgeTask()
     cEmDoor* door;
     getRoomEtcDoor(10, &door, 1);
     if (door) {
-        door->be_flag &= ~2;
+        door->be_flag &= ~BE_TRANS;
     }
     SceEventEnd(0);
     SceExit();
@@ -1111,7 +1111,7 @@ static void bridgeMove(cPlayer* pl)
         pPL->ang.x = 0.0f;
         pPL->ang.y = -PI / 2;
         pPL->ang.z = 0.0f;
-        pPL->be_flag &= ~0x10;
+        pPL->be_flag &= ~BE_FOOT_SHADOW;
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(pG->room_data, 105), NULL, 3, 0x201, 0);
         MotionMove(pl, NULL);
         pl->r_no[2] = 4;
@@ -1169,7 +1169,7 @@ static void bridgeMove(cPlayer* pl)
         if (MotionMove(pl, NULL)) {
             RMF_OFF(3);
             RSF_ON(pG->room_no, 13);
-            pPL->be_flag |= 0x10;
+            pPL->be_flag |= BE_FOOT_SHADOW;
             pl->r_no[2] = 8;
             SceAtSetEnable(0x16, true);
             setSat(pWork->eat[3], false);
@@ -1182,7 +1182,7 @@ static void bridgeMove(cPlayer* pl)
     case 7:
         pl->dmg_info.time = 120;
         if (MotionMove(pl, NULL)) {
-            pl->be_flag &= ~2;
+            pl->be_flag &= ~BE_TRANS;
             pl->r_no[2]++;
         }
         break;
@@ -1348,7 +1348,7 @@ static void pillarTask(int no)
     if (pillar == NULL) {
         SceExit();
     }
-    pillar->be_flag |= 0x20;
+    pillar->be_flag |= BE_MOVE;
     int index = 0;
     if (no == 9) {
         index = 1;
@@ -1383,7 +1383,7 @@ static void pillarTask(int no)
     } else {
         MotionSetCore(pillar, &pillar->motion, (void*)DataAdr(pG->room_data, 65), NULL, 0, 1, 0);
     }
-    pillar->be_flag |= 0x20;
+    pillar->be_flag |= BE_MOVE;
     EstSet(NULL, -1, NULL, NULL, 1, est_no[index], 1, 2, NULL, NULL);
     SndCall(6, 10, &pillar->pos, 0, 0, NULL);
     for (;;) {
@@ -1391,7 +1391,7 @@ static void pillarTask(int no)
         if (time >= fall_time[index]) {
             SndCall(6, 11, &pillar->pos, 0, 0, NULL);
             RMF_OFF(2);
-            pillar->be_flag &= ~2;
+            pillar->be_flag &= ~BE_TRANS;
             break;
         }
         if (alive == 1 && time >= fall_time[index] * 90 / 100) {

@@ -842,7 +842,7 @@ void cEm35::move()
     Em35ClothMove(em);
     Em35ClothMove2(em);
     Em35ClothMove3(em);
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
     EmAtCheck(em);
     em->atari_info.move();
     SatMgr.check(em, 0);
@@ -1140,7 +1140,7 @@ void Em35_R1_1F(cEm35* em)
         wk->flag |= 0x40;
         if (MotionMove(em, NULL)) {
             wk->flag &= ~0x40;
-            em->be_flag |= 0x200000;
+            em->be_flag |= BE_CLOTH_RESET;
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 4, 1, wk->eff_kind, em, NULL);
             Em35WayAct(em);
         }
@@ -3958,7 +3958,7 @@ void Em35_R1_Die_00(cEm35* em)
         em->alpha -= 0.02f;
         if (em->alpha < 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
         }
         break;
     }
@@ -5389,7 +5389,7 @@ void cEm35::setUpperStart()
     MotionSetCore(em, &em->motion, EmMotion(em, 72), NULL, 0, 5, 0);
     MotionMove(em, NULL);
     wk->flag &= ~0x40;
-    em->be_flag |= 0x200000;
+    em->be_flag |= BE_CLOTH_RESET;
     em->r_no[0] = 1;
     em->r_no[1] = 0xF;
     em->r_no[2] = 0;
@@ -5475,10 +5475,10 @@ void Em35ObjMove(cEm35* em)
             continue;
         }
         if (STA_CK(STATUS_FLAG_25) && em->hp > 0) {
-            wk->obj[i]->be_flag |= 2;
+            wk->obj[i]->be_flag |= BE_TRANS;
             wk->obj[i]->model_type = 0;
         } else {
-            wk->obj[i]->be_flag &= ~2;
+            wk->obj[i]->be_flag &= ~BE_TRANS;
             wk->obj[i]->model_type = 1;
         }
     }

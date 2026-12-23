@@ -97,7 +97,7 @@ void cSubChar::init()
     }
     self->setTarget(4, 0.0f, 0.0f, 0.0f);
     self->setStatus(EM_STATUS_1);
-    be_flag |= 0x2200000;
+    be_flag |= BE_CLOTH_RESET | 0x2000000;
     route_wait = 0;
     action_time = 0;
     onFlag(0x40);
@@ -3011,7 +3011,7 @@ void cSubChar::beginEvent(u32)
 
 void cSubChar::endEvent(u32)
 {
-    be_flag |= 0x200000;
+    be_flag |= BE_CLOTH_RESET;
     if (*(u16*)r_no != 0x1000) {
         atari_info.on();
     }

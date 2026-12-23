@@ -122,21 +122,21 @@ void R222Init()
     pWork = (R222_WORK*)mem_calloc(sizeof(R222_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_3F);
     Espgen42SetNoWater(1);
-    SmdGetObjPtr(OBJ_LID0_L)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LID0_R)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LID1_L)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LID1_R)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= 0x20;
+    SmdGetObjPtr(OBJ_LID0_L)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LID0_R)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LID1_L)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LID1_R)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= BE_MOVE;
     if (RSF_CK(pG->room_no, 0)) {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 4);
         EatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 5);
         SceAtSetEnable(5, false);
-        SmdGetObjPtr(OBJ_CAGE_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CAGE_R)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_STAND)->be_flag |= 0x20;
+        SmdGetObjPtr(OBJ_CAGE_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CAGE_R)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_STAND)->be_flag |= BE_MOVE;
         SmdGetObjPtr(OBJ_STAND)->pos.y = 0.0f;
     } else {
         SceAtSetEnable(5, true);
@@ -159,10 +159,10 @@ void R222Init()
         RSF_ON(pG->room_no, 2);
     }
     if (RSF_CK(pG->room_no, 1)) {
-        SmdGetObjPtr(OBJ_LID0_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_LID0_R)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CHAIN0_R)->be_flag &= ~2;
+        SmdGetObjPtr(OBJ_LID0_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_LID0_R)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CHAIN0_R)->be_flag &= ~BE_TRANS;
     } else {
         pWork->hit[2] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, &SmdGetObjPtr(OBJ_CHAIN0_L)->ang, 1);
         YarareInitCube(pWork->hit[2], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
@@ -170,11 +170,11 @@ void R222Init()
         YarareInitCube(pWork->hit[3], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
         pWork->hp[2] = CHAIN_HP;
         pWork->hp[3] = CHAIN_HP;
-        SmdGetObjPtr(OBJ_GATE0)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE0_L)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE0_R)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE0_ARM_L)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE0_ARM_R)->be_flag |= 0x20;
+        SmdGetObjPtr(OBJ_GATE0)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE0_L)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE0_R)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE0_ARM_L)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE0_ARM_R)->be_flag |= BE_MOVE;
         pWork->gate0_y[0] = SmdGetObjPtr(OBJ_GATE0)->pos.y;
         pWork->gate0_y[1] = SmdGetObjPtr(OBJ_GATE0_L)->pos.y;
         pWork->gate0_y[2] = SmdGetObjPtr(OBJ_GATE0_R)->pos.y;
@@ -186,10 +186,10 @@ void R222Init()
         SceAtSetEnable(9, false);
     }
     if (RSF_CK(pG->room_no, 2)) {
-        SmdGetObjPtr(OBJ_LID1_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_LID1_R)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~2;
-        SmdGetObjPtr(OBJ_CHAIN1_R)->be_flag &= ~2;
+        SmdGetObjPtr(OBJ_LID1_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_LID1_R)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(OBJ_CHAIN1_R)->be_flag &= ~BE_TRANS;
     } else {
         pWork->hit[4] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN1_L)->pos, &SmdGetObjPtr(OBJ_CHAIN1_L)->ang, 1);
         YarareInitCube(pWork->hit[4], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
@@ -197,11 +197,11 @@ void R222Init()
         YarareInitCube(pWork->hit[5], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
         pWork->hp[4] = CHAIN_HP;
         pWork->hp[5] = CHAIN_HP;
-        SmdGetObjPtr(OBJ_GATE1)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE1_L)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE1_R)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE1_ARM_L)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_GATE1_ARM_R)->be_flag |= 0x20;
+        SmdGetObjPtr(OBJ_GATE1)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE1_L)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE1_R)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE1_ARM_L)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_GATE1_ARM_R)->be_flag |= BE_MOVE;
         pWork->gate1_y[0] = SmdGetObjPtr(OBJ_GATE1)->pos.y;
         pWork->gate1_y[1] = SmdGetObjPtr(OBJ_GATE1_L)->pos.y;
         pWork->gate1_y[2] = SmdGetObjPtr(OBJ_GATE1_R)->pos.y;
@@ -264,7 +264,7 @@ static void boxOpened(int obj)
 /* Opens the lid of a box, slowly or at once. */
 static void openLid(cModel* obj, int opened)
 {
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (opened == 1) {
         obj->parts->ang.x = BOX_ANG;
     } else {
@@ -446,7 +446,7 @@ static void fallCage()
 {
     SceEventStart(true);
     cObj* stand = SmdGetObjPtr(OBJ_STAND);
-    stand->be_flag |= 0x20;
+    stand->be_flag |= BE_MOVE;
     stand->pos.y = -7500.0f;
     RSF_ON(pG->room_no, 0);
     SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 4);
@@ -467,8 +467,8 @@ static void fallCage()
     SceSleep(15);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~BE_TRANS;
     SndCall(6, 0xD, &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->pos, 0, 0, NULL);
     SceSleep(60);
     SndCall(6, 0xE, &cage_l->pos, 0, 0, NULL);
@@ -556,8 +556,8 @@ static void fallLid0()
     cObj* lid_r = SmdGetObjPtr(OBJ_LID0_R);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CHAIN0_R)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
-    SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CHAIN0_R)->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CHAIN0_R)->be_flag &= ~BE_TRANS;
     SndCall(6, 0xD, &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, 0, 0, NULL);
     MotionSetCore(lid_l, &lid_l->motion, (void*)DataAdr(pG->room_data, 31), NULL, 0, 1, 0);
     MotionSetCore(lid_r, &lid_r->motion, (void*)DataAdr(pG->room_data, 31), NULL, 0, 1, 0);
@@ -639,8 +639,8 @@ static void fallLid1()
     MotionSetCore(lid_r, &lid_r->motion, (void*)DataAdr(pG->room_data, 31), NULL, 0, 1, 0);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CHAIN1_L)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CHAIN1_R)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
-    SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CHAIN1_R)->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CHAIN1_R)->be_flag &= ~BE_TRANS;
     SndCall(6, 0xD, &SmdGetObjPtr(OBJ_CHAIN1_L)->pos, 0, 0, NULL);
 
     bool splash = false;
@@ -690,10 +690,10 @@ static void endStart()
 {
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag |= 2;
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag |= 2;
-    SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= 2;
-    SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= 2;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= BE_TRANS;
     if (Flg_ck(pG->loop_flag, 2)) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
@@ -703,10 +703,10 @@ static void endStart()
 /* The player comes into the room for the first time */
 static void startScene()
 {
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CAGE_L)->be_flag &= ~2;
-    SmdGetObjPtr(OBJ_CAGE_R)->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_L)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(OBJ_CAGE_R)->be_flag &= ~BE_TRANS;
     SceEventStart(true);
     pWork->str_id = SndStrReq(0, 0x2E, 0x80000003, 0, 0, 0.0f);
     SceSetEventCancel(true, (void*)endStart, NULL, 0x42, true);

@@ -203,11 +203,11 @@ static void capDisp(SUB_SCREEN* wk)
     for (int i = 0; i < CAP_NUM; i++) {
         unit = IdSub.unitPtr(i + 1, id_class);
         if (ItemMgr.search(cap_tbl[i])) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = cap_tbl[i] + 0x25;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
     unit = IdSub.unitPtr(0xFE, id_class);

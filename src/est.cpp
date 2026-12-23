@@ -230,7 +230,7 @@ void EspDelete(u16 flag, u8 kind, void* owner, cModel* model)
 
     for (u32 i = 0; i < sys->esp_num; i++) {
         cEsp* esp = (cEsp*)(sys->esp_array + i * ESP_SIZE);
-        if ((esp->be_flag & 1) == 0) {
+        if ((esp->be_flag & ESP_BE_ALIVE) == 0) {
             continue;
         }
         if (flag && (esp->core.flag & ~0x700) != flag) {
@@ -255,7 +255,7 @@ static void EspDeleteEvent()
 
     for (u32 i = 0; i < sys->esp_num; i++) {
         cEsp* esp = (cEsp*)(sys->esp_array + i * ESP_SIZE);
-        if ((esp->be_flag & 1) == 0) {
+        if ((esp->be_flag & ESP_BE_ALIVE) == 0) {
             continue;
         }
         if (!(esp->core.flag & 1) && !(esp->core.flag & 0x800)) {

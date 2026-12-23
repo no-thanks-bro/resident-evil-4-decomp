@@ -243,7 +243,7 @@ static int Obj10_Fall(cWepItem* obj)
             EstSet(NULL, -1, &obj->pos, NULL, wk->est2.id, wk->est2.no, 0, 0, NULL, NULL);
             SndCall(1, 0x15, &obj->pos, 0, 0, NULL);
             SndCall(1, 0x16, &obj->pos, 0, 0, NULL);
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
             obj->r_no[0] = 1;
             return 0;
         }

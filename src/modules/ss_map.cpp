@@ -781,9 +781,9 @@ static void dispAreaName(SUB_SCREEN* wk)
 {
     u8 no;
 
-    IdSub.unitPtr(0x31, ID_MAP_WINDOW)->be_flag &= ~8;
-    IdSub.unitPtr(0x32, ID_MAP_WINDOW)->be_flag &= ~8;
-    IdSub.unitPtr(0x33, ID_MAP_WINDOW)->be_flag &= ~8;
+    IdSub.unitPtr(0x31, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x32, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x33, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
     switch (wk->map->area) {
     case AREA_1:
     case AREA_4A:
@@ -821,7 +821,7 @@ static void dispAreaName(SUB_SCREEN* wk)
         break;
     }
     if (no != 0xFF) {
-        IdSub.unitPtr(no, ID_MAP_WINDOW)->be_flag |= 8;
+        IdSub.unitPtr(no, ID_MAP_WINDOW)->be_flag |= ID_BE_TRANS;
     }
 }
 
@@ -843,9 +843,9 @@ static void setPlayerMark(ID_UNIT* unit, Mtx mat)
     if (mapPos2screenPos(&pos, &scrn)) {
         unit->pos = scrn;
         unit->ang.z = ang * 180.0f / PI + 180.0f;
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -855,17 +855,17 @@ void markPlayerDisp(SUB_SCREEN* wk, bool on)
 
     if (!on) {
         unit = IdSub.unitPtr(0, ID_MAP_MARK);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         unit = IdSub.unitPtr(1, ID_MAP_MARK);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     } else {
         unit = IdSub.unitPtr(0, ID_MAP_MARK);
         setPlayerMark(unit, wk->pl_map_mat);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit = IdSub.unitPtr(1, ID_MAP_MARK);
         if (pSUB && pSUB->id == 3) {
             setPlayerMark(unit, wk->map->sub_mat);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         }
     }
 }
@@ -878,7 +878,7 @@ inline void SetMarkModel(cModel* model)
         model->partsMatCalc();
         model->partsWorldCalc();
     }
-    model->be_flag &= ~2;
+    model->be_flag &= ~BE_TRANS;
 }
 
 void markGoalInit(SUB_SCREEN* wk)
@@ -971,16 +971,16 @@ void markGoalDisp(SUB_SCREEN* wk, bool on)
     ID_UNIT* unit = IdSub.unitPtr(3, ID_MAP_MARK);
 
     if (!on) {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     } else {
         Vec pos;
         Vec scrn;
 
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         if (getGoalPos(wk, &pos)) {
             if (mapPos2screenPos(&pos, &scrn)) {
                 unit->pos = scrn;
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             }
         }
     }
@@ -1110,7 +1110,7 @@ void markMerchantDisp(SUB_SCREEN* wk, bool on)
     if (!on) {
         for (int i = 0; i < 8; i++) {
             unit = IdSub.unitPtr(getMerchantUnitNo(i), ID_MAP_MARK);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     } else {
         Vec pos[8];
@@ -1120,9 +1120,9 @@ void markMerchantDisp(SUB_SCREEN* wk, bool on)
             unit = IdSub.unitPtr(getMerchantUnitNo(i), ID_MAP_MARK);
             if (getMerchantPos(wk, i, &pos[i]) && mapPos2screenPos(&pos[i], &scrn)) {
                 unit->pos = scrn;
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             } else {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             }
         }
     }
@@ -1228,8 +1228,8 @@ void markTreasureDisp(SUB_SCREEN* wk, bool on)
         for (i = 0; i < treasure_unit_num; i++) {
             unit = IdNum.unitPtr(i, ID_MAP_TREASURE);
             unit_got = IdNum.unitPtr(i + 0x10, ID_MAP_TREASURE);
-            unit->be_flag &= ~8;
-            unit_got->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
+            unit_got->be_flag &= ~ID_BE_TRANS;
         }
     } else {
         for (i = 0; i < treasure_unit_num; i++) {
@@ -1241,15 +1241,15 @@ void markTreasureDisp(SUB_SCREEN* wk, bool on)
             if (i < map->treasure_num && (getTreasurePos(wk, i, &pos), mapPos2screenPos(&pos, &scrn))) {
                 unit->pos = scrn;
                 if (checkTreasure(i)) {
-                    unit->be_flag |= 8;
-                    unit_got->be_flag &= ~8;
+                    unit->be_flag |= ID_BE_TRANS;
+                    unit_got->be_flag &= ~ID_BE_TRANS;
                 } else {
-                    unit->be_flag |= 8;
-                    unit_got->be_flag |= 8;
+                    unit->be_flag |= ID_BE_TRANS;
+                    unit_got->be_flag |= ID_BE_TRANS;
                 }
             } else {
-                unit->be_flag &= ~8;
-                unit_got->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
+                unit_got->be_flag &= ~ID_BE_TRANS;
             }
         }
     }
@@ -1302,10 +1302,10 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
     if (!on) {
         for (i = 0; i < coin_unit_num; i++) {
             unit = IdNum.unitPtr(i, ID_MAP_COIN);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         unit = IdSub.unitPtr(0xF, ID_MAP_WINDOW);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     } else {
         Vec pos;
         Vec scrn;
@@ -1318,19 +1318,19 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
             if (i < map->coin_num && (getCoinPos(wk, i, &pos), mapPos2screenPos(&pos, &scrn))) {
                 unit->pos = scrn;
                 if (checkCoin(wk->map_no, i)) {
-                    unit->be_flag |= 8;
+                    unit->be_flag |= ID_BE_TRANS;
                 } else {
-                    unit->be_flag &= ~8;
+                    unit->be_flag &= ~ID_BE_TRANS;
                 }
             } else {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             }
         }
         unit = IdSub.unitPtr(0xF, ID_MAP_WINDOW);
         if (map->area == AREA_1) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         rest = 0;
         for (int j = 0; j < map->coin_num; j++) {
@@ -1345,7 +1345,7 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
         }
         for (i = 0; i < 2; i++) {
             unit = IdSub.unitPtr(0x12 - i, ID_MAP_WINDOW);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -1356,7 +1356,7 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
         }
         for (i = 0; i < 2; i++) {
             unit = IdSub.unitPtr(0x15 - i, ID_MAP_WINDOW);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -1401,7 +1401,7 @@ void markSaveDisp(SUB_SCREEN* wk, bool on)
     if (!on) {
         for (i = 0; i < save_unit_num; i++) {
             unit = IdNum.unitPtr(i, ID_MAP_MARK);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     } else {
         Vec pos;
@@ -1411,9 +1411,9 @@ void markSaveDisp(SUB_SCREEN* wk, bool on)
             unit = IdNum.unitPtr(i, ID_MAP_MARK);
             if (i < map->save_num && (getSavePos(wk, i, &pos), mapPos2screenPos(&pos, &scrn))) {
                 unit->pos = scrn;
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             } else {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             }
         }
     }
@@ -2728,7 +2728,7 @@ static void mapModelInit(SUB_SCREEN* wk)
             }
             model->partsMatCalc();
             model->partsWorldCalc();
-            model->be_flag |= 0x40000000;
+            model->be_flag |= BE_NO_OFFSET_MAT;
             SetMapLight(model);
             no++;
         }
@@ -2788,8 +2788,8 @@ static void mapModelInit(SUB_SCREEN* wk)
             }
             unit = color[state];
             info = model->model_info;
-            if (info->be_flag & 2) {
-                info->be_flag &= ~2;
+            if (info->be_flag & INFO_BE_SHAPE) {
+                info->be_flag &= ~INFO_BE_SHAPE;
             }
             for (; info; info = info->next_info) {
                 info->color.r = unit->r0;
@@ -2798,9 +2798,9 @@ static void mapModelInit(SUB_SCREEN* wk)
                 info->color.a = unit->a0;
             }
             if (state == ROOM_HIDDEN) {
-                model->be_flag &= ~2;
+                model->be_flag &= ~BE_TRANS;
             } else {
-                model->be_flag |= 2;
+                model->be_flag |= BE_TRANS;
             }
             no++;
         }
@@ -2962,7 +2962,7 @@ static void doorModelInit(SUB_SCREEN* wk)
         if (info[i].parts == -1) {
             model->partsMatCalc();
             model->partsWorldCalc();
-            model->be_flag &= ~2;
+            model->be_flag &= ~BE_TRANS;
         } else {
             Mtx rot;
 
@@ -3120,7 +3120,7 @@ static float getCameraFar()
 static void setEntirePoint(SUB_SCREEN* wk, CAMERA_POINT* point)
 {
     *point = area_camera[wk->map->area];
-    IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag |= 8;
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag |= ID_BE_TRANS;
     IdSub.unitPtr(1, ID_MAP_GUIDE)->stop_flag &= 0xF0;
     IdSub.unitPtr(0, ID_MAP_GUIDE)->stop_flag |= 0xF;
 }
@@ -3195,7 +3195,7 @@ static void setFocusPoint(SUB_SCREEN* wk, CAMERA_POINT* point)
     point->pos.y += height;
     IdSub.unitPtr(1, ID_MAP_GUIDE)->stop_flag |= 0xF;
     IdSub.unitPtr(0, ID_MAP_GUIDE)->stop_flag &= 0xF0;
-    IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag |= 8;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag |= ID_BE_TRANS;
 }
 
 /* The camera goes from one point to the other; true = it is there. */
@@ -3477,14 +3477,14 @@ void SsMapMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 6), 0xFF, ID_MAP_MARK, 5, 5, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 7), 0xFF, ID_MAP_WINDOW, 8, 2, 0);
     if (wk->room_no == 0x22C) {
-        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag |= 8;
+        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag |= ID_BE_TRANS;
     } else {
-        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag &= ~8;
+        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
     }
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 11), 0xFF, ID_MAP_GUIDE, 13, 8, 0);
     IdSub.unitPtr(0x10, ID_MAP_WINDOW)->stop_flag |= 0xF;
-    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->be_flag &= ~8;
-    IdSub.unitPtr(0, ID_MAP_WINDOW)->be_flag &= ~8;
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0, ID_MAP_WINDOW)->stop_flag |= 0xF;
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 19));
 
@@ -3494,21 +3494,21 @@ void SsMapMain::init(SUB_SCREEN* wk)
     mapCameraInit(wk, &pG->camera);
     g_Camera_bak = pG->camera;
 
-    IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag &= ~8;
-    IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag &= ~8;
-    IdSub.unitPtr(2, ID_MAP_GUIDE)->be_flag &= ~8;
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(2, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
     if (!checkTreasureMark()) {
-        IdSub.unitPtr(0x14, ID_MAP_GUIDE)->be_flag &= ~8;
+        IdSub.unitPtr(0x14, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
     }
     if (wk->map->area == AREA_1) {
         if (!checkMerchantMark()) {
-            IdSub.unitPtr(0x12, ID_MAP_GUIDE)->be_flag &= ~8;
+            IdSub.unitPtr(0x12, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
         }
         if (!checkCoinMark()) {
-            IdSub.unitPtr(0x13, ID_MAP_GUIDE)->be_flag &= ~8;
+            IdSub.unitPtr(0x13, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
         }
     } else if (SYS_CK(SYSTEM_FLAG_13)) {
-        IdSub.unitPtr(0x13, ID_MAP_GUIDE)->be_flag &= ~8;
+        IdSub.unitPtr(0x13, ID_MAP_GUIDE)->be_flag &= ~ID_BE_TRANS;
     }
     sscrnMainMenuInit(wk, false);
     markGoalDisp(wk, false);
@@ -3814,7 +3814,7 @@ static void mapFadeStart(SUB_SCREEN* wk)
 {
     ID_UNIT* unit = IdSub.unitPtr(0, ID_MAP_WINDOW);
 
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
     IdSub.setTime(unit, 0);
     IdSub.unitPtr(3, ID_MAP_GUIDE)->stop_flag |= 0xF;
@@ -3828,7 +3828,7 @@ static int mapFadeCheck(SUB_SCREEN* wk)
     pG->camera = g_Camera_bak;
     if (unit->path_frame == 15) {
         sscrnModelFree(wk);
-        IdSub.unitPtr(1, ID_MAP_WINDOW)->be_flag &= ~8;
+        IdSub.unitPtr(1, ID_MAP_WINDOW)->be_flag &= ~ID_BE_TRANS;
         IdSub.kill(0xFF, ID_MAP_COLOR);
         IdSub.kill(0xFF, ID_MAP_MARK);
         IdNumErase();
@@ -3913,7 +3913,7 @@ void MapModeSelect::init(SUB_SCREEN* wk)
     SS_MAP_WORK* map = wk->map;
     ID_UNIT* unit;
 
-    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->be_flag |= 8;
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->be_flag |= ID_BE_TRANS;
     IdSub.unitPtr(0x10, ID_MAP_WINDOW)->stop_flag &= 0xF0;
     map->mode = 0;
     unit = IdSub.unitPtr(0x20, ID_MAP_WINDOW);
@@ -3923,7 +3923,7 @@ void MapModeSelect::init(SUB_SCREEN* wk)
     /* The lines that can be chosen are not dark. */
     if (SCF_CK(SCENARIO_FLAG_31)) {
         unit = IdSub.unitPtr(0x61, ID_MAP_WINDOW);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     if (wk->room_no != 0x22C
         && ((wk->map_no == 1 && ItemMgr.num(0xA9, ITEM_CHAR_TYPE_0)) || (wk->map_no == 2 && ItemMgr.num(0x54, ITEM_CHAR_TYPE_0))
@@ -3933,13 +3933,13 @@ void MapModeSelect::init(SUB_SCREEN* wk)
             || (wk->map->area == AREA_5F && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5G && ItemMgr.num(0x10F))
             || (wk->map->area == AREA_5H && ItemMgr.num(0x10F)))) {
         unit = IdSub.unitPtr(0x62, ID_MAP_WINDOW);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     if (ItemMgr.num(0xB0) || SCF_CK(SCENARIO_FLAG_29)) {
         unit = IdSub.unitPtr(0x63, ID_MAP_WINDOW);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
-    IdSub.unitPtr(2, ID_MAP_GUIDE)->be_flag |= 8;
+    IdSub.unitPtr(2, ID_MAP_GUIDE)->be_flag |= ID_BE_TRANS;
     IdSub.unitPtr(2, ID_MAP_GUIDE)->stop_flag &= 0xF0;
     IdSub.unitPtr(1, ID_MAP_GUIDE)->stop_flag |= 0xF;
     IdSub.unitPtr(0, ID_MAP_GUIDE)->stop_flag |= 0xF;
@@ -3977,13 +3977,13 @@ void MapModeSelect::move(SUB_SCREEN* wk)
         switch (map->mode_from) {
         case 0:
             IdSub.unitPtr(2, ID_MAP_GUIDE)->stop_flag |= 0xF;
-            IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag |= 8;
+            IdSub.unitPtr(1, ID_MAP_GUIDE)->be_flag |= ID_BE_TRANS;
             IdSub.unitPtr(1, ID_MAP_GUIDE)->stop_flag &= 0xF0;
             change(0, wk);
             return;
         case 1:
             IdSub.unitPtr(2, ID_MAP_GUIDE)->stop_flag |= 0xF;
-            IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag |= 8;
+            IdSub.unitPtr(0, ID_MAP_GUIDE)->be_flag |= ID_BE_TRANS;
             IdSub.unitPtr(0, ID_MAP_GUIDE)->stop_flag &= 0xF0;
             change(1, wk);
             return;
@@ -4066,9 +4066,9 @@ void MapModeSelect::move(SUB_SCREEN* wk)
         for (int i = 0; i < 4; i++) {
             unit = IdSub.unitPtr(i + 0x50, ID_MAP_WINDOW);
             if (isMarkHidden(wk, i)) {
-                unit->be_flag &= ~8;
+                unit->be_flag &= ~ID_BE_TRANS;
             } else {
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             }
         }
         old = map->mode;

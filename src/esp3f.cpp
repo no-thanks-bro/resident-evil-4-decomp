@@ -16,7 +16,7 @@ void cEsp3f::Destruct()
     if (r_no == 0) {
         ESP3F_WORK* wk = &work;
         for (u32 i = 0; i < wk->child_num; i++) {
-            if (wk->child[i] && wk->child[i]->be_flag & 1) {
+            if (wk->child[i] && wk->child[i]->be_flag & ESP_BE_ALIVE) {
                 PushEsp(wk->child[i]);
             }
         }

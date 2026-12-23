@@ -307,14 +307,14 @@ void SsItemMain::init(SUB_SCREEN* wk)
         }
     }
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 16), 0xFF, ID_NAME, 13, 1, 0);
-    IdSub.unitPtr(0, ID_NAME)->be_flag &= ~8;
-    IdSub.unitPtr(2, ID_NAME)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_NAME)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(2, ID_NAME)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0x60, ID_COMMAND)->stop_flag |= 0xF;
-    IdSub.unitPtr(0x61, ID_COMMAND)->be_flag &= ~8;
-    IdSub.unitPtr(0x62, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(0x61, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x62, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0x70, ID_COMMAND)->stop_flag |= 0xF;
-    IdSub.unitPtr(0x71, ID_COMMAND)->be_flag &= ~8;
-    IdSub.unitPtr(0x72, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(0x71, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(0x72, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
     if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
         wk->pl_fade_out = 0;
@@ -595,10 +595,10 @@ static void pictureDisp(SUB_SCREEN* wk, int row)
         cItem* item = itemPtr(i + work->src[row], row);
 
         if ((work->second[row] != -1 && work->first[row] == i + work->src[row]) || item->isFree()) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
             numDisp((ID_CLASS)id_class, 0, NULL, 0);
         } else {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = pictureNo(item->id);
             if (itemNumMax(item->id) != 1) {
@@ -770,9 +770,9 @@ end:
         ID_UNIT* unit = IdSub.unitPtr(i + 1, ID_COMMAND);
 
         if (i == work->row) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
     for (i = 0; i < ROW_NUM; i++) {
@@ -808,7 +808,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
         result = 2;
         SndCall(0, 0xA, NULL, 0, 0, NULL);
         for (i = 0; i < ROW_NUM; i++) {
-            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= 8;
+            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= ID_BE_TRANS;
         }
         return;
     }
@@ -823,7 +823,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
         result = 2;
         SndCall(0, 0xA, NULL, 0, 0, NULL);
         for (i = 0; i < ROW_NUM; i++) {
-            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= 8;
+            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= ID_BE_TRANS;
         }
     }
 }
@@ -840,7 +840,7 @@ void ItemCommand::init(SUB_SCREEN* wk)
     commandUnit(wk->item->row ? 1 : 0, unit, &num);
     for (int i = 0; i < num * 2 + 4; i++) {
         unit[i]->stop_flag &= 0xF0;
-        unit[i]->be_flag |= 8;
+        unit[i]->be_flag |= ID_BE_TRANS;
     }
     step = 0;
     old_cursor = 1;
@@ -941,9 +941,9 @@ void ItemCommand::move(SUB_SCREEN* wk)
         if (old_cursor != wk->command_cursor) {
             for (int i = 0; i < num; i++) {
                 if (i == wk->command_cursor) {
-                    unit[i * 2 + 4]->be_flag |= 8;
+                    unit[i * 2 + 4]->be_flag |= ID_BE_TRANS;
                 } else {
-                    unit[i * 2 + 4]->be_flag &= ~8;
+                    unit[i * 2 + 4]->be_flag &= ~ID_BE_TRANS;
                 }
             }
             old_cursor = wk->command_cursor;
@@ -964,7 +964,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
         }
         for (int i = 0; i < CONFIRM_NUM; i++) {
             confirm[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            confirm[i]->be_flag |= 8;
+            confirm[i]->be_flag |= ID_BE_TRANS;
             confirm[i]->stop_flag &= 0xF0;
         }
         line = unit[wk->command_cursor * 2 + 4];
@@ -1009,12 +1009,12 @@ void ItemCommand::move(SUB_SCREEN* wk)
             if (old_answer != answer) {
                 SndCall(0, 0xA, NULL, 0, 0, NULL);
             }
-            confirm[5]->be_flag &= ~8;
-            confirm[7]->be_flag &= ~8;
+            confirm[5]->be_flag &= ~ID_BE_TRANS;
+            confirm[7]->be_flag &= ~ID_BE_TRANS;
             if (answer == 0) {
-                confirm[5]->be_flag |= 8;
+                confirm[5]->be_flag |= ID_BE_TRANS;
             } else {
-                confirm[7]->be_flag |= 8;
+                confirm[7]->be_flag |= ID_BE_TRANS;
             }
         }
         break;
@@ -1041,8 +1041,8 @@ void ItemCombine::init(SUB_SCREEN* wk)
         break;
     }
     IdSub.unitPtr(no, ID_COMMAND)->stop_flag &= 0xF0;
-    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag |= 8;
-    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag |= 8;
+    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag |= ID_BE_TRANS;
+    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag |= ID_BE_TRANS;
     item = itemPtr(work->first[row], row);
     unit = IdSub.unitPtr(no + 1, ID_COMMAND);
     unit->anm_flag |= 2;
@@ -1066,8 +1066,8 @@ void ItemCombine::quit(SUB_SCREEN* wk)
         break;
     }
     IdSub.unitPtr(no, ID_COMMAND)->stop_flag |= 0xF;
-    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag &= ~8;
-    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
+    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
     work->second[row] = -1;
 }
 

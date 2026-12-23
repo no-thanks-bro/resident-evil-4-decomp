@@ -225,12 +225,12 @@ void cPl0f::move()
             PenClothFixClear((cEm*)wk->chain, &wk->cloth, 28);
         }
         if (!STA_CK(STATUS_FLAG_2C) && !(wk->flag & 8) && wk->boss) {
-            wk->chain->be_flag |= 2;
+            wk->chain->be_flag |= BE_TRANS;
             if (wk->boss && (wk->boss->em_flag & 0x100)) {
-                wk->chain->be_flag &= ~2;
+                wk->chain->be_flag &= ~BE_TRANS;
             }
         } else {
-            wk->chain->be_flag &= ~2;
+            wk->chain->be_flag &= ~BE_TRANS;
         }
     }
     if (wk->boss && (wk->boss->em_flag & 0x40)) {
@@ -310,7 +310,7 @@ static void Pl0f_R0_Init(cPl0f* em)
     u32 j;
 
     em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->ot_kind = 0;
     em->light_info.init2(0, 1, (Vec*)&light_pos, (Vec*)&light_area, 4);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);

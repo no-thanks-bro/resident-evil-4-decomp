@@ -139,7 +139,7 @@ static void Em25DamageCk(cEm25* em)
 {
     EM25_WORK* wk = &em->wk;
 
-    if ((em->be_flag & 2) && !em->dmg_info.isDamage() && wk->parent == NULL && em->hp > 0) {
+    if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && wk->parent == NULL && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
         case 1:
         case 4:
@@ -176,7 +176,7 @@ static void Em25DamageCk(cEm25* em)
             switch (wk->mode) {
             case 0:
             default:
-                em->be_flag &= ~0x10000;
+                em->be_flag &= ~BE_NO_ITEM;
                 EmSetDieCnt(em);
                 em->r_no[0] = 3;
                 em->r_no[1] = 2;
@@ -376,14 +376,14 @@ static void Em25_R1_00(cEm25* em)
 
         MotionSetCore(em, &em->motion, EmMotion(em, 8), NULL, 0, 5, 0);
         MotionMove(em, NULL);
-        em->be_flag &= ~2;
-        em->be_flag &= ~0x10000;
+        em->be_flag &= ~BE_TRANS;
+        em->be_flag &= ~BE_NO_ITEM;
         em->hp = 0;
         wk->parent = NULL;
         wk->die = 0;
         em->atari_info.off();
         em->setStatus(EM_STATUS_1);
-        em->be_flag &= ~0x10;
+        em->be_flag &= ~BE_FOOT_SHADOW;
         wk->scale_y = 1.0f;
         for (info = em->model_info; info; info = info->next_info) {
             info->color.r = 0xFF;
@@ -419,7 +419,7 @@ static void Em25_R1_01(cEm25* em)
         em->sca.z = 1.0f;
         em->alpha = 1.0f;
         em->hp = em->max_hp;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         RotMatrix(em->mat, em->ang);
         TransMatrix(em->mat, em->pos);
         TransMatrix(em->mat, em->sca);
@@ -498,7 +498,7 @@ static void Em25_R1_02(cEm25* em)
     }
     if (wk->life_time == 0) {
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 3;
         em->r_no[1] = 2;
         em->r_no[2] = 0;
@@ -547,7 +547,7 @@ static void Em25_R1_03(cEm25* em)
     }
     if (wk->life_time == 0) {
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 3;
         em->r_no[1] = 2;
         em->r_no[2] = 0;
@@ -596,7 +596,7 @@ static void Em25_R1_04(cEm25* em)
     }
     if (wk->life_time == 0) {
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 3;
         em->r_no[1] = 2;
         em->r_no[2] = 0;
@@ -644,7 +644,7 @@ static void Em25_R1_05(cEm25* em)
     }
     if (wk->life_time == 0) {
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 3;
         em->r_no[1] = 2;
         em->r_no[2] = 0;
@@ -844,7 +844,7 @@ static void Em25_R1_08(cEm25* em)
         EstSet(em, -1, NULL, NULL, 0x1D, 2, 0, wk->eff_id, em, NULL);
         wk->atk_enable = 0;
         wk->scale_y = 1.0f;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->alpha = 0.0f;
         em->r_no[2]++;
     case 1:
@@ -1172,7 +1172,7 @@ static void Em25_R1_Dm_04(cEm25* em)
         if (MotionMove(em, NULL)) {
             if (em->hp <= 0) {
                 EmSetDieCnt(em);
-                em->be_flag &= ~0x10000;
+                em->be_flag &= ~BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 1;
                 em->r_no[2] = 0;
@@ -1241,7 +1241,7 @@ static void Em25_R1_Die_00(cEm25* em)
             em->sca.x = 0.0f;
             em->sca.y = 0.0f;
             em->sca.z = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[0] = 1;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -1283,7 +1283,7 @@ static void Em25_R1_Die_01(cEm25* em)
         wk->scale_y -= 0.01f;
         if (wk->scale_y < 0.1f) {
             wk->scale_y = 0.1f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[0] = 1;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -1324,7 +1324,7 @@ static void Em25_R1_Die_02(cEm25* em)
         wk->scale_y -= 0.01f;
         if (wk->scale_y < 0.1f) {
             wk->scale_y = 0.1f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[0] = 1;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -1471,7 +1471,7 @@ void cEm25::setHide()
     EM25_WORK* w = &wk;
 
     hp = 0;
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     w->parent = NULL;
     w->die = 0;
     r_no[0] = 1;

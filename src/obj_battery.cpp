@@ -147,12 +147,12 @@ void cObjBattery::move()
 {
     BATTERY_WORK* w = &wk;
 
-    if (be_flag & 0x20) {
+    if (be_flag & BE_MOVE) {
         Battery_HitVib(this);
         Battery_move_tbl[r_no[1]](this);
         atari_info.move();
         if (w->sat) {
-            if (be_flag & 2) {
+            if (be_flag & BE_TRANS) {
                 w->sat->flag |= 4;
                 w->sat->setCoord(pos, ang);
             } else {
@@ -324,7 +324,7 @@ static void Battery_Break(cObjBattery* obj)
                 wk->hit[i] = NULL;
             }
         }
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
         obj->atari_info.off();
         if (wk->sat) {
             wk->sat->flag &= ~4;
@@ -635,7 +635,7 @@ void cObjBattery::setBreak()
             wk.hit[i] = NULL;
         }
     }
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
 }
 
 Mtx* cObjBattery::getBarrelMtx()

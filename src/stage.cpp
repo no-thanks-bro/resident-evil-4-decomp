@@ -335,12 +335,12 @@ static void checkSubMission1()
 
             if (pG->room_no == st1_target_tbl[i].room && !(*flag & 1)) {
                 if (getRoomEtcItem(st1_target_tbl[i].no, &em, 1)) {
-                    em->be_flag &= ~2;
+                    em->be_flag &= ~BE_TRANS;
                 }
             }
             if (pG->room_no == st1_target_tbl[i].room_night && !(*flag_night & 1)) {
                 if (getRoomEtcItem(st1_target_tbl[i].no, &em, 1)) {
-                    em->be_flag &= ~2;
+                    em->be_flag &= ~BE_TRANS;
                 }
             }
         }
@@ -371,9 +371,9 @@ static void checkSubMission1()
 
         pos.y -= dispHeight;
         if (GetScreenPos(pos, &scr)) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
         scr.x = (scr.x - 256.0f) * 1.25f;
         scr.y = (scr.y - 224.0f) * -0.8035714f;
@@ -396,7 +396,7 @@ static void checkSubMission1()
             }
             for (int j = 0; j < 2; j++) {
                 unit = IdSys.unitPtr(id + j, (ID_CLASS)0x33);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 unit->anm_flag |= 2;
                 unit->ptn_no = digit[j];
             }

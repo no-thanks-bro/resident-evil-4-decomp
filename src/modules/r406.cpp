@@ -83,7 +83,7 @@ void R406Init()
         SceAtSetEnable(5, false);
         cObj* wall = SmdGetObjPtr(0x2D);
         if (wall) {
-            wall->be_flag &= ~0x2;
+            wall->be_flag &= ~BE_TRANS;
         }
     }
     cObj* obj = SmdGetObjPtr(0x3C);
@@ -164,7 +164,7 @@ static void blastTask()
                 EmMgr.destroy(hit);
                 cObj* wall = SmdGetObjPtr(0x2D);
                 if (wall) {
-                    wall->be_flag &= ~0x2;
+                    wall->be_flag &= ~BE_TRANS;
                 }
                 SndCall(6, 2, &wall->pos, 0, 0, NULL);
                 EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);

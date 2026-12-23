@@ -86,8 +86,8 @@ void R224Init()
     pWork->lid_wall->atari_info.init(0.0f, 0.0f, 0.0f, 0.0f, 5100.0f, 5100.0f, 50000.0f, 0, 0x10, 0);
     pWork->lid_wall->atari_info.offSca();
     pWork->lid_wall->atari_info.offOba();
-    SmdGetObjPtr(0x13)->be_flag |= 0x20;
-    SmdGetObjPtr(0x14)->be_flag |= 0x20;
+    SmdGetObjPtr(0x13)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x14)->be_flag |= BE_MOVE;
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, false);
     SceAtSetEnable(7, true);
@@ -106,16 +106,16 @@ void R224Init()
     }
     if (RSF_CK(pG->room_no, 1)) {
         cObj* gate = SmdGetObjPtr(0x16);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         gate->pos.y = 7838.0f;
         gate = SmdGetObjPtr(0x12);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         gate->pos.y = 4700.0f;
         SceAtSetEnable(8, false);
     } else {
         EmReadSearch(0x2B, NULL, 0);
         cObj* gate = SmdGetObjPtr(0x12);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         gate->pos.y = 4700.0f;
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)startScene, NULL, 1);
     }
@@ -203,7 +203,7 @@ static void startScene()
     float speed = 100.0f;
     while (1) {
         cObj* gate = SmdGetObjPtr(0x16);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         gate->pos.y += speed;
         if (gate->pos.y > 7838.0f) {
             break;
@@ -288,7 +288,7 @@ static void moveLever()
     } else {
         SndCall(6, 4, &obj->pos, 0, 0, NULL);
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (is_ang == 1) {
         p = &obj->ang.x;
         accel = lever_accel_ang;
@@ -420,8 +420,8 @@ static void closeLid()
     float speed = 0.01f;
     float accel = 0.005f;
 
-    SmdGetObjPtr(0x13)->be_flag |= 0x20;
-    SmdGetObjPtr(0x14)->be_flag |= 0x20;
+    SmdGetObjPtr(0x13)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x14)->be_flag |= BE_MOVE;
     pWork->lid_wall->atari_info.onSca();
     pWork->lid_wall->atari_info.onOba();
     SndCall(6, 11, &SmdGetObjPtr(0x13)->pos, 0, 0, NULL);
@@ -541,14 +541,14 @@ static void openGate(int no)
     float speed = 100.0f;
     while (1) {
         cObj* gate = SmdGetObjPtr(0x16);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         gate->pos.y += speed;
         if (gate->pos.y > 7838.0f) {
             break;
         }
         if (no == 0) {
             gate = SmdGetObjPtr(0x12);
-            gate->be_flag |= 0x20;
+            gate->be_flag |= BE_MOVE;
             gate->pos.y += speed * 2.0f;
         }
         SceSleep(1);
@@ -573,7 +573,7 @@ static void closeGate()
     while (1) {
         u32 closed = 0;
         cObj* gate = SmdGetObjPtr(0x16);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         if (gate->pos.y > end0) {
             gate->pos.y -= speed0;
         } else {
@@ -581,7 +581,7 @@ static void closeGate()
             closed++;
         }
         gate = SmdGetObjPtr(0x12);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         if (gate->pos.y > end1) {
             gate->pos.y -= speed1;
         } else {

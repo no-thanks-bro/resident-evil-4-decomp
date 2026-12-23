@@ -54,7 +54,7 @@ cEmHit* SetEmHit(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->wk.flag = 0;
     wk->status = 0;
     wk->parent = NULL;
@@ -162,7 +162,7 @@ static void r1_broken(cEmHit* em)
     switch (em->r_no[2]) {
     case 0:
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->status = 1;
         em->r_no[2]++;
     case 1:
@@ -217,7 +217,7 @@ static void r1_beetle(cEmHit* em)
         em->alpha -= 0.1f;
         if (em->alpha <= 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
         }
         break;

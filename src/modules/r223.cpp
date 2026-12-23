@@ -123,7 +123,7 @@ void R223Init()
         SceAtSetEnable(0x12, false);
         SceAtSetEnable(0x13, false);
         SceAtSetEnable(0x14, false);
-        SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~2;
+        SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~BE_TRANS;
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (RSF_CK(pG->room_no, 7)) {
@@ -131,9 +131,9 @@ void R223Init()
 
         SmdGetObjPtr(OBJ_CORPSE)->setPos(-7794.0f, 4315.0f, -37212.0f);
         SmdGetObjPtr(OBJ_CORPSE)->setAng(0.0f, -0.121f, 0.0f);
-        SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 0x20;
-        SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 2;
-        pWork->fall_obj->be_flag &= ~2;
+        SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_TRANS;
+        pWork->fall_obj->be_flag &= ~BE_TRANS;
         pWork->item_obj->setPos(-7935.68f, 4376.0f, -37032.8f);
         if (RSF_CK(pG->room_no, 9)) {
             down = 3600.0f;
@@ -141,15 +141,15 @@ void R223Init()
             EstSet(NULL, -1, NULL, NULL, 1, 0x18, 1, 3, NULL, NULL);
         } else {
             down = 1200.0f;
-            SmdGetObjPtr(OBJ_BUTTON)->be_flag |= 0x20;
+            SmdGetObjPtr(OBJ_BUTTON)->be_flag |= BE_MOVE;
             SmdGetObjPtr(OBJ_BUTTON)->pos.y = 5385.0f;
             EstSet(NULL, -1, NULL, NULL, 1, 0x17, 1, 3, NULL, NULL);
             EstSet(NULL, -1, NULL, NULL, 1, 0x19, 1, 3, NULL, NULL);
         }
         cObj* lift = SmdGetObjPtr(OBJ_LIFT);
         cObj* floor = SmdGetObjPtr(OBJ_LIFT_FLOOR);
-        lift->be_flag |= 0x20;
-        floor->be_flag |= 0x20;
+        lift->be_flag |= BE_MOVE;
+        floor->be_flag |= BE_MOVE;
         lift->pos.y -= down;
         floor->pos.y -= down;
         pWork->item_obj->pos.y -= down;
@@ -181,7 +181,7 @@ static void rockTask()
         if (hit->ckStatus() == 1) {
             u8 weapon = hit->ckDmgWeapon();
             if (weapon == 13 || weapon == 18) {
-                pWork->item_obj->be_flag &= ~2;
+                pWork->item_obj->be_flag &= ~BE_TRANS;
                 breakRock();
                 break;
             }
@@ -206,7 +206,7 @@ static void moveLever(cModel* obj, float start, float end, int is_ang, int mode)
     } else {
         SndCall(6, 4, &obj->pos, 0, 0, NULL);
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (is_ang == 1) {
         p = &obj->ang.x;
         accel = lever_accel_ang;
@@ -254,8 +254,8 @@ static void lever2End()
     EffectEfmDelete(1, 4, NULL);
     cObj* lift = SmdGetObjPtr(OBJ_LIFT);
     cObj* floor = SmdGetObjPtr(OBJ_LIFT_FLOOR);
-    lift->be_flag |= 0x20;
-    floor->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
+    floor->be_flag |= BE_MOVE;
     lift->pos.y = -2607.0f;
     floor->pos.y = -350.0f;
     pWork->fall_obj->pos.y = -3599.0f;
@@ -264,7 +264,7 @@ static void lever2End()
     SndStop(pWork->snd_id, 0);
     SndStop(pWork->lift_snd_id, 0);
     SndStop(pWork->stop_snd_id, 0);
-    pWork->item_obj->be_flag &= ~2;
+    pWork->item_obj->be_flag &= ~BE_TRANS;
     SceAtSetEnable(0x80, true);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -296,19 +296,19 @@ static void lever1End()
     SndStrReq(pWork->str_id, 8, 0, 0);
     SmdGetObjPtr(OBJ_CORPSE)->setPos(-7794.0f, 4315.0f, -37212.0f);
     SmdGetObjPtr(OBJ_CORPSE)->setAng(0.0f, -0.121f, 0.0f);
-    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 2;
-    pWork->fall_obj->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_TRANS;
+    pWork->fall_obj->be_flag &= ~BE_TRANS;
     pWork->item_obj->setPos(-7935.68f, 4376.0f, -37032.8f);
     EffectEspDelete(1, 4, NULL, NULL);
     EffectEspgenDelete(1, 4, NULL);
     EffectEfmDelete(1, 4, NULL);
-    SmdGetObjPtr(OBJ_BUTTON)->be_flag |= 0x20;
+    SmdGetObjPtr(OBJ_BUTTON)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_BUTTON)->pos.y = 5385.0f;
     cObj* lift = SmdGetObjPtr(OBJ_LIFT);
     cObj* floor = SmdGetObjPtr(OBJ_LIFT_FLOOR);
-    lift->be_flag |= 0x20;
-    floor->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
+    floor->be_flag |= BE_MOVE;
     lift->pos.y = -207.0f;
     floor->pos.y = 2050.0f;
     pWork->fall_obj->pos.y = -1200.0f;
@@ -426,9 +426,9 @@ static void fallEvent()
     }
     SmdGetObjPtr(OBJ_CORPSE)->setPos(-7794.0f, 4315.0f, -37212.0f);
     SmdGetObjPtr(OBJ_CORPSE)->setAng(0.0f, -0.121f, 0.0f);
-    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= 2;
-    pWork->fall_obj->be_flag &= ~2;
+    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_TRANS;
+    pWork->fall_obj->be_flag &= ~BE_TRANS;
     pWork->item_obj->setPos(-7935.68f, 4376.0f, -37032.8f);
 }
 
@@ -640,12 +640,12 @@ static void liftDown()
     cObj* lift = SmdGetObjPtr(OBJ_LIFT);
     cObj* floor = SmdGetObjPtr(OBJ_LIFT_FLOOR);
 
-    lift->be_flag |= 0x20;
-    floor->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR0)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR1)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LIFT)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR2)->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
+    floor->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR0)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR1)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LIFT)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR2)->be_flag |= BE_MOVE;
     CamCtrl.CutCall(0xE);
     pWork->lift_snd_id = SndCall(6, 5, &pWork->fall_obj->pos, 0, 0, NULL);
     int is_first = 1;
@@ -700,12 +700,12 @@ static void liftDown2()
     cObj* lift = SmdGetObjPtr(OBJ_LIFT);
     cObj* floor = SmdGetObjPtr(OBJ_LIFT_FLOOR);
 
-    lift->be_flag |= 0x20;
-    floor->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR0)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR1)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_LIFT)->be_flag |= 0x20;
-    SmdGetObjPtr(OBJ_GEAR2)->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
+    floor->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR0)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR1)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_LIFT)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(OBJ_GEAR2)->be_flag |= BE_MOVE;
     CamCtrl.CutCall(0x10);
     EstSet(NULL, -1, NULL, NULL, 1, 0x1A, 1, 4, NULL, NULL);
     pWork->lift_snd_id = SndCall(6, 5, &pWork->fall_obj->pos, 0, 0, NULL);
@@ -746,7 +746,7 @@ static void itemTask()
         SceSleep(1);
     }
     pWork->item_obj->setPos(-650.0f, 800.0f, -32100.0f);
-    pWork->item_obj->be_flag |= 2;
+    pWork->item_obj->be_flag |= BE_TRANS;
     RSF_ON(pG->room_no, 10);
     SceExec(SCE_TASK_ANY, (void*)bombTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
@@ -773,7 +773,7 @@ static void breakRock()
         EstSet(NULL, -1, NULL, NULL, 1, 0x1F, 0, 0, NULL, NULL);
         SndCall(6, 8, &pos, 0, 0, NULL);
         PlWepHitCheck2(NULL, &pos, &pos, 18, 2, 6000.0f);
-        SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~2;
+        SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x12, false);
         SceAtSetEnable(0x13, false);
@@ -799,7 +799,7 @@ static void bombTask()
     SndCall(6, 7, &pos, 0, 0, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x1D, 1, 2, NULL, NULL);
     SceSleep(150);
-    pWork->item_obj->be_flag &= ~2;
+    pWork->item_obj->be_flag &= ~BE_TRANS;
     breakRock();
     SceExit();
 }

@@ -22,6 +22,12 @@ class cModel;
 struct ESP_LIGHT_ENV;
 struct tagVec;
 
+/* cLight::be_flag and cLightWork::be_flag, besides BE_ALIVE */
+enum {
+    LIGHT_BE_TRANS = 0x2,            /* shines: setTrans() */
+    LIGHT_BE_SCR = 0x4               /* belongs to the cut of the room: checkScr() */
+};
+
 struct cLightWork {
     u8 be_flag;                      /* 0x00 */
     u8 type;                         /* 0x01 */

@@ -216,7 +216,7 @@ void cEmWrap::setNoSuspend(bool on)
 bool cEmWrap::isNoSuspend()
 {
     if (isAlive() == true) {
-        u32 flag = em->be_flag & 0x800;
+        u32 flag = em->be_flag & BE_NO_SUSPEND;
         return flag != 0;
     }
     err("EM_SET_NO(%d) cEmWrap::isNoSuspend error", no);

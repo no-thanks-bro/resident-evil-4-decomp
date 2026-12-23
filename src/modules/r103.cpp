@@ -98,8 +98,8 @@ void r103_openShelf_main(_SHELF_SMD* smd, bool opened)
     cObj* right = SmdGetObjPtr(smd->right);
 
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (opened == true) {
             left->parts->ang.y = RAD(-110.0f);
             right->parts->ang.y = RAD(110.0f);
@@ -214,8 +214,8 @@ static void fallTask(_DATA_WORK* work)
     cObj* stick = SmdGetObjPtr(work->lid_smd);
     cObj* cover = SmdGetObjPtr(work->cover_smd);
 
-    stick->be_flag |= 0x20;
-    cover->be_flag |= 0x20;
+    stick->be_flag |= BE_MOVE;
+    cover->be_flag |= BE_MOVE;
     stick->ang.x = RAD(-30.0f);
     cEmHit* em = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stick->pos, &stick->ang, 0);
     YarareInitCube(em, 0.0f, 0.0f, 50.0f, 100.0f, 1200.0f, 100.0f, 0, 1);
@@ -227,7 +227,7 @@ static void fallTask(_DATA_WORK* work)
     } while (1);
     EstSet(NULL, -1, NULL, NULL, 1, 0x10, 0, 0, NULL, NULL);
     SndCall(6, 7, &stick->pos, 0, 0, NULL);
-    stick->be_flag &= ~2;
+    stick->be_flag &= ~BE_TRANS;
     SceAtSetEnable(work->pit_at, true);
     SCF_ON(SCENARIO_FLAG_1A);
     float speed = 0.0f;
@@ -262,7 +262,7 @@ inline void setDirtyItem(_DATA_WORK* work, SCE_AT_DATA* item)
     if (dirty->item.model && item->item.model) {
         dirty->item.model->pos = item->item.model->pos;
         dirty->item.model->ang = item->item.model->ang;
-        item->item.model->be_flag &= ~2;
+        item->item.model->be_flag &= ~BE_TRANS;
         item->item.model = dirty->item.model;
     }
 }
@@ -349,14 +349,14 @@ void r103_initCesspit(_DATA_WORK* work)
     SCE_AT_DATA* item = SceAtPtr(work->item_at);
 
     SceAtSetEnable(work->dirty_item_at, true);
-    SmdGetObjPtr(work->cover_smd)->be_flag |= 0x20;
+    SmdGetObjPtr(work->cover_smd)->be_flag |= BE_MOVE;
     if (!SCF_CK(SCENARIO_FLAG_1A)) {
         SceExec(SCE_TASK_ANY, (void*)fallTask, work, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)r103_checkCesspit0, work, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(work->pit_at, false);
         SceAtSetEnable(work->item_at, true);
     } else {
-        SmdGetObjPtr(work->lid_smd)->be_flag &= ~2;
+        SmdGetObjPtr(work->lid_smd)->be_flag &= ~BE_TRANS;
         if (!SCF_CK(SCENARIO_FLAG_25)) {
             SmdGetObjPtr(work->cover_smd)->parts->ang.x = 1.12f;
             SceAtDataSet_exec(work->close_at, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, work, 1);

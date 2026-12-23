@@ -32,10 +32,10 @@ void cObj04::move()
             w->parent = pEffParentWorld;
         }
         if (w->parent != pEffParentWorld && w->model) {
-            if (!(w->model->be_flag & 2)) {
-                model->be_flag &= ~2;
+            if (!(w->model->be_flag & BE_TRANS)) {
+                model->be_flag &= ~BE_TRANS;
             } else {
-                model->be_flag |= 2;
+                model->be_flag |= BE_TRANS;
             }
         }
     }

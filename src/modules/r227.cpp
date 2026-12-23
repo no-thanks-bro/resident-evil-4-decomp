@@ -538,8 +538,8 @@ static void initLift()
     pWork->lift = SmdGetObjPtr(0xE3);
     pWork->lift_parts = SmdGetObjPtr(0xD6);
     if (pWork->lift && pWork->lift_parts) {
-        pWork->lift->be_flag |= 0x20;
-        pWork->lift_parts->be_flag |= 0x20;
+        pWork->lift->be_flag |= BE_MOVE;
+        pWork->lift_parts->be_flag |= BE_MOVE;
         SceAtSetParent(0x13, pWork->lift, 0);
         pWork->lift_y = pWork->lift->pos.y;
         pWork->lift_parts_y = pWork->lift_parts->pos.y;
@@ -760,7 +760,7 @@ static void initGondola()
     Vec move = { 0.0f, 6850.0f, 0.0f };
     pWork->gondola.initMove1_pos(obj, 140, move, 20.0f, 20.0f);
     pWork->gondola.setVibration(10, 10, 2.0f, 0.5f, 2.0f);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (pG->room_no_old == 0x228 || SYS_CK(SYSTEM_FLAG_17)) {
         pWork->gondola.setReverse(true);
     }
@@ -776,7 +776,7 @@ static void useGondola(int up)
     SceEventStart(false);
     CLOTH_INFO* jacket = &leonJacket;
     jacket->flag |= 0x100;
-    pPL->be_flag &= ~0x10;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
     if (up == 0) {
         pWork->gondola.setReverse(false);
         CamCtrl.CutCall(3);
@@ -797,7 +797,7 @@ static void useGondola(int up)
     pPL->setNoSuspend(0);
     pWork->gondola.removeChild(pPL);
     CamCtrl.Comeback(0);
-    pPL->be_flag |= 0x10;
+    pPL->be_flag |= BE_FOOT_SHADOW;
     jacket->flag &= ~0x100;
     SceEventEnd(0);
     SceExit();
@@ -812,7 +812,7 @@ static void startScene()
     SceSleep(1);
     SYS_ON(SYSTEM_FLAG_15);
     if (SmdGetObjPtr(0x9A)) {
-        SmdGetObjPtr(0x9A)->be_flag &= ~2;
+        SmdGetObjPtr(0x9A)->be_flag &= ~BE_TRANS;
     }
     EvtMgr.EvtReadExec("event/evd/r227s00.evd", 0, 0x20);
     if (RMF_CK(2)) {
@@ -825,7 +825,7 @@ static void startScene()
         SceExit();
     }
     if (SmdGetObjPtr(0x9A)) {
-        SmdGetObjPtr(0x9A)->be_flag |= 2;
+        SmdGetObjPtr(0x9A)->be_flag |= BE_TRANS;
     }
     pWork->evd[1]->setCommand((DATA_COMMAND)4, NULL, 0);
     pWork->evd[2]->setCommand((DATA_COMMAND)4, NULL, 0);

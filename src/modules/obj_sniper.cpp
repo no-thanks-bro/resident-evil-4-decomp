@@ -45,7 +45,7 @@ void cObjSniper::init(const cModel* model)
     parts->parent = model->getPartsPtr(10);
     light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
     parent_model = (cModel*)model;
-    be_flag |= 0x1000;
+    be_flag |= BE_NO_CLIP;
     SetDataAdr(rest_mot, WepData(35));
     resetMotion();
     shot_frame[0] = ShotFrame[0];

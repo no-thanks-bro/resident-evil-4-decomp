@@ -43,7 +43,7 @@ void R102Init()
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);
     } else {
         SmdGetObjPtr(0x25)->parts->ang.z = -2.46091f;
-        SmdGetObjPtr(0x25)->be_flag |= 0x20;
+        SmdGetObjPtr(0x25)->be_flag |= BE_MOVE;
     }
     if (!RSF_CK(pG->room_no, 1)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
@@ -109,7 +109,7 @@ static void openLidTask()
     CamCtrl.CutCall(4);
     SndCall(6, 3, NULL, 0, 0, NULL);
     cObj* obj = SmdGetObjPtr(0x25);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     obj->parts->ang.z += -0.05235988f;
     SceSleep(1);
     obj->parts->ang.z += -0.05235988f;

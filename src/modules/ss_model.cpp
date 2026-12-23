@@ -222,7 +222,7 @@ void playerModelInit()
     g_wp_flag = 0;
     g_bl_flag = 0;
     g_pBl = MapMgr.at(3);
-    g_pBl->be_flag &= ~2;
+    g_pBl->be_flag &= ~BE_TRANS;
     switch (pG->pl_type) {
     case PL_LEON:
         leonModelInit(no, attached);
@@ -364,11 +364,11 @@ void adaModelInit(u16 no, u16 attached)
     case 0x1F:
     case 0x20:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
-            wp->be_flag |= 2;
+            wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
             break;
         }
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     case 0:
         g_wp_flag = 0;
         break;
@@ -416,10 +416,10 @@ static void adaKnife(u16 attached)
     wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
 }
 
 static void adaWep01(u16 attached)
@@ -603,7 +603,7 @@ static void adaGrenade(u16 no, u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
         case 0x13:
@@ -618,7 +618,7 @@ static void adaGrenade(u16 no, u16 attached)
             MotionSetCore(wp, &wp->motion, (void*)DataAdr(wk->wep_data, 10), NULL, 0, 4, 0);
             break;
         }
-        wp->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
     }
 }
 
@@ -795,11 +795,11 @@ void klauserModelInit(u16 no, u16 attached)
     case 0x1F:
     case 0x20:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
-            wp->be_flag |= 2;
+            wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
             break;
         }
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     case 0:
         g_wp_flag = 0;
         break;
@@ -817,10 +817,10 @@ static void klauserKnife(u16 attached)
     wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 4), NULL, 0, 4, 0);
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
 }
 
 static void klauserWep1C(u16 attached)
@@ -898,7 +898,7 @@ static void klauserGrenade(u16 no, u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 5), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
         case 0x13:
@@ -912,7 +912,7 @@ static void klauserGrenade(u16 no, u16 attached)
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
         }
-        wp->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
     }
 }
 
@@ -965,11 +965,11 @@ void hunkModelInit(u16 no, u16 attached)
     case 0x1F:
     case 0x20:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
-            wp->be_flag |= 2;
+            wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
             break;
         }
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     case 0:
         g_wp_flag = 0;
         break;
@@ -986,10 +986,10 @@ static void hunkKnife(u16 attached)
     wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 4), NULL, 0, 4, 0);
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
 }
 
 static void hunkWep0B(u16 attached)
@@ -1066,7 +1066,7 @@ static void hunkGrenade(u16 no, u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 5), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
         case 0x13:
@@ -1080,7 +1080,7 @@ static void hunkGrenade(u16 no, u16 attached)
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             break;
         }
-        wp->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
     }
 }
 
@@ -1142,11 +1142,11 @@ void weskerModelInit(u16 no, u16 attached)
     case 0x1F:
     case 0x20:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
-            wp->be_flag |= 2;
+            wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
             break;
         }
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     case 0:
         g_wp_flag = 0;
         break;
@@ -1164,10 +1164,10 @@ static void weskerKnife(u16 attached)
     wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 4), NULL, 0, 4, 0);
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
 }
 
 static void weskerWep02(u16 attached)
@@ -1265,7 +1265,7 @@ static void weskerGrenade(u16 no, u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 5), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
         case 0x13:
@@ -1279,7 +1279,7 @@ static void weskerGrenade(u16 no, u16 attached)
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
         }
-        wp->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
     }
 }
 
@@ -1343,7 +1343,7 @@ void leonModelInit(u16 no, u16 attached)
     pl->sca.x = pl->sca.y = pl->sca.z = leon_sca;
     MotionClear(wp, 0);
     g_bl_flag = 0;
-    g_pBl->be_flag &= ~2;
+    g_pBl->be_flag &= ~BE_TRANS;
     switch (no) {
     case 0:
         leonKnife(attached);
@@ -1427,11 +1427,11 @@ void leonModelInit(u16 no, u16 attached)
     case 0x1F:
     case 0x20:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
-            wp->be_flag |= 2;
+            wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
             break;
         }
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     case 0:
         g_wp_flag = 0;
         break;
@@ -1449,10 +1449,10 @@ static void leonKnife(u16 attached)
     wp->modelInit(DataAdr(wk->wep_data, 5), DataAdr(wk->wep_data, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 8), NULL, 0, 4, 0);
-    wp->be_flag &= ~2;
+    wp->be_flag &= ~BE_TRANS;
 }
 
 static void leonWep01(u16 attached)
@@ -1739,12 +1739,12 @@ static void leonWep0D(u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(0xD, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
-        bl->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
+        bl->be_flag &= ~BE_TRANS;
     } else {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 5), NULL, 0, 4, 0);
-        wp->be_flag |= 2;
-        bl->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
+        bl->be_flag |= BE_TRANS;
     }
 }
 
@@ -1911,7 +1911,7 @@ static void leonGrenade(u16 no, u16 attached)
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 8), NULL, 0, 4, 0);
-        wp->be_flag &= ~2;
+        wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
         case 0x13:
@@ -1926,7 +1926,7 @@ static void leonGrenade(u16 no, u16 attached)
             MotionSetCore(wp, &wp->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
         }
-        wp->be_flag |= 2;
+        wp->be_flag |= BE_TRANS;
     }
 }
 

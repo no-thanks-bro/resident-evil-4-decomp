@@ -119,7 +119,7 @@ void R204Init()
         PSMTXMultVec(mtx, &rope_ofs, &pos);
         PSVECAdd(&rope_pos0, &pos, &pos);
         pWork->rope[0] = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, rope_ang0, 16, true);
-        pWork->rope[0]->be_flag |= 0x1000;
+        pWork->rope[0]->be_flag |= BE_NO_CLIP;
     }
     {
         Mtx mtx;
@@ -129,7 +129,7 @@ void R204Init()
         PSMTXMultVec(mtx, &rope_ofs, &pos);
         PSVECAdd(&rope_pos1, &pos, &pos);
         pWork->rope[1] = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, rope_ang1, 16, true);
-        pWork->rope[1]->be_flag |= 0x1000;
+        pWork->rope[1]->be_flag |= BE_NO_CLIP;
     }
     SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)rope0, NULL, 1);
     SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)rope1, NULL, 1);
@@ -194,7 +194,7 @@ void R204Init()
         SmdSetTrans(0x3B, 0);
         SceAtSetEnable(0x12, false);
         SceAtSetEnable(0x13, false);
-        SmdGetObjPtr(0x1C)->be_flag |= 0x20;
+        SmdGetObjPtr(0x1C)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x1C)->ang.y = -2.72f;
         SceAtSetEnable(0xD, false);
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
@@ -251,10 +251,10 @@ void R204Init()
     }
     if (SYS_CK(SYSTEM_FLAG_17) && RSF_CK(pG->room_no, 8)) {
         SceAtSetEnable(0xF, true);
-        SmdGetObjPtr(0x39)->be_flag |= 0x20;
+        SmdGetObjPtr(0x39)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x39)->pos.y = 0.0f;
     } else {
-        SmdGetObjPtr(0x39)->be_flag |= 0x20;
+        SmdGetObjPtr(0x39)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x39)->pos.y = GATE_HEIGHT;
         SceAtSetEnable(0xF, false);
     }
@@ -373,7 +373,7 @@ static void openLidZ(cObj* lid, int is_opened)
     if (is_opened == false) {
         SndCall(6, 0x5B, &lid->pos, 0, 0, NULL);
     }
-    lid->be_flag |= 0x20;
+    lid->be_flag |= BE_MOVE;
     if (is_opened == true) {
         lid->ang.z = -1.73f;
         return;
@@ -396,7 +396,7 @@ static void openLidX(cObj* lid, int is_opened)
     if (is_opened == false) {
         SndCall(6, 0x5B, &lid->pos, 0, 0, NULL);
     }
-    lid->be_flag |= 0x20;
+    lid->be_flag |= BE_MOVE;
     if (is_opened == true) {
         lid->ang.x = -1.73f;
         return;
@@ -419,8 +419,8 @@ static void openShelf(int is_opened)
     cObj* left = SmdGetObjPtr(0x34);
     cObj* right = SmdGetObjPtr(0x35);
 
-    left->be_flag |= 0x20;
-    right->be_flag |= 0x20;
+    left->be_flag |= BE_MOVE;
+    right->be_flag |= BE_MOVE;
     if (is_opened == false) {
         SndCall(6, 1, NULL, 0, 0, NULL);
     }
@@ -723,7 +723,7 @@ static void rope0()
     pWork->rope[0]->cModel::motionSet(DataAdr(pG->room_data, 33), 3, 0, 1, 0);
     PlSeCall(0x29, &pPL->pos, 0, 0, NULL);
     pl->dmg_info.set(0, 0x80);
-    pl->be_flag &= ~0x10;
+    pl->be_flag &= ~BE_FOOT_SHADOW;
 
     u32 time = 0;
     do {
@@ -791,7 +791,7 @@ static void rope0()
         SceSleep(1);
     }
     pl->dmg_info.clear();
-    pl->be_flag |= 0x10;
+    pl->be_flag |= BE_FOOT_SHADOW;
     pPL->endEvent(0);
     pWork->rope[0]->endEvent(0);
     SceExit();
@@ -819,7 +819,7 @@ static void rope1()
     pWork->rope[1]->cModel::motionSet(DataAdr(pG->room_data, 33), 3, 0, 1, 0);
     PlSeCall(0x29, &pPL->pos, 0, 0, NULL);
     pl->dmg_info.set(0, 0x80);
-    pl->be_flag &= ~0x10;
+    pl->be_flag &= ~BE_FOOT_SHADOW;
 
     u32 time = 0;
     do {
@@ -887,7 +887,7 @@ static void rope1()
         SceSleep(1);
     }
     pl->dmg_info.clear();
-    pl->be_flag |= 0x10;
+    pl->be_flag |= BE_FOOT_SHADOW;
     pPL->endEvent(0);
     pWork->rope[1]->endEvent(0);
     for (u32 i = 0; i < R204_EM_NUM; i++) {
@@ -941,7 +941,7 @@ static void torchTask()
     for (;;) {
         for (u32 i = 0; i < R204_EM_NUM; i++) {
             if (pWork->core_kind[i] && pWork->em[i].isActive() != true) {
-                pWork->torch[i]->be_flag &= ~0x2;
+                pWork->torch[i]->be_flag &= ~BE_TRANS;
                 EffectEspDelete(0, pWork->core_kind[i], NULL, NULL);
                 EffectEspgenDelete(0, pWork->core_kind[i], NULL);
                 EffectEfmDelete(0, pWork->core_kind[i], NULL);

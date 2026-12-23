@@ -124,7 +124,7 @@ void R21aInit()
     SceSetItemEvent(9, 0x89, 4, 2, (void*)openBox, (void*)setOpenedBox, (void*)0x89, false);
     if (getRoomEtcWindow(0x12, &window, 1)) {
         window->SetBreakModel();
-        window->be_flag &= ~2;
+        window->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 0)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)lookKeyDoor, NULL, 1);

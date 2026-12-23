@@ -61,7 +61,7 @@ void R404Init()
         pWork->rope->motionSet(DataAdr(pG->room_data, 36), 0, 0, 1, 0);
     }
     pWork->rope->motion.seq_speed = 0.0f;
-    pWork->rope->be_flag |= 0x1000;
+    pWork->rope->be_flag |= BE_NO_CLIP;
     pWork->rope->setNoSuspend(0);
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)slideRope, NULL, 1);
 
@@ -609,7 +609,7 @@ static void slideRope()
     pPL->atari_info.offOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     pPL->dmg_info.set(0, 0x80);
-    pl->be_flag &= ~0x10;
+    pl->be_flag &= ~BE_FOOT_SHADOW;
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
@@ -641,7 +641,7 @@ static void slideRope()
     pPL->atari_info.onSca();
     pPL->atari_info.onOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
-    pl->be_flag |= 0x10;
+    pl->be_flag |= BE_FOOT_SHADOW;
     SceExit();
 }
 

@@ -228,7 +228,7 @@ static void Trolley_Crash(cObjTrolley* obj)
     case 1:
         if (MotionMove(obj, NULL)) {
             Trolley_EmLost(obj);
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
         }
         break;
     }
@@ -335,7 +335,7 @@ static void Trolley_PlJump(cPlayer* pl)
         pl->ang.y = 0.0f;
         MotionSetCore(pl, &pl->motion, wk->motion[4], NULL, 0, 0x201, 0);
         pl->atari_info.off();
-        pl->be_flag &= ~0x10;
+        pl->be_flag &= ~BE_FOOT_SHADOW;
         pl->r_no[2]++;
     case 1:
         if (MotionMove(pl, NULL)) {
@@ -395,7 +395,7 @@ static void Trolley_PlJump(cPlayer* pl)
         SndStrReq(1, 0x2F, 0x80000003, 0, 0, 0.0f);
     case 5:
         if (MotionMove(pl, NULL)) {
-            pl->be_flag |= 0x10;
+            pl->be_flag |= BE_FOOT_SHADOW;
             pl->atari_info.on();
             EndPlDamage();
         } else {
@@ -441,7 +441,7 @@ static void Trolley_PlCrash(cPlayer* pl)
         pl->atari_info.off();
         pG->pl_life = 0;
         SndCall(1, 0x4A, &pPL->getPartsPtr(4)->world, 0, 0, pl);
-        pl->be_flag &= ~0x10;
+        pl->be_flag &= ~BE_FOOT_SHADOW;
         pl->r_no[2]++;
     case 1:
         MotionMove(pl, NULL);
@@ -538,7 +538,7 @@ static void Trolley_Carry(cObjTrolley* obj, cEm* em)
         Mtx inv;
         Vec pos;
         Vec move;
-        em->be_flag |= 0x20000000;
+        em->be_flag |= BE_RIDE;
         cParts* parts = obj->getPartsPtr(Trolley_parts_tbl[no]);
         PSMTXInverse(Trolley_MatOld[no], inv);
         PSMTXMultVec(inv, &em->pos, &pos);
@@ -667,7 +667,7 @@ static void Trolley_EmDie(cObjTrolley* obj)
         if (em->isAlive() && IsGanado(em->id) && em->hp > 0) {
             ((cEm10*)em)->wk.dest_ang = em->ang.y;
             em->hp = 0;
-            em->be_flag |= 0x10000;
+            em->be_flag |= BE_NO_ITEM;
             em->setRno(2, 7, 0, 1);
         }
     }
@@ -677,7 +677,7 @@ static void Trolley_EmLost(cObjTrolley* obj)
 {
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
-        if (em->isAlive() && IsGanado(em->id) && em->be_flag & 2) {
+        if (em->isAlive() && IsGanado(em->id) && em->be_flag & BE_TRANS) {
             ((cEm10*)em)->setLost();
         }
     }

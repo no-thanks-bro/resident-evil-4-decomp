@@ -306,7 +306,7 @@ void R300Init()
         SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)emSetTask, NULL, 1);
     }
     if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
-        SmdGetObjPtr(0x42)->be_flag |= 0x20;
+        SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x42)->pos.y += 3000.0f;
         SceAtSetEnable(8, false);
         SmdGetObjPtr(0x3C)->ang.y = pWork->mirror_ang[0] = mirror0_ang[1];
@@ -473,11 +473,11 @@ void R300Main()
     pWork->ship->ang.x = SINF(pWork->ship_ang[1]) * 0.05f;
     pWork->ship->ang.z = COSF(pWork->ship_ang[2]) * 0.01f;
     cObj* mirror = SmdGetObjPtr(0x3C);
-    mirror->be_flag |= 0x20;
+    mirror->be_flag |= BE_MOVE;
     float ang = Muku2(mirror->ang.y, pWork->mirror_ang[0], 0.25f) + mirror->ang.y;
     mirror->ang.y = (ang - mirror->ang.y) * mirror_speed + mirror->ang.y;
     mirror = SmdGetObjPtr(0x3D);
-    mirror->be_flag |= 0x20;
+    mirror->be_flag |= BE_MOVE;
     ang = Muku2(mirror->ang.y, pWork->mirror_ang[1], 0.25f) + mirror->ang.y;
     mirror->ang.y = (ang - mirror->ang.y) * mirror_speed + mirror->ang.y;
     RMF_OFF(ROOM_LASER0);
@@ -735,7 +735,7 @@ static void ashleyTask()
     pWork->stream = SndStrReq(0, 0x39, 0x80000003, 0, 0, 0.0f);
     pPL->setNoSuspend(1);
     SPF_ON(STOP_FLAG_03);
-    SmdGetObjPtr(0x42)->be_flag |= 0x20;
+    SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
     pWork->door_y = SmdGetObjPtr(0x42)->pos.y;
     SmdGetObjPtr(0x42)->pos.y += 3000.0f;
     SceAtSetEnable(8, false);
@@ -797,8 +797,8 @@ static void setLight(cObj* light, Vec pos, cObj* base)
     Mtx mtx;
 
     PSVECSubtract(&light->pos, &pos, &dir);
-    light->be_flag |= 0x20;
-    base->be_flag |= 0x20;
+    light->be_flag |= BE_MOVE;
+    base->be_flag |= BE_MOVE;
     float dist = SQRTF(dir.x * dir.x + dir.z * dir.z);
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(dir.x, dir.z) - PI / 2;
@@ -1005,7 +1005,7 @@ static void endDoor()
     EffectEspDelete(1, 4, NULL, NULL);
     EffectEspgenDelete(1, 4, NULL);
     EffectEfmDelete(1, 4, NULL);
-    SmdGetObjPtr(0x42)->be_flag |= 0x20;
+    SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x42)->pos.y = -8825.0f;
     RSF_ON(pG->room_no, FLAG_DOOR_OPEN);
     SCF_ON(SCENARIO_FLAG_49);
@@ -1041,7 +1041,7 @@ static void doorTask()
     SceSleep(1);
     SceSleep(20);
     SceSleep(40);
-    SmdGetObjPtr(0x42)->be_flag |= 0x20;
+    SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
     SndCall(6, 0xD, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
     for (u32 i = 0; i < 45; i++) {
         SmdGetObjPtr(0x42)->pos.y += 3000.0f / 45.0f;

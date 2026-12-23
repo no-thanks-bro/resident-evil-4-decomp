@@ -129,7 +129,7 @@ void PlClothMoveAda2(cEm* em, CLOTH_INFO*, CLOTH_INFO* holster, CLOTH_INFO* hair
     moveAda2Hair(em, hair);
     moveAda2Holster(em, holster);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 void PlClothSetAda3(cEm*, CLOTH_INFO*, CLOTH_INFO*, CLOTH_INFO*, u32)
@@ -206,7 +206,7 @@ void cPlAda::setModel()
     body->face_model = PlData(8);
 
     info = ModInfoMgr.create(PlData(9), PlData(10));
-    info->be_flag |= 0x40;
+    info->be_flag |= INFO_BE_TRANS_2ND;
     addModel(info);
     body->field_0x28 = info;
 

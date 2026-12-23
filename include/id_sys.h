@@ -12,8 +12,17 @@ struct B_SPLINE_3_PTR;
 
 enum ID_CLASS { ID_CLASS_0 };
 
+/* ID_UNIT::be_flag */
+enum {
+    ID_BE_ALIVE = 0x1,               /* in use */
+    ID_BE_NEW = 0x2,                 /* comes from the file that set() is reading: its children look for it */
+    ID_BE_MOVE = 0x4,                /* moves, with its children: beMove() */
+    ID_BE_TRANS = 0x8,               /* is drawn */
+    ID_BE_FREE = 0xFF                /* the whole value: not in use */
+};
+
 struct ID_UNIT {
-    u8 be_flag;                      /* 0x00: 0xFF = free, 1 = in use, 4 = moves, 8 = is drawn */
+    u8 be_flag;                      /* 0x00: ID_BE_... */
     u8 link_no;                      /* 0x01: what its children have as their parent_no */
     u8 id_class;                     /* 0x02: the ID_CLASS it was set with */
     u8 no;                           /* 0x03: its number in the class, for unitPtr() */

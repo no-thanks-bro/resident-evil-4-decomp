@@ -42,10 +42,10 @@ static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, 
         obj2 = SmdGetObjPtr(obj_no2);
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
     }
     if (obj2) {
-        obj2->be_flag |= 0x20;
+        obj2->be_flag |= BE_MOVE;
     }
     switch (type) {
     case 19:

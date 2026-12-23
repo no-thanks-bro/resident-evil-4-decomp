@@ -184,7 +184,7 @@ int MercSysInitRoom(MercSysInitWork* init)
     work->camera_obj = obj;
     if (obj) {
         obj->setNoSuspend(1);
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (obj->motion.attach_camera == NULL) {
             obj->motion.attach_camera = (ATTACH_CAMERA*)mem_calloc(0xD0, NULL, 0, true, 13, 16);
         }
@@ -785,9 +785,9 @@ void IdSetTrans(IDSystem* id_sys, int no, ID_CLASS id, bool on)
 
     if (unit) {
         if (on == true) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
 }
@@ -872,10 +872,10 @@ void IdSetNum(IDSystem* id_sys, int no, ID_CLASS id, int num, int max, int digit
             return;
         }
         if (!on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             on = 1;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }

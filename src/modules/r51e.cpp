@@ -298,7 +298,7 @@ static void timeOutEnd()
         EffectEfmDelete(1, 2, NULL);
         SndStop(pWork->str_id, 0);
     }
-    pPL->be_flag &= ~2;
+    pPL->be_flag &= ~BE_TRANS;
     DiedemoExec(0, 0);
     SceExit();
 }
@@ -456,9 +456,9 @@ static void bossTask()
         SceExit();
     }
     pWork->boss->addModel(info);
-    pWork->boss->be_flag |= 0x1000;
+    pWork->boss->be_flag |= BE_NO_CLIP;
     pWork->boss->light_info.flag = 2;
-    pWork->boss->be_flag |= 0x10;
+    pWork->boss->be_flag |= BE_FOOT_SHADOW;
     pWork->boss->setNoSuspend(false);
     {
         Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -469,9 +469,9 @@ static void bossTask()
     if (pWork->boss_sub == NULL) {
         SceExit();
     }
-    pWork->boss_sub->be_flag |= 0x1000;
+    pWork->boss_sub->be_flag |= BE_NO_CLIP;
     pWork->boss_sub->light_info.flag = 2;
-    pWork->boss_sub->be_flag |= 0x10;
+    pWork->boss_sub->be_flag |= BE_FOOT_SHADOW;
     pWork->boss_sub->setNoSuspend(false);
     pWork->boss_sub->atari_info.off();
     pWork->boss_sub->parts->parent = pWork->boss->getPartsPtr(10);
@@ -500,9 +500,9 @@ static void bossTask()
         SceExit();
     }
     pWork->man->addModel(info);
-    pWork->man->be_flag |= 0x1000;
+    pWork->man->be_flag |= BE_NO_CLIP;
     pWork->man->light_info.flag = 2;
-    pWork->man->be_flag |= 0x10;
+    pWork->man->be_flag |= BE_FOOT_SHADOW;
     pWork->man->setNoSuspend(false);
     {
         Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -513,9 +513,9 @@ static void bossTask()
     if (pWork->man == NULL) {
         SceExit();
     }
-    pWork->man_sub->be_flag |= 0x1000;
+    pWork->man_sub->be_flag |= BE_NO_CLIP;
     pWork->man_sub->light_info.flag = 2;
-    pWork->man_sub->be_flag |= 0x10;
+    pWork->man_sub->be_flag |= BE_FOOT_SHADOW;
     pWork->man_sub->setNoSuspend(false);
     pWork->man_sub->parts->parent = pWork->man->getPartsPtr(1);
     pWork->man_sub->parts->next_parts->parent = pWork->man->getPartsPtr(1);

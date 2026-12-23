@@ -94,10 +94,10 @@ void cObj12::move()
     if (w->oya) {
         alpha = w->oya->alpha;
         alpha2 = w->oya->alpha2;
-        if (w->oya->be_flag & 2) {
-            be_flag |= 2;
+        if (w->oya->be_flag & BE_TRANS) {
+            be_flag |= BE_TRANS;
         } else {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
     }
     if ((pG->room_no == 0x30F || pG->room_no == 0x334) && (w->flag & 4)) {
@@ -111,7 +111,7 @@ void cObj12::move()
             alpha -= 0.1f;
             if (alpha < 0.0f) {
                 alpha = 0.0f;
-                be_flag &= ~2;
+                be_flag &= ~BE_TRANS;
                 ObjMgr.destroy(this);
             }
         }

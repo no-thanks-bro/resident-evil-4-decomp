@@ -889,7 +889,7 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
     if (mode != 1) {
         pl->beginEvent(0);
         pl->setNoSuspend(1);
-        pl->be_flag |= 0x200000;
+        pl->be_flag |= BE_CLOTH_RESET;
         PlSetEyeMode(1);
         if (x != 0.0f) {
             wk->ope_old_pos = pPL->pos;

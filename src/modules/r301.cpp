@@ -85,7 +85,7 @@ void R301Init()
         SceAtSetEnable(2, false);
         cObj* wall = SmdGetObjPtr(0x2D);
         if (wall) {
-            wall->be_flag &= ~0x2;
+            wall->be_flag &= ~BE_TRANS;
         }
     }
     SceSetItemEvent(10, 0x80, 4, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
@@ -630,7 +630,7 @@ static void breakWallTask()
                 EmMgr.destroy(hit);
                 cObj* wall = SmdGetObjPtr(0x2D);
                 if (wall) {
-                    wall->be_flag &= ~0x2;
+                    wall->be_flag &= ~BE_TRANS;
                 }
                 SndCall(6, 2, &wall->pos, 0, 0, NULL);
                 EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);

@@ -28,7 +28,7 @@ void cEsp45::move()
         if ((flag & 0x2000) && STA_CK(STATUS_FLAG_26)) {
             wk->alpha = 0;
         }
-        if (be_flag & 1) {
+        if (be_flag & ESP_BE_ALIVE) {
             Vec view;
             PSMTXMultVec(pG->camera.view, &wk->pos, &view);
             wk->z = view.z;

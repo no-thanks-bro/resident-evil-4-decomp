@@ -113,7 +113,7 @@ void SetOriginalShape(cModelInfo* info)
 void ClrShape(cModel* model)
 {
     for (cModelInfo* info = model->model_info; info; info = info->next_info) {
-        if (info->be_flag & 2) {
+        if (info->be_flag & INFO_BE_SHAPE) {
             info->shape_frame = 0;
             info->shape_data = 0;
             info->shape_flag = 0;

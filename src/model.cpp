@@ -102,11 +102,11 @@ cModelInfo* cModel::modelInit(u32 bin, u32 tpl)
         return NULL;
     }
     alpha2 = alpha = 1.0f;
-    be_flag |= 0x6;
+    be_flag |= BE_TRANS | BE_MODEL;
     color_scale = 0;
     field_0x15d = 0;
     if (model_type == 0) {
-        be_flag |= 0x10;
+        be_flag |= BE_FOOT_SHADOW;
     }
     field_0x194 = 0;
     field_0x158 = 0;
@@ -280,7 +280,7 @@ void cModel::matBlend(float ratio, u32 marked)
 
 inline bool cModel::isTrans() const
 {
-    return (be_flag & 0x2) && be_flag;
+    return (be_flag & BE_TRANS) && be_flag;
 }
 
 /* The model itself for a negative number */
@@ -294,7 +294,7 @@ inline cParts* cModel::getPartsPtr(int no) const
     if (p == NULL) {
         return NULL;
     }
-    if (be_flag & 0x2000) {
+    if (be_flag & BE_PARTS_ARRAY) {
         p += no;
     } else {
         while (no--) {
@@ -505,7 +505,7 @@ void cModel::partsFixAdjust()
 void cModel::push()
 {
     if (isAlive()) {
-        be_flag &= ~0x22;
+        be_flag &= ~(BE_TRANS | BE_MOVE);
         releasePartsList(0);
         releaseModelInfo();
     }
@@ -515,7 +515,7 @@ cModelInfo::cModelInfo()
 {
     color = default_color;
     PSMTXIdentity(field_0xf0);
-    be_flag |= 0x8;
+    be_flag |= INFO_BE_TRANS;
     alpha = 1.0f;
 }
 
@@ -530,7 +530,7 @@ void cModelInfo::init(u32 bin, u32 tpl)
     weight_num = model_data->weight_num;
     if (model_data->shape_offset) {
         shape_data = bin + model_data->shape_offset;
-        be_flag |= 0x2;
+        be_flag |= INFO_BE_SHAPE;
     }
     alpha_type = 0;
     getBoundingBox(model_data, &bounding_box);
@@ -663,7 +663,7 @@ bool cModel::makePartsList(u8 num)
     cParts* p = (cParts*)this;
     p->next_parts = pm->createSequential(num);
     if (p->next_parts) {
-        p->be_flag |= 0x2000;
+        p->be_flag |= BE_PARTS_ARRAY;
     } else {
         for (u32 i = 0; i < num; i++) {
             cParts* next = pm->create();
@@ -847,9 +847,9 @@ void ModelInfoSetTrans(cModel* model, u32 no, bool on)
 
     if (p) {
         if (on == true) {
-            p->be_flag |= 0x8;
+            p->be_flag |= INFO_BE_TRANS;
         } else {
-            p->be_flag &= ~0x8;
+            p->be_flag &= ~INFO_BE_TRANS;
         }
     }
 }

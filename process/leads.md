@@ -66,6 +66,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - em10 and other module files with `INCLUDE_ASM(ABSF__Ff)` / `INCLUDE_ASM(LIMIT_ANGLE__Ff)`: with `vu0math.h` included and a C++ user the compiler writes these functions itself, the lines go.
 - ps2dvd and ps2pad are complete. Sony's `libpad.h`, `sifdev.h`, CRI's `ADXF_...` in `cri_adx.h`; `DVDFileInfo` (`ps2dvd.h`): the handle of the ADX library stands at 0x38.
 - ps2dvd is complete, ps2pad lacks one static function (parked). Sony's `libpad.h`, `sifdev.h`, CRI's `ADXF_...` in `cri_adx.h`; `DVDFileInfo` (`ps2dvd.h`): the handle of the ADX library stands at 0x38.
+- The bits of `be_flag` have names, by class: `BE_...` (`unit.h`, `model.h`), `INFO_BE_`, `LIGHT_BE_`, `ID_BE_`, `GEN_BE_`, `ESP_BE_`, `CLOTH_BE_`, `DATA_BE_`, `CAM_BE_`. A file written with numbers: `tools/dk.sh python3 process/notes/R3_be_flag.py src/X.cpp`. Without a name: bits that are only set, nothing tests them.
 - `cUnit()` sets `be_flag = 1`; `cCoord()` two `PSMTXIdentity`, `parent`, `sca`, `field_0xf0`; both are in `unit.h`, `coord.h`, so the constructor of a class derived from `cUnit` comes out by itself. `cCoord::matUpdate` has its body too.
 - `getPartsPtr` and `isTrans` of `cModel` are real calls everywhere (inline only inside `model.cpp`, behind the first uses).
 - `model.h`: order of the classes is the game's (cModelInfo, cModInfoMgr, cParts, cPartsMgr, cModel); `JOINT_DATA`, `MODEL_MATERIAL`, `cModelState` (0x10 bytes); `0x15C` and `0x180` are used as four bytes and as one word (`_b[]`).

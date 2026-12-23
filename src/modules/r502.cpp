@@ -206,7 +206,7 @@ void R502Init()
     SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)scenarioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
-    SmdGetObjPtr(200)->be_flag &= ~2;
+    SmdGetObjPtr(200)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(200)->pos.y -= GATE_HEIGHT;
     SceAtSetEnable(0x15, false);
     SceAtSetEnable(0x16, false);
@@ -284,7 +284,7 @@ static void gateEnd(int down)
         pWork->gate_se = 0;
     }
     if (down == 0) {
-        SmdGetObjPtr(200)->be_flag |= 2;
+        SmdGetObjPtr(200)->be_flag |= BE_TRANS;
         SceAtSetEnable(0x14, true);
         Vec ang = SmdGetObjPtr(200)->ang;
         ang.y += 1.5707964f;
@@ -309,7 +309,7 @@ static void gateEnd(int down)
         SceAtSetEnable(0x1B, false);
         SmdGetObjPtr(200)->pos.y = pWork->gate_y;
         SmdGetObjPtr(200)->matUpdate();
-        SmdGetObjPtr(200)->be_flag &= ~2;
+        SmdGetObjPtr(200)->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, FLAG_GATE_SEEN)) {
         Vec pos0 = { 44010.0f, 10780.0f, -25640.0f };
@@ -369,7 +369,7 @@ static void gateMove(int down)
     }
     switch (down) {
     case 0:
-        SmdGetObjPtr(200)->be_flag |= 2;
+        SmdGetObjPtr(200)->be_flag |= BE_TRANS;
         pWork->gate_se = RoomSeCall(0x24, NULL, 0, 0, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 0x11, 1, 4, NULL, NULL);
         for (int i = 0; i < 25; i++) {
@@ -512,11 +512,11 @@ void r502_initPuzzle(u32 obj_no, u32 door_no0, u32 door_no1, u32 mes)
         lamp[i].kind = EspPullCoreKind();
     }
     dial_obj = SmdGetObjPtr(obj_no);
-    dial_obj->be_flag |= 0x20;
+    dial_obj->be_flag |= BE_MOVE;
     dial_door0 = SmdGetObjPtr(door_no0);
     dial_door1 = SmdGetObjPtr(door_no1);
-    dial_door0->be_flag |= 0x20;
-    dial_door1->be_flag |= 0x20;
+    dial_door0->be_flag |= BE_MOVE;
+    dial_door1->be_flag |= BE_MOVE;
     dial_mes = mes;
     u32 at = 0x82;
     if (RSF_CK(pG->room_no, FLAG_TAKEN)) {
@@ -1087,7 +1087,7 @@ static void initAgain()
     }
     SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)groupTaskAgain, NULL, 1);
     SceExec(SCE_TASK_ANY, (void*)lastTaskAgain, NULL, 0, SCE_PRIORITY_2, NULL);
-    SmdGetObjPtr(200)->be_flag &= ~2;
+    SmdGetObjPtr(200)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(200)->pos.y -= GATE_HEIGHT;
     SceAtSetEnable(0x14, false);
     SceAtSetEnable(0x1B, false);
@@ -1098,8 +1098,8 @@ static void initAgain()
     SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTaskAgain, NULL, 1);
     SmdGetObjPtr(0x32)->pos.x += width;
     SmdGetObjPtr(0x33)->pos.x -= width;
-    SmdGetObjPtr(0x32)->be_flag |= 0x20;
-    SmdGetObjPtr(0x33)->be_flag |= 0x20;
+    SmdGetObjPtr(0x32)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x33)->be_flag |= BE_MOVE;
     SceExec(SCE_TASK_ANY, (void*)crestTaskAgain, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
     if (!RSF_CK(pG->room_no, FLAG_CREST_SET)) {

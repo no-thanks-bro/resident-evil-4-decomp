@@ -218,7 +218,7 @@ void cPlayer::init1()
 /* Puts him where he starts in this room. */
 void cPlayer::startUp()
 {
-    be_flag |= 0x200000;
+    be_flag |= BE_CLOTH_RESET;
     ang.y = pG->start_ang;
     setPos(pG->start_pos);
     matUpdate();
@@ -336,7 +336,7 @@ void cPlayer::move()
     if (GetWaterHeight(pos, &water) && water > pos.y) {
         PlWaterProc(this);
     }
-    be_flag &= ~0x20000000;
+    be_flag &= ~BE_RIDE;
 }
 
 static void moveNormal(cPlayer* pl)
@@ -1296,7 +1296,7 @@ static void moveSubDie(cPlayer* pl)
     if (pl->r_no[1] == 0) {
         pl->endCamera();
         if (IsValidAdr(pl->body->knife)) {
-            pl->body->knife->be_flag &= ~0x8;
+            pl->body->knife->be_flag &= ~INFO_BE_TRANS;
         }
         MotionSetCore(pl, &pl->motion, (void*)PlData(87), (void*)PlData(88), 3, 1, 0);
         pl->r_no[1] = 1;

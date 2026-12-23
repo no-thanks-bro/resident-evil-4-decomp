@@ -67,7 +67,7 @@ void cPlLeon::setModel()
     addModel(info);
     body->knife = info;
     if (IsValidAdr(body->knife)) {
-        body->knife->be_flag &= ~8;
+        body->knife->be_flag &= ~INFO_BE_TRANS;
     }
 
     info = ModInfoMgr.create(PlData(8), PlData(7));
@@ -81,7 +81,7 @@ void cPlLeon::setModel()
 
     info = ModInfoMgr.create(PlData(9), PlData(7));
     addModel(info);
-    info->be_flag |= 0x40;
+    info->be_flag |= INFO_BE_TRANS_2ND;
     body->field_0x28 = info;
 
     if (pG->pl_costume == 1 || pG->pl_costume == 2 || pG->pl_costume == 3) {

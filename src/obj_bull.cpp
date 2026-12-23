@@ -731,7 +731,7 @@ static void Bull_Carry(cObjBull* obj, cEm* em)
     BULL_WORK* wk = &obj->wk;
 
     if (Bull_RideCkOld(obj, &em->pos)) {
-        em->be_flag |= 0x20000000;
+        em->be_flag |= BE_RIDE;
         if (wk->adjust) {
             Mtx inv;
             Vec pos;
@@ -1218,7 +1218,7 @@ static int Bull_SubEmCk()
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
-        if (em->isAlive() && IsGanado(em->id) && em->hp > 0 && em->be_flag & 2) {
+        if (em->isAlive() && IsGanado(em->id) && em->hp > 0 && em->be_flag & BE_TRANS) {
             PSMTXMultVec(inv, &em->pos, &v);
             if (v.x < -2000.0f) {
                 continue;

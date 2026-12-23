@@ -72,12 +72,12 @@ void cObj1c::move()
     Obj1c_move_tbl[r_no[1]](this);
     if (isAlive()) {
         if (STA_CK(STATUS_FLAG_2C)) {
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
             EffectEspDelete(0, w->core, this, NULL);
             EffectEspgenDelete(0, w->core, this);
             EffectEfmDelete(0, w->core, this);
         } else {
-            be_flag |= 2;
+            be_flag |= BE_TRANS;
         }
     }
 }
@@ -91,7 +91,7 @@ static void Obj1c_Normal(cObj1c* obj)
         wk->wave_time--;
     } else {
         wk->wave_time = 30;
-        if (obj->be_flag & 2) {
+        if (obj->be_flag & BE_TRANS) {
             EstSet(obj, -1, NULL, NULL, 1, 0, 0, wk->core, obj, NULL);
         }
     }

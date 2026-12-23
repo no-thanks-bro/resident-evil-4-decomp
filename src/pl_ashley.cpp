@@ -42,7 +42,7 @@ void cPlAshley::setModel()
     modelInit(PlData(4), PlData(5));
 
     cModelInfo* info = ModInfoMgr.create(PlData(8), PlData(11));
-    info->be_flag |= 0x40;
+    info->be_flag |= INFO_BE_TRANS_2ND;
     addModel(info);
     color_scale = 1;
     setFace(FACE_TYPE_0);

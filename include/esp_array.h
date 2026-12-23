@@ -13,11 +13,13 @@ class cModel;
 struct cEspSeqTbl;
 struct tagGEOM_HEXAHEDRON;
 
+enum { ESP_BE_ALIVE = 0x1 };   /* cEsp::be_flag: in use */
+
 /* A sprite. Every kind has a class of its own, with its work behind these members. */
 class cEsp {
 public:
     cEffectCore core;     /* 0x00 */
-    u8 be_flag;           /* 0x0C: 0x1 = in use */
+    u8 be_flag;           /* 0x0C: ESP_BE_ALIVE */
     u8 id;                /* 0x0D: the kind, N of cEspN */
     u8 tex_id;            /* 0x0E */
     u8 field_0x0f;        /* 0x0F */
@@ -80,7 +82,7 @@ public:
     s16 shimmer;          /* 0x144: of the types 3, 4 (tenths of a degree in a frame) and 7 (how far) */
     s16 field_0x146;      /* 0x146 */
 
-    bool isEmpty() { return (be_flag & 1) == 0; }
+    bool isEmpty() { return (be_flag & ESP_BE_ALIVE) == 0; }
 
     cEsp();
     virtual ~cEsp();

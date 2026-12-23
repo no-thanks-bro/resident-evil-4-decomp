@@ -194,7 +194,7 @@ void R20dInit()
     } else {
         cObj* obj = SmdGetObjPtr(0x18);
         if (obj) {
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
             obj->pos.y += 2100.0f;
         }
         initFence();
@@ -247,8 +247,8 @@ static void moveBoxDoor(int no, int at_once)
         break;
     }
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (at_once == true) {
             left->parts->ang.y = ang;
             right->parts->ang.y = -ang;
@@ -303,7 +303,7 @@ static void moveDrawer(u32 no, int at_once)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (at_once == true) {
             PSVECAdd(&obj->pos, &add, &obj->pos);
             if (item) {
@@ -502,7 +502,7 @@ static void handleTask(u32 no)
         pPL->ang.y = handle->ang.y - PI / 2.0f;
         setPosAng(pPL, pos, pPL->ang);
     }
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag |= BE_CLOTH_RESET;
 
     int power = 0;
     int speed_old = 0;
@@ -665,7 +665,7 @@ void cFence::move(float rate_)
 void cFence::init(FENCE_DATA* data)
 {
     obj = SmdGetObjPtr(data->smd_no);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     pos = obj->pos;
     add.x = data->move_x;
     add.y = data->move_y;
@@ -715,7 +715,7 @@ static void gateTask()
     setPosAng(pPL, 4161.0f, -1000.0f, 13197.0f, -1.388f);
     CamCtrl.CutCall(0xC);
     cObj* obj = SmdGetObjPtr(0x17);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     const float speed = (4000.0f - obj->pos.y) / 90.0f;
     SndCall(6, 8, NULL, 0, 0, NULL);
     for (u32 i = 0; i < 90.0f; i++) {
@@ -805,7 +805,7 @@ static void turnStatue()
     pPL->ang.y = pl_ang;
     pWork->statue->ang.y = ang;
     setPosAng(pPL, pPL->pos, pPL->ang);
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag |= BE_CLOTH_RESET;
     SceSleep(30);
     while (MotionGetState(pPL) != 4) {
         SceSleep(1);
@@ -845,13 +845,13 @@ static void initStatue()
             SceAtSetEnable(0x13, false);
         } else {
             SmdGetObjPtr(0x17)->pos.y = 4000.0f;
-            SmdGetObjPtr(0x17)->be_flag |= 0x20;
+            SmdGetObjPtr(0x17)->be_flag |= BE_MOVE;
             SceAtSetEnable(0x11, false);
             SceAtSetEnable(0x18, false);
         }
     } else {
         SmdGetObjPtr(0x17)->pos.y = 4000.0f;
-        SmdGetObjPtr(0x17)->be_flag |= 0x20;
+        SmdGetObjPtr(0x17)->be_flag |= BE_MOVE;
         SceAtSetEnable(0x11, false);
     }
 }
@@ -1059,7 +1059,7 @@ void cLanternUnit::throwLantern(cLanternUnit* unit)
     unit->target = unit->getTargetPos(pos);
     pPL->cModel::motionSet(unit->motion[0], 10, 0, 1, 0);
     float add = 0.0f;
-    unit->em->be_flag |= 0x20;
+    unit->em->be_flag |= BE_MOVE;
     pos_old = pos;
     /* FAKE: some test that sets a number nobody reads stood here; what it tested and set is not known */
     if (unit->target) {

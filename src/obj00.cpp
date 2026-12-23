@@ -49,7 +49,7 @@ void cObj00::move()
         alpha -= 0.1f;
         if (alpha < 0.0f) {
             alpha = 0.0f;
-            be_flag &= ~2;
+            be_flag &= ~BE_TRANS;
         }
     }
 }

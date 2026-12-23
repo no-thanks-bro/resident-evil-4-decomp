@@ -252,8 +252,8 @@ static void nestTask()
     if (nest1 == NULL) {
         SceExit();
     }
-    nest0->be_flag |= 0x20;
-    nest1->be_flag |= 0x20;
+    nest0->be_flag |= BE_MOVE;
+    nest1->be_flag |= BE_MOVE;
 
     float x = 0.0f;
     float y = 0.0f;
@@ -567,7 +567,7 @@ static void chainSet(int kind, int no, int obj_no, int hit_no, int flag)
         cObjChain* chain = pWork->chain[no];
         if (chain) {
             if (kind == CHAIN_REMOVE) {
-                chain->be_flag &= ~2;
+                chain->be_flag &= ~BE_TRANS;
             } else {
                 PenClothFixClear((cEm*)chain, &Cloth, 0x10);
             }

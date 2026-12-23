@@ -10,9 +10,15 @@ struct _GXTexObj;
 struct _GXTlutObj;
 struct tagVec;
 
+/* Cloth::be_flag */
+enum {
+    CLOTH_BE_ALIVE = 0x1,            /* in use */
+    CLOTH_BE_TRANS = 0x20            /* is drawn */
+};
+
 class Cloth {
 public:
-    u8 be_flag;                      /* 0x00 */
+    u8 be_flag;                      /* 0x00: CLOTH_BE_... */
     u8 field_0x01[0x1];              /* 0x01 */
     u8 x_num;                        /* 0x02: points across */
     u8 y_num;                        /* 0x03: points down */

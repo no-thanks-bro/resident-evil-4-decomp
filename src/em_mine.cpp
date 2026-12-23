@@ -81,7 +81,7 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     em->be_flag &= ~0x1000000;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     wk->flag = 0;
@@ -607,7 +607,7 @@ static void searchTarget(cEmMine* em, u32 all)
         if (target->id >= EM_ID_OBJ) {
             continue;
         }
-        if (!(target->be_flag & 2)) {
+        if (!(target->be_flag & BE_TRANS)) {
             continue;
         }
         switch (target->id) {
@@ -667,7 +667,7 @@ static void homing(cEmMine* em)
     if (target == NULL) {
         return;
     }
-    if (!(target->be_flag & 2)) {
+    if (!(target->be_flag & BE_TRANS)) {
         wk->target = NULL;
         return;
     }
@@ -788,7 +788,7 @@ static void r1_water(cEmMine* em)
             em->hp = 1;
         }
         wk->life_timer = 90;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[2]++;
         break;
     case 1:
@@ -849,7 +849,7 @@ static void r1_parent(cEmMine* em)
                 SndCall(1, 5, &v, 0, 0, em);
             }
         }
-        if (!(parent->be_flag & 2)) {
+        if (!(parent->be_flag & BE_TRANS)) {
             wk->life_timer = 0;
         }
         if (wk->life_timer) {
@@ -924,7 +924,7 @@ static void r1_bomb(cEmMine* em)
     switch (em->r_no[2]) {
     case 0:
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->timer = 2;
         em->r_no[2]++;
     case 1:
@@ -988,7 +988,7 @@ static void r1_bombArrow(cEmMine* em)
     switch (em->r_no[2]) {
     case 0:
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->timer = 2;
         em->r_no[2]++;
     case 1:
@@ -1162,7 +1162,7 @@ static void r1_lost(cEmMine* em)
     switch (em->r_no[2]) {
     case 0:
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         EffectEspDelete(0, wk->esp_no, em, NULL);
         EffectEspgenDelete(0, wk->esp_no, em);
         EffectEfmDelete(0, wk->esp_no, em);
@@ -1183,7 +1183,7 @@ void cEmMine::setParent(cEm* em, u32 parts_no)
 
 void cEmMine::setLost()
 {
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
     hp = 0;
     setRno(1, 8, 0, 0);
 }

@@ -300,7 +300,7 @@ void SceElevator2Main(ElevatorParam2* param)
     pPL->beginEvent(0);
     pPL->setPos(param->pl_start);
     pPL->setAng(param->pl_ang);
-    pPL->be_flag &= ~0x10;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
     if (param->cut_start != -1) {
         CamCtrl.CutCall(param->cut_start);
     }
@@ -367,7 +367,7 @@ void SceElevator2Main(ElevatorParam2* param)
     pPL->beginEvent(0);
     pPL->setPos(param->pl_end);
     pPL->setAng(param->pl_ang);
-    pPL->be_flag &= ~0x10;
+    pPL->be_flag &= ~BE_FOOT_SHADOW;
     if (param->cut_end != -1) {
         CamCtrl.CutCall(param->cut_end);
     }
@@ -476,7 +476,7 @@ void SceElevator2End(ElevatorParam2* param)
     if (jacket) {
         jacket->flag &= ~0x100;
     }
-    pPL->be_flag |= 0x10;
+    pPL->be_flag |= BE_FOOT_SHADOW;
     SceEventEnd(0);
     SceExit();
 }

@@ -416,7 +416,7 @@ int cEmMark::setEff(bool down, int part)
 
         EstSet(this, -1, &pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 7, &snd_pos, 0, 0, NULL);
-        be_flag &= ~2;
+        be_flag &= ~BE_TRANS;
         return 1;
     }
     if (type == 2 || type == 4) {

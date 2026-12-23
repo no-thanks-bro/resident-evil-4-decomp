@@ -661,7 +661,7 @@ void cEm39::move()
             em->atari_info.set(500.0f, 400.0f, 10);
         }
     }
-    em->be_flag &= ~0x10000000;
+    em->be_flag &= ~BE_NO_AIM;
     em->clearStatus(EM_STATUS_3);
     Em39RouteCk(em);
     Em39_R0_tbl[em->r_no[0]](em);
@@ -716,7 +716,7 @@ void cEm39::move()
     Em39LaserSight(em);
     Em39MotionVoice(em);
     Em39VoiceMove(em);
-    if (em->be_flag & 2) {
+    if (em->be_flag & BE_TRANS) {
         if (STA_CK(STATUS_FLAG_08)) {
             wk->seen_time = 0;
         } else {
@@ -1059,7 +1059,7 @@ static void Em39SetHandModel(cEm39* em, u32 no)
             em->addModel(info);
         }
         wk->hand_model = info;
-        info->be_flag |= 8;
+        info->be_flag |= INFO_BE_TRANS;
     }
     if (em->type == 2 || em->type == 3) {
         return;
@@ -1084,7 +1084,7 @@ static void Em39SetHandModel(cEm39* em, u32 no)
             em->addModel(info);
         }
         wk->hand_model2 = info;
-        info->be_flag |= 8;
+        info->be_flag |= INFO_BE_TRANS;
     }
 }
 
@@ -1120,7 +1120,7 @@ static void Em39_R1_00(cEm39* em)
         em->pos.z = -10844.0f;
         em->ang.y = 1.8654078f;
         MotionSetCore(em, &em->motion, EmMotion(em, 171), NULL, 0, 5, 0);
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.off();
         Em39DispWeapon(em, 0);
         em->r_no[2]++;
@@ -1143,7 +1143,7 @@ static void Em39_R1_01(cEm39* em)
         em->pos.z = -4022.0f;
         em->ang.y = -1.9547688f;
         MotionSetCore(em, &em->motion, EmMotion(em, 171), NULL, 0, 5, 0);
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.off();
         Em39DispWeapon(em, 0);
         em->r_no[2]++;
@@ -1285,7 +1285,7 @@ static void Em39_R1_04(cEm39* em)
     }
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.on();
         MotionSetCore(em, &em->motion, EmMotion(em, 246), EmMotion(em, 247), 3, 1, 10);
         wk->arm_step = 8;
@@ -1311,7 +1311,7 @@ static void Em39_R1_04(cEm39* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 214), NULL, 30, 5, 0);
             break;
         }
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.on();
         wk->arm_step = 8;
         if (wk->wep) {
@@ -1558,7 +1558,7 @@ static void Em39_R1_07(cEm39* em)
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 150), NULL, 10, 5, 0);
         }
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.on();
         wk->timer = 60;
         em->r_no[2]++;
@@ -1759,7 +1759,7 @@ static void Em39_R1_09(cEm39* em)
     wk->flag |= 0x30;
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.on();
         if (em->type == 2 || em->type == 3) {
             wk->arm_step = 8;
@@ -1894,7 +1894,7 @@ static void Em39_R1_0A(cEm39* em)
     wk->flag |= 0x30;
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.on();
         wk->arm_step = 8;
         MotionSetCore(em, &em->motion, EmMotion(em, 64), EmMotion(em, 65), 10, 5, 0);
@@ -2779,7 +2779,7 @@ static void Em39_R1_13(cEm39* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 82), EmMotion(em, 83), 3, 1, 0);
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x12, 0, 0, em, NULL);
         }
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.off();
         wk->flag &= ~0x8000;
         if (wk->wep4) {
@@ -3341,7 +3341,7 @@ static void Em39_R1_1A(cEm39* em)
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 41), NULL, 0, 5, 0);
         }
         em->atari_info.on();
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         Em39SetVoice(em, 0x19);
         em->r_no[2]++;
     }
@@ -4268,7 +4268,7 @@ static void Em39_R1_1F(cEm39* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 140), EmMotion(em, 141), 0, 1, 0);
         em->atari_info.on();
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->timer = 10;
         Em39DispWeapon(em, 3);
         wk->avoid = 0;
@@ -4436,7 +4436,7 @@ static void Em39_R1_20(cEm39* em)
             em->r_no[3] = 0;
         }
         em->atari_info.on();
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->timer = 10;
         Em39DispWeapon(em, 3);
         wk->avoid = 0;
@@ -4602,7 +4602,7 @@ static void Em39_R1_21(cEm39* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 148), EmMotion(em, 149), 3, 1, 0);
         em->atari_info.on();
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->avoid = 0;
         wk->dm_damage = 200;
         if (wk->seen_time > 450) {
@@ -4709,7 +4709,7 @@ static void Em39_R1_22(cEm39* em)
         }
         Em39DispWeapon(em, 2);
         em->atari_info.on();
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->avoid = 0;
         wk->dm_damage = 200;
         wk->work_f0 = em->ang.y + PI;
@@ -4927,7 +4927,7 @@ static void Em39_R1_24(cEm39* em)
         wk->work1 = 30;
         wk->avoid = 0;
         Em39SetHandModel(em, 3);
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->dm_damage = 200;
         if (wk->seen_time > 450) {
             switch ((u8)(Rnd() % 3)) {
@@ -5146,7 +5146,7 @@ static void Em39_R1_26(cEm39* em)
     if (wk->flag & 0x20000) {
         wk->battle_step = 5;
     }
-    em->be_flag |= 0x10000000;
+    em->be_flag |= BE_NO_AIM;
     switch (em->r_no[2]) {
     case 0:
         em->atari_info.off();
@@ -5168,7 +5168,7 @@ static void Em39_R1_26(cEm39* em)
             wk->battle_step = 5;
         }
         wk->point = NULL;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[2]++;
     case 1:
         MotionSetCore(em, &em->motion, EmMotion(em, 115), NULL, 0, 0, 0);
@@ -7359,7 +7359,7 @@ static void Em39_R1_Die_01(cEm39* em)
         if (MotionMove(em, NULL)) {
             em->atari_info.off();
             em->setStatus(EM_STATUS_1);
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
             break;
         }
@@ -7380,7 +7380,7 @@ static void Em39_R1_Die_01(cEm39* em)
                 EmSetDropItem(em);
                 em->atari_info.off();
                 em->setStatus(EM_STATUS_1);
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
                 em->r_no[2]++;
             }
         }
@@ -8666,7 +8666,7 @@ static void Em39DispWeapon(cEm39* em, u32 type)
         wk->wep3->setTransMode(0);
     }
     if (wk->wep_put_model) {
-        wk->wep_put_model->be_flag |= 8;
+        wk->wep_put_model->be_flag |= INFO_BE_TRANS;
     }
     switch (type) {
     case 0:
@@ -8676,7 +8676,7 @@ static void Em39DispWeapon(cEm39* em, u32 type)
             wk->wep->setTransMode(1);
         }
         if (wk->wep_put_model) {
-            wk->wep_put_model->be_flag &= ~8;
+            wk->wep_put_model->be_flag &= ~INFO_BE_TRANS;
         }
         break;
     case 2:

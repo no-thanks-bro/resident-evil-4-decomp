@@ -147,7 +147,7 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->no = no;
     wk->item = 0xFFFFFFFF;
@@ -304,7 +304,7 @@ static void breakBox(cEmBox* em, u32 type)
     EM_BOX_WORK* wk = &em->wk;
 
     em->hp = 0;
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     if (wk->eff != 0xFF) {
         switch (em->type) {
         default:
@@ -431,7 +431,7 @@ static void r1_broken(cEmBox* em)
             *flg |= 1;
         }
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->clearStatus(EM_STATUS_5);
         wk->broken_time = 150;
         em->atari_info.off();

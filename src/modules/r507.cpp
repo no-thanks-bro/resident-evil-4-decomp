@@ -285,8 +285,8 @@ static void moveDoor(int no, int opened)
         break;
     }
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (opened == 1) {
             left->parts->ang.y = RAD(-110.0f);
             right->parts->ang.y = RAD(110.0f);

@@ -288,7 +288,7 @@ static void moveEm(cEm* em)
         EmMgr.destroy(em);
         return;
     }
-    if (STA_CK(STATUS_FLAG_23) && !(em->be_flag & 0x800)) {
+    if (STA_CK(STATUS_FLAG_23) && !(em->be_flag & BE_NO_SUSPEND)) {
         return;
     }
     if (em == pPL) {
@@ -306,7 +306,7 @@ static void moveEm(cEm* em)
     if (!em->isAlive()) {
         return;
     }
-    em->be_flag &= ~0x20000000;
+    em->be_flag &= ~BE_RIDE;
     ShapeMove(em->model_info);
     if (em->motion.se_no) {
         u32 no = em->motion.se_no - 1;
@@ -324,7 +324,7 @@ void cEm::move()
 
 int cEm::initWork()
 {
-    be_flag = 0x21;
+    be_flag = BE_ALIVE | BE_MOVE;
     model_type = 0;
     return 1;
 }

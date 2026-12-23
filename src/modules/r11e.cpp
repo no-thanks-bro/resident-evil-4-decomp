@@ -315,7 +315,7 @@ static void deleteDoor1()
 inline void setStay(cEmHit** em, cObj* stay)
 {
     *em = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stay->pos, &stay->ang, 0);
-    stay->be_flag |= 0x20;
+    stay->be_flag |= BE_MOVE;
     YarareInitCube(*em, 0.0f, 0.0f, 0.0f, 2000.0f, 800.0f, 2000.0f, 0, 1);
 }
 
@@ -349,7 +349,7 @@ static void rockTask()
             pWork->rock[0]->setNoSuspend(1);
         }
     } else {
-        stay0->be_flag &= ~2;
+        stay0->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 5)) {
         setStay(&em1, stay1);
@@ -366,19 +366,19 @@ static void rockTask()
             pWork->rock[1]->setNoSuspend(1);
         }
     } else {
-        stay1->be_flag &= ~2;
+        stay1->be_flag &= ~BE_TRANS;
     }
     for (;;) {
         if (!RSF_CK(pG->room_no, 4) && em0->ckStatus() == 1) {
             RSF_ON(pG->room_no, 4);
             EstSet(NULL, -1, &eff_pos0, &eff_ang0, 1, 0, 0, 0, NULL, NULL);
-            stay0->be_flag &= ~2;
+            stay0->be_flag &= ~BE_TRANS;
             pWork->rock[0]->em_flag |= 1;
         }
         if (!RSF_CK(pG->room_no, 5) && em1->ckStatus() == 1) {
             RSF_ON(pG->room_no, 5);
             EstSet(NULL, -1, &eff_pos1, &eff_ang1, 1, 0, 0, 0, NULL, NULL);
-            stay1->be_flag &= ~2;
+            stay1->be_flag &= ~BE_TRANS;
             pWork->rock[1]->em_flag |= 1;
         }
         SceSleep(1);

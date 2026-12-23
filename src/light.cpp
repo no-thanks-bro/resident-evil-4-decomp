@@ -172,7 +172,7 @@ cLight* cLightMgr::create(u32 lit, int cut, int no, u8 flag)
         if (light == NULL) {
             return NULL;
         }
-        light->be_flag = flag | 0x3;
+        light->be_flag = flag | BE_ALIVE | LIGHT_BE_TRANS;
     } else {
         if (no == -1 || no == -3) {
             loadLit(env->getLightWork(no), env->light_num);
@@ -202,7 +202,7 @@ cLight* cLightMgr::createBack(u32 lit, int cut, int no, u8 flag)
         if (!IsValidAdr(light)) {
             return NULL;
         }
-        light->be_flag = flag | 0x3;
+        light->be_flag = flag | BE_ALIVE | LIGHT_BE_TRANS;
     } else {
         if (no == -1 || no == -3) {
             loadLit(env->getLightWork(no), env->light_num);
@@ -339,7 +339,7 @@ static void light_move(cLight* light)
         }
         return;
     }
-    if (light->be_flag & 0x2) {
+    if (light->be_flag & LIGHT_BE_TRANS) {
         light->calcPos(&light->pos, &light->world_pos);
     }
     light->hitAdjust();
@@ -347,7 +347,7 @@ static void light_move(cLight* light)
     if (light->parent_kind == 3) {
         cEm* em;
         if (getRoomEtcOnLight(light->parent_no, &em, 0) == 1 && em->hp <= 0) {
-            light->be_flag &= ~0x2;
+            light->be_flag &= ~LIGHT_BE_TRANS;
         }
     }
 }
@@ -408,7 +408,7 @@ void cLightMgr::setModel2(cModel* model)
     for (u32 i = 0; i < num; i++) {
         cLight* light = fastAt(i);
 
-        if ((light->be_flag & 0x3) != 0x3) {
+        if ((light->be_flag & (BE_ALIVE | LIGHT_BE_TRANS)) != (BE_ALIVE | LIGHT_BE_TRANS)) {
             continue;
         }
         if (!LightIsFor(light, model)) {
@@ -436,7 +436,7 @@ void cLightMgr::setModel2(cModel* model)
             continue;
         }
         cModel* parent = light->parent_model;
-        if (STA_CK(STATUS_FLAG_23) && parent != NULL && !(parent->be_flag & 0x800)) {
+        if (STA_CK(STATUS_FLAG_23) && parent != NULL && !(parent->be_flag & BE_NO_SUSPEND)) {
             continue;
         }
         if (cnt < 4) {
@@ -459,7 +459,7 @@ void cLightMgr::setCloth(cModel* model, u32)
 
     for (u32 i = 0; i < num; i++) {
         cLight* light = fastAt(i);
-        if ((light->be_flag & 0x3) != 0x3) {
+        if ((light->be_flag & (BE_ALIVE | LIGHT_BE_TRANS)) != (BE_ALIVE | LIGHT_BE_TRANS)) {
             continue;
         }
         if (light->id == 4) {
@@ -485,7 +485,7 @@ void cLightMgr::setEsp(ESP_LIGHT_ENV* esp, u32 mask)
     esp->num = 0;
     for (u32 i = 0; i < num; i++) {
         cLight* light = fastAt(i);
-        if ((light->be_flag & 0x3) != 0x3) {
+        if ((light->be_flag & (BE_ALIVE | LIGHT_BE_TRANS)) != (BE_ALIVE | LIGHT_BE_TRANS)) {
             continue;
         }
         if (!(light->mask & mask)) {
@@ -783,7 +783,7 @@ int cLightMgr::loadLit(cLightWork* work, u32 light_num)
         if (!IsValidAdr(light)) {
             continue;
         }
-        if (light->be_flag & 0x2) {
+        if (light->be_flag & LIGHT_BE_TRANS) {
             light->calcParent();
             light->calcPos(&light->pos, &light->world_pos);
         }
@@ -810,7 +810,7 @@ u8* cLightMgr::getPathPtr(u16 no)
 
 cLight::cLight()
 {
-    be_flag |= 0x2;
+    be_flag |= LIGHT_BE_TRANS;
     parent = 0xFFFF;
 }
 
@@ -867,7 +867,7 @@ cLight& cLight::operator=(const cLightWork& work_data)
 
 bool cLight::checkScr()
 {
-    return isAlive() ? ckFlag(0x4) : false;
+    return isAlive() ? ckFlag(LIGHT_BE_SCR) : false;
 }
 
 int cLight::setParent(u8 kind, u32 no)
@@ -1039,7 +1039,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
             model = NULL;
             break;
         }
-        if ((model->be_flag & 0x1) && no < model->parts_num) {
+        if ((model->be_flag & BE_ALIVE) && no < model->parts_num) {
             PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
         }
         break;
@@ -1058,9 +1058,9 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
 void cLight::setTrans(int on)
 {
     if (on) {
-        be_flag |= 0x2;
+        be_flag |= LIGHT_BE_TRANS;
     } else {
-        be_flag &= ~0x2;
+        be_flag &= ~LIGHT_BE_TRANS;
     }
 }
 

@@ -207,7 +207,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     em->setRno(1, 0, 0, 0);
     if (flg && *flg & 1) {
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->clearStatus(EM_STATUS_5);
         em->setRno(1, 3, 0, 0);
@@ -661,7 +661,7 @@ static void r1_broken(cEmBarred* em)
 
     if (em->r_no[2] == 0) {
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->clearStatus(EM_STATUS_5);
         em->atari_info.off();
         u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
@@ -975,7 +975,7 @@ static int isUnder(cEmBarred* em)
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
-        if (!other->isAlive() || other->id >= EM_ID_OBJ || other->hp <= 0 || other == em || !(other->be_flag & 2)) {
+        if (!other->isAlive() || other->id >= EM_ID_OBJ || other->hp <= 0 || other == em || !(other->be_flag & BE_TRANS)) {
             continue;
         }
         PSMTXMultVec(mat, &other->pos, &v);

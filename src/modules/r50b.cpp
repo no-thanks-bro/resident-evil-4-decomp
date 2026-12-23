@@ -119,7 +119,7 @@ static void itemTask()
         SceSleep(1);
     }
     RSF_ON(pG->room_no, 1);
-    pWork->item->be_flag &= ~8;
+    pWork->item->be_flag &= ~INFO_BE_TRANS;
     EffectEspDelete(0, pWork->est_id, NULL, NULL);
     EffectEspgenDelete(0, pWork->est_id, NULL);
     EffectEfmDelete(0, pWork->est_id, NULL);

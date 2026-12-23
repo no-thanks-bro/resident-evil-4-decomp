@@ -114,9 +114,9 @@ extern "C" void _unresolved()
 void cEm3a::setNoSuspend(int on)
 {
     if (on) {
-        be_flag |= 0x800;
+        be_flag |= BE_NO_SUSPEND;
     } else {
-        be_flag &= ~0x800;
+        be_flag &= ~BE_NO_SUSPEND;
     }
 }
 
@@ -272,7 +272,7 @@ static void Em3a_R0_Init(cEm3a* em)
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 400.0f, 350.0f, 350.0f, 300.0f, 1, 0x2000, 10);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     switch (em->type) {
     case 0:
     case 1:
@@ -934,7 +934,7 @@ static void Em3a_R1_05(cEm3a* em)
             PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 3, 4000.0f);
         }
         em->setStatus(EM_STATUS_5);
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->r_no[2]++;
     case 1:
@@ -1298,7 +1298,7 @@ static void Em3a_R1_0D(cEm3a* em)
         pos = em->pos;
         pos.y += 250.0f;
         PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 3000.0f);
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->r_no[2]++;
         break;
@@ -1621,7 +1621,7 @@ static bool Em3aAimCk(cEm3a* em)
         if (e->hp <= 0) {
             continue;
         }
-        if (!(e->be_flag & 2)) {
+        if (!(e->be_flag & BE_TRANS)) {
             continue;
         }
         PSMTXMultVec(inv, &e->pos, &pos);

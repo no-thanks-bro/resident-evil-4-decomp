@@ -410,13 +410,13 @@ void SceExecLinkEmDead(cEm* em, u32 task_no, void* func, void* arg, u8 attr)
 
 int EmMoveActiveCheck(cEm* em)
 {
-    if (!(em->be_flag & 1)) {
+    if (!(em->be_flag & BE_ALIVE)) {
         return 0;
     }
-    if (!(em->be_flag & 0x20)) {
+    if (!(em->be_flag & BE_MOVE)) {
         return 0;
     }
-    if (!(em->be_flag & 2)) {
+    if (!(em->be_flag & BE_TRANS)) {
         return 0;
     }
     if (em->hp <= 0) {

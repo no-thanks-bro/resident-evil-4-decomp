@@ -335,14 +335,14 @@ static void bladeTask()
             if (ABSF(ang) <= 0.4f) {
                 SceAtSetEnable(at_no[i], true);
                 if (pWork->blood[i]) {
-                    pWork->blood[i]->be_flag |= 0x2;
+                    pWork->blood[i]->be_flag |= BE_TRANS;
                     pWork->blood[i]->pos.x = base + ang / 0.1f * 700.0f;
                     pWork->blood[i]->matUpdate();
                 }
             } else {
                 SceAtSetEnable(at_no[i], false);
                 if (pWork->blood[i]) {
-                    pWork->blood[i]->be_flag &= ~0x2;
+                    pWork->blood[i]->be_flag &= ~BE_TRANS;
                 }
             }
         }
@@ -405,7 +405,7 @@ static void bladeHit(R205_BLADE* blade)
     CamCtrl.point = cam.point;
     CamCtrl.interpolation.cnt = 0;
     CamSmth.rate = 0.0f;
-    CamCtrl.be_flag |= 4;
+    CamCtrl.be_flag |= CAM_BE_STOP;
     SceExit();
 }
 

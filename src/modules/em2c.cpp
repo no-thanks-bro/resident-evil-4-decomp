@@ -2916,7 +2916,7 @@ static void Em2c_R1_12(cEm2c* em)
         em->alpha -= 0.1f;
         if (em->alpha <= 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
         }
         PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
@@ -2953,7 +2953,7 @@ static void Em2c_R1_13(cEm2c* em)
         wk->timer = (u8)(Rnd() % 60) + 60;
         wk->work0 = 0;
     case 1:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         GetPlPos(&em->pos, 10.0f, NULL);
         em->pos.y = pPL->pos.y + 4000.0f;
         em->ang.y += pPL->ang.y + PI;
@@ -3005,7 +3005,7 @@ static void Em2c_R1_14(cEm2c* em)
         wk->work2 = (u8)(Rnd() % 3) + 1;
         em->atari_info.off();
         wk->hide_em->em_flag &= ~4;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         EstSet(em, -1, NULL, NULL, 0x24, 1, 0, wk->eff_kind, em, NULL);
         EstSet(em, -1, NULL, NULL, 0x24, 6, 0, wk->eff_kind, em, NULL);
         wk->timer = 24;
@@ -3111,7 +3111,7 @@ static void Em2c_R1_15(cEm2c* em)
         em->atari_info.off();
         Em2cLiftCk(em);
         em->alpha = 0.0f;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
@@ -3995,7 +3995,7 @@ static void Em2c_R1_21(cEm2c* em)
         }
         em->r_no[3] = 1;
     case 1:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         GetPlPos(&em->pos, 10.0f, NULL);
         em->pos.y = pPL->pos.y + 4000.0f;
         em->ang.y += pPL->ang.y + PI;
@@ -4033,7 +4033,7 @@ static void Em2c_R1_21(cEm2c* em)
         wk->act_end = 0;
         em->r_no[2]++;
     case 3:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         if (wk->act_end == 0) {
             GetPlPos(&em->pos, 10.0f, NULL);
             em->pos.y += 4000.0f;
@@ -4074,7 +4074,7 @@ static void Em2c_R1_21(cEm2c* em)
         Flg_on(pG->room_flag, 1);
         em->r_no[2]++;
     case 5:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         if (MotionMove(em, NULL)) {
             em->r_no[2] = 0;
             break;
@@ -4096,7 +4096,7 @@ static void Em2c_R1_21(cEm2c* em)
         wk->act_end = 0;
         wk->timer = 120;
     case 7:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         GetPlPos(&em->pos, 10.0f, NULL);
         em->pos.y = pPL->pos.y + 4000.0f;
         em->ang.y += pPL->ang.y + PI;
@@ -4133,7 +4133,7 @@ static void Em2c_R1_22(cEm2c* em)
         em->pos.z = -80973.0f;
         em->ang.y = -0.59f;
         wk->move_ang = -0.59f;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->alpha = 1.0f;
         MotionSetCore(em, &em->motion, EmMotion(em, 148), EmMotion(em, 149), 5, 1, 0);
         em->r_no[2]++;
@@ -4172,11 +4172,11 @@ static void Em2c_R1_23(cEm2c* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 137), NULL, 5, 1, 0);
         if (!(em->em_flag & 1)) {
             MotionMove(em, NULL);
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->hp = 0;
             break;
         }
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->hp = em->max_hp;
         em->r_no[2]++;
     case 1:
@@ -4278,7 +4278,7 @@ static void Em2c_R1_24(cEm2c* em)
         em->r_no[2]++;
         wk->act_end = 0;
     case 1:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         GetPlPos(&em->pos, 10.0f, NULL);
         em->pos.y = pPL->pos.y + 4000.0f;
         em->ang.y += pPL->ang.y + PI;
@@ -4315,7 +4315,7 @@ static void Em2c_R1_24(cEm2c* em)
         wk->act_end = 0;
         em->r_no[2]++;
     case 3:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         if (em->r_no[3]) {
             MotionSetCore(em, &em->motion, EmMotion(em, 140), NULL, 0, 5, 0);
             if (wk->act_end == 0) {
@@ -4385,7 +4385,7 @@ static void Em2c_R1_24(cEm2c* em)
         pG->room_flag[0] |= 0x40000000;
         em->r_no[2]++;
     case 5:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         if (MotionMove(em, NULL)) {
             em->r_no[2] = 0;
             break;
@@ -4414,7 +4414,7 @@ static void Em2c_R1_25(cEm2c* em)
         em->r_no[2]++;
         wk->act_end = 0;
     case 1:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         GetPlPos(&em->pos, 3.0f, NULL);
         em->pos.y = pPL->pos.y + 4000.0f;
         em->ang.y += pPL->ang.y + PI;
@@ -4438,7 +4438,7 @@ static void Em2c_R1_25(cEm2c* em)
         em->em_flag |= 0x40000000;
         em->r_no[2]++;
     case 3:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         if (MotionMove(em, NULL)) {
             em->r_no[2] = 0;
             break;
@@ -4948,7 +4948,7 @@ static void Em2c_R1_Dm_06(cEm2c* em)
         em->ang.y = pPL->ang.y + PI;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionSetCore(em, &em->motion, EmMotion(em, 104), NULL, 0, 5, 0);
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->alpha = 1.0f;
         EstSet(em, -1, NULL, NULL, 0x24, 1, 0, wk->eff_kind, em, NULL);
         EstSet(em, -1, NULL, NULL, 0x24, 6, 0, wk->eff_kind, em, NULL);
@@ -5205,7 +5205,7 @@ static void Em2c_R1_Die_00(cEm2c* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x24, 0x31, 0, 0, NULL, NULL);
         }
         wk->timer = 30;
@@ -5272,7 +5272,7 @@ static void Em2c_R1_Die_02(cEm2c* em)
             wk->timer--;
             break;
         }
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[0] = 3;
         em->r_no[1] = 0;
         em->r_no[2] = 0;
@@ -6087,7 +6087,7 @@ static void Em2cClothMove(cEm2c* em)
         return;
     }
     if (wk->flag & 0x20000) {
-        em->be_flag |= 0x200000;
+        em->be_flag |= BE_CLOTH_RESET;
         return;
     }
     PenClothMove2(em, &wk->cloth);
@@ -6099,7 +6099,7 @@ static void Em2cClothMove(cEm2c* em)
         parts->world.z = parts->mat[3][2];
     }
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static void Em2cFootMove(cEm2c* em)

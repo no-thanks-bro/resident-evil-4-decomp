@@ -2754,7 +2754,7 @@ static void Em2d_R1_12(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -3260,7 +3260,7 @@ static void Em2d_R1_19(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -3295,7 +3295,7 @@ static void Em2d_R1_19(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -3338,7 +3338,7 @@ static void Em2d_R1_19(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -3436,7 +3436,7 @@ static void Em2d_R1_1B(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4341,7 +4341,7 @@ static void Em2d_R1_28(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4578,7 +4578,7 @@ static void Em2d_R1_Dm_03(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4612,7 +4612,7 @@ static void Em2d_R1_Dm_03(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4683,7 +4683,7 @@ static void Em2d_R1_Dm_04(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4786,7 +4786,7 @@ static void Em2d_R1_Dm_06(cEm2d* em)
         if (parts->world.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4824,7 +4824,7 @@ static void Em2d_R1_Dm_06(cEm2d* em)
         if (em->pos.y < floor) {
             em->pos.y = floor;
             if (floor <= -99000.0f) {
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
                 em->r_no[0] = 3;
                 em->r_no[1] = 0;
                 em->r_no[2] = 0;
@@ -4919,7 +4919,7 @@ static void Em2d_R1_Die_00(cEm2d* em)
         em->alpha -= 0.1f;
         if (em->alpha <= 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             wk->reset_ok = 1;
             em->be_flag |= 0x4000;
             em->r_no[2]++;
@@ -6912,8 +6912,8 @@ void cEm2d::setReset(tagVec* p, tagVec* a)
     Vec v;
 
     em->alpha = 1.0f;
-    em->be_flag |= 2;
-    em->be_flag &= ~0x10000;
+    em->be_flag |= BE_TRANS;
+    em->be_flag &= ~BE_NO_ITEM;
     em->atari_info.flag |= 0x300;
     em->atari_info.flag &= ~8;
     em->be_flag &= ~0x4000;

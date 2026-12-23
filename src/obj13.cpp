@@ -434,13 +434,13 @@ void cObjLadder::getTransOld()
 void cObjLadder::setOff()
 {
     wk.flag |= 2;
-    be_flag &= ~2;
+    be_flag &= ~BE_TRANS;
 }
 
 void cObjLadder::setOn()
 {
     wk.flag &= ~2;
-    be_flag |= 2;
+    be_flag |= BE_TRANS;
 }
 
 int cObjLadder::ckTrans()
@@ -554,7 +554,7 @@ static void Ladder_PlClimb(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, wk->motion[0], NULL, 5, 1, 0);
         pl->atari_info.off();
         pl->work0 = obj->getLadderNum();
-        pl->be_flag &= ~0x10;
+        pl->be_flag &= ~BE_FOOT_SHADOW;
         if (wk->camera != -1) {
             CamCtrl.CutCall(wk->camera);
         }
@@ -643,7 +643,7 @@ static void Ladder_PlClimb(cPlayer* pl)
             if (pl->pos.y < floor) {
                 pl->pos.y = floor;
             }
-            pl->be_flag |= 0x10;
+            pl->be_flag |= BE_FOOT_SHADOW;
             EndPlDamage();
             pl->atari_info.flag |= 0x100;
             pl->atari_info.flag &= ~8;

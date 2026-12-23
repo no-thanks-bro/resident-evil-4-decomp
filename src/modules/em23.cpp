@@ -248,7 +248,7 @@ static void Em23_R0_Init(cEm23* em)
         em->r_no[0] = 0xFF;
         return;
     }
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     scale = fRand1_1() * 0.1f + 1.0f;
     em->sca.x = scale;
     em->sca.y = scale;

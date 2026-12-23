@@ -159,7 +159,7 @@ static void Knife_ready(cPlayer* pl)
         setWepDisp(pl, true);
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         pl->setRightHand(1);
         if (pl->pl_flag & 0x40) {
@@ -218,7 +218,7 @@ static void Knife_ready01(cPlayer* pl)
         setWepDisp(pl, false);
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag |= 8;
+            info->be_flag |= INFO_BE_TRANS;
         }
         pl->setRightHand(11);
     }
@@ -266,7 +266,7 @@ static void Knife_set00(cPlayer* pl)
     setWepDisp(pl, false);
     cModelInfo* info = pl->body->knife;
     if (IsValidAdr(info)) {
-        info->be_flag |= 8;
+        info->be_flag |= INFO_BE_TRANS;
     }
     pl->setRightHand(11);
     pl->motionMove();
@@ -492,7 +492,7 @@ static void Knife_down00(cPlayer* pl)
     if (mot == 0) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         pl->setRightHand(1);
         setWepDisp(pl, true);
@@ -515,7 +515,7 @@ static void Knife_down01(cPlayer* pl)
     if (MotionCheckCrossFrame(&pl->motion, 4.0f)) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         pl->setRightHand(1);
         setWepDisp(pl, true);
@@ -538,7 +538,7 @@ static void Knife_down01(cPlayer* pl)
     } else if (Key.on & 0x10F || (pl->work0 && !joyKamae()) || (pl->work0 == 0 && joyKamae())) {
         cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         }
         pl->setRightHand(1);
         setWepDisp(pl, true);

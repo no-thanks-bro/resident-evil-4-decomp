@@ -391,7 +391,7 @@ void Em38_R0_Init(cEm38* em)
         em->ang.z = 0.0f;
         break;
     }
-    em->be_flag |= 0x1000;
+    em->be_flag |= BE_NO_CLIP;
     em->parts_tbl = (s32)Em38_parts_tbl;
     switch (em->type) {
     case 0:
@@ -2864,10 +2864,10 @@ void Em38ObjMove(cEm38* em)
         return;
     }
     if (STA_CK(STATUS_FLAG_25) && em->hp > 0) {
-        wk->obj->be_flag |= 2;
+        wk->obj->be_flag |= BE_TRANS;
         wk->obj->model_type = 0;
     } else {
-        wk->obj->be_flag &= ~2;
+        wk->obj->be_flag &= ~BE_TRANS;
         wk->obj->model_type = 1;
     }
 }

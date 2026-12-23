@@ -2611,7 +2611,7 @@ static void Em2bPlCatch(cPlayer* pl)
     case 0:
         pl->atari_info.off();
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 190), NULL, 0, 0, 0);
-        pl->be_flag &= ~0x10;
+        pl->be_flag &= ~BE_FOOT_SHADOW;
         PlSetDamageSe(9);
         pl->work_vec = pl->pos;
         pl->work_f = pl->ang.y;
@@ -2646,7 +2646,7 @@ static void Em2bPlCatch(cPlayer* pl)
     pl->partsWorldCalc();
     Em2bCameraInit((cEm2b*)pl->catch_em, 1.0f);
     if (pl->catch_em->hp <= 0 && pPL->r_no[3] == 0) {
-        pl->be_flag |= 0x10;
+        pl->be_flag |= BE_FOOT_SHADOW;
         pl->pos = pl->work_vec;
         pl->ang.y = pl->work_f;
         pl->motion.state &= ~0x40000000;
@@ -2729,7 +2729,7 @@ static void Em2bPlSqueeze(cPlayer* pl)
                 Em2b_pl_wep = NULL;
             }
             pl->wep->setTrans(1, 0);
-            pl->be_flag |= 0x10;
+            pl->be_flag |= BE_FOOT_SHADOW;
             EndPlDamage();
             break;
         }
@@ -2872,7 +2872,7 @@ static void Em2bSubCatch()
         sub->atari_info.flag &= ~0x300;
         sub->atari_info.off();
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 209), NULL, 0, 0, 0);
-        sub->be_flag &= ~0x10;
+        sub->be_flag &= ~BE_FOOT_SHADOW;
         sub->snd_id = SndCall(8, 3, &sub->parts->world, sub->id, 0, sub);
         sub->r_no[2]++;
     case 1:
@@ -3000,7 +3000,7 @@ static void Em2bSubDrop()
             }
         }
         if (MotionMove(sub, NULL)) {
-            sub->be_flag |= 0x10;
+            sub->be_flag |= BE_FOOT_SHADOW;
             EndSubDamage();
         }
         break;
@@ -4588,7 +4588,7 @@ static void Em2bPlEscape(cPlayer* pl)
         }
         GameAddPoint(LVADD_11);
         if (pSUB) {
-            pSUB->be_flag &= ~2;
+            pSUB->be_flag &= ~BE_TRANS;
         }
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
@@ -4616,7 +4616,7 @@ static void Em2bPlEscape(cPlayer* pl)
         }
         EndPlDamage();
         if (pSUB) {
-            pSUB->be_flag |= 2;
+            pSUB->be_flag |= BE_TRANS;
         }
         break;
     }
@@ -5772,12 +5772,12 @@ void cEm2b::setEventDie()
 
     if (wk->tree) {
         wk->tree->setLost();
-        wk->tree->be_flag &= ~2;
+        wk->tree->be_flag &= ~BE_TRANS;
         wk->tree = NULL;
     }
     if (wk->lost_tree) {
         wk->lost_tree->setLost();
-        wk->lost_tree->be_flag &= ~2;
+        wk->lost_tree->be_flag &= ~BE_TRANS;
         wk->lost_tree = NULL;
     }
     r_no[0] = 3;

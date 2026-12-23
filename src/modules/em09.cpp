@@ -210,7 +210,7 @@ static void Em09_R1_02(cEm09* em)
         em->alpha -= 0.1f;
         if (em->alpha < 0.0f) {
             em->alpha = 0.0f;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
         }
         break;

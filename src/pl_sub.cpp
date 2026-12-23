@@ -487,7 +487,7 @@ void PlClothMoveLeon(cEm* em, CLOTH_INFO* jacket, CLOTH_INFO* holster, CLOTH_INF
     moveLeonHair(em, hair);
     moveLeonMuffler(em, holster);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 /* event: 1 = with the shapes for a scene */
@@ -510,7 +510,7 @@ void PlClothMoveGirl(cEm* em, CLOTH_INFO* skirt, CLOTH_INFO* hair, CLOTH_INFO* r
     if (pG->sub_costume == 2) {
         moveArmorHair(em, hair);
         em->be_flag &= ~0xC00000;
-        em->be_flag &= ~0x200000;
+        em->be_flag &= ~BE_CLOTH_RESET;
         return;
     }
     moveGirlHair(em, hair);
@@ -521,7 +521,7 @@ void PlClothMoveGirl(cEm* em, CLOTH_INFO* skirt, CLOTH_INFO* hair, CLOTH_INFO* r
         moveGirlSkirt(em, skirt);
     }
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 void PlClothSetLuis(cEm* em, CLOTH_INFO* hair)
@@ -533,7 +533,7 @@ void PlClothMoveLuis(cEm* em, CLOTH_INFO* hair)
 {
     moveLuisHair(em, hair);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 void PlClothSetAda4(cEm* em, CLOTH_INFO*, CLOTH_INFO* dress, CLOTH_INFO*, u32 event)
@@ -545,7 +545,7 @@ void PlClothMoveAda4(cEm* em, CLOTH_INFO*, CLOTH_INFO* dress, CLOTH_INFO*)
 {
     moveAdaDress(em, dress);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 static void setLeonHair(cEm* em, CLOTH_INFO* info)
@@ -1116,7 +1116,7 @@ void PlChangeData()
     pl->setMotion();
     EspDataLoad(PlData(26), 3, ESP_DATALOAD_FLG_0);
     pPL->weaponInit();
-    pl->be_flag |= 0x20;
+    pl->be_flag |= BE_MOVE;
     pl->setRno(0, 0, 0, 1);
     pl->mot_hokan = 0;
     pl->mot_frame = 0;
@@ -1912,7 +1912,7 @@ void PlMotionReset()
                 pl->setRightHand(1);
             }
             if (IsValidAdr(pl->body->knife)) {
-                pl->body->knife->be_flag &= ~0x8;
+                pl->body->knife->be_flag &= ~INFO_BE_TRANS;
             }
             if (pl->wep->obj2) {
                 pl->wep->obj2->interrupt();

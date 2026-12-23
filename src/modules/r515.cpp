@@ -43,7 +43,7 @@ static void openDrawer(int no)
     float speed;
     u32 i;
 
-    SmdGetObjPtr(no)->be_flag |= 0x20;
+    SmdGetObjPtr(no)->be_flag |= BE_MOVE;
     SndCall(6, 27, NULL, 0, 0, NULL);
     speed = 26.666666f;
     if (no == 31) {
@@ -60,7 +60,7 @@ static void setOpenedDrawer(int no)
     float speed;
     u32 i;
 
-    SmdGetObjPtr(no)->be_flag |= 0x20;
+    SmdGetObjPtr(no)->be_flag |= BE_MOVE;
     speed = 26.666666f;
     if (no == 31) {
         speed = -26.666666f;

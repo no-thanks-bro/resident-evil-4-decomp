@@ -35,13 +35,19 @@ enum DATA_ERROR {
 
 enum { DATA_UNIT_NUM = 32, DATA_NAME_SIZE = 32 };
 
+/* cDataUnit::be_flag */
+enum {
+    DATA_BE_ALIVE = 0x1,             /* in use */
+    DATA_BE_ALLOC = 0x2              /* its memory was allocated here */
+};
+
 /* One file, that is moved between the disc and the two memories */
 class cDataUnit {
 public:
     DATA_CONDITION condition;  /* 0x00 */
     DATA_COMMAND command;      /* 0x04 */
     DATA_ERROR error;          /* 0x08 */
-    u8 be_flag;                /* 0x0C: 1 = in use, 2 = its memory was allocated here */
+    u8 be_flag;                /* 0x0C: DATA_BE_... */
     u8 mode;                   /* 0x0D: 1 = at once */
     u8 wait;                   /* 0x0E: 1 = the next check waits for the end */
     u8 heap;                   /* 0x0F: of the allocated memory */
@@ -59,14 +65,14 @@ public:
     ~cDataUnit() {}
     bool isUsed()
     {
-        if (be_flag & 1) {
+        if (be_flag & DATA_BE_ALIVE) {
             return true;
         }
         return false;
     }
     bool isMalloc()
     {
-        if (be_flag & 2) {
+        if (be_flag & DATA_BE_ALLOC) {
             return true;
         }
         return false;

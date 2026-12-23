@@ -107,7 +107,7 @@ void PlClothMoveWesker(cEm* em, CLOTH_INFO* jacket)
 {
     moveWeskerJacket(em, jacket);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 cPlWesker::cPlWesker()

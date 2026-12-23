@@ -129,7 +129,7 @@ static void setLockerOpen(int no)
 
 static void openDoor(int no)
 {
-    SmdGetObjPtr(no)->be_flag |= 0x20;
+    SmdGetObjPtr(no)->be_flag |= BE_MOVE;
     SndCall(6, 0x1B, NULL, 0, 0, NULL);
     float speed = 800.0f / 30.0f;
     if (no == 0x1F) {
@@ -143,7 +143,7 @@ static void openDoor(int no)
 
 static void setDoorOpen(int no)
 {
-    SmdGetObjPtr(no)->be_flag |= 0x20;
+    SmdGetObjPtr(no)->be_flag |= BE_MOVE;
     float speed = 800.0f / 30.0f;
     if (no == 0x1F) {
         speed = -800.0f / 30.0f;

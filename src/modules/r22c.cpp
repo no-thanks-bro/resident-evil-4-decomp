@@ -737,7 +737,7 @@ static void askReturnWeapon();
 inline void hideObj(int no)
 {
     cObj* obj = SmdGetObjPtr(no);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
 }
 
 inline void setDay()
@@ -800,11 +800,11 @@ void R22cInit()
         pWork->door[1]->setCloseLock();
     }
     obj = SmdGetObjPtr(0);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     obj = SmdGetObjPtr(1);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     obj = SmdGetObjPtr(2);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     hideObj(3);
     SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     setDay();
@@ -1790,10 +1790,10 @@ void ResultScreen::highscore(u32 score)
     for (i = 6; i >= 0; i--) {
         ID_UNIT* unit = IdSys.unitPtr(i + 1, ID_CLASS_RESULT);
         if (!is_on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             is_on = true;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -1879,10 +1879,10 @@ int ResultScreen::move(u32 skip)
     for (i = 5; i >= 0; i--) {
         unit = IdSys.unitPtr(i + 0x21, ID_CLASS_RESULT);
         if (!is_on && digit[i] == 0 && i != 0) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
             is_on = true;
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit->anm_flag |= 2;
             unit->ptn_no = digit[i];
         }
@@ -1897,16 +1897,16 @@ int ResultScreen::move(u32 skip)
     unit->ptn_no = num % 10;
     switch (pWork->cap_result) {
     default:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~ID_BE_TRANS;
         break;
     case 1:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag |= 8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~ID_BE_TRANS;
         break;
     case 2:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag |= 8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag |= ID_BE_TRANS;
         break;
     }
     return is_end;
@@ -1977,7 +1977,7 @@ static void setNumber(int num, const Vec& pos)
         scr.z = 0.0f;
         unit->pos = scr;
         if (num < 0) {
-            pWork->number.unitPtr(0xFE, id)->be_flag &= ~8;
+            pWork->number.unitPtr(0xFE, id)->be_flag &= ~ID_BE_TRANS;
             ID_UNIT* minus = pWork->number.unitPtr(0xFD, id);
             unit->r0 = minus->r0;
             unit->g0 = minus->g0;
@@ -1985,7 +1985,7 @@ static void setNumber(int num, const Vec& pos)
             unit->a0 = minus->a0;
             num = -num;
         } else {
-            pWork->number.unitPtr(0xFE, id)->be_flag |= 8;
+            pWork->number.unitPtr(0xFE, id)->be_flag |= ID_BE_TRANS;
         }
         rest = num;
         for (int j = 0; j < 4; j++) {
@@ -2007,7 +2007,7 @@ static void setNumber(int num, const Vec& pos)
                 column->anm_flag = 2;
                 column->ptn_no = digit[i - zero];
             } else {
-                column->be_flag &= ~8;
+                column->be_flag &= ~ID_BE_TRANS;
             }
         }
     }

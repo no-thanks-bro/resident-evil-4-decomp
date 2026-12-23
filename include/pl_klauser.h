@@ -39,9 +39,9 @@ public:
     {
         if (IsValidAdr(arrow)) {
             if (off) {
-                arrow->be_flag |= 8;
+                arrow->be_flag |= INFO_BE_TRANS;
             } else {
-                arrow->be_flag &= ~8;
+                arrow->be_flag &= ~INFO_BE_TRANS;
             }
         }
     }

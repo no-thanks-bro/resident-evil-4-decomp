@@ -250,7 +250,7 @@ static void openLid(u32 no, int opened)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (opened == 1) {
             obj->parts->ang.z = ang;
         } else {
@@ -300,7 +300,7 @@ static void openDoor(u32 no, int opened)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (opened == 1) {
             obj->parts->ang.y = ang;
         } else {

@@ -644,8 +644,8 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
     field_0x30 = IdSys.unitPtr(2, (ID_CLASS)ID_BINOCULAR)->pos;
     compass_right = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->pos;
     if (STA_CK(STATUS_FLAG_13)) {
-        IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
-        IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
+        IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
         setLanguageAnm(IdSys.unitPtr(0xD, (ID_CLASS)ID_BINOCULAR));
@@ -663,7 +663,7 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
         f32 place = at;                                                                         \
         if (left <= place && place <= right) {                                                  \
             unit = IdSys.unitPtr(num + 1, (ID_CLASS)ID_BINOCULAR);                              \
-            unit->be_flag |= 8;                                                              \
+            unit->be_flag |= ID_BE_TRANS;                                                       \
             unit->anm_flag |= 2;                                                              \
             unit->ptn_no = letter;                                                          \
             unit->pos.x = (place - left) * (compass_right.x - compass_left.x) + compass_left.x; \
@@ -705,7 +705,7 @@ void IdBinocular::move(void* p)
     while (num < 3) {
         num++;
         unit = IdSys.unitPtr(num, (ID_CLASS)ID_BINOCULAR);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
         unit = IdSys.unitPtr(0x36, (ID_CLASS)ID_BINOCULAR);
@@ -743,17 +743,17 @@ void IdBinocular::move(void* p)
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
         if (top < unit->now_pos.y) {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         } else {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         }
     }
-    IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
-    IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
+    IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
     if (cam->fovy > fovy) {
-        IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag |= 8;
+        IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
     } else if (cam->fovy < fovy) {
-        IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag |= 8;
+        IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
     }
     fovy = cam->fovy;
 }

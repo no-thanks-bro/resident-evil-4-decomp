@@ -53,9 +53,9 @@ inline void Knife_dispCase(cPlayer* pl, bool disp)
     cModelInfo* info = pl->body->knife;
     if (IsValidAdr(info)) {
         if (disp) {
-            info->be_flag &= ~8;
+            info->be_flag &= ~INFO_BE_TRANS;
         } else {
-            info->be_flag |= 8;
+            info->be_flag |= INFO_BE_TRANS;
         }
     }
 }

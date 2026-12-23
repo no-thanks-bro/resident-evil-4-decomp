@@ -88,7 +88,7 @@ static void liftTask(int arrive)
     if (lift == NULL) {
         SceExit();
     }
-    lift->be_flag |= 0x22;
+    lift->be_flag |= BE_TRANS | BE_MOVE;
     int event = 1;
     int leave = 0;
     switch (arrive) {

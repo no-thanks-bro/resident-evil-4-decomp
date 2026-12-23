@@ -76,7 +76,7 @@ void R211Init()
         }
     }
     if (RSF_CK(pG->room_no, 2)) {
-        SmdGetObjPtr(0x1B)->be_flag &= ~0x2;
+        SmdGetObjPtr(0x1B)->be_flag &= ~BE_TRANS;
     } else {
         SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
     }
@@ -184,7 +184,7 @@ static void doorEventEnd()
 {
     cObj* obj = SmdGetObjPtr(0x1B);
 
-    obj->be_flag &= ~0x2;
+    obj->be_flag &= ~BE_TRANS;
     if (RMF_CK(10)) {
         RoomSeCall(1, &obj->pos, 0, 0, NULL);
         EffectEspDelete(1, 2, NULL, NULL);

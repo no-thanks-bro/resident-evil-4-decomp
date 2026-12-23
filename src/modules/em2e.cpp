@@ -151,7 +151,7 @@ static void Em2e_R0_Init(cEm2e* em)
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 150.0f, 150.0f, 150.0f, 300.0f, 1, 0x2000, 10);
     em->atari_info.offOba();
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     YarareInit(em, 0.0f, 0.0f, 0.0f, 100.0f, 50.0f, 1, 1);
     wk->flag = 0;
     wk->wing_ang = 0.0f;
@@ -432,7 +432,7 @@ static void Em2e_R1_Die_00(cEm2e* em)
     switch (em->r_no[2]) {
     case 0:
         em->atari_info.off();
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[2]++;
         break;
     }

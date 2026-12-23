@@ -20,7 +20,7 @@ cObjObaModel* SetObaModel(cEm* em, u32 parts_no, tagVec* offset, float radius, f
             obj->atari_info.init(0.0f, 0.0f, 0.0f, radius, radius, radius, height, 0, 0x2000, 0xA);
             obj->atari_info.offSca();
             obj->atari_info.setPriority(cAtariInfo::PRIORITY_1);
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
             wk->em = em;
             wk->offset = *offset;
             wk->parts_no = parts_no;

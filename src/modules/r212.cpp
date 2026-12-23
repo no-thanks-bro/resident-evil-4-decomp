@@ -145,7 +145,7 @@ static void initRoom()
 {
     cObj* ceiling = SmdGetObjPtr(0x1A);
 
-    ceiling->be_flag &= ~0x2;
+    ceiling->be_flag &= ~BE_TRANS;
     pWork->ceiling_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &ceiling->pos, &ceiling->ang, 2);
     if (!RSF_CK(pG->room_no, 0)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
@@ -217,9 +217,9 @@ static void initRoom()
             cObj* obj = SmdGetObjPtr(smd_no[i]);
             obj->pos.z = pos_z[i];
             obj->matUpdate();
-            obj->be_flag &= ~0x20;
+            obj->be_flag &= ~BE_MOVE;
         }
-        SmdGetObjPtr(0x32)->be_flag &= ~0x2;
+        SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 12, 0, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x2C);
@@ -323,8 +323,8 @@ static void switchEvent()
     }
     SceEventStart(false);
     CamCtrl.CutCall(3);
-    pWork->rack[0]->be_flag &= ~0x2;
-    pWork->rack[1]->be_flag &= ~0x2;
+    pWork->rack[0]->be_flag &= ~BE_TRANS;
+    pWork->rack[1]->be_flag &= ~BE_TRANS;
     pWork->rack[0]->range_flag |= 0x20;
     pWork->rack[1]->range_flag |= 0x20;
     pWork->entrance.setOpen();
@@ -345,8 +345,8 @@ static void switchEventEnd()
         pWork->entrance.setOpened();
     }
     CamCtrl.Comeback(0);
-    pWork->rack[0]->be_flag |= 0x2;
-    pWork->rack[1]->be_flag |= 0x2;
+    pWork->rack[0]->be_flag |= BE_TRANS;
+    pWork->rack[1]->be_flag |= BE_TRANS;
     SceEventEnd(0);
     GameSave.save(pSaveData, -1);
     SceExit();
@@ -387,13 +387,13 @@ static void ceilingTask()
     cObj* shade = SmdGetObjPtr(0);
 
     RoomSeCall(0x14, &pos, 0, 0, NULL);
-    thorn->be_flag |= 0x2;
-    ceiling->be_flag |= 0x2;
-    chain->be_flag |= 0x2;
-    ceiling->be_flag |= 0x20;
-    thorn->be_flag |= 0x20;
-    chain->be_flag |= 0x20;
-    shade->be_flag |= 0x1020;
+    thorn->be_flag |= BE_TRANS;
+    ceiling->be_flag |= BE_TRANS;
+    chain->be_flag |= BE_TRANS;
+    ceiling->be_flag |= BE_MOVE;
+    thorn->be_flag |= BE_MOVE;
+    chain->be_flag |= BE_MOVE;
+    shade->be_flag |= BE_MOVE | BE_NO_CLIP;
     QuakeExec(0, 0, 3000, 5.0f, 2);
     SceExec(SCE_TASK_ANY, (void*)ceilingCallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     u32 time = 0;
@@ -435,10 +435,10 @@ static void ceilingTask()
     SndBgmTblSet(0x212, 1);
     QuakeKill(0);
     SceSleep(2);
-    ceiling->be_flag &= ~0x20;
-    thorn->be_flag &= ~0x20;
-    chain->be_flag &= ~0x20;
-    shade->be_flag &= ~0x20;
+    ceiling->be_flag &= ~BE_MOVE;
+    thorn->be_flag &= ~BE_MOVE;
+    chain->be_flag &= ~BE_MOVE;
+    shade->be_flag &= ~BE_MOVE;
     SceExit();
 }
 
@@ -599,7 +599,7 @@ static void drillEvent()
     SceSleep(30);
     pWork->se = RoomSeCall(0, &SmdGetObjPtr(0x2C)->pos, 0, 0x80000000, NULL);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 2, NULL, NULL);
-    SmdGetObjPtr(0x32)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
     CamCtrl.CutCall(4);
     SceSleep(10);
     pWork->se = RoomSeCall(2, NULL, 0, 0, NULL);
@@ -624,7 +624,7 @@ static void drillEventEnd()
 {
     if (RMF_CK(1)) {
         pWork->drill_door.setClosed();
-        SmdGetObjPtr(0x32)->be_flag &= ~0x2;
+        SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
         RoomSeCall(0, &SmdGetObjPtr(0x2C)->pos, 0, 0x80000000, NULL);
         EffectEspDelete(1, 6, NULL, NULL);
         EffectEspgenDelete(1, 6, NULL);
@@ -687,9 +687,9 @@ static void drillTask()
     Vec* wheel_speed = &((cObjScr*)wheel)->rotate.speed;
     Vec* drill_speed = &((cObjScr*)drill)->rotate.speed;
 
-    car->be_flag |= 0x20;
-    wheel->be_flag |= 0x20;
-    drill->be_flag |= 0x20;
+    car->be_flag |= BE_MOVE;
+    wheel->be_flag |= BE_MOVE;
+    drill->be_flag |= BE_MOVE;
     QuakeExec(0, 0, 3000, 10.0f, 2);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 0x800, 2, NULL, NULL);
     for (;;) {
@@ -731,9 +731,9 @@ static void drillTask()
         drill_speed->z += 0.00275f;
         SceSleep(1);
     }
-    car->be_flag &= ~0x20;
-    wheel->be_flag &= ~0x20;
-    drill->be_flag &= ~0x20;
+    car->be_flag &= ~BE_MOVE;
+    wheel->be_flag &= ~BE_MOVE;
+    drill->be_flag &= ~BE_MOVE;
     RMF_ON(8);
     SndRoomStrStop(2);
     SceExit();
@@ -792,7 +792,7 @@ void cR212Door::init(u32 no)
     smd_no = no;
     obj = SmdGetObjPtr(no);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         pos = obj->pos;
         switch (smd_no) {
         case SMD_ENTRANCE:

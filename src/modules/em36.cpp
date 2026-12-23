@@ -3521,16 +3521,16 @@ static void Em36_R1_Die_00(cEm36* em)
         if (em->motion.seq_flag & 1) {
             Em36SetPartsModel(em, 6, 1);
             if (wk->parts_info[0]) {
-                wk->parts_info[0]->be_flag &= ~0x8;
+                wk->parts_info[0]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[1]) {
-                wk->parts_info[1]->be_flag &= ~0x8;
+                wk->parts_info[1]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[2]) {
-                wk->parts_info[2]->be_flag &= ~0x8;
+                wk->parts_info[2]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[3]) {
-                wk->parts_info[3]->be_flag &= ~0x8;
+                wk->parts_info[3]->be_flag &= ~INFO_BE_TRANS;
             }
             EffectEspDelete(1, wk->eff_kind_head, em, NULL);
             EffectEspgenDelete(1, wk->eff_kind_head, em);
@@ -3603,7 +3603,7 @@ static void Em36_R1_Die_00(cEm36* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
             }
@@ -3652,16 +3652,16 @@ static void Em36_R1_Die_01(cEm36* em)
         if (em->motion.seq_flag & 1) {
             Em36SetPartsModel(em, 6, 1);
             if (wk->parts_info[0]) {
-                wk->parts_info[0]->be_flag &= ~0x8;
+                wk->parts_info[0]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[1]) {
-                wk->parts_info[1]->be_flag &= ~0x8;
+                wk->parts_info[1]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[2]) {
-                wk->parts_info[2]->be_flag &= ~0x8;
+                wk->parts_info[2]->be_flag &= ~INFO_BE_TRANS;
             }
             if (wk->parts_info[3]) {
-                wk->parts_info[3]->be_flag &= ~0x8;
+                wk->parts_info[3]->be_flag &= ~INFO_BE_TRANS;
             }
             EffectEspDelete(1, wk->eff_kind_head, em, NULL);
             EffectEspgenDelete(1, wk->eff_kind_head, em);
@@ -3734,7 +3734,7 @@ static void Em36_R1_Die_01(cEm36* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
             }
@@ -4533,11 +4533,11 @@ static void Em36ParasiteMove(cEm36* em)
             PSMTXMultVec(inv, &parasite->obj->getPartsPtr(0)->world, &pos);
             wk->yarare[parasite->yarare].pos = pos;
             if (STA_CK(STATUS_FLAG_25) && parasite->hp > 0 && em->hp > 0) {
-                parasite->obj->be_flag |= 2;
+                parasite->obj->be_flag |= BE_TRANS;
                 wk->yarare[parasite->yarare].flag |= 1;
                 parasite->obj->model_type = 0;
             } else {
-                parasite->obj->be_flag &= ~2;
+                parasite->obj->be_flag &= ~BE_TRANS;
                 wk->yarare[parasite->yarare].flag &= ~1;
                 parasite->obj->model_type = 1;
             }
@@ -5080,7 +5080,7 @@ static void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
             em->addModel(info);
         }
         wk->parts_info[no] = info;
-        info->be_flag |= 8;
+        info->be_flag |= INFO_BE_TRANS;
     }
 }
 

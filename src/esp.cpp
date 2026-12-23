@@ -37,7 +37,7 @@ int ESP_IsActive(cEsp* esp)
         if (isStopped(esp->core)) {
             return 0;
         }
-        if (esp->parent != pEffParentWorld && esp->model && isOff(esp->model, 0x800) == true) {
+        if (esp->parent != pEffParentWorld && esp->model && isOff(esp->model, BE_NO_SUSPEND) == true) {
             return 0;
         }
     }

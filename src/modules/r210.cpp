@@ -83,8 +83,8 @@ void R210Init()
             }
             SCF_ON(SCENARIO_FLAG_18);
         }
-        SmdGetObjPtr(0x20)->be_flag |= 0x20;
-        SmdGetObjPtr(0x21)->be_flag |= 0x20;
+        SmdGetObjPtr(0x20)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x21)->pos.z = lift_bottom;
         SmdGetObjPtr(0x20)->pos.z = lift_bottom;
     }
@@ -208,8 +208,8 @@ static void liftDown()
     pPL->atari_info.off();
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, false);
-    SmdGetObjPtr(0x20)->be_flag |= 0x20;
-    SmdGetObjPtr(0x21)->be_flag |= 0x20;
+    SmdGetObjPtr(0x20)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
     CamCtrl.CutCall(1);
     SndCall(6, 1, &SmdGetObjPtr(0x21)->pos, 0, 0x80000000, NULL);
     pPL->setPos(0.0f, 0.0f, -17270.0f);
@@ -249,8 +249,8 @@ static void liftUp()
     }
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, false);
-    SmdGetObjPtr(0x20)->be_flag |= 0x20;
-    SmdGetObjPtr(0x21)->be_flag |= 0x20;
+    SmdGetObjPtr(0x20)->be_flag |= BE_MOVE;
+    SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
     CamCtrl.CutCall(2);
     SndCall(6, 1, &SmdGetObjPtr(0x21)->pos, 0, 0x80000000, NULL);
     pPL->setPos(0.0f, 0.0f, -31958.0f);
@@ -283,15 +283,15 @@ static void doorPush(int no)
         SceExit();
     }
     cObj* door = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), vecZero, vecZero, 0x10, true);
-    SmdGetObjPtr(0x1E)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x1F)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x1E)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x1F)->be_flag &= ~BE_TRANS;
     Vec pos;
     if (no == 0) {
         pos = push_pos[0];
     } else {
         pos = push_pos[1];
     }
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     SndStrReq(1, 0xE4, 0x80000003, 0, 0, 0.0f);
     SceEventStart(false);
     pl->setRightHand(1);
@@ -369,14 +369,14 @@ static void doorArrive(int no)
     cObj* door = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), vecZero, vecZero, 0x10, true);
     Vec pos;
     Vec ang = { 0.0f, -0.07f, 0.0f };
-    SmdGetObjPtr(0x1E)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x1F)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x1E)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x1F)->be_flag &= ~BE_TRANS;
     if (no == 0) {
         pos = arrive_pos[0];
     } else {
         pos = arrive_pos[1];
     }
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     SceEventStart(false);
     SndStrReq(1, 0xE5, 0x80000003, 0, 0, 0.0f);
     pl->setRightHand(1);
@@ -423,8 +423,8 @@ static void doorArrive(int no)
     }
     SubCharCtrl(SCC_MODE_1, 1);
     ObjMgr.destroy(door);
-    SmdGetObjPtr(0x1E)->be_flag |= 0x2;
-    SmdGetObjPtr(0x1F)->be_flag |= 0x2;
+    SmdGetObjPtr(0x1E)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x1F)->be_flag |= BE_TRANS;
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);

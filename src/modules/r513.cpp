@@ -256,10 +256,10 @@ inline void setKey0()
     cObj* obj = SmdGetObjPtr(0xA7);
 
     obj->pos = pos;
-    obj->be_flag |= 0x22;
+    obj->be_flag |= BE_TRANS | BE_MOVE;
     MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 75), NULL, 0, 1, 0);
     obj = SmdGetObjPtr(0xA5);
-    obj->be_flag |= 0x22;
+    obj->be_flag |= BE_TRANS | BE_MOVE;
     MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 76), NULL, 0, 1, 0);
 }
 
@@ -308,9 +308,9 @@ void R513Init()
     initBattery();
     initGunEm();
     cObj* obj = SmdGetObjPtr(0xAE);
-    obj->be_flag |= 2;
+    obj->be_flag |= BE_TRANS;
     obj = SmdGetObjPtr(0xAF);
-    obj->be_flag |= 2;
+    obj->be_flag |= BE_TRANS;
     SceAtDataSet_exec(21, SCE_LEVEL_ANY, 0, (void*)battery0Task, NULL, 1);
     if (!RSF_CK(pG->room_no, 9)) {
         SceAtSetEnable(21, false);
@@ -331,10 +331,10 @@ void R513Init()
     if (RSF_CK(pG->room_no, 7)) {
         SceAtSetEnable(21, false);
         SceAtSetEnable(23, false);
-        SmdGetObjPtr(0xA1)->be_flag &= ~2;
-        SmdGetObjPtr(0x9F)->be_flag &= ~2;
-        SmdGetObjPtr(0xA5)->be_flag &= ~2;
-        SmdGetObjPtr(0xA7)->be_flag &= ~2;
+        SmdGetObjPtr(0xA1)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x9F)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA5)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA7)->be_flag &= ~BE_TRANS;
         EstSet(NULL, -1, NULL, NULL, 1, 29, 1, 0, NULL, NULL);
         SceAtSetEnable(31, true);
         SceAtSetEnable(32, true);
@@ -371,7 +371,7 @@ void R513Init()
         box->pos.y -= 1000000.0f;
         getRoomEtcBox(6, &box, 1);
         box->pos.y -= 1000000.0f;
-        SmdGetObjPtr(0xAF)->be_flag &= ~2;
+        SmdGetObjPtr(0xAF)->be_flag &= ~BE_TRANS;
     } else {
         SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)atFall, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
@@ -586,13 +586,13 @@ static void initBattery()
 
     for (int i = 0; i < BATTERY_NUM; i++) {
         pWork->battery[i] = SetObjBattery(model[i], tpl[i], &battery_pos[i], &battery_ang[i], type[i]);
-        pWork->battery[i]->be_flag &= ~0x20;
-        pWork->battery[i]->be_flag &= ~2;
+        pWork->battery[i]->be_flag &= ~BE_MOVE;
+        pWork->battery[i]->be_flag &= ~BE_TRANS;
     }
     cObj* obj = SmdGetObjPtr(0xA7);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     obj = SmdGetObjPtr(0xA8);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
 }
 
 static void initGon(int moving)
@@ -605,7 +605,7 @@ static void initGon(int moving)
         cObjGon* gon = pWork->gon[i];
         OBJ_GON_WORK* wk = &gon->wk;
         if (gon) {
-            gon->be_flag |= 0x1000;
+            gon->be_flag |= BE_NO_CLIP;
             gon->setNoSuspend(true);
             MotionSetCore(gon, &gon->motion, (void*)DataAdr(pG->room_data, 36), NULL, 0, 4, i * 250);
             if (moving) {
@@ -695,7 +695,7 @@ static void rideGon(int no)
     }
     cObj* obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, ang, 0x10, true);
     if (obj) {
-        obj->be_flag |= 0x1000;
+        obj->be_flag |= BE_NO_CLIP;
         obj->setNoSuspend(true);
         MotionSetCore(obj, &obj->motion, (void*)gon_mot[off][no], NULL, 0, 1, 0);
     }
@@ -947,31 +947,31 @@ static void startBattery(int no)
     battery->r_no[0] = 0;
     battery->r_no[1] = 0;
     battery->r_no[2] = 0;
-    battery->be_flag |= 0x1022;
+    battery->be_flag |= BE_TRANS | BE_MOVE | BE_NO_CLIP;
     switch (no) {
     case 0:
     default:
-        SmdGetObjPtr(0xA1)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA1)->be_flag &= ~2;
-        SmdGetObjPtr(0xA0)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA0)->be_flag &= ~2;
-        SmdGetObjPtr(0x9F)->be_flag |= 0x20;
-        SmdGetObjPtr(0x9F)->be_flag &= ~2;
-        SmdGetObjPtr(0xA5)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA5)->be_flag &= ~2;
-        SmdGetObjPtr(0xA7)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA7)->be_flag &= ~2;
+        SmdGetObjPtr(0xA1)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA1)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA0)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA0)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x9F)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0x9F)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA5)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA5)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA7)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA7)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(21, false);
         break;
     case 1:
-        SmdGetObjPtr(0xA3)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA3)->be_flag &= ~2;
-        SmdGetObjPtr(0xA2)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA2)->be_flag &= ~2;
-        SmdGetObjPtr(0xA6)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA6)->be_flag &= ~2;
-        SmdGetObjPtr(0xA8)->be_flag |= 0x20;
-        SmdGetObjPtr(0xA8)->be_flag &= ~2;
+        SmdGetObjPtr(0xA3)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA3)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA2)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA2)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA6)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA6)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0xA8)->be_flag |= BE_MOVE;
+        SmdGetObjPtr(0xA8)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(22, false);
         break;
     }
@@ -1000,16 +1000,16 @@ static void endBattery(int no)
 {
     cObjBattery* battery = pWork->battery[no];
 
-    battery->be_flag &= ~0x20;
-    battery->be_flag &= ~2;
+    battery->be_flag &= ~BE_MOVE;
+    battery->be_flag &= ~BE_TRANS;
     switch (no) {
     case 0:
     default:
-        SmdGetObjPtr(0xA1)->be_flag |= 2;
-        SmdGetObjPtr(0xA0)->be_flag |= 2;
-        SmdGetObjPtr(0x9F)->be_flag |= 2;
-        SmdGetObjPtr(0xA5)->be_flag |= 2;
-        SmdGetObjPtr(0xA7)->be_flag |= 2;
+        SmdGetObjPtr(0xA1)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA0)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0x9F)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA5)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA7)->be_flag |= BE_TRANS;
         if (!RSF_CK(pG->room_no, 7)) {
             SceAtSetEnable(21, true);
         } else {
@@ -1020,10 +1020,10 @@ static void endBattery(int no)
         }
         break;
     case 1:
-        SmdGetObjPtr(0xA3)->be_flag |= 2;
-        SmdGetObjPtr(0xA2)->be_flag |= 2;
-        SmdGetObjPtr(0xA6)->be_flag |= 2;
-        SmdGetObjPtr(0xA8)->be_flag |= 2;
+        SmdGetObjPtr(0xA3)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA2)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA6)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0xA8)->be_flag |= BE_TRANS;
         SceAtSetEnable(22, true);
         break;
     }
@@ -1651,7 +1651,7 @@ static void breakBattery0End()
             em->em_flag &= ~0x10;
             em->setBreak();
             em->r_no[2] = 1;
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->atari_info.off();
             em->r_no[2]++;
         }
@@ -1666,10 +1666,10 @@ static void breakBattery0End()
     pPL->atari_info.onSca();
     pPL->setNoSuspend(false);
     STA_OFF(STATUS_FLAG_46);
-    SmdGetObjPtr(0xA1)->be_flag &= ~2;
-    SmdGetObjPtr(0x9F)->be_flag &= ~2;
-    SmdGetObjPtr(0xA5)->be_flag &= ~2;
-    SmdGetObjPtr(0xA7)->be_flag &= ~2;
+    SmdGetObjPtr(0xA1)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x9F)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0xA5)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0xA7)->be_flag &= ~BE_TRANS;
     pWork->battery[0]->setBreak();
     EffectEspDelete(1, 6, NULL, NULL);
     EffectEspgenDelete(1, 6, NULL);
@@ -1706,10 +1706,10 @@ static void breakBattery0Task()
     pl->cModel::motionSet(DataAdr(pG->room_data, 80), 0, 0, 0x201, DataAdr(pG->room_data, 81));
     SndCall(1, 72, &pl->pos, 0, 0, pl);
     SndCall(1, 17, &pl->getPartsPtr(4)->world, 0, 0, pl);
-    SmdGetObjPtr(0xA1)->be_flag &= ~2;
-    SmdGetObjPtr(0x9F)->be_flag &= ~2;
-    SmdGetObjPtr(0xA5)->be_flag &= ~2;
-    SmdGetObjPtr(0xA7)->be_flag &= ~2;
+    SmdGetObjPtr(0xA1)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x9F)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0xA5)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0xA7)->be_flag &= ~BE_TRANS;
     EstSet(NULL, -1, NULL, NULL, 1, 14, 1, 6, NULL, NULL);
     SndCall(6, 19, NULL, 0, 0, NULL);
     SeAtSetOnOff(3, 1);
@@ -1887,7 +1887,7 @@ static void tower1Task()
                         obj_no = -1;
                         break;
                     case 66:
-                        SmdGetObjPtr(0xAE)->be_flag |= 2;
+                        SmdGetObjPtr(0xAE)->be_flag |= BE_TRANS;
                         break;
                     }
                     done[i] = 1;
@@ -1957,12 +1957,12 @@ static void startGon()
     }
     SmdGetObjPtr(0x40)->model_info->blend_flag = 1;
     obj = SmdGetObjPtr(0x41);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     obj->type = 1;
     ((cObjScr*)obj)->rotate.flag = 1;
     ((cObjScr*)obj)->rotate.speed.x = 0.01f;
     obj = SmdGetObjPtr(0x42);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     obj->type = 1;
     ((cObjScr*)obj)->rotate.flag = 1;
     ((cObjScr*)obj)->rotate.speed.x = 0.01f;
@@ -2055,7 +2055,7 @@ static void tower0Begin()
     SceExec(SCE_TASK_ANY, (void*)tower0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->beginEvent(0);
     pPL->setNoSuspend(true);
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag |= BE_CLOTH_RESET;
     if (pG->pl_type == 2 && pG->pl_costume == 3) {
         pPL->adaDressMotReset();
     }
@@ -2197,9 +2197,9 @@ static void tower1Begin()
         }
     }
     obj = SmdGetObjPtr(0xAE);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     obj = SmdGetObjPtr(0xAF);
-    obj->be_flag &= ~2;
+    obj->be_flag &= ~BE_TRANS;
     {
         int no[5] = { 59, 60, 63, 65, 66 };
         int num = 5;
@@ -2311,7 +2311,7 @@ static void showTower()
     for (int i = 0; i < num; i++) {
         cObj* obj = SmdGetObjPtr(tower_tbl[i]);
 
-        obj->be_flag |= 2;
+        obj->be_flag |= BE_TRANS;
         obj->pos.x = 0.0f;
         obj->pos.y = 0.0f;
         obj->pos.z = 0.0f;
@@ -2327,7 +2327,7 @@ static void hideTower()
     int num = 36;
 
     for (int i = 0; i < num; i++) {
-        SmdGetObjPtr(tower_tbl[i])->be_flag &= ~2;
+        SmdGetObjPtr(tower_tbl[i])->be_flag &= ~BE_TRANS;
     }
     clearSat();
     clearEat();
@@ -2342,7 +2342,7 @@ static void fallTask()
     for (int i = 0; i < num; i++) {
         obj = SmdGetObjPtr(tower_tbl[i]);
 
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         obj->pos.x += fall_start_x;
     }
     for (;;) {
@@ -2536,10 +2536,10 @@ static void key1Task()
     Vec pos = { 13490.061f, 2095.15f, -158.77f };
     cObj* obj = SmdGetObjPtr(0xA8);
     obj->pos = pos;
-    obj->be_flag |= 0x22;
+    obj->be_flag |= BE_TRANS | BE_MOVE;
     MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 77), NULL, 0, 1, 0);
     obj = SmdGetObjPtr(0xA6);
-    obj->be_flag |= 0x22;
+    obj->be_flag |= BE_TRANS | BE_MOVE;
     MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 78), NULL, 0, 1, 0);
     SceSleep(15);
     SndCall(6, 14, NULL, 0, 0, NULL);
@@ -2690,16 +2690,16 @@ static void clearRoom()
     Vec* pos[3];
 
     getRoomEtcBox(4, &box, 1);
-    box->be_flag &= ~2;
-    box->be_flag &= ~0x20;
+    box->be_flag &= ~BE_TRANS;
+    box->be_flag &= ~BE_MOVE;
     pos[0] = &box->pos;
     getRoomEtcBox(5, &box, 1);
-    box->be_flag &= ~2;
-    box->be_flag &= ~0x20;
+    box->be_flag &= ~BE_TRANS;
+    box->be_flag &= ~BE_MOVE;
     pos[1] = &box->pos;
     getRoomEtcBox(6, &box, 1);
-    box->be_flag &= ~2;
-    box->be_flag &= ~0x20;
+    box->be_flag &= ~BE_TRANS;
+    box->be_flag &= ~BE_MOVE;
     pos[2] = &box->pos;
     cObj* obj = ObjMgr.active;
     while (obj) {

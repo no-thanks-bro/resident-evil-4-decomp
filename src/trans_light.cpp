@@ -72,7 +72,7 @@ void LightSetModel(cModel* model)
     cLight** light = (cLight**)model->light_info.light;
     int cnt = 0;
 
-    if (model->be_flag & 0x8000) {
+    if (model->be_flag & BE_NO_LIGHT) {
         num = 0;
     }
     if (model->light_info.type & 0x4) {
@@ -141,7 +141,7 @@ void LightSetModel(cModel* model)
         ambient.g = MAX(ambient.g, LightMgr.getEnvPtr()->ambient.g);
         ambient.b = MAX(ambient.b, LightMgr.getEnvPtr()->ambient.b);
     }
-    if (model->be_flag & 0x8) {
+    if (model->be_flag & BE_ADD_COLOR) {
         u32 add = model->add_r;
         u32 r = ambient.r + add;
         u32 g = ambient.g + add;

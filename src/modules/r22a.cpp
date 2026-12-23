@@ -55,7 +55,7 @@ void R22aInit()
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)liftDown, NULL, 1);
     SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)liftUp, NULL, 1);
     if (SYS_CK(SYSTEM_FLAG_17)) {
-        SmdGetObjPtr(0x4F)->be_flag |= 0x20;
+        SmdGetObjPtr(0x4F)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x4F)->pos.y = -8500.0f;
     }
 }
@@ -178,7 +178,7 @@ static void liftDown()
     }
     DPF_ON(DISP_FLAG_06);
     CamCtrl.CutCall(2);
-    SmdGetObjPtr(0x4F)->be_flag |= 0x20;
+    SmdGetObjPtr(0x4F)->be_flag |= BE_MOVE;
     float speed = 0.0f;
     float max = 100.0f;
     SndCall(6, 0, &pPL->pos, 0, 0, NULL);
@@ -229,7 +229,7 @@ static void liftUp()
     }
     DPF_ON(DISP_FLAG_06);
     CamCtrl.CutCall(4);
-    SmdGetObjPtr(0x4F)->be_flag |= 0x20;
+    SmdGetObjPtr(0x4F)->be_flag |= BE_MOVE;
     float speed = 0.0f;
     float max = 100.0f;
     SndCall(6, 0, &pPL->pos, 0, 0, NULL);

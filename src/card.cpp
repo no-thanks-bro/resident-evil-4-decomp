@@ -2811,12 +2811,12 @@ int CRCVerify(u8* data, u32 size, u32 saved)
 
 static inline void unitOn(IDSystem* ids, u8 no, ID_CLASS cls)
 {
-    ids->unitPtr(no, cls)->be_flag |= 8;
+    ids->unitPtr(no, cls)->be_flag |= ID_BE_TRANS;
 }
 
 static inline void unitOff(IDSystem* ids, u8 no, ID_CLASS cls)
 {
-    ids->unitPtr(no, cls)->be_flag &= ~8;
+    ids->unitPtr(no, cls)->be_flag &= ~ID_BE_TRANS;
 }
 
 /* Fills in a line of the list. */
@@ -2842,10 +2842,10 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
     }
     unit = ids->unitPtr(0x16, cls);
     if (info == NULL) {
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
         return;
     }
-    unit->be_flag |= 8;
+    unit->be_flag |= ID_BE_TRANS;
 
     int no_chapter = 0;
     int chapter_no = info->chapter;
@@ -2857,27 +2857,27 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
     unitOff(ids, 0x19, cls);
     if (broken) {
         unit = ids->unitPtr(0x20, cls);
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
     } else {
         switch (info->type) {
         case SAVE_NORMAL:
             if (chapter_no == 18) {
                 unit = ids->unitPtr(0x19, cls);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
                 no_chapter = 1;
             } else {
                 unit = ids->unitPtr(7, cls);
-                unit->be_flag |= 8;
+                unit->be_flag |= ID_BE_TRANS;
             }
             break;
         case SAVE_CHAPTER:
             unit = ids->unitPtr(6, cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             chapter_no--;
             break;
         case SAVE_CLEAR:
             unit = ids->unitPtr(0x21, cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             no_chapter = 1;
             break;
         }
@@ -3098,15 +3098,15 @@ void CardID::updateSaveInfo(cCard* card)
         }
         if (isAda(info) && broken != true) {
             unit = pCardID->ids.unitPtr(0x15, ada_cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             unit = pCardID->ids.unitPtr(0x15, cls);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
             dispSaveInfo(no, info, ada_cls, broken);
         } else {
             unit = pCardID->ids.unitPtr(0x15, ada_cls);
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
             unit = pCardID->ids.unitPtr(0x15, cls);
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
             dispSaveInfo(no, info, cls, broken);
         }
     }
@@ -3150,9 +3150,9 @@ void CardID::init(int m, u32* data, cCard* card)
         IdSys.set(load_id, 0xFF, (ID_CLASS)ID_CARD_BACK, 8, 2, 0);
     }
     IdSys.set(window_id, 0xFF, (ID_CLASS)ID_CARD_WINDOW, 8, 1, 0);
-    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~8;
+    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~ID_BE_TRANS;
     IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->stop_flag |= 0xF;
-    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~8;
+    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~ID_BE_TRANS;
     IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->stop_flag |= 0xF;
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ID_UNIT* unit = pCardID->ids.unitPtr(0x15, (ID_CLASS)(ID_CARD_LINE + i));
@@ -3391,7 +3391,7 @@ static void setWindow(u32 no, int on)
     }
     switch (on) {
     case 1:
-        unit->be_flag |= 8;
+        unit->be_flag |= ID_BE_TRANS;
         unit->stop_flag &= 0xF0;
         break;
     case 0:

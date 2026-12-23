@@ -151,6 +151,13 @@ struct TEX_ANM {
     float speed_v;                   /* 0x18 */
 };
 
+/* cModelInfo::be_flag, besides BE_ALIVE. Nothing tests the bit 0x20, which some models set. */
+enum {
+    INFO_BE_SHAPE = 0x2,             /* its file has shapes, for ShapeMove() */
+    INFO_BE_TRANS = 0x8,             /* is drawn: ModelInfoSetTrans() */
+    INFO_BE_TRANS_2ND = 0x40         /* is drawn in the second pass of a model with BE_TRANS_2ND, not in the first */
+};
+
 class cModelInfo : public cUnit {
 public:
     cModelData* model_data;          /* 0x0C */
@@ -307,6 +314,28 @@ inline bool IsZero(u8 a, u8 b)
     return b == 0;
 }
 
+/* cModel::be_flag, besides those of cUnit. Bits that are only set and that nothing tests have no name:
+   0x40, 0x80, 0x4000, 0x80000, 0x400000, 0x800000, 0x1000000, 0x2000000, 0x4000000. */
+enum {
+    BE_TRANS = 0x2,                  /* is drawn: setTrans() */
+    BE_MODEL = 0x4,                  /* modelInit() has given it a model; nothing is drawn without */
+    BE_ADD_COLOR = 0x8,              /* add_r, add_g, add_b are added: setAddColor() */
+    BE_FOOT_SHADOW = 0x10,           /* has the shadows of foot_shadow */
+    BE_MOVE = 0x20,                  /* its manager moves it: setMove() */
+    BE_NO_SUSPEND = 0x800,           /* goes on and is drawn while an event stops the others: setNoSuspend() */
+    BE_NO_CLIP = 0x1000,             /* is drawn wherever it is: its size counts as endless */
+    BE_PARTS_ARRAY = 0x2000,         /* its parts lie one behind the other in memory */
+    BE_NO_LIGHT = 0x8000,            /* no lamp shines on it, only the light that is everywhere */
+    BE_NO_ITEM = 0x10000,            /* cEm: leaves no item, or has left it already */
+    BE_FLAT_COLOR = 0x20000,         /* is not lit at all, it has the color of its cModelInfo */
+    BE_CARRIED = 0x100000,           /* cEm: something it stands on moves it; its cloth does not trail behind */
+    BE_CLOTH_RESET = 0x200000,       /* its cloth begins again from where it hangs */
+    BE_TRANS_2ND = 0x08000000,       /* the first of its two passes is drawn: INFO_BE_TRANS_2ND */
+    BE_NO_AIM = 0x10000000,          /* cEm: GetWepTargetPos() does not find it */
+    BE_RIDE = 0x20000000,            /* cEm: stands on the trolley or the machine that has moved it in this frame */
+    BE_NO_OFFSET_MAT = 0x40000000    /* a model of one part that is drawn without cParts::offset_mat */
+};
+
 class cModel : public cCoord {
 public:
     cParts* parts;                   /* 0x110 */
@@ -376,9 +405,9 @@ public:
     {
         /* FAKE: only with the first color tested apart from the other two */
         if (r == 0 && IsZero(g, b)) {
-            be_flag &= ~0x8;
+            be_flag &= ~BE_ADD_COLOR;
         } else {
-            be_flag |= 0x8;
+            be_flag |= BE_ADD_COLOR;
         }
         add_r = r;
         add_g = g;
@@ -387,12 +416,12 @@ public:
     virtual void setNoSuspend(int on)
     {
         if (on) {
-            be_flag |= 0x800;
+            be_flag |= BE_NO_SUSPEND;
         } else {
-            be_flag &= ~0x800;
+            be_flag &= ~BE_NO_SUSPEND;
         }
     }
-    u32 isNoSuspend() { return be_flag & 0x800; }
+    u32 isNoSuspend() { return be_flag & BE_NO_SUSPEND; }
 
     cModelInfo* modelInit(u32, u32);
     bool initJoint(cModelData*);
@@ -458,18 +487,18 @@ public:
     void setTrans(bool on)
     {
         if (on == true) {
-            be_flag |= 0x2;
+            be_flag |= BE_TRANS;
         } else {
-            be_flag &= ~0x2;
+            be_flag &= ~BE_TRANS;
         }
     }
-    bool isMove() const { return (be_flag & 0x20) != 0; }
+    bool isMove() const { return (be_flag & BE_MOVE) != 0; }
     void setMove(bool on)
     {
         if (on == true) {
-            be_flag |= 0x20;
+            be_flag |= BE_MOVE;
         } else {
-            be_flag &= ~0x20;
+            be_flag &= ~BE_MOVE;
         }
     }
     cParts* getPartsPtr(int no) const;

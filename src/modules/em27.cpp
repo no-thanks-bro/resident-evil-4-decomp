@@ -283,7 +283,7 @@ static void Em27_R0_Init(cEm27* em)
         em->r_no[0] = 0xFF;
         return;
     }
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->parts_tbl = (s32)Em27_parts_tbl;
     em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 300.0f, 300.0f, 300.0f }, 2);
@@ -482,7 +482,7 @@ static void Em27_R1_03(cEm27* em)
         wk->to_speed.z = fRand1_1() * 25.0f + 100.0f;
         wk->to_speed.x = 0.0f;
         wk->to_speed.y = fRand1_1() * 10.0f;
-        if (em->be_flag & 2) {
+        if (em->be_flag & BE_TRANS) {
             Vec pos;
 
             pos = em->pos;
@@ -886,7 +886,7 @@ static void Em27HitMove(cEm27* em)
     if (wk->flag & 0x40) {
         return;
     }
-    if (!(em->be_flag & 2)) {
+    if (!(em->be_flag & BE_TRANS)) {
         return;
     }
     if (em->hp <= 0) {
@@ -896,10 +896,10 @@ static void Em27HitMove(cEm27* em)
         cEm* e = EmMgr.at(i);
         float len;
 
-        if (!(e->be_flag & 1)) {
+        if (!(e->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(e->be_flag & 0x20)) {
+        if (!(e->be_flag & BE_MOVE)) {
             continue;
         }
         if (e->hp <= 0) {
@@ -977,7 +977,7 @@ static void Em27WaterCk(cEm27* em)
     if (wk->flag & 0x80) {
         return;
     }
-    if (!(em->be_flag & 2)) {
+    if (!(em->be_flag & BE_TRANS)) {
         return;
     }
     y = wk->water_y + 300.0f;

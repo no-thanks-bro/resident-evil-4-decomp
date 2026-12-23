@@ -72,7 +72,7 @@ cEmShield* SetShield(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     em->be_flag &= ~0x1000000;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->fall_timer = 0;
     wk->in_water = 0;
@@ -323,16 +323,16 @@ void cEmShield::move()
     if (w->parent) {
         alpha = w->parent->alpha;
         alpha2 = w->parent->alpha2;
-        if (w->parent->be_flag & 2) {
-            em->be_flag |= 2;
+        if (w->parent->be_flag & BE_TRANS) {
+            em->be_flag |= BE_TRANS;
         } else {
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
         }
     }
     if (w->flag & 2) {
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
     }
-    if ((em->be_flag & 2) && w->est_id != 0xFF && w->est_no != 0xFF && w->est_timer != 0) {
+    if ((em->be_flag & BE_TRANS) && w->est_id != 0xFF && w->est_no != 0xFF && w->est_timer != 0) {
         w->est_timer--;
         if (w->est_timer == 0) {
             Vec est_pos;
@@ -419,8 +419,8 @@ static void r1_lost(cEmShield* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag &= ~2;
-        em->be_flag &= ~0x20;
+        em->be_flag &= ~BE_TRANS;
+        em->be_flag &= ~BE_MOVE;
         em->hp = 0;
         em->setStatus(EM_STATUS_1);
         EffectEspDelete(0, wk->esp_no, em, NULL);

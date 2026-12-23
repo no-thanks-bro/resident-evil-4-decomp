@@ -38,7 +38,7 @@ int PullEsp(cEsp** esp, u8 id)
     }
     *esp = EspCreateTbl[id]();
     if (*esp != sys->dmy_esp) {
-        (*esp)->be_flag |= 1;
+        (*esp)->be_flag |= ESP_BE_ALIVE;
         ret = 1;
         sys->esp_use_num++;
         (*esp)->id = id;
@@ -76,7 +76,7 @@ void* cEsp::operator new(u32)
     if (ret == sys->dmy_esp) {
         for (i = next; i < sys->esp_num; i++) {
             cEsp* esp = (cEsp*)(sys->esp_array + i * ESP_SIZE);
-            if ((esp->be_flag & 1) && (esp->flag & 0x40000)) {
+            if ((esp->be_flag & ESP_BE_ALIVE) && (esp->flag & 0x40000)) {
                 PushEsp(esp);
                 memset(esp, 0, ESP_SIZE);
                 next = i + 1;
@@ -85,7 +85,7 @@ void* cEsp::operator new(u32)
         }
         for (i = 0; i < next; i++) {
             cEsp* esp = (cEsp*)(sys->esp_array + i * ESP_SIZE);
-            if ((esp->be_flag & 1) && (esp->flag & 0x40000)) {
+            if ((esp->be_flag & ESP_BE_ALIVE) && (esp->flag & 0x40000)) {
                 memset(esp, 0, ESP_SIZE);
                 next = i + 1;
                 return esp;
@@ -97,8 +97,8 @@ void* cEsp::operator new(u32)
 
 void PushEsp(cEsp* esp)
 {
-    if (esp->be_flag & 1) {
-        esp->be_flag &= ~3;
+    if (esp->be_flag & ESP_BE_ALIVE) {
+        esp->be_flag &= ~(ESP_BE_ALIVE | 0x2);
         g_pEspSys->esp_use_num--;
         esp->Destruct();
     }
@@ -172,7 +172,7 @@ int EspTrans()
             continue;
         }
         u16 depth = 0xFFFF;
-        if (esp->model && !(esp->model->be_flag & 2) && esp->parent_time == 0xFF) {
+        if (esp->model && !(esp->model->be_flag & BE_TRANS) && esp->parent_time == 0xFF) {
             continue;
         }
         void (*trans)(cEsp*) = EspTransTbl[esp->id];
@@ -324,7 +324,7 @@ void EspArrayClear()
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < sys->esp_num; i++) {
         cEsp* esp = (cEsp*)(sys->esp_array + i * ESP_SIZE);
-        if (esp->be_flag & 1) {
+        if (esp->be_flag & ESP_BE_ALIVE) {
             PushEsp(esp);
         }
     }

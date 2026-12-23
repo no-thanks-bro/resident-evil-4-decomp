@@ -446,7 +446,7 @@ static cObj* setKey()
     Vec ang = { -0.34927526f, -2.473737f, 1.6477758f };
     cObj* obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), vecZero, vecZero, 0x10, true);
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     obj->setParent(pPL, 10, pos, ang);
     return obj;
 }
@@ -494,7 +494,7 @@ static void useKey()
     pl->wep->setTrans(true, 0);
     pl->setRightHand(1);
     pl->setNoSuspend(0);
-    key->be_flag &= ~2;
+    key->be_flag &= ~BE_TRANS;
     SceEventEnd(0);
     Flg_on(pG->door_flag, 8);
     SceAtDataReset(2);

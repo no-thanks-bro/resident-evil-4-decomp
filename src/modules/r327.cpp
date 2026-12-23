@@ -557,7 +557,7 @@ static void openGate()
     se = RoomSeCall(1, &gate->pos, 0, 0, NULL);
     RMF_OFF(0);
     SceSetEventCancel(true, (void*)openGateEnd, (void*)se, 0, true);
-    gate->be_flag |= 0x20;
+    gate->be_flag |= BE_MOVE;
     while (gate->pos.y < GATE_HEIGHT) {
         gate->pos.y += 40.0f;
         SceSleep(1);
@@ -749,7 +749,7 @@ static void cardScene()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    pWork->card->be_flag &= ~2;
+    pWork->card->be_flag &= ~BE_TRANS;
     pWork->event_em.setGoto(&goal, 1);
     CamCtrl.CutCall(15);
     while (!CamCtrl.IsMotionEnd()) {

@@ -163,7 +163,7 @@ static void Em3bDamageCk1(cEm3b* em)
 {
     EM3B_WORK* wk = &em->wk;
 
-    if ((em->be_flag & 2) && !em->dmg_info.isDamage() && em->hp > 0) {
+    if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
         case 1:
         case 4:
@@ -258,7 +258,7 @@ static void Em3bDamageCk2(cEm3b* em)
 {
     EM3B_WORK* wk = &em->wk;
 
-    if ((em->be_flag & 2) && !em->dmg_info.isDamage() && em->hp > 0) {
+    if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
         case 1:
         case 4:

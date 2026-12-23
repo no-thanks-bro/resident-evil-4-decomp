@@ -133,7 +133,7 @@ cObj41* SetObj41(cEm* em, u32 type)
     }
     wk->motion_set = 0;
     Obj41_MatUpdate(obj);
-    if (em->be_flag & 0x800) {
+    if (em->be_flag & BE_NO_SUSPEND) {
         obj->setNoSuspend(1);
     } else {
         obj->setNoSuspend(0);
@@ -598,11 +598,11 @@ static void Obj41_DispCtrl(cObj41* obj)
     OBJ41_WORK* wk = &obj->wk;
 
     if (obj->type == 0) {
-        obj->be_flag |= 2;
+        obj->be_flag |= BE_TRANS;
     } else if (wk->motion_no >= 24 && wk->motion_no <= 26) {
-        obj->be_flag |= 2;
+        obj->be_flag |= BE_TRANS;
     } else {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
     }
 }
 

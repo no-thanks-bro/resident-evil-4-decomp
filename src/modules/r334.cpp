@@ -476,7 +476,7 @@ static void leverMove(cObj* lever, float start, float end)
         SceExit();
         return;
     }
-    lever->be_flag |= 0x20;
+    lever->be_flag |= BE_MOVE;
     SndCall(6, 30, &lever->pos, 0, 0, NULL);
     float* ang = &lever->parts->ang.z;
     float accel = leverAccel;
@@ -573,7 +573,7 @@ static void truckDeadTask()
 static void truckTask()
 {
     SceSleep(1);
-    pWork->truck->be_flag |= 0x2;
+    pWork->truck->be_flag |= BE_TRANS;
     if (pWork->truck_no == 1) {
         SceEventStart(true);
         CamCtrl.clearAttachCamera();
@@ -760,7 +760,7 @@ static void liftAdjust()
     if (lift == NULL) {
         return;
     }
-    lift->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
     PSVECSubtract(&pWork->bull->parts->pos, &pWork->old_pos, &pWork->lift_add);
     moveLift(&pWork->lift_add);
     pWork->lift_add.y *= liftAddRate;
@@ -972,7 +972,7 @@ static void breakGate1()
     }
     SceSleep(50);
     EstSet(NULL, -1, NULL, NULL, 1, 2, 0, 0, NULL, NULL);
-    gate->be_flag |= 0x20;
+    gate->be_flag |= BE_MOVE;
     gate->pos.x = -38892.9f;
     gate->pos.y = -31964.8f;
     gate->pos.z = 108930.0f;
@@ -1003,7 +1003,7 @@ static void breakGate2()
     }
     SceSleep(50);
     EstSet(NULL, -1, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
-    gate->be_flag |= 0x20;
+    gate->be_flag |= BE_MOVE;
     gate->pos.x = -10455.8f;
     gate->pos.y = -38089.5f;
     gate->pos.z = 76813.7f;
@@ -1053,7 +1053,7 @@ static void breakGate4()
     SndCall(6, 22, &pSUB->pos, 0, 0, NULL);
     SceSleep(40);
     EstSet(NULL, -1, NULL, NULL, 1, 19, 0, 0, NULL, NULL);
-    gate->be_flag |= 0x20;
+    gate->be_flag |= BE_MOVE;
     gate->pos.x = 3744.86f;
     gate->pos.y = -6478.23f;
     gate->pos.z = -56759.2f;
@@ -1221,7 +1221,7 @@ static void liftTask()
         SceExit();
         return;
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (RSF_CK(pG->room_no, 1)) {
         SceDestroyEm(0x10, 0x20);
         if (!RSF_CK(pG->room_no, 0)) {
@@ -1236,7 +1236,7 @@ static void liftTask()
     GameSave.save(pSaveData, -1);
     obj = SmdGetObjPtr(0x12);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
     }
     if (!RSF_CK(pG->room_no, 0)) {
         SmdGetObjPtr(0x12)->parts->ang.z = 1.38f;
@@ -1253,7 +1253,7 @@ static void liftTask()
         if (time == 60) {
             if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 0)) {
                 deleteEffects(1, 4);
-                pWork->truck->be_flag &= ~0x2;
+                pWork->truck->be_flag &= ~BE_TRANS;
             } else {
                 lookSwitchEvent();
             }
@@ -1267,7 +1267,7 @@ static void liftTask()
                     EstSet(NULL, -1, NULL, NULL, 1, 14, 0, 0, NULL, NULL);
                     SndCall(6, 29, &obj->pos, 0, 0, NULL);
                     deleteEffects(1, 4);
-                    pWork->truck->be_flag &= ~0x2;
+                    pWork->truck->be_flag &= ~BE_TRANS;
                 }
                 obj->pos.y = -36243.0f;
                 SceAtSetEnable(13, true);
@@ -1365,7 +1365,7 @@ static void liftDownEvent()
         SceExit();
         return;
     }
-    lift->be_flag |= 0x20;
+    lift->be_flag |= BE_MOVE;
     Vec start = { 31033.0f, -33039.0f, -24540.0f };
     Vec end = { 28406.0f, -40949.0f, -24540.0f };
     float rate = 0.0f;
@@ -1469,7 +1469,7 @@ static void moveLift(const Vec* add)
     }
     moveModel(add, SmdGetGroupObjPtr(0x1E));
     for (u32 i = 0; i < EM_NUM; i++) {
-        if (pWork->em[i].isAlive() == true && pWork->em[i].getPtr()->be_flag & 0x2) {
+        if (pWork->em[i].isAlive() == true && pWork->em[i].getPtr()->be_flag & BE_TRANS) {
             moveModel(add, pWork->em[i].getPtr());
         }
     }
@@ -1531,11 +1531,11 @@ static void doorTask()
     SndCall(6, 16, &SmdGetObjPtr(0x17)->pos, 0, 0, NULL);
     cObj* door = SmdGetObjPtr(0x17);
     if (door) {
-        door->be_flag |= 0x20;
+        door->be_flag |= BE_MOVE;
     }
     door = SmdGetObjPtr(0x18);
     if (door) {
-        door->be_flag |= 0x20;
+        door->be_flag |= BE_MOVE;
     }
     for (u32 i = 0; i < 60; i++) {
         SmdGetObjPtr(0x17)->pos.z += 100.0f;

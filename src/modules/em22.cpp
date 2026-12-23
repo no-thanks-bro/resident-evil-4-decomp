@@ -366,7 +366,7 @@ void cEm22::move()
         }
     }
     if ((wk->flag & 0x10) && em->hp > 0) {
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 0x10, 1, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 0x10, 0, 0, em, NULL);
@@ -412,7 +412,7 @@ void Em22_R0_Init(cEm22* em)
         wk->tentacle2[i] = NULL;
     }
     wk->eff_kind = 0x49;
-    if (em->be_flag & 0x800) {
+    if (em->be_flag & BE_NO_SUSPEND) {
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 2, 1, wk->eff_kind, em, NULL);
     } else {
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 2, 0, wk->eff_kind, em, NULL);
@@ -609,7 +609,7 @@ void Em22_R1_02(cEm22* em)
         break;
     case 6:
         MotionSetCore(em, &em->motion, EmMotion(em, 14), EmMotion(em, 44), 3, 1, 0);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 6, 1, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 6, 0, 0, em, NULL);
@@ -1818,7 +1818,7 @@ void Em22_R1_12(cEm22* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 14), EmMotion(em, 44), 3, 1, 0);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 6, 1, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 6, 0, 0, em, NULL);
@@ -2905,7 +2905,7 @@ void Em22WaterEffSet(cEm22* em)
     }
     if (em->motion.seq_flag & 4) {
         parts = em->getPartsPtr(12);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
         } else {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
@@ -2913,7 +2913,7 @@ void Em22WaterEffSet(cEm22* em)
     }
     if (em->motion.seq_flag & 8) {
         parts = em->getPartsPtr(16);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
         } else {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
@@ -2921,7 +2921,7 @@ void Em22WaterEffSet(cEm22* em)
     }
     if (em->motion.seq_flag & 0x10) {
         parts = em->getPartsPtr(21);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
         } else {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
@@ -2929,7 +2929,7 @@ void Em22WaterEffSet(cEm22* em)
     }
     if (em->motion.seq_flag & 0x20) {
         parts = em->getPartsPtr(25);
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
         } else {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
@@ -2974,7 +2974,7 @@ void Em22BreathSet(cEm22* em, u32 type)
     case 0:
     default:
         wk->breath_wait = 8;
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 8, 1, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 8, 0, 0, em, NULL);
@@ -2982,7 +2982,7 @@ void Em22BreathSet(cEm22* em, u32 type)
         break;
     case 1:
         wk->breath_wait = 14;
-        if (em->be_flag & 0x800) {
+        if (em->be_flag & BE_NO_SUSPEND) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 9, 1, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 9, 0, 0, em, NULL);

@@ -114,8 +114,8 @@ static void Chain_Vanish(cObjChain* obj)
 static void Chain_Delete(cObjChain* obj)
 {
     if (obj->r_no[2] == 0) {
-        obj->be_flag &= ~0x2;
-        obj->be_flag &= ~0x20;
+        obj->be_flag &= ~BE_TRANS;
+        obj->be_flag &= ~BE_MOVE;
         obj->r_no[2]++;
         ObjMgr.destroy(obj);
     }
@@ -221,6 +221,6 @@ void cObjChain::chainMove()
     if (wk.cloth) {
         PenClothMove((cEm*)this, wk.cloth);
         be_flag &= ~0xC00000;
-        be_flag &= ~0x200000;
+        be_flag &= ~BE_CLOTH_RESET;
     }
 }

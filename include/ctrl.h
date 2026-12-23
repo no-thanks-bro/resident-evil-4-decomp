@@ -16,7 +16,7 @@ public:
 
     void* operator new(u32, void* p)
     {
-        ((cCtrl*)p)->be_flag = 1;
+        ((cCtrl*)p)->be_flag = BE_ALIVE;
         return p;
     }
     virtual void move();

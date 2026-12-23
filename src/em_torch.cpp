@@ -96,7 +96,7 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     switch (em->type) {
     case 0:
     default:
@@ -272,7 +272,7 @@ static void breakTorch(cEmTorch* em, u32 type)
     }
     switch (em->type) {
     case 0:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         SndCall(1, 0x40, &em->pos, 0, 0, em);
         em->setRno(1, 2, 0, 0);
         break;
@@ -282,7 +282,7 @@ static void breakTorch(cEmTorch* em, u32 type)
         break;
     case 1:
     case 4:
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         SndCall(6, 0x2A, &em->pos, 0, 0, em);
         em->setRno(1, 2, 0, 0);
         break;
@@ -361,7 +361,7 @@ static void r1_broken(cEmTorch* em)
             *flg |= 1;
         }
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->broken_time = 150;
         em->r_no[2]++;
     }
@@ -381,7 +381,7 @@ static void r1_fall(cEmTorch* em)
             *flg |= 1;
         }
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         wk->speed.x = 0.0f;
         wk->speed.y = 0.0f;
         wk->speed.z = 0.0f;
@@ -400,7 +400,7 @@ static void r1_fall(cEmTorch* em)
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff, 2, 0, 0, NULL, NULL);
             SndCall(6, 0x58, &em->pos, 0, 0, em);
             DmgMgr.set((DMG_TYPE)5, 0x4B, &em->pos, 2500.0f, 1500.0f);
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
             break;
         }

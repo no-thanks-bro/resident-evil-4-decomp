@@ -404,7 +404,7 @@ static void keyTask()
     while (!SceAtItemFlgCk(0x82)) {
         SceSleep(1);
     }
-    pWork->key->be_flag &= ~2;
+    pWork->key->be_flag &= ~BE_TRANS;
     EffectEspDelete(0, pWork->key_eff, NULL, NULL);
     EffectEspgenDelete(0, pWork->key_eff, NULL);
     EffectEfmDelete(0, pWork->key_eff, NULL);
@@ -437,24 +437,24 @@ static void ashleyTask()
     SCF_ON(SCENARIO_FLAG_18);
     if (!RSF_CK(pG->room_no, 1)) {
         hit0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos0, &hit_ang, 0);
-        shackle0->be_flag |= 0x20;
+        shackle0->be_flag |= BE_MOVE;
         YarareInitCube(hit0, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
-        shackle0->be_flag &= ~2;
+        shackle0->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 2)) {
         hit1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos1, &hit_ang, 0);
-        shackle1->be_flag |= 0x20;
+        shackle1->be_flag |= BE_MOVE;
         YarareInitCube(hit1, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
-        shackle1->be_flag &= ~2;
+        shackle1->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 3)) {
         hit2 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos2, &hit_ang, 0);
-        shackle2->be_flag |= 0x20;
+        shackle2->be_flag |= BE_MOVE;
         YarareInitCube(hit2, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
-        shackle2->be_flag &= ~2;
+        shackle2->be_flag &= ~BE_TRANS;
     }
     body0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pSUB->pos, &hit_ang, 1);
     YarareInitCube(body0, 0.0f, body0_y, body0_z, body0_w, body0_h, body0_d, 0, 1);
@@ -509,7 +509,7 @@ static void ashleyTask()
             if (hit0->ckStatus() == 1) {
                 RSF_ON(pG->room_no, 1);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos0, &hit_ang, 1, 0, 0, 0, NULL, NULL);
-                shackle0->be_flag &= ~2;
+                shackle0->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
                 }
@@ -527,7 +527,7 @@ static void ashleyTask()
             if (hit1->ckStatus() == 1) {
                 RSF_ON(pG->room_no, 2);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos1, &hit_ang, 1, 0, 0, 0, NULL, NULL);
-                shackle1->be_flag &= ~2;
+                shackle1->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
                 }
@@ -545,7 +545,7 @@ static void ashleyTask()
             if (hit2->ckStatus() == 1) {
                 RSF_ON(pG->room_no, 3);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos2, &hit_ang, 1, 0, 0, 0, NULL, NULL);
-                shackle2->be_flag &= ~2;
+                shackle2->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
                 }
@@ -600,9 +600,9 @@ static void ashleyTask()
     pWork->em[0].setEm(0x60, -1, true, true, true);
     pWork->em[1].setEm(0x61, -1, true, true, true);
     pWork->em[2].setEm(0x62, -1, true, true, true);
-    pWork->em[0].setBeFlag(0x10000, true);
-    pWork->em[1].setBeFlag(0x10000, true);
-    pWork->em[2].setBeFlag(0x10000, true);
+    pWork->em[0].setBeFlag(BE_NO_ITEM, true);
+    pWork->em[1].setBeFlag(BE_NO_ITEM, true);
+    pWork->em[2].setBeFlag(BE_NO_ITEM, true);
     SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)mesDoor, NULL, 1);
     SceSleep(1);
     while (countEnemy()) {
@@ -647,9 +647,9 @@ static void ashleyTask()
     pWork->em[5].setEm(0x65, -1, true, true, true);
     pWork->em[6].setEm(0x66, -1, true, true, true);
     pWork->em[7].setEm(0x67, -1, true, true, true);
-    pWork->em[4].setBeFlag(0x10000, true);
-    pWork->em[5].setBeFlag(0x10000, true);
-    pWork->em[6].setBeFlag(0x10000, true);
+    pWork->em[4].setBeFlag(BE_NO_ITEM, true);
+    pWork->em[5].setBeFlag(BE_NO_ITEM, true);
+    pWork->em[6].setBeFlag(BE_NO_ITEM, true);
     if (pWork->em[7].isAlive() == true) {
         Vec pos = { 0.0f, -2.0f, 180.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
@@ -711,22 +711,22 @@ static void ashleyTask()
                 pWork->em[9].setEm(0x5B, -1, true, true, true);
                 pWork->em[8].setFindPL();
                 pWork->em[9].setFindPL();
-                pWork->em[8].setBeFlag(0x10000, true);
-                pWork->em[9].setBeFlag(0x10000, true);
+                pWork->em[8].setBeFlag(BE_NO_ITEM, true);
+                pWork->em[9].setBeFlag(BE_NO_ITEM, true);
             } else if (wave == 1) {
                 pWork->em[10].setEm(0x5C, -1, true, true, true);
                 pWork->em[11].setEm(0x5D, -1, true, true, true);
                 pWork->em[10].setFindPL();
                 pWork->em[11].setFindPL();
-                pWork->em[10].setBeFlag(0x10000, true);
-                pWork->em[11].setBeFlag(0x10000, true);
+                pWork->em[10].setBeFlag(BE_NO_ITEM, true);
+                pWork->em[11].setBeFlag(BE_NO_ITEM, true);
             } else if (wave == 2) {
                 pWork->em[12].setEm(0x5E, -1, true, true, true);
                 pWork->em[13].setEm(0x5F, -1, true, true, true);
                 pWork->em[12].setFindPL();
                 pWork->em[13].setFindPL();
-                pWork->em[12].setBeFlag(0x10000, true);
-                pWork->em[13].setBeFlag(0x10000, true);
+                pWork->em[12].setBeFlag(BE_NO_ITEM, true);
+                pWork->em[13].setBeFlag(BE_NO_ITEM, true);
                 break;
             }
             wave++;
@@ -771,7 +771,7 @@ static void ashleyTask()
     SceEventStart(false);
     pSUB->setPos(5669.0f, 0.0f, -19307.0f);
     if (pSUB) {
-        pSUB->be_flag |= 0x200000;
+        pSUB->be_flag |= BE_CLOTH_RESET;
     }
     CamCtrl.CutCall(3);
     while (!CamCtrl.IsMotionEnd()) {
@@ -937,10 +937,10 @@ static void shackleSet()
     Vec ang = { 0.0f, 0.0f, 0.0f };
     cObj* obj = SetObjSmd(DataAdr(pG->room_data, 50), DataAdr(pG->room_data, 51), pos, ang, 0x10, true);
 
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->setNoSuspend(1);
     obj->light_info.flag = 4;
-    obj->be_flag |= 0x10;
+    obj->be_flag |= BE_FOOT_SHADOW;
     EstSet(obj, 0xFFFFFFFF, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
     SceAtSetEnable(0xB, true);
 }

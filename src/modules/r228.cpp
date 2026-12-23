@@ -150,8 +150,8 @@ static void bossTask()
     cObj* obj0 = SmdGetObjPtr(0x32);
     cObj* obj1 = SmdGetObjPtr(2);
     if (obj0 && obj1) {
-        obj0->be_flag &= ~0x2;
-        obj1->be_flag &= ~0x2;
+        obj0->be_flag &= ~BE_TRANS;
+        obj1->be_flag &= ~BE_TRANS;
     }
     SceAtSetEnable(2, true);
     SceEventEnd(0);
@@ -183,16 +183,16 @@ static void bossEvent()
     SceAtSetEnable(8, true);
     Flg_off(pG->door_flag, 80);
     if (pWork->fence[0]) {
-        pWork->fence[0]->be_flag |= 0x2;
+        pWork->fence[0]->be_flag |= BE_TRANS;
     }
     if (pWork->fence[1]) {
-        pWork->fence[1]->be_flag |= 0x2;
+        pWork->fence[1]->be_flag |= BE_TRANS;
     }
     if (pWork->fence_open[0]) {
-        pWork->fence_open[0]->be_flag &= ~0x2;
+        pWork->fence_open[0]->be_flag &= ~BE_TRANS;
     }
     if (pWork->fence_open[1]) {
-        pWork->fence_open[1]->be_flag &= ~0x2;
+        pWork->fence_open[1]->be_flag &= ~BE_TRANS;
     }
     SndRoomStrStart(1, 0, true);
     cEmWrap boss;
@@ -228,22 +228,22 @@ static void setRoom()
         SceAtSetEnable(8, false);
         cObj* obj = SmdGetObjPtr(1);
         if (obj) {
-            obj->be_flag &= ~0x2;
+            obj->be_flag &= ~BE_TRANS;
         }
         if (pWork->fence[0]) {
-            pWork->fence[0]->be_flag &= ~0x2;
+            pWork->fence[0]->be_flag &= ~BE_TRANS;
         }
         if (pWork->fence[1]) {
-            pWork->fence[1]->be_flag &= ~0x2;
+            pWork->fence[1]->be_flag &= ~BE_TRANS;
         }
         SceAtSetEnable(0x8C, false);
     } else {
         SceAtSetEnable(8, true);
         if (pWork->fence_open[0]) {
-            pWork->fence_open[0]->be_flag &= ~0x2;
+            pWork->fence_open[0]->be_flag &= ~BE_TRANS;
         }
         if (pWork->fence_open[1]) {
-            pWork->fence_open[1]->be_flag &= ~0x2;
+            pWork->fence_open[1]->be_flag &= ~BE_TRANS;
         }
         if (!RSF_CK(pG->room_no, 1)) {
             SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -260,11 +260,11 @@ static void setRoom()
     } else {
         cObj* obj = SmdGetObjPtr(0x32);
         if (obj) {
-            obj->be_flag &= ~0x2;
+            obj->be_flag &= ~BE_TRANS;
         }
         obj = SmdGetObjPtr(2);
         if (obj) {
-            obj->be_flag &= ~0x2;
+            obj->be_flag &= ~BE_TRANS;
         }
     }
 }

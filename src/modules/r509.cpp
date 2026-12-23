@@ -22,7 +22,7 @@ void R509Init()
     pWork = (R509_WORK*)mem_calloc(sizeof(R509_WORK), NULL, 0, true, 13, 16);
     obj = SmdGetObjPtr(52);
     obj->pos.y += 3600.0f;
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     SceAtSetEnable(5, false);
     SceAtSetEnable(10, false);
     SceAtSetEnable(11, false);

@@ -1246,7 +1246,7 @@ void cPlayer::interrupt()
     }
     wep->setTrans(true, 0);
     if (IsValidAdr(body->knife)) {
-        body->knife->be_flag &= ~0x8;
+        body->knife->be_flag &= ~INFO_BE_TRANS;
     }
     if (pG->pl_type == 4 && STA_CK(STATUS_FLAG_68)) {
         cPlKlauser* pl = (cPlKlauser*)this;
@@ -1281,7 +1281,7 @@ int cPlayer::endCamera()
             CameraMove();
         }
         Flg_off(&pl_flag, 27);
-        be_flag |= 0x2;
+        be_flag |= BE_TRANS;
         ret = 1;
     }
     if (pl_flag & 0x4) {
@@ -1318,7 +1318,7 @@ void cPlayer::endEvent0(u32 mode)
         setTrans(true);
         atari_info.on();
         if (mode != 2) {
-            be_flag |= 0x200000;
+            be_flag |= BE_CLOTH_RESET;
         }
         be_flag &= ~0x4000000;
         setNoSuspend(0);

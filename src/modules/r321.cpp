@@ -88,7 +88,7 @@ static void setObj()
     obj->light_info.flag |= 0x2;
     obj->motionSet(DataAdr(pG->room_data, 33), 10, 0, 1, 0);
     obj->motion.seq_speed = 0.0f;
-    obj->be_flag |= 0x1000;
+    obj->be_flag |= BE_NO_CLIP;
     obj->setNoSuspend(1);
     EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
     EspGenSetMoveLoop(200);

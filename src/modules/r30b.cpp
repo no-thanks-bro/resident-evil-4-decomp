@@ -133,7 +133,7 @@ void R30bInit()
     cObj* hook = pWork->hook;
     if (hook) {
         MotionSetCore(hook, &hook->motion, (void*)DataAdr(pG->room_data, 33), NULL, 0, 1, 0);
-        hook->be_flag |= 0x1000;
+        hook->be_flag |= BE_NO_CLIP;
         pWork->shadow =
             SetObjSmd((u32)DataAdr(pG->room_data, 31), (u32)DataAdr(pG->room_data, 32), hook->pos, hook->ang, 0x10, true);
         cObj* shadow = pWork->shadow;
@@ -142,7 +142,7 @@ void R30bInit()
             shadow->pos.y += shadow_y;
             shadow->pos.z += shadow_z;
             shadow->pos.x += shadow_x;
-            shadow->be_flag |= 0x1010;
+            shadow->be_flag |= BE_FOOT_SHADOW | BE_NO_CLIP;
             Vec sca = { 0.01f, 0.01f, 0.01f };
             shadow->setSca(sca);
             shadow->foot_shadow = &Obm72_fs_tbl;
@@ -152,7 +152,7 @@ void R30bInit()
             SetObjSmd((u32)DataAdr(pG->room_data, 40), (u32)DataAdr(pG->room_data, 32), hook->pos, hook->ang, 0x10, true);
         cObj* wire = pWork->wire;
         if (wire) {
-            wire->be_flag |= 0x1000;
+            wire->be_flag |= BE_NO_CLIP;
         }
         cObj* rail = SmdGetObjPtr(13);
         if (rail) {

@@ -243,7 +243,7 @@ static void Em28_R0_Init(cEm28* em)
         }
         break;
     }
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->setStatus(EM_STATUS_3);
     em->setStatus(EM_STATUS_1);
     em->parts_tbl = (s32)Em28_parts_tbl;

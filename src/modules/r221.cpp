@@ -296,11 +296,11 @@ static void windowMovie()
     }
     cObj* obj = SmdGetObjPtr(0x44);
     if (obj) {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
     }
     obj = SmdGetObjPtr(0x45);
     if (obj) {
-        obj->be_flag |= 2;
+        obj->be_flag |= BE_TRANS;
     }
     SceSleep(1);
     pPL->setNoSuspend(0);
@@ -418,7 +418,7 @@ static void moveLift(u32 mode)
             return;
         }
     }
-    lift->be_flag |= 0x22;
+    lift->be_flag |= BE_TRANS | BE_MOVE;
     int ride = 0;
     int leave = 0;
     switch (mode) {
@@ -537,7 +537,7 @@ static void liftComesEnd()
         if (lift) {
             lift->pos.y = pWork->lift_y;
             lift->setPos(lift->pos);
-            lift->be_flag |= 2;
+            lift->be_flag |= BE_TRANS;
         }
         if (pWork->se_lift_start) {
             SndStop(pWork->se_lift_start, 0);
@@ -959,7 +959,7 @@ static void initLift()
         SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)windowMovie, NULL, 1);
         cObj* after = SmdGetObjPtr(0x45);
         if (after) {
-            after->be_flag &= ~2;
+            after->be_flag &= ~BE_TRANS;
         }
     } else {
         if (isJapanese() == true) {
@@ -969,7 +969,7 @@ static void initLift()
         }
         cObj* before = SmdGetObjPtr(0x44);
         if (before) {
-            before->be_flag &= ~2;
+            before->be_flag &= ~BE_TRANS;
         }
     }
     cObj* door0 = SmdGetObjPtr(9);
@@ -990,7 +990,7 @@ static void initLift()
     if (!RSF_CK(pG->room_no, 6)) {
         cObj* lift = SmdGetObjPtr(0x41);
         if (lift) {
-            lift->be_flag &= ~2;
+            lift->be_flag &= ~BE_TRANS;
             pWork->lift_y = lift->pos.y;
         }
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lookLiftDoor, NULL, 1);
@@ -1040,11 +1040,11 @@ static cObj* setTank(int no, float ang_y)
     cObj* obj = SmdGetObjPtr(no);
 
     if (obj) {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
         Vec ang = { 0.0f, 0.0f, 0.0f };
         ang.y = LIMIT_ANGLE(ang_y);
         cObj* tank = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), obj->pos, ang, 0x10, true);
-        tank->be_flag |= 0x1000;
+        tank->be_flag |= BE_NO_CLIP;
         return tank;
     }
     return NULL;
@@ -1079,25 +1079,25 @@ static void initTanks()
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)fallTank, NULL, 1);
     } else {
         SceAtSetEnable(0x12, false);
-        pWork->tank[0]->be_flag &= ~2;
+        pWork->tank[0]->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 1)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)1, 1);
     } else {
         SceAtSetEnable(0x13, false);
-        pWork->tank[1]->be_flag &= ~2;
+        pWork->tank[1]->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 2)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)2, 1);
     } else {
         SceAtSetEnable(0x14, false);
-        pWork->tank[2]->be_flag &= ~2;
+        pWork->tank[2]->be_flag &= ~BE_TRANS;
     }
     if (!RSF_CK(pG->room_no, 7)) {
         SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)3, 1);
     } else {
         SceAtSetEnable(0x15, false);
-        pWork->tank[3]->be_flag &= ~2;
+        pWork->tank[3]->be_flag &= ~BE_TRANS;
     }
 }
 

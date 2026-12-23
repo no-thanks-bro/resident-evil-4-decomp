@@ -78,7 +78,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
     wk->rot_type = EM_ITEM_ROT_NONE;
     wk->status = EM_ITEM_OK;
@@ -293,7 +293,7 @@ static void r1_broken(cEmItem* em)
     case 0:
         wk->status = EM_ITEM_BROKEN;
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         flg = GetEtcFlgPtr(wk->no, pG->room_no);
         if (flg) {
             *flg |= 1;

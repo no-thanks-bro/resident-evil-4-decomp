@@ -769,7 +769,7 @@ static void initBall()
     pWork->ball = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), vecZero, vecZero, 0x10, true);
     if (pWork->ball) {
         pWork->ball->motionSet(DataAdr(pG->room_data, 33), 0, 0, 1, 0);
-        pWork->ball->be_flag |= 0x1000;
+        pWork->ball->be_flag |= BE_NO_CLIP;
         pWork->ball->atari_info.init(0.0f, -2000.0f, 0.0f, 0.0f, 1100.0f, 1100.0f, 2000.0f, 10, 0x10, 0);
         pWork->ball->setNoSuspend(0);
     }
@@ -778,7 +778,7 @@ static void initBall()
     pWork->lever = SetObjSmd(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), pos, ang, 0x10, true);
     if (pWork->lever) {
         pWork->lever->motionSet(DataAdr(pG->room_data, 37), 10, 0, 1, 0);
-        pWork->lever->be_flag |= 0x1000;
+        pWork->lever->be_flag |= BE_NO_CLIP;
     }
     pWork->is_move = 0;
     pWork->ashley_task = NULL;

@@ -174,7 +174,7 @@ void R318Init()
         cObjScr* obj = pWork->laser[i];
         if (obj) {
             obj->SetCallBack(R318LaserCallBackFunc);
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             obj->setTrans(false);
             obj->light_info.flag = 4;
         }

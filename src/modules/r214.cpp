@@ -686,7 +686,7 @@ static void setCatapult(const CATAPULT_DATA* data)
         pWork->catapult[i].on = 1;
         pWork->catapult[i].field_0x41 = 1;
         pWork->catapult[i].obj = SmdGetObjPtr(data[i].smd_no);
-        pWork->catapult[i].obj->be_flag |= 0x20;
+        pWork->catapult[i].obj->be_flag |= BE_MOVE;
         pWork->catapult[i].obj->ang.y = LIMIT_ANGLE(data[i].ang);
         pWork->catapult[i].step = 0;
         pWork->catapult[i].timer = 0;

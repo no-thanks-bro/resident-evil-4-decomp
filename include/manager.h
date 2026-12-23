@@ -251,10 +251,10 @@ template <class T> inline void cManager<T>::destroy(T* unit)
         }
         break;
     case MANAGER_MARK_600:
-        unit->be_flag |= 0x600;
+        unit->be_flag |= BE_DIE | BE_DIE_NOW;
         break;
     case MANAGER_MARK_200:
-        unit->be_flag |= 0x200;
+        unit->be_flag |= BE_DIE;
         break;
     }
 }
@@ -286,12 +286,12 @@ template <class T> bool cManager<T>::dieCheck()
 {
     for (u32 i = 0; i < num; i++) {
         T* unit = fastAt(i);
-        if (unit->be_flag & 0x601) {
-            if (unit->be_flag & 0x400) {
+        if (unit->be_flag & (BE_ALIVE | BE_DIE | BE_DIE_NOW)) {
+            if (unit->be_flag & BE_DIE_NOW) {
                 unit->be_flag = 0;
                 delete unit;
-            } else if (unit->be_flag & 0x200) {
-                unit->be_flag |= 0x400;
+            } else if (unit->be_flag & BE_DIE) {
+                unit->be_flag |= BE_DIE_NOW;
             }
         }
     }

@@ -70,8 +70,8 @@ static void doorPush(int no)
     Vec ang0 = { 0.0f, 0.0f, 0.0f };
     Vec ang1 = { 0.0f, PI / 2, 0.0f };
     Vec ang;
-    SmdGetObjPtr(0x18)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x19)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x18)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x19)->be_flag &= ~BE_TRANS;
     if (no == 0) {
         pos = push_pos[0];
         ang = ang0;
@@ -79,7 +79,7 @@ static void doorPush(int no)
         pos = push_pos[1];
         ang = ang1;
     }
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     SceEventStart(false);
     SndStrReq(1, 0xE4, 0x80000003, 0, 0, 0.0f);
     pl->setRightHand(1);
@@ -162,8 +162,8 @@ static void doorArrive(int no)
     Vec ang0 = { 0.0f, PI / 2 - 0.07f, 0.0f };
     Vec ang1 = { 0.0f, -0.07f, 0.0f };
     Vec ang;
-    SmdGetObjPtr(0x18)->be_flag &= ~0x2;
-    SmdGetObjPtr(0x19)->be_flag &= ~0x2;
+    SmdGetObjPtr(0x18)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x19)->be_flag &= ~BE_TRANS;
     if (no == 0) {
         pos = arrive_pos[0];
         ang = ang0;
@@ -171,7 +171,7 @@ static void doorArrive(int no)
         pos = arrive_pos[1];
         ang = ang1;
     }
-    door->be_flag |= 0x20;
+    door->be_flag |= BE_MOVE;
     SceEventStart(false);
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
@@ -221,8 +221,8 @@ static void doorArrive(int no)
         pSUB->endEvent(0);
     }
     ObjMgr.destroy(door);
-    SmdGetObjPtr(0x18)->be_flag |= 0x2;
-    SmdGetObjPtr(0x19)->be_flag |= 0x2;
+    SmdGetObjPtr(0x18)->be_flag |= BE_TRANS;
+    SmdGetObjPtr(0x19)->be_flag |= BE_TRANS;
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);

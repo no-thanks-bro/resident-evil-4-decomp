@@ -91,7 +91,7 @@ static void setGondolas()
         pWork->gondola[i] = SetObjGon(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), &pos, &ang, i);
         cObjGon* obj = pWork->gondola[i];
         if (obj) {
-            obj->be_flag |= 0x1000;
+            obj->be_flag |= BE_NO_CLIP;
             obj->setNoSuspend(0);
             MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 36), NULL, 0, 4, i * 250);
         }
@@ -170,7 +170,7 @@ static void rideTask(int no)
     }
     cObj* gon = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, ang, 0x10, true);
     if (gon) {
-        gon->be_flag |= 0x1000;
+        gon->be_flag |= BE_NO_CLIP;
         gon->setNoSuspend(1);
         MotionSetCore(gon, &gon->motion, gon_mot[riding][no], NULL, 0, 1, 0);
     }

@@ -168,7 +168,7 @@ static void openBoxMain(u32 no, int open)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (open == 1) {
             PSVECAdd(&obj->pos, &pos, &obj->pos);
             PSVECAdd(&obj->parts->ang, &ang, &obj->parts->ang);

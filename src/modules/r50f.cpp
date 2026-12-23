@@ -535,7 +535,7 @@ void cR50fDoor::init(u32 no)
     smd_no = no;
     obj = SmdGetObjPtr(no);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         org_pos = obj->pos;
         org_ang_y = obj->ang.y;
         height = 0.0f;
@@ -690,7 +690,7 @@ static void turnLid(int opened)
     cObj* obj = SmdGetObjPtr(0x16);
 
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
     }
     if (!opened) {
         SndCall(6, 7, &obj->pos, 0, 0, NULL);

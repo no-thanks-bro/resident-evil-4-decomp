@@ -47,14 +47,14 @@ public:
     {
         on = 1;
         if (obj) {
-            obj->be_flag |= 0x2;
+            obj->be_flag |= BE_TRANS;
         }
     }
     void setOff()
     {
         on = 0;
         if (obj) {
-            obj->be_flag &= ~0x2;
+            obj->be_flag &= ~BE_TRANS;
         }
     }
     void init(cObj* obj_)
@@ -131,7 +131,7 @@ public:
     void hideCursor()
     {
         if (cursor) {
-            cursor->be_flag &= ~0x2;
+            cursor->be_flag &= ~BE_TRANS;
         }
     }
 };
@@ -271,7 +271,7 @@ void R20eInit()
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)1, 1);
     cObj* obj = SmdGetObjPtr(0x43);
     if (obj) {
-        obj->be_flag &= ~0x2;
+        obj->be_flag &= ~BE_TRANS;
     }
     if (!SceAtItemFlgCk(0x89)) {
         SceAtSetEnable(0x89, true);
@@ -351,7 +351,7 @@ void cFence20e::init(FENCE_DATA* data)
 {
     obj = SmdGetObjPtr(data->smd_no);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         is_open = false;
         is_move = false;
         base_y = obj->pos.y;
@@ -460,7 +460,7 @@ static void leverEvent(int no)
         if (no == 1 && pPL->pos.z < 25500.0f) {
             pPL->pos.z = 25500.0f;
             pPL->setPos(pPL->pos);
-            pPL->be_flag |= 0x200000;
+            pPL->be_flag |= BE_CLOTH_RESET;
         }
         SceSleep(15);
         pWork->se = SndCall(6, 5, NULL, 0, 0, NULL);
@@ -586,7 +586,7 @@ static void moveDoorTask(int open, int at_once)
     if (!obj) {
         SceExit();
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (open == true) {
         Flg_on(pG->door_flag, 0x3E);
     } else {
@@ -638,7 +638,7 @@ static void moveDoor(int open, int at_once)
     if (!obj) {
         return;
     }
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (open == true) {
         Flg_on(pG->door_flag, 0x3E);
     } else {
@@ -691,8 +691,8 @@ static void openShelf(int at_once)
     cObj* right = SmdGetObjPtr(0x24);
 
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (at_once != true) {
             EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, pWork->eff_id, NULL, NULL);
             pWork->se = SndCall(6, 7, NULL, 0, 0, NULL);
@@ -774,13 +774,13 @@ static void setEmFind()
         SceAtSetEnable(0x15, false);
         SceAtSetEnable(0x16, false);
     }
-    em0.setBeFlag(0x10000, true);
-    em1.setBeFlag(0x10000, true);
-    em2.setBeFlag(0x10000, true);
-    em3.setBeFlag(0x10000, true);
-    em4.setBeFlag(0x10000, true);
-    em5.setBeFlag(0x10000, true);
-    em6.setBeFlag(0x10000, true);
+    em0.setBeFlag(BE_NO_ITEM, true);
+    em1.setBeFlag(BE_NO_ITEM, true);
+    em2.setBeFlag(BE_NO_ITEM, true);
+    em3.setBeFlag(BE_NO_ITEM, true);
+    em4.setBeFlag(BE_NO_ITEM, true);
+    em5.setBeFlag(BE_NO_ITEM, true);
+    em6.setBeFlag(BE_NO_ITEM, true);
 }
 
 static void itemEventEnd()
@@ -799,11 +799,11 @@ static void itemEventEnd()
         cObj* left = SmdGetObjPtr(0x23);
         cObj* right = SmdGetObjPtr(0x24);
         if (left) {
-            left->be_flag |= 0x20;
+            left->be_flag |= BE_MOVE;
             left->parts->ang.y = PI;
         }
         if (right) {
-            right->be_flag |= 0x20;
+            right->be_flag |= BE_MOVE;
             right->parts->ang.y = PI;
         }
         cObj* door = SmdGetObjPtr(0x16);
@@ -1019,7 +1019,7 @@ inline int cPuzzle20e::move()
         Vec pos = place[x][y].pos;
         pos.y += 20.0f;
         cursor->pos = pos;
-        cursor->be_flag |= 0x2;
+        cursor->be_flag |= BE_TRANS;
     }
     if (movePiece()) {
         return false;
@@ -1100,7 +1100,7 @@ inline void cPuzzle20e::init()
         for (j = 0; j < PUZZLE_SIZE; j++, no++) {
             cObj* obj = SmdGetObjPtr(piece_smd_no[j][i]);
             if (obj) {
-                obj->be_flag |= 0x20;
+                obj->be_flag |= BE_MOVE;
                 place[j][i].pos = obj->pos;
                 piece[no].init(obj);
             }
@@ -1108,8 +1108,8 @@ inline void cPuzzle20e::init()
     }
     cursor = SmdGetObjPtr(0x48);
     if (cursor) {
-        cursor->be_flag |= 0x20;
-        cursor->be_flag &= ~0x2;
+        cursor->be_flag |= BE_MOVE;
+        cursor->be_flag &= ~BE_TRANS;
         cursor->z_mask = 2;
     }
     last = no - 1;
@@ -1168,7 +1168,7 @@ static void moveLid(int no, int at_once)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (at_once == true) {
             PSVECAdd(&obj->parts->ang, &ang, &obj->parts->ang);
         } else {
@@ -1217,8 +1217,8 @@ static void moveBoxDoor(int no, int at_once)
         break;
     }
     if (left && right) {
-        left->be_flag |= 0x20;
-        right->be_flag |= 0x20;
+        left->be_flag |= BE_MOVE;
+        right->be_flag |= BE_MOVE;
         if (at_once == true) {
             left->parts->ang.y = ang;
             right->parts->ang.y = -ang;

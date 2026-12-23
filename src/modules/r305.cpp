@@ -260,7 +260,7 @@ void cR305Shutter::init()
     enable = false;
     obj = SmdGetObjPtr(2);
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         pos = obj->pos;
         height = 2700.0f;
         sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 1);

@@ -58,7 +58,7 @@ void R51bInit()
         cObj* obj = SmdGetObjPtr(50);
         ang.x = PI / 2;
         if (obj) {
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
             PSVECAdd(&obj->pos, &pos, &obj->pos);
             PSVECAdd(&obj->parts->ang, &ang, &obj->parts->ang);
         }
@@ -116,7 +116,7 @@ static void openDoorSub(u32 no, int opened)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (opened == 1) {
             PSVECAdd(&obj->pos, &pos, &obj->pos);
             PSVECAdd(&obj->parts->ang, &ang, &obj->parts->ang);

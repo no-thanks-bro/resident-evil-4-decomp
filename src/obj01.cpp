@@ -269,7 +269,7 @@ static int Obj01_Fall(cObj01* obj)
                 SndCall(1, 0x15, &obj->pos, 0, 0, NULL);
                 SndCall(1, 0x16, &obj->pos, 0, 0, NULL);
             }
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
             obj->r_no[0] = 1;
             return 0;
         case 3:
@@ -286,7 +286,7 @@ static int Obj01_Fall(cObj01* obj)
                 SndCall(1, 0x15, &obj->pos, 0, 0, NULL);
                 SndCall(1, 0x16, &obj->pos, 0, 0, NULL);
             }
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
             obj->r_no[0] = 1;
             return 0;
         case 4:

@@ -545,7 +545,7 @@ static void gateTask()
     cModel* item = SceAtItemModelPtr(0x8C);
     if (gate && item) {
         SndCall(6, 1, NULL, 0, 0, NULL);
-        gate->be_flag |= 0x20;
+        gate->be_flag |= BE_MOVE;
         for (int i = 0; i < 60; i++) {
             float y = i * 4000.0f / 60.0f + 4000.0f;
             item->pos.y += y - gate->pos.y;

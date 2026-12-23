@@ -179,6 +179,12 @@ enum {
     CAM_STATE_COMEBACK = 0x40
 };
 
+/* CameraControl::be_flag */
+enum {
+    CAM_BE_ALIVE = 0x1,              /* the room has a file of cameras */
+    CAM_BE_STOP = 0x4                /* Check() looks for no other camera */
+};
+
 enum { ATTACH_MAX = 3 };
 
 class CameraControl {
@@ -190,7 +196,7 @@ public:
     cModel* attach_model[ATTACH_MAX]; /* 0x10 */
     cModel* now_model;               /* 0x1C */
     float scope_param[2];            /* 0x20 */
-    u8 be_flag;                      /* 0x28: 1 = in use, 4 = stopped */
+    u8 be_flag;                      /* 0x28: CAM_BE_... */
     u8 field_0x29[0x3];              /* 0x29 */
     u32 flag;                        /* 0x2C: CAM_FLAG_... */
     u32 state;                       /* 0x30: CAM_STATE_... */

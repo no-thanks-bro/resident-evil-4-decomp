@@ -207,7 +207,7 @@ void cObjMgr::move()
     while (obj) {
         cObj* now = obj;
         obj = (cObj*)obj->next;
-        if (now->be_flag & 0x20) {
+        if (now->be_flag & BE_MOVE) {
             ObjMove(now);
         }
     }
@@ -215,7 +215,7 @@ void cObjMgr::move()
 
 static void ObjMove(cObj* obj)
 {
-    if (!STA_CK(STATUS_FLAG_23) || obj->be_flag & 0x800) {
+    if (!STA_CK(STATUS_FLAG_23) || obj->be_flag & BE_NO_SUSPEND) {
         obj->move();
         ShapeMove(obj->model_info);
         obj->updateOldPos();
@@ -232,6 +232,6 @@ void cObjMgr::destroy(cObj* obj)
 
 cObj::cObj()
 {
-    be_flag |= 0x21;
+    be_flag |= BE_ALIVE | BE_MOVE;
     model_type = 1;
 }

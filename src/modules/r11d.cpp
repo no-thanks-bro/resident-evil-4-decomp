@@ -143,7 +143,7 @@ void R11dInit()
     if (!Flg_ck(pG->door_flag, 15)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
     } else {
-        SmdGetObjPtr(0x20)->be_flag &= ~2;
+        SmdGetObjPtr(0x20)->be_flag &= ~BE_TRANS;
     }
     EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
     SceAtDataSet_hide(3, (void*)hideFunc0);
@@ -156,7 +156,7 @@ void R11dInit()
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SmdGetObjPtr(0x1A)->be_flag &= ~2;
+        SmdGetObjPtr(0x1A)->be_flag &= ~BE_TRANS;
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     } else {
         setSceneEm();
@@ -316,7 +316,7 @@ static void itemTask()
         SceSleep(1);
     }
     RSF_ON(pG->room_no, 4);
-    pWork->item_model->be_flag &= ~8;
+    pWork->item_model->be_flag &= ~INFO_BE_TRANS;
     EffectEspDelete(0, pWork->item_core, NULL, NULL);
     EffectEspgenDelete(0, pWork->item_core, NULL);
     EffectEfmDelete(0, pWork->item_core, NULL);
@@ -352,8 +352,8 @@ static void setSecondEm()
         }
     }
     RMF_ON(1);
-    SmdGetObjPtr(0x32)->be_flag &= ~2;
-    SmdGetObjPtr(0x1A)->be_flag |= 2;
+    SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
+    SmdGetObjPtr(0x1A)->be_flag |= BE_TRANS;
     if (!RSF_CK(pG->room_no, 5)) {
         RSF_ON(pG->room_no, 5);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 0, NULL, NULL);
@@ -503,7 +503,7 @@ static void moveLid(int step, int smd_no)
 {
     cObj* obj = SmdGetObjPtr(smd_no);
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (step == 0) {
         float speed = 0.0f;
 

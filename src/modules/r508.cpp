@@ -405,14 +405,14 @@ static void moveGondola()
 
     RSF_ON(pG->room_no, 8);
     for (int i = 0; i < GONDOLA_NUM; i++) {
-        pWork->gondola[i]->be_flag |= 0x20;
+        pWork->gondola[i]->be_flag |= BE_MOVE;
     }
     for (i = 0; gondra_parts[i] != -1; i++) {
-        SmdGetObjPtr(gondra_parts[i])->be_flag |= 0x20;
+        SmdGetObjPtr(gondra_parts[i])->be_flag |= BE_MOVE;
     }
     for (i = 0; gondra_gparts[i] != -1; i++) {
         for (cObj* obj = SmdGetGroupObjPtr(gondra_gparts[i]); obj; obj = SmdGetGroupNext(obj)) {
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
         }
     }
     SmdGetObjPtr(9)->model_info->blend_flag = 1;
@@ -541,14 +541,14 @@ static void stopTask()
     for (;;) {
         if (pWork->stop_count == 60) {
             for (int i = 0; i < GONDOLA_NUM; i++) {
-                pWork->gondola[i]->be_flag &= ~0x20;
+                pWork->gondola[i]->be_flag &= ~BE_MOVE;
             }
             for (int i = 0; gondra_parts[i] != -1; i++) {
-                SmdGetObjPtr(gondra_parts[i])->be_flag &= ~0x20;
+                SmdGetObjPtr(gondra_parts[i])->be_flag &= ~BE_MOVE;
             }
             for (int i = 0; gondra_gparts[i] != -1; i++) {
                 for (cObj* obj = SmdGetGroupObjPtr(gondra_gparts[i]); obj; obj = SmdGetGroupNext(obj)) {
-                    obj->be_flag &= ~0x20;
+                    obj->be_flag &= ~BE_MOVE;
                 }
             }
             SmdGetObjPtr(9)->model_info->blend_flag = 0;

@@ -111,7 +111,7 @@ static int setupObj(int no)
             }
         }
         if (obj->type == 0) {
-            obj->be_flag &= ~0x20;
+            obj->be_flag &= ~BE_MOVE;
         }
         obj->matUpdate();
     }
@@ -123,8 +123,8 @@ static int setObj(cObjScr* obj, SMD_WORK* wk)
     u32 bin;
     u32 tpl;
 
-    obj->be_flag |= 4;
-    obj->be_flag &= ~0x20;
+    obj->be_flag |= BE_MODEL;
+    obj->be_flag &= ~BE_MOVE;
     obj->flag = wk->flag;
     if (pSmd->version < 0x20) {
         if (wk->mot_no == 0) {
@@ -192,7 +192,7 @@ static int setObj(cObjScr* obj, SMD_WORK* wk)
 void SmxSetFlag(cObj* obj, u32 flag)
 {
     if (flag & 0x1) {
-        obj->be_flag |= 0x10;
+        obj->be_flag |= BE_FOOT_SHADOW;
     }
     if (flag & 0x4) {
         obj->be_flag |= 0x2000000;
@@ -203,7 +203,7 @@ void SmxSetFlag(cObj* obj, u32 flag)
         obj->alpha_ref = 0x80;
     }
     if (flag & 0x10) {
-        obj->be_flag |= 0x8000;
+        obj->be_flag |= BE_NO_LIGHT;
     }
     if (flag & 0x20) {
         ((cObjScr*)obj)->flag |= 1;
@@ -269,7 +269,7 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
     }
     obj->work = data->work;
     if (obj->type) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
     }
 }
 
@@ -403,9 +403,9 @@ void SmdSetTrans(int group, int on)
 
     do {
         if (on == 1) {
-            obj->be_flag |= 2;
+            obj->be_flag |= BE_TRANS;
         } else {
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
         }
         obj = SmdGetGroupNext(obj);
     } while (obj);
@@ -426,7 +426,7 @@ cObj* SetObjSmd(u32 bin, u32 tpl, const tagVec& pos, const tagVec& ang, u8 light
             obj->ang = ang;
             obj->setNoSuspend(1);
             obj->smd_no = -1;
-            obj->be_flag |= 0x20;
+            obj->be_flag |= BE_MOVE;
 
             cBoundingBox* box = &obj->model_info->bounding_box;
             Vec size;

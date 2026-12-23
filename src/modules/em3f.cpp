@@ -539,7 +539,7 @@ static void Em3f_R1_00(cEm3f* em)
             if (em->em_flag & 2) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 14), NULL, 0, 1, 0);
                 MotionMove(em, NULL);
-                em->be_flag |= 0x200000;
+                em->be_flag |= BE_CLOTH_RESET;
                 Em3fSetMode(em, 1, 0);
             }
         }

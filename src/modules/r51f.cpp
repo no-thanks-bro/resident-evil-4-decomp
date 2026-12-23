@@ -131,9 +131,9 @@ static void setCategory(MovieBrowser* movie, int cursor)
     u8 cursor_id[CATEGORY_NUM] = { 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x06 };
 
     if (!Flg_ck(pSys->extra_flag, 3)) {
-        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag &= ~8;
+        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag &= ~ID_BE_TRANS;
     } else {
-        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag |= 8;
+        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag |= ID_BE_TRANS;
     }
     ID_UNIT* off = IdSys.unitPtr(0x12, ID_MOVIE_BROWSER);
     ID_UNIT* on = IdSys.unitPtr(0x13, ID_MOVIE_BROWSER);
@@ -154,17 +154,17 @@ static void setCategory(MovieBrowser* movie, int cursor)
     for (int i = 0; i < CATEGORY_NUM; i++) {
         ID_UNIT* unit = IdSys.unitPtr(cursor_id[i], ID_MOVIE_BROWSER);
         if (cursor && movie->category == i) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
     for (int i = 0; i < CATEGORY_NUM - 1; i++) {
         ID_UNIT* unit = IdSys.unitPtr(title_id[i], ID_MOVIE_BROWSER);
         if (movie->category == i) {
-            unit->be_flag |= 8;
+            unit->be_flag |= ID_BE_TRANS;
         } else {
-            unit->be_flag &= ~8;
+            unit->be_flag &= ~ID_BE_TRANS;
         }
     }
 }
@@ -177,9 +177,9 @@ static void setCursor(MovieBrowser* movie, int on)
         int no = movie->cursor_x + (movie->cursor_y - movie->top) * COLUMN_NUM;
         ID_UNIT* unit = IdSys.unitPtr(picture_id[no], ID_MOVIE_BROWSER);
         cursor->pos = unit->pos;
-        cursor->be_flag |= 8;
+        cursor->be_flag |= ID_BE_TRANS;
     } else {
-        cursor->be_flag &= ~8;
+        cursor->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -231,9 +231,9 @@ static void setPictures(MovieBrowser* movie, int cursor, int restart, int redraw
             bar->height = rate * (upper->pos.y - lower->pos.y);
             rate = (float)movie->top / row_num[movie->category];
             bar->pos.y = upper->now_pos.y - rate * (upper->pos.y - lower->pos.y);
-            bar->be_flag |= 8;
+            bar->be_flag |= ID_BE_TRANS;
         } else {
-            bar->be_flag &= ~8;
+            bar->be_flag &= ~ID_BE_TRANS;
         }
     }
 }
@@ -309,7 +309,7 @@ void MovieBrowser::init()
     setPictures(this, 0, 0, 1);
     for (int i = 0; i < CATEGORY_NUM; i++) {
         unit = IdSys.unitPtr(texture_id[i], ID_MOVIE_BROWSER);
-        unit->be_flag &= ~8;
+        unit->be_flag &= ~ID_BE_TRANS;
     }
     openFrame(1);
 }

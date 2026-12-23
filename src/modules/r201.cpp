@@ -121,7 +121,7 @@ void R201Init()
     } else {
         cObj* obj = SmdGetObjPtr(0x57);
         if (obj) {
-            obj->be_flag &= ~2;
+            obj->be_flag &= ~BE_TRANS;
         }
         if (SYS_CK(SYSTEM_FLAG_17) || pG->room_no_old == 0x203 || pG->room_no_old == 0xFFF) {
             if (RSF_CK(pG->room_no, 5)) {
@@ -487,13 +487,13 @@ static void wallOpenEnd()
         SceAtSetEnable(0x1A, false);
     }
     if (pWork->piece[0]) {
-        pWork->piece[0]->be_flag &= ~2;
+        pWork->piece[0]->be_flag &= ~BE_TRANS;
     }
     if (pWork->piece[1]) {
-        pWork->piece[1]->be_flag &= ~2;
+        pWork->piece[1]->be_flag &= ~BE_TRANS;
     }
     if (pWork->piece[2]) {
-        pWork->piece[2]->be_flag &= ~2;
+        pWork->piece[2]->be_flag &= ~BE_TRANS;
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -668,7 +668,7 @@ static void moveGate(int open, int now)
         RMF_OFF(1);
     }
     cObj* obj = SmdGetObjPtr(0x53);
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (now == true) {
         if (open == true) {
             SceAtSetEnable(0xA, false);
@@ -857,7 +857,7 @@ static void prisonerTask()
     SceSleep(17);
     cObj* obj = SmdGetObjPtr(0x57);
     if (obj) {
-        obj->be_flag &= ~2;
+        obj->be_flag &= ~BE_TRANS;
     }
     while (em.isActive() == true) {
         if (DebugTrg(0) == 1) {

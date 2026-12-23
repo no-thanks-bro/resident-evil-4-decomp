@@ -59,7 +59,7 @@ cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->hp = 1000;
     wk->flag = 0;
     wk->no = no;
@@ -181,7 +181,7 @@ static void breakBar(cEmBar* em, u32 type)
             break;
         }
     }
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     em->setRno(1, 1, 0, 0);
 }
 
@@ -261,7 +261,7 @@ static void r1_broken(cEmBar* em)
             *flg |= 1;
         }
         em->hp = 0;
-        em->be_flag &= ~2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[2]++;
     }
     em->be_flag |= 0x4000;

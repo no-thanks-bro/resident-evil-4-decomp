@@ -109,7 +109,7 @@ inline void setDirtyItem(SCE_AT_DATA* at)
     if (at2->item.model && at->item.model) {
         at2->item.model->pos = at->item.model->pos;
         at2->item.model->ang = at->item.model->ang;
-        at->item.model->be_flag &= ~2;
+        at->item.model->be_flag &= ~BE_TRANS;
         at->item.model = at2->item.model;
     }
 }
@@ -702,8 +702,8 @@ static void cesspitDownTask()
     cObj* stay = SmdGetObjPtr(0x31);
     cObj* lid = SmdGetObjPtr(0x30);
 
-    stay->be_flag |= 0x20;
-    lid->be_flag |= 0x20;
+    stay->be_flag |= BE_MOVE;
+    lid->be_flag |= BE_MOVE;
     cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stay->pos, &stay->ang, 0);
     YarareInitCube(hit, 0.0f, 0.0f, 50.0f, 100.0f, 2000.0f, 100.0f, 0, 1);
     do {
@@ -714,7 +714,7 @@ static void cesspitDownTask()
     } while (1);
     EstSet(NULL, -1, NULL, NULL, 1, 0x10, 0, 0, NULL, NULL);
     SndCall(6, 0x5D, &stay->pos, 0, 0, NULL);
-    stay->be_flag &= ~2;
+    stay->be_flag &= ~BE_TRANS;
     SceAtSetEnable(0x11, true);
     RSF_ON(pG->room_no, 4);
     float speed = 0.0f;
@@ -824,14 +824,14 @@ static void cesspitTask()
     SCE_AT_DATA* at = SceAtPtr(0x8D);
 
     SceAtSetEnable(0x9B, true);
-    SmdGetObjPtr(0x30)->be_flag |= 0x20;
+    SmdGetObjPtr(0x30)->be_flag |= BE_MOVE;
     if (!RSF_CK(pG->room_no, 4)) {
         SceExec(SCE_TASK_ANY, (void*)cesspitDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)r105_checkCesspit0, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x8D, true);
     } else {
-        SmdGetObjPtr(0x31)->be_flag &= ~2;
+        SmdGetObjPtr(0x31)->be_flag &= ~BE_TRANS;
         if (!RSF_CK(pG->room_no, 3)) {
             SmdGetObjPtr(0x30)->parts->ang.z = 0.69f;
             SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)cesspitUpTask, NULL, 1);

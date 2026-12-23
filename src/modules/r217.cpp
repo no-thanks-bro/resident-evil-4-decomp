@@ -94,7 +94,7 @@ void R217Init()
                                      &SmdGetObjPtr(i + TARGET_OBJ)->ang, 0);
             YarareInitCube(pWork->hit[i], 0.0f, target_y, target_z, target_w, target_h, target_d, 0, 1);
         } else {
-            SmdGetObjPtr(i + TARGET_OBJ)->be_flag &= ~0x2;
+            SmdGetObjPtr(i + TARGET_OBJ)->be_flag &= ~BE_TRANS;
         }
     }
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
@@ -102,7 +102,7 @@ void R217Init()
     }
     if (!SCF_CK(SCENARIO_FLAG_21)) {
         for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
-            SmdGetObjPtr(turn_obj[i])->be_flag &= ~0x20;
+            SmdGetObjPtr(turn_obj[i])->be_flag &= ~BE_MOVE;
         }
         SeAtSetOnOff(0, 0);
         SeAtSetOnOff(1, 0);
@@ -110,7 +110,7 @@ void R217Init()
         EmReadSearch(0x11, NULL, 0);
     } else {
         EmReadSearch(0x11, NULL, 0);
-        SmdGetObjPtr(0x88)->be_flag |= 0x20;
+        SmdGetObjPtr(0x88)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x88)->parts->ang.x = 1.6f;
         SceAtSetEnable(5, false);
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)areaTask, NULL, 1);
@@ -121,7 +121,7 @@ void R217Init()
     if (!SCF_CK(SCENARIO_FLAG_21)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookTask, NULL, 1);
     } else {
-        SmdGetObjPtr(0x26)->be_flag |= 0x20;
+        SmdGetObjPtr(0x26)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x26)->pos.y = 6790.0f;
     }
 }
@@ -141,7 +141,7 @@ void R217Main()
                 ang.y += PI / 2;
                 SndCall(6, 4, &pWork->hit[i]->pos, 0, 0, NULL);
                 EstSet(NULL, 0xFFFFFFFF, &pWork->hit[i]->pos, &ang, 1, 0, 0, 0, NULL, NULL);
-                SmdGetObjPtr(i + TARGET_OBJ)->be_flag &= ~0x2;
+                SmdGetObjPtr(i + TARGET_OBJ)->be_flag &= ~BE_TRANS;
             }
         } else {
             count++;
@@ -354,7 +354,7 @@ static void openDoor()
     float speed = 0.0f;
     float speed_max = 50.0f;
     pWork->se_id = SndCall(6, 8, &SmdGetObjPtr(0x26)->pos, 0, 0, NULL);
-    SmdGetObjPtr(0x26)->be_flag |= 0x20;
+    SmdGetObjPtr(0x26)->be_flag |= BE_MOVE;
     while (SmdGetObjPtr(0x26)->pos.y < 6790.0f) {
         speed += (speed_max - speed) * 0.1f;
         SmdGetObjPtr(0x26)->pos.y += speed;
@@ -369,7 +369,7 @@ static void openDoor()
 static void moveTargets(float y)
 {
     for (u32 i = TARGET_OBJ; i < TARGET_OBJ + TARGET_MAX; i++) {
-        SmdGetObjPtr(i)->be_flag |= 0x20;
+        SmdGetObjPtr(i)->be_flag |= BE_MOVE;
         SmdGetObjPtr(i)->pos.y += y;
     }
 }
@@ -383,7 +383,7 @@ static void startEventEnd()
     SceEventEnd(0);
     if (SCF_CK(SCENARIO_FLAG_21)) {
         Flg_on(pG->door_flag, 59);
-        SmdGetObjPtr(0x26)->be_flag |= 0x20;
+        SmdGetObjPtr(0x26)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x26)->pos.y = 6790.0f;
         SceAtDataReset(1);
         SndSePauseAll(0);
@@ -391,7 +391,7 @@ static void startEventEnd()
         SeAtSetOnOff(1, 1);
         for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
             PSVECScale(&pWork->speed[i], &((cObjScr*)SmdGetObjPtr(turn_obj[i]))->rotate.speed, 1.0f);
-            SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
+            SmdGetObjPtr(turn_obj[i])->be_flag |= BE_MOVE;
         }
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)areaTask, NULL, 1);
@@ -414,7 +414,7 @@ static void startEvent()
     SceEventStart(false);
     CamCtrl.CutCall(3);
     float speed = 0.0f;
-    SmdGetObjPtr(0x88)->be_flag |= 0x20;
+    SmdGetObjPtr(0x88)->be_flag |= BE_MOVE;
     SndCall(6, 5, NULL, 0, 0, NULL);
     while (!turnLid(SmdGetObjPtr(0x88), &speed, 1.6f, 0.0f, 2)) {
         SceSleep(1);
@@ -457,13 +457,13 @@ static void startEvent()
         SceSleep(5);
         for (i = 0; i < TURN_OBJ_MAX; i++) {
             PSVECScale(&((cObjScr*)SmdGetObjPtr(turn_obj[i]))->rotate.speed, &turn_speed[i], -1.0f);
-            SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
+            SmdGetObjPtr(turn_obj[i])->be_flag |= BE_MOVE;
         }
         for (j = 0; j <= 10; j++) {
             for (i = 0; i < TURN_OBJ_MAX; i++) {
                 Vec* speed = &((cObjScr*)SmdGetObjPtr(turn_obj[i]))->rotate.speed;
                 PSVECScale(&turn_speed[i], speed, j * 0.1f);
-                SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
+                SmdGetObjPtr(turn_obj[i])->be_flag |= BE_MOVE;
             }
             SceSleep(1);
         }
@@ -498,18 +498,18 @@ static void jerkTask()
         PSVECScale(&obj->rotate.speed, &obj->rotate.speed, -0.5f);
     }
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
-        SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
+        SmdGetObjPtr(turn_obj[i])->be_flag |= BE_MOVE;
     }
     moveTargets(-7.0f);
     SceSleep(1);
     moveTargets(-3.0f);
     SceSleep(1);
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
-        SmdGetObjPtr(turn_obj[i])->be_flag &= ~0x20;
+        SmdGetObjPtr(turn_obj[i])->be_flag &= ~BE_MOVE;
     }
     SceSleep(1);
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
-        SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
+        SmdGetObjPtr(turn_obj[i])->be_flag |= BE_MOVE;
     }
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
         cObjScr* obj = (cObjScr*)SmdGetObjPtr(turn_obj[i]);
@@ -524,7 +524,7 @@ static void jerkTask()
         PSVECScale(&obj->rotate.speed, &obj->rotate.speed, 2.0f);
     }
     for (u32 i = 0; i < TURN_OBJ_MAX; i++) {
-        SmdGetObjPtr(turn_obj[i])->be_flag &= ~0x20;
+        SmdGetObjPtr(turn_obj[i])->be_flag &= ~BE_MOVE;
     }
     SceSleep(60);
     SceExit();

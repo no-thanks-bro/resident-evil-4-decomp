@@ -57,10 +57,10 @@ cCtrl* GetCtrlDragon(u32 type)
         if (!obj[4]) {
             return NULL;
         }
-        obj[0]->be_flag |= 0x20;
-        obj[1]->be_flag |= 0x20;
-        obj[3]->be_flag |= 0x20;
-        obj[4]->be_flag |= 0x20;
+        obj[0]->be_flag |= BE_MOVE;
+        obj[1]->be_flag |= BE_MOVE;
+        obj[3]->be_flag |= BE_MOVE;
+        obj[4]->be_flag |= BE_MOVE;
         break;
     case 1:
         obj[0] = SmdGetObjPtr(0xF);
@@ -79,10 +79,10 @@ cCtrl* GetCtrlDragon(u32 type)
         if (!obj[4]) {
             return NULL;
         }
-        obj[0]->be_flag |= 0x20;
-        obj[1]->be_flag |= 0x20;
-        obj[3]->be_flag |= 0x20;
-        obj[4]->be_flag |= 0x20;
+        obj[0]->be_flag |= BE_MOVE;
+        obj[1]->be_flag |= BE_MOVE;
+        obj[3]->be_flag |= BE_MOVE;
+        obj[4]->be_flag |= BE_MOVE;
         break;
     case 2:
         obj[0] = SmdGetObjPtr(0x14);
@@ -101,10 +101,10 @@ cCtrl* GetCtrlDragon(u32 type)
         if (!obj[4]) {
             return NULL;
         }
-        obj[0]->be_flag |= 0x20;
-        obj[1]->be_flag |= 0x20;
-        obj[3]->be_flag |= 0x20;
-        obj[4]->be_flag |= 0x20;
+        obj[0]->be_flag |= BE_MOVE;
+        obj[1]->be_flag |= BE_MOVE;
+        obj[3]->be_flag |= BE_MOVE;
+        obj[4]->be_flag |= BE_MOVE;
         break;
     }
 

@@ -184,7 +184,7 @@ void cObjRobo::R0Init(cObjRobo* obj)
             } else {
                 SceAtSetParent(0x27, smd, 0);
             }
-            smd->be_flag &= ~2;
+            smd->be_flag &= ~BE_TRANS;
         }
     }
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)TaskSwitchBack, obj, 1);
@@ -267,14 +267,14 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
             cEm* em = EmMgr.fastAt(j);
             if (em->isAlive() && em->model_type == 0) {
-                em->be_flag &= ~0x100000;
+                em->be_flag &= ~BE_CARRIED;
                 em->carry_flag &= ~1;
                 Vec zero = { 0.0f, 0.0f, 0.0f };
                 em->carry_move = zero;
                 if (IsGanado(em->id) == 1 && em->id != 0x18) {
                     cEm* wep = ((cEm10*)em)->wk.wep;
                     if (wep) {
-                        wep->be_flag &= ~0x100000;
+                        wep->be_flag &= ~BE_CARRIED;
                         wep->carry_flag &= ~1;
                         Vec zero = { 0.0f, 0.0f, 0.0f };
                         wep->carry_move = zero;
@@ -685,7 +685,7 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
                     parts->mat[3][2] = trans.z;
                     parts->mat[3][3] = 1.0f;
                 }
-                wep->be_flag |= 0x100000;
+                wep->be_flag |= BE_CARRIED;
                 wep->carry_flag |= 1;
                 wep->carry_move = *move;
             }

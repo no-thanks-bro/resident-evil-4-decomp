@@ -49,7 +49,7 @@ void cSubAshley::modelSet()
     modelInit(SubData(4), SubData(5));
     info = ModInfoMgr.create(SubData(9), SubData(8));
     if (pG->room_no != 0x20A && pG->room_no != 0x20B) {
-        info->be_flag |= 0x40;
+        info->be_flag |= INFO_BE_TRANS_2ND;
     }
     if (info) {
         addModel(info);

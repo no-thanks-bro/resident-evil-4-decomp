@@ -192,7 +192,7 @@ static void Em3d_R0_Init(cEm3d* em)
     em->atari_info.off();
     em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 750.0f, -3000.0f, 1500.0f, 6000.0f, 1, 0x45);
     em->cEm::setTarget(2, 0.0f, 0.0f, 0.0f);
@@ -788,10 +788,10 @@ static bool Em3dTargetSearch(cEm3d* em)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.fastAt(i);
 
-        if (!(e->be_flag & 1)) {
+        if (!(e->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(e->be_flag & 0x20)) {
+        if (!(e->be_flag & BE_MOVE)) {
             continue;
         }
         if (!IsGanado(e->id)) {

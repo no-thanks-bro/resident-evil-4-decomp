@@ -116,7 +116,7 @@ static inline u32 LightPacket(OTW* otw)
 static inline void MatrixPalette(cModel* model)
 {
     Mtx* mtx = (Mtx*)SCRATCH_PAD;
-    if (model->parts_num == 1 && model->be_flag & 0x40000000) {
+    if (model->parts_num == 1 && model->be_flag & BE_NO_OFFSET_MAT) {
         PSMTXConcat(pG->camera.view, model->parts->mat, mtx[0]);
     } else {
         LoadViewMatrix(pG->camera.view);
@@ -222,7 +222,7 @@ void AppendModelOt(cModel* model)
     cParts* parts;
     if (model->ot_kind != 6) {
         size = 999999.0f;
-        if (!(model->be_flag & 0x1000)) {
+        if (!(model->be_flag & BE_NO_CLIP)) {
             size = PSVECMag(&model->light_info.size);
             if (model->sca.x == model->sca.y && model->sca.x == model->sca.z) {
                 size *= model->sca.x;
@@ -243,7 +243,7 @@ void AppendModelOt(cModel* model)
     }
     switch (model->ot_kind) {
     case 7:
-        model->be_flag &= ~0x08000000;
+        model->be_flag &= ~BE_TRANS_2ND;
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
@@ -335,7 +335,7 @@ void AppendModelOt(cModel* model)
 /* Draws a model; its points are made from the matrices of its parts by the vector unit. */
 void InsertPacket(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & BE_FOOT_SHADOW) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -372,18 +372,18 @@ void InsertPacket(cModel* model)
         calc_specular_mtx(model, mtx);
     }
     do {
-        if (!(info->be_flag & 0x8)) {
+        if (!(info->be_flag & INFO_BE_TRANS)) {
             info = info->next_info;
             continue;
         }
         if (model->ot_kind == 7) {
-            if (model->be_flag & 0x08000000) {
-                if (!(info->be_flag & 0x40)) {
+            if (model->be_flag & BE_TRANS_2ND) {
+                if (!(info->be_flag & INFO_BE_TRANS_2ND)) {
                     info = info->next_info;
                     continue;
                 }
             } else {
-                if (info->be_flag & 0x40) {
+                if (info->be_flag & INFO_BE_TRANS_2ND) {
                     info = info->next_info;
                     continue;
                 }
@@ -451,7 +451,7 @@ void InsertPacket(cModel* model)
         info = info->next_info;
     } while (info);
     if (model->ot_kind == 7) {
-        model->be_flag |= 0x08000000;
+        model->be_flag |= BE_TRANS_2ND;
     }
     model->otw.Close();
 }
@@ -532,7 +532,7 @@ void InsertPacketSCR(cModel* model)
 /* A model whose points are worked out here (shape_trans), or that has highlights. */
 void InsertPacketSS(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & BE_FOOT_SHADOW) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -544,7 +544,7 @@ void InsertPacketSS(cModel* model)
     u32 adr = LightPacket(&model->otw);
     MatrixPalette(model);
     do {
-        if (!(info->be_flag & 0x8)) {
+        if (!(info->be_flag & INFO_BE_TRANS)) {
             info = info->next_info;
             continue;
         }
@@ -889,7 +889,7 @@ void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, c
 /* The two colours that the vector unit begins with; returns how much of the model is seen. */
 float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
 {
-    if (model->be_flag & 0x20000) {
+    if (model->be_flag & BE_FLAT_COLOR) {
         _GXColor color = { 0x40, 0x40, 0x40, 0x40 };
         GXSetNumChans(1);
         GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
@@ -1044,7 +1044,7 @@ void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
 /* InsertPacket() for the picture that shows the heat: the textures are made again in the colours of warm and cold (BuildTexThermo). */
 void InsertPacketThermo(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & BE_FOOT_SHADOW) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -1078,18 +1078,18 @@ void InsertPacketThermo(cModel* model)
     cPolyHeader* poly;
     u32 i;
     do {
-        if (!(info->be_flag & 0x8)) {
+        if (!(info->be_flag & INFO_BE_TRANS)) {
             info = info->next_info;
             continue;
         }
         if (model->ot_kind == 7) {
-            if (model->be_flag & 0x08000000) {
-                if (!(info->be_flag & 0x40)) {
+            if (model->be_flag & BE_TRANS_2ND) {
+                if (!(info->be_flag & INFO_BE_TRANS_2ND)) {
                     info = info->next_info;
                     continue;
                 }
             } else {
-                if (info->be_flag & 0x40) {
+                if (info->be_flag & INFO_BE_TRANS_2ND) {
                     info = info->next_info;
                     continue;
                 }
@@ -1160,7 +1160,7 @@ void InsertPacketThermo(cModel* model)
         info = info->next_info;
     } while (info);
     if (model->ot_kind == 7) {
-        model->be_flag |= 0x08000000;
+        model->be_flag |= BE_TRANS_2ND;
     }
     model->otw.Close();
 }

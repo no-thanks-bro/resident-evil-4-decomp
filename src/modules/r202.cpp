@@ -152,9 +152,9 @@ void R202Init()
     pWork->gate[0] = SmdGetObjPtr(0x33);
     pWork->gate[1] = SmdGetObjPtr(0x34);
     pWork->gate_wall = SmdGetObjPtr(0x68);
-    pWork->gate[0]->be_flag |= 0x20;
-    pWork->gate[1]->be_flag |= 0x20;
-    pWork->gate_wall->be_flag |= 0x20;
+    pWork->gate[0]->be_flag |= BE_MOVE;
+    pWork->gate[1]->be_flag |= BE_MOVE;
+    pWork->gate_wall->be_flag |= BE_MOVE;
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
     pWork->gate_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
@@ -173,15 +173,15 @@ void R202Init()
         setPatrol();
     } else if (!RSF_CK(pG->room_no, 1)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
-        SmdGetObjPtr(0x25)->be_flag |= 2;
-        SmdGetObjPtr(0x6A)->be_flag &= ~2;
+        SmdGetObjPtr(0x25)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0x6A)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(0x15, false);
         SceAtSetEnable(0x16, false);
         setPatrol();
     } else {
         SceAtSetEnable(3, false);
-        SmdGetObjPtr(0x25)->be_flag &= ~2;
-        SmdGetObjPtr(0x6A)->be_flag |= 2;
+        SmdGetObjPtr(0x25)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x6A)->be_flag |= BE_TRANS;
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x15, false);
         SceAtSetEnable(0x16, true);
@@ -273,7 +273,7 @@ static void openBox(int no, bool opened)
         break;
     }
     if (obj) {
-        obj->be_flag |= 0x20;
+        obj->be_flag |= BE_MOVE;
         if (opened == true) {
             obj->parts->ang = ang;
         } else {
@@ -410,7 +410,7 @@ static void ambushTask()
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 0, NULL, NULL);
     SceSleep(35);
     SndCall(6, 10, NULL, 0, 0, NULL);
-    SmdGetObjPtr(0x25)->be_flag &= ~2;
+    SmdGetObjPtr(0x25)->be_flag &= ~BE_TRANS;
     SceSleep(10);
     if (!RMF_CK(7)) {
         if (SceAtHitCheck(0x10) == true && pSUB) {
@@ -426,7 +426,7 @@ static void ambushTask()
         }
     }
     SceSleep(60);
-    SmdGetObjPtr(0x6A)->be_flag |= 2;
+    SmdGetObjPtr(0x6A)->be_flag |= BE_TRANS;
     SceSleep(60);
     SceDestroyEm(0x10, 0x20);
     MODULE_DAT* module = SearchEmModule(0x11);
@@ -623,15 +623,15 @@ static void handleTask()
 static void setTower(int broken)
 {
     if (broken == true) {
-        SmdGetObjPtr(0x2C)->be_flag &= ~2;
-        SmdGetObjPtr(0x6E)->be_flag &= ~2;
-        SmdGetObjPtr(0x6D)->be_flag |= 2;
-        SmdGetObjPtr(0x70)->be_flag |= 2;
+        SmdGetObjPtr(0x2C)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x6E)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x6D)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0x70)->be_flag |= BE_TRANS;
     } else {
-        SmdGetObjPtr(0x2C)->be_flag |= 2;
-        SmdGetObjPtr(0x6E)->be_flag |= 2;
-        SmdGetObjPtr(0x6D)->be_flag &= ~2;
-        SmdGetObjPtr(0x70)->be_flag &= ~2;
+        SmdGetObjPtr(0x2C)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0x6E)->be_flag |= BE_TRANS;
+        SmdGetObjPtr(0x6D)->be_flag &= ~BE_TRANS;
+        SmdGetObjPtr(0x70)->be_flag &= ~BE_TRANS;
     }
 }
 
@@ -731,7 +731,7 @@ static void setCatapult()
         pWork->catapult[i].on = 1;
         pWork->catapult[i].field_0x41 = 1;
         pWork->catapult[i].obj = SmdGetObjPtr(tbl[i].smd_no);
-        pWork->catapult[i].obj->be_flag |= 0x20;
+        pWork->catapult[i].obj->be_flag |= BE_MOVE;
         pWork->catapult[i].obj->ang.y = LIMIT_ANGLE(tbl[i].ang);
         pWork->catapult[i].step = 0;
         pWork->catapult[i].timer = 0;

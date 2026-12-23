@@ -795,7 +795,7 @@ static void Em10DamageCk(cEm10* em)
     if (Em10LadderDownCk(em)) {
         return;
     }
-    if ((em->be_flag & 2) && !em->dmg_info.isDamage() && em->hp > 0) {
+    if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && em->hp > 0) {
         int kind = DmgMgr.hitCheck(&em->pos, NULL);
         switch (kind) {
         default:
@@ -3280,7 +3280,7 @@ void cEm10::move()
                 }
                 SndCall(8, 0x96, &em->pos, em->id, 0, em);
                 SndCall(8, 8, &em->pos, em->id, 0, em);
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
             }
             em->dmg_info.time = 0;
             PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 2, 6000.0f);
@@ -4207,7 +4207,7 @@ static void Em10_R0_Init(cEm10* em)
     wk->bowgun_eff_kind = 0x2F;
     wk->parasite_eff_kind = 0x30;
     if (pG->stage == 1 && pG->room == 0 && em->list_no == 0) {
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
     }
     switch (em->set_no) {
     default:
@@ -4225,15 +4225,15 @@ static void Em10_R0_Init(cEm10* em)
     case 0x2D:
     case 0x31:
     case 0x34:
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         break;
     }
     Em10SetInit(em);
     if (em->type == 6) {
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
     }
     if (pG->room_no == 0x208 && (em->em_flag & 0x40)) {
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
     }
     if (DBG_CK(DEBUG_FLAG_76)) {
         em->em_flag &= ~0x100000;
@@ -4360,9 +4360,9 @@ static void Em10_R1_01(cEm10* em)
         }
         if (em->pl_dist < 2.5e9f || (em->em_flag & 0x40) || pG->room_no == 0x320) {
             wk->flag &= ~0x400000;
-            if (!(em->be_flag & 2)) {
+            if (!(em->be_flag & BE_TRANS)) {
                 em->dmg_info.time = 0;
-                em->be_flag |= 2;
+                em->be_flag |= BE_TRANS;
             }
             em->alpha = 1.0f;
             em->atari_info.flag |= 0x300;
@@ -4394,7 +4394,7 @@ static void Em10_R1_01(cEm10* em)
                 em->alpha -= 0.1f;
             } else {
                 wk->flag |= 0x400000;
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
                 em->alpha = 0.0f;
                 em->dmg_info.time = 0x80;
                 em->atari_info.flag &= ~0x300;
@@ -4461,7 +4461,7 @@ static void Em10_R1_02(cEm10* em)
     case 0:
         Em10SetWalkMotion(em, 0);
         MotionMove(em, NULL);
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->alpha = 0.0f;
         em->dmg_info.time = 0x80;
         wk->flag |= 0x400000;
@@ -4478,7 +4478,7 @@ static void Em10_R1_02(cEm10* em)
     case 2:
         Em10SetWalkMotion(em, 0);
         MotionMove(em, NULL);
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.flag |= 0x300;
         MotionMove(em, NULL);
         em->alpha = 1.0f;
@@ -4513,7 +4513,7 @@ static void Em10_R1_03(cEm10* em)
     case 0:
         Em10SetStandMotion(em, 0);
         MotionMove(em, NULL);
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->alpha = 0.0f;
         em->dmg_info.time = 0x80;
         wk->flag |= 0x400000;
@@ -4526,7 +4526,7 @@ static void Em10_R1_03(cEm10* em)
         }
         em->r_no[2]++;
     case 2:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.flag |= 0x300;
         MotionMove(em, NULL);
         em->alpha = 1.0f;
@@ -4569,7 +4569,7 @@ static void Em10_R1_04(cEm10* em)
     case 0:
         Em10SetWalkMotion(em, 0);
         MotionMove(em, NULL);
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->alpha = 0.0f;
         em->dmg_info.time = 0x80;
         wk->flag |= 0x400000;
@@ -4582,7 +4582,7 @@ static void Em10_R1_04(cEm10* em)
         }
         em->r_no[2]++;
     case 2:
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         em->atari_info.flag |= 0x300;
         MotionMove(em, NULL);
         em->alpha = 1.0f;
@@ -4691,25 +4691,25 @@ static void Em10_R1_4B(cEm10* em)
         EffectEspgenDelete(0, wk->eye_eff_kind, em);
         EffectEfmDelete(0, wk->eye_eff_kind, em);
         if (wk->parts_model0) {
-            wk->parts_model0->be_flag &= ~0x8;
+            wk->parts_model0->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model1) {
-            wk->parts_model1->be_flag &= ~0x8;
+            wk->parts_model1->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model2) {
-            wk->parts_model2->be_flag &= ~0x8;
+            wk->parts_model2->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model3) {
-            wk->parts_model3->be_flag &= ~0x8;
+            wk->parts_model3->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model5) {
-            wk->parts_model5->be_flag &= ~0x8;
+            wk->parts_model5->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model6) {
-            wk->parts_model6->be_flag &= ~0x8;
+            wk->parts_model6->be_flag &= ~INFO_BE_TRANS;
         }
         if (wk->parts_model7) {
-            wk->parts_model7->be_flag &= ~0x8;
+            wk->parts_model7->be_flag &= ~INFO_BE_TRANS;
         }
         em->em_flag |= 0x100000;
         em->setFindPL();
@@ -5356,7 +5356,7 @@ static void Em10_R1_63(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         Em10SetStandMotion(em, 0);
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->hp = 0;
         for (info = em->model_info; info; info = info->next_info) {
             info->color.r = 0x80;
@@ -5371,7 +5371,7 @@ static void Em10_R1_63(cEm10* em)
     case 1:
         MotionMove(em, NULL);
         if (em->em_flag & 1) {
-            em->be_flag |= 2;
+            em->be_flag |= BE_TRANS;
             em->hp = em->max_hp;
             SndCall(6, 3, &em->pos, 0, 0, em);
             if (wk->timer) {
@@ -6631,7 +6631,7 @@ static void Em10_R1_06(cEm10* em)
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
                 em->atari_info.flag &= ~0x300;
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
                 em->clearStatus(EM_STATUS_5);
                 em->r_no[2]++;
                 break;
@@ -10817,14 +10817,14 @@ static void Em10_R1_49(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 5), NULL, 0, 5, 0);
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->motion.state &= ~0x2200000;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
         if (em->em_flag & 1) {
             em->em_flag &= ~0x1;
-            em->be_flag |= 2;
+            em->be_flag |= BE_TRANS;
             em->r_no[2]++;
             break;
         }
@@ -10837,13 +10837,13 @@ static void Em10_R1_49(cEm10* em)
             wk->timer--;
         } else {
             em->alpha = 0.0f;
-            em->be_flag &= ~0x2;
+            em->be_flag &= ~BE_TRANS;
             wk->flag |= 0x400000;
         }
         if (MotionMove(em, NULL)) {
             em->hp = 0;
             em->alpha = 0.0f;
-            em->be_flag &= ~0x2;
+            em->be_flag &= ~BE_TRANS;
             em->motion.state |= 0x02200000;
             wk->flag |= 0x400000;
             em->r_no[2]++;
@@ -15320,7 +15320,7 @@ static void Em10_R1_38(cEm10* em)
             if (wk->timer == 0) {
                 wk->flag |= 0x400000;
                 wk->reset_enable = 1;
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
             }
         }
         Em10CatchCamera(em, em->r_no[3], 0.1f, 0);
@@ -15397,7 +15397,7 @@ static void Em10PlCatch_06(cPlayer* pl)
         if (pl->work0) {
             pl->work0--;
             if (pl->work0 == 0) {
-                pl->be_flag &= ~0x2;
+                pl->be_flag &= ~BE_TRANS;
                 PlDeleteEff();
             }
         }
@@ -19119,7 +19119,7 @@ static void Em10_R1_Die_03(cEm10* em)
                     wk->parasite_em->setHide();
                     wk->parasite_em = NULL;
                 }
-                em->be_flag &= ~0x2;
+                em->be_flag &= ~BE_TRANS;
                 wk->flag |= 0x400000;
                 wk->reset_enable = 1;
                 em->r_no[2]++;
@@ -19241,7 +19241,7 @@ static void Em10_R1_Die_02(cEm10* em)
                 em->clearStatus(EM_STATUS_5);
                 em->setStatus(EM_STATUS_8);
                 EmSetDropItem(em);
-                em->be_flag |= 0x10000;
+                em->be_flag |= BE_NO_ITEM;
             }
         }
         break;
@@ -19389,7 +19389,7 @@ static void Em10_R1_Die_05(cEm10* em)
                 wk->chain2 = NULL;
             }
             wk->flag |= 0x400000;
-            em->be_flag &= ~0x2;
+            em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
             break;
         }
@@ -19426,7 +19426,7 @@ static void Em10RouteCk(cEm10* em)
     }
     if ((em->r_no[0] != 0) && !(wk->flag & 4) && (RouteCkTiming(em))) {
         Em10ActiveCk(em);
-        if (em->be_flag & 0x20000000) {
+        if (em->be_flag & BE_RIDE) {
             float dy;
 
             if ((wk->flag & 0x8000000) && (pSUB)) {
@@ -19771,7 +19771,7 @@ static void Em10RouteCk(cEm10* em)
         wk->target_dist = SQ_DIST_XZ(&em->pos, &wk->dest_pos);
         wk->dest_on = 1;
     }
-    if (em->be_flag & 0x20000000) {
+    if (em->be_flag & BE_RIDE) {
         float dy;
 
         if ((wk->flag & 0x8000000) && (pSUB)) {
@@ -20718,25 +20718,25 @@ static bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
     EffectEspgenDelete(0, wk->eye_eff_kind, em);
     EffectEfmDelete(0, wk->eye_eff_kind, em);
     if (wk->parts_model0) {
-        wk->parts_model0->be_flag &= ~0x8;
+        wk->parts_model0->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model1) {
-        wk->parts_model1->be_flag &= ~0x8;
+        wk->parts_model1->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model2) {
-        wk->parts_model2->be_flag &= ~0x8;
+        wk->parts_model2->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model3) {
-        wk->parts_model3->be_flag &= ~0x8;
+        wk->parts_model3->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model5) {
-        wk->parts_model5->be_flag &= ~0x8;
+        wk->parts_model5->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model6) {
-        wk->parts_model6->be_flag &= ~0x8;
+        wk->parts_model6->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->parts_model7) {
-        wk->parts_model7->be_flag &= ~0x8;
+        wk->parts_model7->be_flag &= ~INFO_BE_TRANS;
     }
     if (wk->head_obj) {
         switch (wk->head_obj_type) {
@@ -21293,7 +21293,7 @@ static void Em10PartsInit(cEm10* em)
             em->addModel(info);
             wk->parts_model0 = info;
             if (wk->face_model) {
-                wk->face_model->be_flag &= ~8;
+                wk->face_model->be_flag &= ~INFO_BE_TRANS;
             }
             em->em_flag &= ~0x204000;
         }
@@ -21322,7 +21322,7 @@ static void Em10PartsInit(cEm10* em)
             em->addModel(info);
             wk->parts_model5 = info;
             if (wk->face_model) {
-                wk->face_model->be_flag &= ~8;
+                wk->face_model->be_flag &= ~INFO_BE_TRANS;
             }
         }
         if ((em->em_flag & 0x100) && wk->parts6_bin && wk->parts6_tpl) {
@@ -21395,7 +21395,7 @@ static void Em10PartsInit(cEm10* em)
             em->addModel(info);
             wk->parts_model5 = info;
             if (wk->face_model) {
-                wk->face_model->be_flag &= ~8;
+                wk->face_model->be_flag &= ~INFO_BE_TRANS;
             }
         }
         if (em->em_flag & 0x100) {
@@ -22098,7 +22098,7 @@ static void Em10SetFaceModel(cEm10* em, u32 type)
             em->addModel(info);
         }
         wk->face_model = info;
-        wk->face_model->be_flag |= 8;
+        wk->face_model->be_flag |= INFO_BE_TRANS;
     }
 }
 
@@ -22149,9 +22149,9 @@ static void Em10DispSubModel(cEm10* em, u32 disp)
         wk->sub_model = info;
     }
     if (disp == 0) {
-        wk->sub_model->be_flag &= ~8;
+        wk->sub_model->be_flag &= ~INFO_BE_TRANS;
     } else {
-        wk->sub_model->be_flag |= 8;
+        wk->sub_model->be_flag |= INFO_BE_TRANS;
     }
 }
 
@@ -22179,7 +22179,7 @@ static void Em10HeadModelInit(cEm10* em)
     }
     if (em->type == 11 || em->type == 12) {
         if (wk->face_model) {
-            wk->face_model->be_flag &= ~8;
+            wk->face_model->be_flag &= ~INFO_BE_TRANS;
         }
         EstSet(em, -1, NULL, NULL, 0x10, 0x55, 0, 0, em, NULL);
     }
@@ -22531,10 +22531,10 @@ static bool Em10DoorAtkCk(cEm10* em)
 
     for (i = 0; i < EmMgr.getArrayNum(); i++) {
         door = (cEmDoor*)EmMgr.fastAt(i);
-        if (!(door->be_flag & 1)) {
+        if (!(door->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(door->be_flag & 0x20)) {
+        if (!(door->be_flag & BE_MOVE)) {
             continue;
         }
         if (door->id != EM_ID_DOOR) {
@@ -22602,10 +22602,10 @@ static int Em10DoorHitCk(cEm10* em, u32 power)
     PSMTXInverse(em->mat, mat);
     for (i = 0; i < EmMgr.getArrayNum(); i++) {
         door = (cEmDoor*)EmMgr.fastAt(i);
-        if (!(door->be_flag & 1)) {
+        if (!(door->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(door->be_flag & 0x20)) {
+        if (!(door->be_flag & BE_MOVE)) {
             continue;
         }
         if (door->id != EM_ID_DOOR) {
@@ -22726,10 +22726,10 @@ static bool Em10RackCk(cEm10* em)
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         rack = (cEmRack*)EmMgr.fastAt(i);
-        if (!(rack->be_flag & 1)) {
+        if (!(rack->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(rack->be_flag & 0x20)) {
+        if (!(rack->be_flag & BE_MOVE)) {
             continue;
         }
         if (rack->id != EM_ID_RACK) {
@@ -22805,10 +22805,10 @@ static bool Em10RackAtkCk(cEm10* em)
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         rack = (cEmRack*)EmMgr.fastAt(i);
-        if (!(rack->be_flag & 1)) {
+        if (!(rack->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(rack->be_flag & 0x20)) {
+        if (!(rack->be_flag & BE_MOVE)) {
             continue;
         }
         if (rack->id != EM_ID_RACK) {
@@ -22859,10 +22859,10 @@ static void Em10RackHitCk(cEm10* em, u32 power)
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         rack = (cEmRack*)EmMgr.fastAt(i);
-        if (!(rack->be_flag & 1)) {
+        if (!(rack->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(rack->be_flag & 0x20)) {
+        if (!(rack->be_flag & BE_MOVE)) {
             continue;
         }
         if (rack->id != EM_ID_RACK) {
@@ -25291,7 +25291,7 @@ static void Em10NextAct(cEm10* em)
         return;
     }
     if (wk->wep_type == 8 || wk->wep_type == 0xC) {
-        if (em->pl_dist < 9e6f && pG->rank < 10 && !(em->be_flag & 0x20000000)) {
+        if (em->pl_dist < 9e6f && pG->rank < 10 && !(em->be_flag & BE_RIDE)) {
             wk->esc_time = 120;
             em->r_no[0] = 1;
             em->r_no[1] = 0x11;
@@ -28905,7 +28905,7 @@ static bool Em10DownAngSet(cEm10* em)
     case 0x37:
         wk->dest_ang = em->ang.y;
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 2;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
@@ -28920,7 +28920,7 @@ static bool Em10DownAngSet(cEm10* em)
         }
         wk->dest_ang = LIMIT_ANGLE(wk->dest_ang);
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 2;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
@@ -28936,7 +28936,7 @@ static bool Em10DownAngSet(cEm10* em)
         }
         wk->dest_ang = LIMIT_ANGLE(wk->dest_ang);
         em->hp = 0;
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         if (em->r_no[2] < 4) {
             em->r_no[0] = 2;
             em->r_no[1] = 7;
@@ -28961,7 +28961,7 @@ static bool Em10DownAngSet(cEm10* em)
         wk->dest_ang = LIMIT_ANGLE(wk->dest_ang);
         em->hp = 0;
         EmSetDie(em);
-        em->be_flag |= 0x10000;
+        em->be_flag |= BE_NO_ITEM;
         em->r_no[0] = 2;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
@@ -29325,8 +29325,8 @@ void cEm10::setReset()
         em->em_flag |= 0x80;
     }
     em->alpha = 1.0f;
-    em->be_flag |= 2;
-    em->be_flag &= ~0x10000;
+    em->be_flag |= BE_TRANS;
+    em->be_flag &= ~BE_NO_ITEM;
     em->atari_info.flag |= 0x300;
     em->atari_info.flag &= ~8;
     Em10SetFaceModel(em, 0);
@@ -29370,28 +29370,28 @@ void cEm10::setReset()
     wk->guard_pos = wk->set_pos;
     em->set_no = wk->reset_set_no;
     if (wk->parts_model0) {
-        wk->parts_model0->be_flag |= 8;
+        wk->parts_model0->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model1) {
-        wk->parts_model1->be_flag |= 8;
+        wk->parts_model1->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model2) {
-        wk->parts_model2->be_flag |= 8;
+        wk->parts_model2->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model3) {
-        wk->parts_model3->be_flag |= 8;
+        wk->parts_model3->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model5) {
-        wk->parts_model5->be_flag |= 8;
+        wk->parts_model5->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model6) {
-        wk->parts_model6->be_flag |= 8;
+        wk->parts_model6->be_flag |= INFO_BE_TRANS;
     }
     if (wk->parts_model7) {
-        wk->parts_model7->be_flag |= 8;
+        wk->parts_model7->be_flag |= INFO_BE_TRANS;
     }
     if (wk->field_0x294) {
-        wk->field_0x294->be_flag |= 8;
+        wk->field_0x294->be_flag |= INFO_BE_TRANS;
     }
     Em10WeaponInit(em);
     Em10ShieldInit(em);
@@ -29466,7 +29466,7 @@ void cEm10::setGatling(cObjGatling* gatling, u32 mot0, u32 mot1, u32 mot2, u32 m
     wk->evt_mot3 = mot3;
     wk->gatling = gatling;
     wk->gatling_mode = 1;
-    em->be_flag |= 0x10000;
+    em->be_flag |= BE_NO_ITEM;
     r_no[0] = 1;
     r_no[1] = 0x5F;
     r_no[2] = 0;
@@ -29527,7 +29527,7 @@ void cEm10::setLost()
         }
         wk->chain = NULL;
     }
-    em->be_flag &= ~2;
+    em->be_flag &= ~BE_TRANS;
     wk->flag |= 0x400000;
     wk->reset_enable = 1;
 }
@@ -31558,7 +31558,7 @@ void Em1fClothMove(cEm* em, CLOTH_INFO* cloth)
 {
     PenClothMove(em, cloth);
     em->be_flag &= ~0xC00000;
-    em->be_flag &= ~0x200000;
+    em->be_flag &= ~BE_CLOTH_RESET;
 }
 
 /* Counts his points in the mode "The Mercenaries", once. */

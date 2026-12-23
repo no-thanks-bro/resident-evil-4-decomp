@@ -41,17 +41,23 @@ struct cEffectCore {
     void* owner;    /* 0x08 */
 };
 
+/* cEspgen::be_flag */
+enum {
+    GEN_BE_ALIVE = 0x1,              /* in use */
+    GEN_BE_DIE = 0x2                 /* to be removed */
+};
+
 /* Makes effects again and again, or is one itself (water, sand, a filter). */
 struct cEspgen {
     cEffectCore core;                /* 0x00 */
-    u8 be_flag;                      /* 0x0C: 0x1 = in use, 0x2 = to be removed */
+    u8 be_flag;                      /* 0x0C: GEN_BE_... */
     u8 id;                           /* 0x0D: the kind */
     u8 field_0x0e;                   /* 0x0E */
     u8 moved;                        /* 0x0F: in this frame, so it is drawn */
     u8 r_no;                         /* 0x10 */
     u8 work[0x100] __attribute__((aligned(16))); /* 0x20: what it means depends on the kind */
 
-    bool isEmpty() { return (be_flag & 1) == 0; }
+    bool isEmpty() { return (be_flag & GEN_BE_ALIVE) == 0; }
 };
 
 void EspgenDummyMove(cEspgen*);

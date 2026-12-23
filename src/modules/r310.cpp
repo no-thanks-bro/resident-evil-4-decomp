@@ -157,7 +157,7 @@ static void moveLid(int is_out, int no)
 {
     cObj* obj = SmdGetObjPtr(no);
 
-    obj->be_flag |= 0x20;
+    obj->be_flag |= BE_MOVE;
     if (is_out == 0) {
         float end;
         if (no == 8) {
@@ -656,7 +656,7 @@ static void initBox()
 {
     pWork->box0 = SmdGetObjPtr(3);
     if (pWork->box0) {
-        pWork->box0->be_flag |= 0x20;
+        pWork->box0->be_flag |= BE_MOVE;
         if (!RSF_CK(pG->room_no, 1)) {
             SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)pushBox0, NULL, 1);
             SceAtSetParent(1, pWork->box0, 0);
@@ -674,7 +674,7 @@ static void initBox()
     }
     pWork->box1 = SmdGetObjPtr(4);
     if (pWork->box1) {
-        pWork->box1->be_flag |= 0x20;
+        pWork->box1->be_flag |= BE_MOVE;
         if (!RSF_CK(pG->room_no, 2)) {
             SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)pushBox1, NULL, 1);
             SceAtSetParent(6, pWork->box1, 0);
@@ -771,9 +771,9 @@ static void startEvent()
     EvtMgr.EvtReadExec("event/evd/r310s00.evd", 0, 0);
     EvtMgr.EvtPosSet(-7212.79f, -0.00195f, -26901.2f, -0.55549f);
     pPL->setPos(-6877.0f, 0.0f, -25923.0f);
-    pPL->be_flag |= 0x200000;
+    pPL->be_flag |= BE_CLOTH_RESET;
     if (pSUB) {
-        pSUB->be_flag |= 0x200000;
+        pSUB->be_flag |= BE_CLOTH_RESET;
     }
     SceExec(SCE_TASK_ANY, (void*)gateEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     SndBgmTblSet(0x310, 1);

@@ -180,7 +180,7 @@ static void Em24_R0_Init(cEm24* em)
     em->atari_info.init(0.0f, -50.0f, 0.0f, 350.0f, 150.0f, 150.0f, 100.0f, 1, 0x2000, 10);
     em->atari_info.offOba();
     em->setStatus(EM_STATUS_1);
-    em->be_flag &= ~0x10;
+    em->be_flag &= ~BE_FOOT_SHADOW;
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 1, 5);
     YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 3, 5);
@@ -500,7 +500,7 @@ static void Em24_R0_Die(cEm24* em)
             em->alpha -= 0.05f;
             if (em->alpha < 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
                 em->be_flag |= 0x4000;
                 em->r_no[1]++;
                 wk->flag |= 0x10;

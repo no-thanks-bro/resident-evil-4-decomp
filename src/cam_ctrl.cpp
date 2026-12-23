@@ -907,12 +907,12 @@ void CameraControl::roomInit()
         case 2:
         case 3:
         case 4:
-            be_flag |= 1;
+            be_flag |= CAM_BE_ALIVE;
             break;
         case -1:
         case 0:
         case 1:
-            be_flag |= 1;
+            be_flag |= CAM_BE_ALIVE;
             flag |= CAM_FLAG_NO_AREA;
             break;
         default:
@@ -922,7 +922,7 @@ void CameraControl::roomInit()
     }
     cut = NULL;
     mode = CAM_MODE_QFPS;
-    be_flag &= ~4;
+    be_flag &= ~CAM_BE_STOP;
     state &= ~CAM_STATE_CUT;
     state &= ~CAM_STATE_COMEBACK;
     qfps.offsetCorrection();
@@ -958,7 +958,7 @@ void CameraControl::roomInit()
 
 void CameraControl::Check()
 {
-    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & 1) || (be_flag & 4)) {
+    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & CAM_BE_ALIVE) || (be_flag & CAM_BE_STOP)) {
         return;
     }
     state &= ~CAM_STATE_SWITCH;
@@ -1001,7 +1001,7 @@ void CameraControl::Check()
 
 void CameraControl::Move()
 {
-    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & 1)) {
+    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & CAM_BE_ALIVE)) {
         return;
     }
     state &= ~CAM_STATE_1;

@@ -108,14 +108,14 @@ void cPlKlauser::transMove()
         }
     }
     if (arm->color.a != 0) {
-        arm->be_flag |= 8;
+        arm->be_flag |= INFO_BE_TRANS;
     } else {
-        arm->be_flag &= ~8;
+        arm->be_flag &= ~INFO_BE_TRANS;
     }
     if (parasite->color.a != 0) {
-        parasite->be_flag |= 8;
+        parasite->be_flag |= INFO_BE_TRANS;
     } else {
-        parasite->be_flag &= ~8;
+        parasite->be_flag &= ~INFO_BE_TRANS;
     }
 }
 
@@ -185,14 +185,14 @@ void cPlKlauser::setModel()
     info = ModInfoMgr.create(WepCommonData(10), WepCommonData(16));
     parasite = info;
     info->be_flag |= 0x20;
-    info->be_flag &= ~8;
+    info->be_flag &= ~INFO_BE_TRANS;
     info->color.a = 0;
     addModel(info);
     info = ModInfoMgr.create(WepCommonData(13), WepCommonData(9));
     addModel(info);
     body->knife = info;
     if (IsValidAdr(body->knife)) {
-        body->knife->be_flag &= ~8;
+        body->knife->be_flag &= ~INFO_BE_TRANS;
     }
     info = ModInfoMgr.create(WepCommonData(14), WepCommonData(15));
     addModel(info);
@@ -355,7 +355,7 @@ static void Klauser_transform(cPlayer* pl)
         pl->wep->obj->interrupt();
         Klauser_dispWeapon(pl, false);
         if (IsValidAdr(pl->body->knife)) {
-            pl->body->knife->be_flag &= ~8;
+            pl->body->knife->be_flag &= ~INFO_BE_TRANS;
         }
         pl->r_no[2] = 1;
     case 1:

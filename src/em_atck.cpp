@@ -926,10 +926,10 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.at(i);
-        if (!(em->be_flag & 1)) {
+        if (!(em->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(em->be_flag & 0x20)) {
+        if (!(em->be_flag & BE_MOVE)) {
             continue;
         }
         if (em->id < 0x10 && em->id != 3 && em->id != 4) {
@@ -1088,10 +1088,10 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
     }
     for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
         em = EmMgr.at(i);
-        if (!(em->be_flag & 1)) {
+        if (!(em->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(em->be_flag & 0x20)) {
+        if (!(em->be_flag & BE_MOVE)) {
             continue;
         }
         if (em->id < 0x10 && em->id != 3 && em->id != 4) {
@@ -1267,10 +1267,10 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
     num = 0;
     for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
         em = EmMgr.at(i);
-        if (!(em->be_flag & 1)) {
+        if (!(em->be_flag & BE_ALIVE)) {
             continue;
         }
-        if (!(em->be_flag & 0x20)) {
+        if (!(em->be_flag & BE_MOVE)) {
             continue;
         }
         if (em->id < 0x10 && em->id != 3 && em->id != 4) {
@@ -1541,7 +1541,7 @@ int GetWepTargetPos(tagVec* from, tagVec* to, u32 pl_only, u32 unused, cEm** tar
         if (!em->isAlive()) {
             continue;
         }
-        if (em->be_flag & 0x10000000) {
+        if (em->be_flag & BE_NO_AIM) {
             continue;
         }
         if (pl_only) {
@@ -1982,10 +1982,10 @@ YARARE_INFO* EmAtkLineHitCk(tagVec* from, tagVec* to, tagVec* hit, tagVec* norma
         *wall = ret;
     }
     cPlayer* pl = pPL;
-    if (!(pl->be_flag & 1)) {
+    if (!(pl->be_flag & BE_ALIVE)) {
         return NULL;
     }
-    if (!(pl->be_flag & 0x20)) {
+    if (!(pl->be_flag & BE_MOVE)) {
         return NULL;
     }
     if (pG->pl_life <= 0) {
@@ -2036,10 +2036,10 @@ YARARE_INFO* EmAtkLineHitCkSub(tagVec* from, tagVec* to, tagVec* hit, tagVec* no
         normal->z = 0.0f;
     }
     cPlayer* sub = pSUB;
-    if (!(sub->be_flag & 1)) {
+    if (!(sub->be_flag & BE_ALIVE)) {
         return NULL;
     }
-    if (!(sub->be_flag & 0x20)) {
+    if (!(sub->be_flag & BE_MOVE)) {
         return NULL;
     }
     if (pG->sub_life <= 0) {
@@ -2745,10 +2745,10 @@ void EmSetDropItem(cEm* em)
     if (em->item_id == 0xFFFF) {
         return;
     }
-    if (em->be_flag & 0x10000) {
+    if (em->be_flag & BE_NO_ITEM) {
         return;
     }
-    em->be_flag |= 0x10000;
+    em->be_flag |= BE_NO_ITEM;
     if (em->item_id) {
         if (SceAtItemFindFlgCk(em->item_flag_no, em->item_room_flag_no)) {
             return;
@@ -2789,7 +2789,7 @@ void EmReserveDropItem(cEm* em)
     if (em->item_id == 0xFFFF) {
         return;
     }
-    if (em->be_flag & 0x10000) {
+    if (em->be_flag & BE_NO_ITEM) {
         return;
     }
     if (em->item_id) {

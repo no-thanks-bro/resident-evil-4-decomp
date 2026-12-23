@@ -498,7 +498,7 @@ void cEm32::move()
         wk->stop_count = 0;
     }
     Em32ClothMove(em);
-    if (em->hp > 0 && (be_flag & 2) && !(wk->flag & 0x10000)) {
+    if (em->hp > 0 && (be_flag & BE_TRANS) && !(wk->flag & 0x10000)) {
         if (wk->se_wait) {
             wk->se_wait--;
         } else {
@@ -508,7 +508,7 @@ void cEm32::move()
     }
     Em32VoiceStop(em);
     if (wk->flag & 0x20000) {
-        be_flag |= 0x10;
+        be_flag |= BE_FOOT_SHADOW;
         if (wk->flag & 0x10000) {
             if (em->shadow_fade < 0xF7) {
                 em->shadow_fade += 8;
@@ -523,7 +523,7 @@ void cEm32::move()
             }
         }
     } else {
-        be_flag &= ~0x10;
+        be_flag &= ~BE_FOOT_SHADOW;
     }
 }
 
@@ -728,7 +728,7 @@ static void Em32_R1_02(cEm32* em)
     em->dmg_info.time = 2;
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
@@ -746,7 +746,7 @@ static void Em32_R1_02(cEm32* em)
         Em32YarareSet(em, 1);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 4, 1, wk->eff_kind, em, NULL);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 0xC, 1, wk->eff_kind, em, NULL);
-        em->be_flag |= 0x2;
+        em->be_flag |= BE_TRANS;
         em->r_no[2]++;
     case 3:
         if (MotionMove(em, NULL)) {
@@ -767,7 +767,7 @@ static void Em32_R1_03(cEm32* em)
     em->dmg_info.time = 2;
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->alpha = 0.0f;
         bool wait = !(em->em_flag & 1);
         if (wait) {
@@ -793,13 +793,13 @@ static void Em32_R1_04(cEm32* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 121), NULL, 0, 1, 0);
-        em->be_flag |= 0x2;
+        em->be_flag |= BE_TRANS;
         em->alpha = 1.0f;
         Em32YarareSet(em, 0);
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            em->be_flag &= ~0x2;
+            em->be_flag &= ~BE_TRANS;
             em->alpha = 0.0f;
             em->r_no[2]++;
         }
@@ -815,7 +815,7 @@ static void Em32_R1_05(cEm32* em)
     em->dmg_info.time = 2;
     switch (em->r_no[2]) {
     case 0:
-        em->be_flag &= ~0x2;
+        em->be_flag &= ~BE_TRANS;
         em->r_no[2]++;
     case 1:
         MotionSetCore(em, &em->motion, EmMotion(em, 122), NULL, 0, 1, 0);
@@ -828,7 +828,7 @@ static void Em32_R1_05(cEm32* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 122), NULL, 0, 1, 0);
         Em32YarareSet(em, 1);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 4, 1, wk->eff_kind, em, NULL);
-        em->be_flag |= 0x2;
+        em->be_flag |= BE_TRANS;
         em->r_no[2]++;
     case 3:
         MotionMove(em, NULL);
@@ -2874,7 +2874,7 @@ static void Em32_R1_18(cEm32* em)
             wk->rest_way.y = 0.0f;
             wk->rest_way.z = 0.0f;
         }
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         wk->rest_way.y = 0.0f;
         em->r_no[2]++;
     case 1:
@@ -2952,7 +2952,7 @@ static void Em32_R1_19(cEm32* em)
             em->alpha -= 0.1f;
             if (em->alpha < 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
                 if (em->hp <= 1) {
                     em->hp = 0;
                 }
@@ -3087,7 +3087,7 @@ static void Em32_R1_1A(cEm32* em)
             wk->work0 = 20;
         }
         em->alpha = 0.0f;
-        em->be_flag |= 2;
+        em->be_flag |= BE_TRANS;
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x12, 0, 0, em, NULL);
         wk->work2 = Rnd() & 1;
         if (pG->rank < 4) {
@@ -3194,7 +3194,7 @@ static void Em32_R1_1B(cEm32* em)
             SndCall(8, 0x12, &pPL->pos, em->id, 0, pPL);
         }
         if (em->motion.seq_frame > 189.0f - 0.3f && em->motion.seq_frame < 189.0f + 0.3f) {
-            em->be_flag &= ~2;
+            em->be_flag &= ~BE_TRANS;
         }
         break;
     case 2:
@@ -3496,10 +3496,10 @@ static void Em32_R1_1E(cEm32* em)
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 167), EmMotion(em, 168), 0, 1, 0);
         if (wk->pl_die_obj) {
-            wk->pl_die_obj->be_flag &= ~2;
+            wk->pl_die_obj->be_flag &= ~BE_TRANS;
         }
         if (wk->pl_die_obj2) {
-            wk->pl_die_obj2->be_flag &= ~2;
+            wk->pl_die_obj2->be_flag &= ~BE_TRANS;
         }
         PlSetFace(1);
         EmCatchPLSet(em, PI, 1, -127.95f, 0.0f, -2747.37f, Em32PlCatch_02);
@@ -3574,7 +3574,7 @@ static void Em32PlCatch_02(cPlayer* pl)
         if (pl->motion.seq_frame > 110.0f - 0.3f && pl->motion.seq_frame < 110.0f + 0.3f) {
             if (pSys->version) {
                 Em32PlDieEffSet((cEm32*)pl->catch_em);
-                pl->be_flag &= ~2;
+                pl->be_flag &= ~BE_TRANS;
             }
         }
         if (*(u16*)pPL->catch_em->r_no != 0x1E01) {
@@ -3586,7 +3586,7 @@ static void Em32PlCatch_02(cPlayer* pl)
         }
         break;
     case 2:
-        pl->be_flag |= 2;
+        pl->be_flag |= BE_TRANS;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 160), NULL, 0, 1, 0);
         pl->wep->setTrans(false, 0);
         wk->pl_wep = (cObjWep*)ObjMgr.create(cObjMgr::ID_WEP);
@@ -3986,7 +3986,7 @@ static void Em32_R1_Die_00(cEm32* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->be_flag &= ~2;
+                em->be_flag &= ~BE_TRANS;
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
             }
@@ -4724,7 +4724,7 @@ void cEm32::setNext(u32 no)
     old_pos = pos;
     wk->next_no = no;
     em->alpha = 1.0f;
-    em->be_flag |= 2;
+    em->be_flag |= BE_TRANS;
     wk->point = NULL;
     switch (no) {
     case 0:
@@ -5075,7 +5075,7 @@ static void Em32ModelSet(cEm32* em)
             if (info) {
                 wk->pl_die_obj->addModel(info);
             }
-            wk->pl_die_obj->be_flag &= ~2;
+            wk->pl_die_obj->be_flag &= ~BE_TRANS;
             wk->pl_die_obj->light_info.flag = 1;
         }
         obj = SetObj00(DataAdr(em->motion_data, 155), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
@@ -5103,7 +5103,7 @@ static void Em32ModelSet(cEm32* em)
             if (info) {
                 wk->pl_die_obj->addModel(info);
             }
-            wk->pl_die_obj->be_flag &= ~2;
+            wk->pl_die_obj->be_flag &= ~BE_TRANS;
             wk->pl_die_obj->light_info.flag = 1;
         }
         obj = SetObj00(DataAdr(em->motion_data, 175), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
@@ -5131,7 +5131,7 @@ static void Em32ModelSet(cEm32* em)
             if (info) {
                 wk->pl_die_obj->addModel(info);
             }
-            wk->pl_die_obj->be_flag &= ~2;
+            wk->pl_die_obj->be_flag &= ~BE_TRANS;
             wk->pl_die_obj->light_info.flag = 1;
         }
         obj = SetObj00(DataAdr(em->motion_data, 177), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
@@ -5159,7 +5159,7 @@ static void Em32ModelSet(cEm32* em)
             if (info) {
                 wk->pl_die_obj->addModel(info);
             }
-            wk->pl_die_obj->be_flag &= ~2;
+            wk->pl_die_obj->be_flag &= ~BE_TRANS;
             wk->pl_die_obj->light_info.flag = 1;
         }
         obj = SetObj00(DataAdr(em->motion_data, 182), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
@@ -5167,7 +5167,7 @@ static void Em32ModelSet(cEm32* em)
     }
     wk->pl_die_obj2 = (cObj00*)obj;
     if (wk->pl_die_obj2) {
-        wk->pl_die_obj2->be_flag &= ~2;
+        wk->pl_die_obj2->be_flag &= ~BE_TRANS;
         wk->pl_die_obj2->light_info.flag = 1;
     }
     if (wk->pl_die_obj) {
@@ -5183,11 +5183,11 @@ static void Em32PlDieSet(cEm32* em)
 
     SetPlDamage(em, Em32PlDamage_00);
     pG->pl_life = 0;
-    pPL->be_flag &= ~2;
+    pPL->be_flag &= ~BE_TRANS;
     pPL->ang.y = GetXZAngle(&em->pos, &pPL->pos);
     if (wk->pl_die_obj) {
         wk->pl_die_obj->setScrAtari(300.0f);
-        wk->pl_die_obj->be_flag |= 2;
+        wk->pl_die_obj->be_flag |= BE_TRANS;
         wk->pl_die_obj->pos = pPL->pos;
         wk->pl_die_obj->old_pos = pPL->pos;
         wk->pl_die_obj->ang = pPL->ang;
@@ -5202,7 +5202,7 @@ static void Em32PlDieSet(cEm32* em)
     }
     if (wk->pl_die_obj2) {
         wk->pl_die_obj2->setScrAtari(300.0f);
-        wk->pl_die_obj2->be_flag |= 2;
+        wk->pl_die_obj2->be_flag |= BE_TRANS;
         wk->pl_die_obj2->pos = pPL->pos;
         wk->pl_die_obj2->old_pos = pPL->pos;
         wk->pl_die_obj2->ang = pPL->ang;
@@ -5223,13 +5223,13 @@ static void Em32PlDieEffSet(cEm32* em)
     EM32_WORK* wk = &em->wk;
 
     if (wk->pl_die_obj) {
-        wk->pl_die_obj->be_flag |= 2;
+        wk->pl_die_obj->be_flag |= BE_TRANS;
         wk->pl_die_obj->pos = pPL->pos;
         wk->pl_die_obj->ang = pPL->ang;
         MotSetObj00(wk->pl_die_obj, DataAdr(em->motion_data, 161), 1, 0);
     }
     if (wk->pl_die_obj2) {
-        wk->pl_die_obj2->be_flag |= 2;
+        wk->pl_die_obj2->be_flag |= BE_TRANS;
         wk->pl_die_obj2->pos = pPL->pos;
         wk->pl_die_obj2->ang = pPL->ang;
         MotSetObj00(wk->pl_die_obj2, DataAdr(em->motion_data, 162), 1, 0);

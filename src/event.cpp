@@ -191,7 +191,7 @@ int Event::RunEvtCancel(u32 keep_movie)
         if (now < max_cut - 1) {
             continue;
         }
-        if (!SPF_CK(STOP_FLAG_03) && (pPL->be_flag & 0x20) && (!STA_CK(STATUS_FLAG_23) || (pPL->be_flag & 0x800))) {
+        if (!SPF_CK(STOP_FLAG_03) && (pPL->be_flag & BE_MOVE) && (!STA_CK(STATUS_FLAG_23) || (pPL->be_flag & BE_NO_SUSPEND))) {
             pPL->move();
         }
         if (om) {
@@ -442,7 +442,7 @@ int Event::ExePacket_SetOm(Event* const event)
     case OBJ18_TYPE_EM33_SHORT:
     case OBJ18_TYPE_EM33_2_SHORT:
     case OBJ18_TYPE_18:
-        obj->be_flag |= 0x4000010;
+        obj->be_flag |= BE_FOOT_SHADOW | 0x4000000;
         obj->be_flag |= 0x1000000;
         break;
     }
@@ -452,22 +452,22 @@ int Event::ExePacket_SetOm(Event* const event)
     case OBJ18_TYPE_ADA:
     case OBJ18_TYPE_LUIS:
     case OBJ18_TYPE_18:
-        obj->be_flag |= 0x10;
+        obj->be_flag |= BE_FOOT_SHADOW;
         obj->foot_shadow = &pl_fs_tbl;
         break;
     case OBJ18_TYPE_06:
-        obj->be_flag |= 0x10;
+        obj->be_flag |= BE_FOOT_SHADOW;
         obj->foot_shadow = &Em10_fs_tbl;
         break;
     case OBJ18_TYPE_EM33:
     case OBJ18_TYPE_EM33_2:
     case OBJ18_TYPE_EM33_SHORT:
     case OBJ18_TYPE_EM33_2_SHORT:
-        obj->be_flag |= 0x10;
+        obj->be_flag |= BE_FOOT_SHADOW;
         obj->foot_shadow = &Em2c_fs_tbl;
         break;
     }
-    obj->be_flag |= 0x2001000;
+    obj->be_flag |= BE_NO_CLIP | 0x2000000;
     obj->setNoSuspend(1);
     obj->setTrans(false);
     Obj18CmfSet(obj, p->flag[0]);
@@ -583,7 +583,7 @@ int Event::ExePacket_Cam(Event* event)
             start = event->max_frame - 1;
         }
         CamCtrl.MotionSet(adr, start, 0);
-        pPL->be_flag |= 0x200000;
+        pPL->be_flag |= BE_CLOTH_RESET;
         event->fog = NULL;
         event->focus = NULL;
         event->MotClear();
@@ -684,7 +684,7 @@ int Event::ExePacket_Mot(Event* event)
     MotionClear(model, 1);
     MotionSetCore(model, &model->motion, (void*)adr, NULL, 0, 1, start);
     if (model->model_type == 0 && model->id == 0) {
-        model->be_flag |= 0x200000;
+        model->be_flag |= BE_CLOTH_RESET;
     }
     ClrShape(model);
     if (model->model_type == 1 && model->id == 0x18) {
@@ -694,10 +694,10 @@ int Event::ExePacket_Mot(Event* event)
             || wk->type == OBJ18_TYPE_EM37 || wk->type == OBJ18_TYPE_EM30 || wk->type == OBJ18_TYPE_EM33
             || wk->type == OBJ18_TYPE_EM33_2 || wk->type == OBJ18_TYPE_EM33_SHORT
             || wk->type == OBJ18_TYPE_EM33_2_SHORT || wk->type == OBJ18_TYPE_EM2B) {
-            model->be_flag |= 0x200000;
+            model->be_flag |= BE_CLOTH_RESET;
         }
         if (wk->type == OBJ18_TYPE_ADA && wk->chain) {
-            wk->chain->be_flag |= 0x200000;
+            wk->chain->be_flag |= BE_CLOTH_RESET;
         }
     }
     return 1;

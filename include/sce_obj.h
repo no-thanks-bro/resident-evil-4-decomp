@@ -172,7 +172,7 @@ public:
             } else {
                 org_ang = m->ang;
             }
-            model->be_flag |= 0x20;
+            model->be_flag |= BE_MOVE;
         }
     }
     void addPos(const Vec& d)

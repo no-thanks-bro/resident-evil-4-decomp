@@ -84,7 +84,7 @@ void cEsp0e::move()
         } else {
             wk->alpha = 0.0f;
         }
-        if (be_flag & 1) {
+        if (be_flag & ESP_BE_ALIVE) {
             wk->z = z;
         }
     }
