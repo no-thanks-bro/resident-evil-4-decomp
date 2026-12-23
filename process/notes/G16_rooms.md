@@ -54,6 +54,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
 
 ## Found with the village
 
+- `Global.member = pWork->x` with `lw pWork; lui Global; lw x`: `WORK* work = pWork; Global.member = work->x;` (r119).
+- `Vec v = { ... }` in an inline function gets its address in an `s` register when it is used twice; written out in the function it does not (r119).
+- The giant (`em2b.h`): `setPos(&pos, ang)`, `setEventDie()`, `ckParasite()`, `ckSit()`; the walls he breaks set the flags `RMF_CK(0)` on (r119, r11e).
 - An `s` register too low or too high for the number of an array in a loop: `int no = param;` behind the tables, changed after that (r10f).
 - `x % n` of a value made in an `if`/`else`: the `%` stands in both branches (`frame = (i * 450 + 150) % 4500;`), the compiler joins them (r10f).
 - A table of `s16` pairs on the stack that is copied by a loop with a test of the address (`andi 7`) = a local array of a struct of two `s16`.
