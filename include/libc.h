@@ -43,6 +43,7 @@ int puts(const char* s);
 void qsort(void* list, u32 num, u32 size, int (*compare)(const void*, const void*));
 
 double pow(double x, double y);
+double strtod(const char* str, char** end);
 float fabsf(float x);
 float sqrtf(float x);
 float sinf(float x);
@@ -55,5 +56,7 @@ int fprintf(FILE* file, const char* format, ...);
 #ifdef __cplusplus
 }
 #endif
+
+inline double atof(const char* str) { return strtod(str, NULL); }
 
 #endif

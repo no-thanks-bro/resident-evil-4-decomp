@@ -705,7 +705,7 @@ void IdBinocular::move(void* p)
     f32 top = (field_0x60 * 0.5f * 0.5f + unit->field_0xc0.y) * 2.0f;
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
-        if (top < unit->field_0xd4) {
+        if (top < unit->field_0xd0.y) {
             unit->field_0x00 &= ~8;
         } else {
             unit->field_0x00 |= 8;

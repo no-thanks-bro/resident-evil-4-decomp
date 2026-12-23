@@ -1320,3 +1320,10 @@ main,0x27d3e8,stageMove__FP10TITLE_WORK
 main,0x27d898,titleEnd__FP10TITLE_WORK
 main,0x27dd88,titleAda__FP10TITLE_WORK
 main,0x27e4f0,isExtraNew__FUi
+main,0x21d178,moveUnit__FP7ID_UNIT
+main,0x21d568,movePath__FP7ID_UNIT
+main,0x21d938,moveScale__FP7ID_UNIT
+main,0x21e218,moveAnm__FP7ID_UNIT
+main,0x21c720,ckData__FP9ID_DATA_2UcUi
+main,0x21db28,moveColor__FP7ID_UNIT
+main,0x21dfc0,moveMatrix__FP7ID_UNIT
