@@ -27,14 +27,25 @@ class cModInfoMgr;
 
 enum TEXANM_BLND_TYPE { TEXANM_BLND_TYPE_0 };
 
+/* A texture that is replaced by one that the game draws itself */
+struct TEXBLEND_TEX {
+    u8 no;                           /* 0x00: its number in the texture file, 0xF7 = all */
+    u8 render_no;                    /* 0x01: from 0xF8 on, for GetTexRenderMgrAddr() */
+};
+
 struct TEXBLEND_TBL {
-    u8 field_0x00;                   /* 0x00 */
+    u8 field_0x00;                   /* 0x00: how many of tex are used */
     u8 field_0x01;                   /* 0x01 ? */
     u8 field_0x02[0x2];              /* 0x02 */
-    u8 field_0x04;                   /* 0x04 */
-    u8 field_0x05;                   /* 0x05 */
-    u8 field_0x06;                   /* 0x06 ? */
-    u8 field_0x07[0x19];             /* 0x07 */
+    union {
+        TEXBLEND_TEX tex[14];        /* 0x04 */
+        struct {
+            u8 field_0x04;           /* 0x04 */
+            u8 field_0x05;           /* 0x05 */
+            u8 field_0x06;           /* 0x06 ? */
+            u8 field_0x07[0x19];     /* 0x07 */
+        };
+    };
 };
 
 struct cBoundingBox {
@@ -122,6 +133,20 @@ struct MODEL_SHAPE {
     u32 data;    /* 0x04: 0 = none */
 };
 
+/* How the texture of a model moves */
+struct TEX_ANM {
+    u16 flag;                        /* 0x00: 0x1 = it moves, 0x4 = TexBlend() */
+    u16 blend_ratio;                 /* 0x02 */
+    u8 field_0x04[0x1];              /* 0x04 */
+    u8 blend_type;                   /* 0x05 */
+    u8 field_0x06[0x2];              /* 0x06 */
+    TEXBLEND_TBL* blend_tbl;         /* 0x08 */
+    float u;                         /* 0x0C */
+    float v;                         /* 0x10 */
+    float speed_u;                   /* 0x14: for each frame */
+    float speed_v;                   /* 0x18 */
+};
+
 class cModelInfo : public cUnit {
 public:
     cModelData* model_data;          /* 0x0C */
@@ -144,16 +169,21 @@ public:
     s32 tpl_addr;                    /* 0x4C ? */
     u8 field_0x50[0xc];              /* 0x50 */
     MODEL_SHAPE shape[5];            /* 0x5C */
-    u16 blend_flag;                  /* 0x84 */
-    u16 blend_ratio;                 /* 0x86 ? */
-    u8 field_0x88[0x1];              /* 0x88 */
-    u8 blend_type;                   /* 0x89 ? */
-    u8 field_0x8a[0x2];              /* 0x8A */
-    TEXBLEND_TBL* blend_tbl;         /* 0x8C ? */
-    s32 field_0x90;                  /* 0x90 ? */
-    s32 field_0x94;                  /* 0x94 ? */
-    float field_0x98;                /* 0x98 */
-    float field_0x9c;                /* 0x9C */
+    union {
+        TEX_ANM tex_anm;             /* 0x84 */
+        struct {
+            u16 blend_flag;          /* 0x84 */
+            u16 blend_ratio;         /* 0x86 ? */
+            u8 field_0x88[0x1];      /* 0x88 */
+            u8 blend_type;           /* 0x89 ? */
+            u8 field_0x8a[0x2];      /* 0x8A */
+            TEXBLEND_TBL* blend_tbl; /* 0x8C ? */
+            float field_0x90;        /* 0x90 */
+            float field_0x94;        /* 0x94 */
+            float field_0x98;        /* 0x98 */
+            float field_0x9c;        /* 0x9C */
+        };
+    };
     u8 field_0xa0[0x30];             /* 0xA0 */
     cBoundingBox bounding_box;       /* 0xD0 */
     Mtx field_0xf0;                  /* 0xF0 */

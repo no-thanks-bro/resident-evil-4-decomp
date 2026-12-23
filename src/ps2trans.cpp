@@ -1,11 +1,191 @@
 #include "ps2trans.h"
 #include "include_asm.h"
+#include "TexRender.h"
+#include "camera.h"
+#include "esp_sub.h"
+#include "global.h"
+#include "libvu0.h"
+#include "main.h"
+#include "main_sub.h"
+#include "model.h"
+#include "ps2_dealtim2.h"
+#include "ps2global.h"
+#include "ps2gx.h"
+#include "ps2mtx.h"
+#include "ps2otw.h"
+#include "shape.h"
+#include "ps2vif1.h"
+#include "trans_light.h"
+#include "vu0math.h"
+#include "vu0packet.h"
+
+/* A point or a normal of a model that changes its shape */
+struct SHAPE_VTX {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 mtx; /* 0x6: the number of its matrix */
+};
+
+/* The part of a model for shapes */
+struct MODEL_SHAPE_DATA {
+    u32 uv;   /* offsets from the top of the model */
+    u32 field_0x04;
+    u32 nrm;
+    u16 num;  /* 0xC: how many points */
+};
+
+struct SHAPE_UV {
+    s16 u;
+    s16 v;
+};
+
+/* A corner of a polygon: the numbers of its parts */
+struct SHAPE_INDEX {
+    u16 pos;
+    u16 nrm;
+    u16 col;
+    u16 uv;
+};
+
+static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list);
+static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list);
+static void shape_strip(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list);
+void InsertPacketThermo(cModel* model);
+void InsertPacketSCRThermo(cModel* model);
+
+extern const u64 alpha_tbl[];
+extern u8 gxCsScale[2];
+extern TEXHeader blend_tex; /* the picture that TexBlend() puts in place of another one */
+extern f32 pos_scale;       /* the size of one step in the numbers of a shape */
+extern f32 nrm_scale;
+extern f32 uv_scale;
 
 INCLUDE_ASM(Trans_before__Fv);
 
 INCLUDE_ASM(UpdateMtx__Fv);
 
-INCLUDE_ASM(AppendModelOt__FP6cModel);
+/* Puts a model into the list for drawing that its kind asks for. */
+void AppendModelOt(cModel* model)
+{
+    Vec pos;
+    f32 size = 0.0f;
+    cLightInfo* info = &model->light_info;
+    cParts* parts;
+    if (model->field_0x157 != 6) {
+        size = 999999.0f;
+        if (!(model->be_flag & 0x1000)) {
+            size = PSVECMag(&model->light_info.size);
+            if (model->sca.x == model->sca.y && model->sca.x == model->sca.z) {
+                size *= model->sca.x;
+            } else if (model->sca.x > model->sca.y) {
+                if (model->sca.x > model->sca.z) {
+                    size *= model->sca.x;
+                } else {
+                    size *= model->sca.z;
+                }
+            } else {
+                if (model->sca.y > model->sca.z) {
+                    size *= model->sca.y;
+                } else {
+                    size *= model->sca.z;
+                }
+            }
+        }
+    }
+    switch (model->field_0x157) {
+    case 7:
+        model->be_flag &= ~0x08000000;
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        OtSort(&pos, size, 1.0f, OT_TYPE_0A, model->field_0x3ac);
+        if (model->field_0x3ac == 0xFFFF) {
+            return;
+        }
+        if (!STA_CK(STATUS_FLAG_25)) {
+            model->otw.Append(model, (void (*)(void*))InsertPacket, OT_TYPE_0B, 0xFFFF);
+        } else {
+            model->otw.Append(model, (void (*)(void*))InsertPacketThermo, OT_TYPE_0B, 0xFFFF);
+        }
+        model->field_0x3ae = 4;
+        model->field_0x3ac = 1;
+        break;
+    case 0:
+        parts = model->getPartsPtr(0);
+        pos = parts->world;
+        model->field_0x3ae = 6;
+        break;
+    case 1:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 10;
+        break;
+    case 2:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 4;
+        model->field_0x3ac = 4;
+        break;
+    case 3:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 4;
+        model->field_0x3ac = 2;
+        break;
+    case 4:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 4;
+        model->field_0x3ac = 1;
+        break;
+    case 5:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 9;
+        model->field_0x3ac = 1;
+        break;
+    case 6:
+        model->field_0x3ae = 14;
+        model->field_0x3ac = 1;
+        break;
+    case 8:
+        parts = model->getPartsPtr(info->parts - 1);
+        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSVECAdd(&pos, &parts->world, &pos);
+        model->field_0x3ae = 11;
+        break;
+    }
+    if (model->field_0x157 != 6) {
+        OtSort(&pos, size, 1.0f, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    } else {
+        OtSort(NULL, size, 0.0f, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    }
+    if (model->field_0x3ac == 0xFFFF) {
+        return;
+    }
+    if (model->field_0x156 == 2) {
+        if (!STA_CK(STATUS_FLAG_25)) {
+            model->otw.Append(model, (void (*)(void*))InsertPacketSCR, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        } else {
+            model->otw.Append(model, (void (*)(void*))InsertPacketSCRThermo, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        }
+    } else if (STA_CK(STATUS_FLAG_09) || PS2VIF1::current_type == MPGTYPE_SSCRN) {
+        model->otw.Append(model, (void (*)(void*))InsertPacketSS, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    } else if (!STA_CK(STATUS_FLAG_25)) {
+        model->otw.Append(model, (void (*)(void*))InsertPacket, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    } else {
+        model->otw.Append(model, (void (*)(void*))InsertPacketThermo, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    }
+}
 
 INCLUDE_ASM(InsertPacket__FP6cModel);
 
@@ -13,28 +193,438 @@ INCLUDE_ASM(InsertPacketSCR__FP6cModel);
 
 INCLUDE_ASM(InsertPacketSS__FP6cModel);
 
-INCLUDE_ASM(func_002593F0);
+/* A model whose points move by themselves: the corners are worked out here, not by the vector unit. */
+void shape_trans(cModel* model, cModelInfo* info, u32, const tagVec& amb, const tagVec& mat, f32)
+{
+    Mtx mtx[0x100];
+    cModelData* data = info->model_data;
+    MODEL_SHAPE_DATA* shape = (MODEL_SHAPE_DATA*)&data->field_0x30;
+    const SHAPE_VTX* nrm = (const SHAPE_VTX*)((u32)data + shape->nrm);
+    const SHAPE_UV* uv = (const SHAPE_UV*)((u32)data + data->field_0x30);
+    MakeWeightPalette((const WEIGHT*)((u32)data + data->field_0x10), model, data->field_0x14, mtx);
+    SHAPE_VTX* vtx = new SHAPE_VTX[shape->num];
+    for (u32 i = 0; i < 5; i++) {
+        if (i == 0) {
+            ResetShape(info, (u32)vtx);
+        }
+        if (info->shape[i].data) {
+            CalculateShape_new(info, info->shape[i].frame, info->shape[i].data, (u32)vtx);
+        }
+    }
+    pos_scale = 1.0f / (1 << info->model_data->point_shift);
+    nrm_scale = 1.0f / 127.0f;
+    uv_scale = 1.0f / 256.0f;
+    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    for (u32 i = 0; i < info->field_0x28; i++) {
+        TEXHeader* tex = &info->tex_palette->header[poly->field_0x01];
+        PS2TEX::BuildTex(tex, &model->otw, 1);
+        AppendQuad(&model->otw, DMA_CNT(4), VIF_FLUSHE, VIF_DIRECT(4));
+        AppendGifTag(&model->otw, 3, 1, 0xE);
+        AppendQuad(&model->otw, alpha_tbl[info->field_0x34], SCE_GS_ALPHA_1);
+        AppendQuad(&model->otw, 0, SCE_GS_TEXFLUSH);
+        AppendQuad(&model->otw, tex->tex0, SCE_GS_TEX0_1);
+        u8* list = (u8*)(poly + 1);
+        for (u32 j = 0; j < poly->num; j++) {
+            u8 type = *list++ & 0xF8;
+            list++;
+            switch (type) {
+            case 0x80:
+                shape_quads(model, vtx, nrm, uv, mtx, amb, mat, list);
+                break;
+            case 0x90:
+                shape_triangles(model, vtx, nrm, uv, mtx, amb, mat, list);
+                break;
+            case 0x98:
+                shape_strip(model, vtx, nrm, uv, mtx, amb, mat, list);
+                break;
+            default:
+                shape_strip(model, vtx, nrm, uv, mtx, amb, mat, list);
+                break;
+            }
+        }
+        poly = (cPolyHeader*)list;
+    }
+    delete[] vtx;
+}
 
-INCLUDE_ASM(func_00259798);
+/* The place, the light and the texture of a corner. */
+#define CALC_SHAPE_VERTEX(p, nm, uvq, c)          \
+    p.x = vtx[idx->pos].x * pos_scale;            \
+    p.y = vtx[idx->pos].y * pos_scale;            \
+    p.z = vtx[idx->pos].z * pos_scale;            \
+    p.w = 1.0f;                                   \
+    nm.x = nrm_tbl[idx->nrm].x * nrm_scale;       \
+    nm.y = nrm_tbl[idx->nrm].y * nrm_scale;       \
+    nm.z = nrm_tbl[idx->nrm].z * nrm_scale;       \
+    nm.w = 1.0f;                                  \
+    uvq.x = uv[idx->uv].u * uv_scale;             \
+    uvq.y = uv[idx->uv].v * uv_scale;             \
+    uvq.z = 1.0f;                                 \
+    uvq.w = 1.0f;                                 \
+    PSMTXMultVec(mtx[vtx[idx->pos].mtx], &p, &p); \
+    n = &nm;                                      \
+    PSMTXMultVecSR(mtx[vtx[idx->pos].mtx], n, n); \
+    PSMTXMultVec(ps2gl.proj, &p, &p);             \
+    d = PSVECDotProduct(&nm, &dir[0]);            \
+    if (d < 0.0f) {                               \
+        d = 0.0f;                                 \
+    }                                             \
+    PSVECScale(&light[0], &tmp, d);               \
+    PSVECScale(&tmp, &tmp, dir[0].w);             \
+    PSVECAdd((Vec*)&amb, &tmp, &c);               \
+    d = PSVECDotProduct(&nm, &dir[1]);            \
+    if (d < 0.0f) {                               \
+        d = 0.0f;                                 \
+    }                                             \
+    PSVECScale(&light[1], &tmp, d);               \
+    PSVECScale(&tmp, &tmp, dir[1].w);             \
+    PSVECAdd(&tmp, &c, &c);                       \
+    c.x *= mat.x;                                 \
+    c.y *= mat.y;                                 \
+    c.z *= mat.z;                                 \
+    c.w = 128.0f;                                 \
+    if (c.x > 255.0f) {                           \
+        c.x = 255.0f;                             \
+    }                                             \
+    if (c.y > 255.0f) {                           \
+        c.y = 255.0f;                             \
+    }                                             \
+    if (c.z > 255.0f) {                           \
+        c.z = 255.0f;                             \
+    }                                             \
+    q = 1.0f / p.w;                               \
+    PSVECScale(&p, &p, q);                        \
+    PSVECScale(&uvq, &uvq, q);
 
-INCLUDE_ASM(func_0025A958);
+/* Quadrangles of a shape */
+static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list)
+{
+    Vec pos[4];
+    Vec nrm[4];
+    Vec st[4];
+    Vec col[4];
+    Vec dir[2];
+    Vec light[2];
+    Vec tmp;
+    u16 num = *(u16*)list;
+    list += 2;
+    dir[0] = *(Vec*)ps2gl.light[0].pos;
+    dir[1] = *(Vec*)ps2gl.light[1].pos;
+    light[0] = *(Vec*)ps2gl.light[0].color;
+    light[1] = *(Vec*)ps2gl.light[1].color;
+    SHAPE_INDEX* idx = (SHAPE_INDEX*)list;
+    AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
+    AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
+    for (u32 i = 0; i < num; i += 4) {
+        f32 d;
+        f32 q;
+        Vec* n;
+        CALC_SHAPE_VERTEX(pos[0], nrm[0], st[0], col[0]);
+        idx++;
+        CALC_SHAPE_VERTEX(pos[1], nrm[1], st[1], col[1]);
+        idx++;
+        CALC_SHAPE_VERTEX(pos[2], nrm[2], st[2], col[2]);
+        idx++;
+        CALC_SHAPE_VERTEX(pos[3], nrm[3], st[3], col[3]);
+        idx++;
+        int ipos[4][4];
+        int icol[5][4]; /* the last one is white */
+        sceVu0FTOI4Vector(ipos[0], (f32*)&pos[0]);
+        sceVu0FTOI4Vector(ipos[1], (f32*)&pos[1]);
+        sceVu0FTOI4Vector(ipos[2], (f32*)&pos[2]);
+        sceVu0FTOI4Vector(ipos[3], (f32*)&pos[3]);
+        sceVu0FTOI0Vector(icol[0], (f32*)&col[0]);
+        sceVu0FTOI0Vector(icol[1], (f32*)&col[1]);
+        sceVu0FTOI0Vector(icol[2], (f32*)&col[2]);
+        sceVu0FTOI0Vector(icol[3], (f32*)&col[3]);
+        icol[4][0] = 0x80;
+        icol[4][1] = 0x80;
+        icol[4][2] = 0x80;
+        icol[4][3] = 0x80;
+        AppendQuad(&model->otw, *(u32*)&st[1].x, *(u32*)&st[1].y, *(u32*)&st[1].z, 0);
+        AppendQuad(&model->otw, icol[1][0], icol[1][1], icol[1][2], icol[1][3]);
+        AppendQuad(&model->otw, ipos[1][0], ipos[1][1], ipos[1][2], 0x8000);
+        AppendQuad(&model->otw, *(u32*)&st[2].x, *(u32*)&st[2].y, *(u32*)&st[2].z, 0);
+        AppendQuad(&model->otw, icol[2][0], icol[2][1], icol[2][2], icol[2][3]);
+        AppendQuad(&model->otw, ipos[2][0], ipos[2][1], ipos[2][2], 0x8000);
+        AppendQuad(&model->otw, *(u32*)&st[0].x, *(u32*)&st[0].y, *(u32*)&st[0].z, 0);
+        AppendQuad(&model->otw, icol[0][0], icol[0][1], icol[0][2], icol[0][3]);
+        AppendQuad(&model->otw, ipos[0][0], ipos[0][1], ipos[0][2], 0);
+        AppendQuad(&model->otw, *(u32*)&st[3].x, *(u32*)&st[3].y, *(u32*)&st[3].z, 0);
+        AppendQuad(&model->otw, icol[3][0], icol[3][1], icol[3][2], icol[3][3]);
+        AppendQuad(&model->otw, ipos[3][0], ipos[3][1], ipos[3][2], 0);
+    }
+    list = (u8*)idx;
+}
 
-INCLUDE_ASM(func_0025B720);
+/* Triangles of a shape */
+static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list)
+{
+    Vec pos[3];
+    Vec nrm[3];
+    Vec st[3];
+    Vec col[3];
+    Vec dir[2];
+    Vec light[2];
+    Vec tmp;
+    u16 num = *(u16*)list;
+    list += 2;
+    dir[0] = *(Vec*)ps2gl.light[0].pos;
+    dir[1] = *(Vec*)ps2gl.light[1].pos;
+    light[0] = *(Vec*)ps2gl.light[0].color;
+    light[1] = *(Vec*)ps2gl.light[1].color;
+    SHAPE_INDEX* idx = (SHAPE_INDEX*)list;
+    AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
+    AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
+    for (u32 i = 0; i < num; i += 3) {
+        f32 d;
+        f32 q;
+        Vec* n;
+        CALC_SHAPE_VERTEX(pos[0], nrm[0], st[0], col[0]);
+        idx++;
+        CALC_SHAPE_VERTEX(pos[1], nrm[1], st[1], col[1]);
+        idx++;
+        CALC_SHAPE_VERTEX(pos[2], nrm[2], st[2], col[2]);
+        idx++;
+        int ipos[3][4];
+        int icol[4][4]; /* the last one is white */
+        icol[3][0] = 0x80;
+        icol[3][1] = 0x80;
+        icol[3][2] = 0x80;
+        icol[3][3] = 0x80;
+        sceVu0FTOI4Vector(ipos[0], (f32*)&pos[0]);
+        sceVu0FTOI4Vector(ipos[1], (f32*)&pos[1]);
+        sceVu0FTOI4Vector(ipos[2], (f32*)&pos[2]);
+        sceVu0FTOI0Vector(icol[0], (f32*)&col[0]);
+        sceVu0FTOI0Vector(icol[1], (f32*)&col[1]);
+        sceVu0FTOI0Vector(icol[2], (f32*)&col[2]);
+        AppendQuad(&model->otw, *(u32*)&st[0].x, *(u32*)&st[0].y, *(u32*)&st[0].z, 0);
+        AppendQuad(&model->otw, icol[0][0], icol[0][1], icol[0][2], icol[0][3]);
+        AppendQuad(&model->otw, ipos[0][0], ipos[0][1], ipos[0][2], 0x8000);
+        AppendQuad(&model->otw, *(u32*)&st[1].x, *(u32*)&st[1].y, *(u32*)&st[1].z, 0);
+        AppendQuad(&model->otw, icol[1][0], icol[1][1], icol[1][2], icol[1][3]);
+        AppendQuad(&model->otw, ipos[1][0], ipos[1][1], ipos[1][2], 0x8000);
+        AppendQuad(&model->otw, *(u32*)&st[2].x, *(u32*)&st[2].y, *(u32*)&st[2].z, 0);
+        AppendQuad(&model->otw, icol[2][0], icol[2][1], icol[2][2], icol[2][3]);
+        AppendQuad(&model->otw, ipos[2][0], ipos[2][1], ipos[2][2], 0);
+    }
+    list = (u8*)idx;
+}
 
-INCLUDE_ASM(func_0025BCE8);
+/* A strip of triangles of a shape */
+static void shape_strip(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
+    const tagVec& mat, u8*& list)
+{
+    Vec pos;
+    Vec nrm;
+    Vec st;
+    Vec col;
+    Vec dir[2];
+    Vec light[2];
+    Vec tmp;
+    u16 num = *(u16*)list;
+    list += 2;
+    dir[0] = *(Vec*)ps2gl.light[0].pos;
+    dir[1] = *(Vec*)ps2gl.light[1].pos;
+    light[0] = *(Vec*)ps2gl.light[0].color;
+    light[1] = *(Vec*)ps2gl.light[1].color;
+    SHAPE_INDEX* idx = (SHAPE_INDEX*)list;
+    AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
+    AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
+    for (u32 i = 0; i < num; i++) {
+        f32 d;
+        f32 q;
+        Vec* n;
+        CALC_SHAPE_VERTEX(pos, nrm, st, col);
+        idx++;
+        int out[2][4];
+        sceVu0FTOI4Vector(out[0], (f32*)&pos);
+        sceVu0FTOI0Vector(out[1], (f32*)&col);
+        AppendQuad(&model->otw, *(u32*)&st.x, *(u32*)&st.y, *(u32*)&st.z, 0);
+        AppendQuad(&model->otw, out[1][0], out[1][1], out[1][2], out[1][3]);
+        AppendQuad(&model->otw, out[0][0], out[0][1], out[0][2], 0);
+    }
+    list = (u8*)idx;
+}
 
-INCLUDE_ASM(calc_src_col__FR6tagVecT0P6cModel);
+INCLUDE_ASM(specular_trans__FP6cModelP10cModelInfoUiRC6tagVecT3f);
 
-INCLUDE_ASM(uv_animate__FP10cModelInfo);
+/* The two colours that the vector unit begins with; returns how much of the model is seen. */
+float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
+{
+    if (model->be_flag & 0x20000) {
+        _GXColor color = { 0x40, 0x40, 0x40, 0x40 };
+        GXSetNumChans(1);
+        GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
+        GXSetChanCtrl(2, 0, 0, 0, 0, 2, 2);
+        GXSetChanAmbColor(4, color);
+        GXSetChanMatColor(4, model->model_info->color);
+    } else {
+        LightSetModel(model);
+    }
+    if (model->field_0x156 != 2) {
+        f32 rate = model->field_0x188 * model->field_0x18c * model->model_info->field_0x44;
+        if (rate <= 0.02f) {
+            return 0.0f;
+        }
+        if (rate < 1.0f) {
+            _GXColor color = model->model_info->color;
+            color.a = color.a * rate;
+            GXSetChanMatColor(4, color);
+        }
+    }
+    PS2CHAN* chan = &ps2gl.chan[0];
+    amb.x = 0.0f;
+    amb.y = 0.0f;
+    amb.z = 0.0f;
+    amb.w = 0.0f;
+    if (chan->mat_src == 0) {
+        mat.x += (chan->mat.r + 1.0f) / 256.0f;
+        mat.y += (chan->mat.g + 1.0f) / 256.0f;
+        mat.z += (chan->mat.b + 1.0f) / 256.0f;
+        mat.w += (chan->mat.a + 1.0f) / 256.0f;
+    } else {
+        mat.x = 1.0f;
+        mat.y = 1.0f;
+        mat.z = 1.0f;
+        mat.w = 1.0f;
+    }
+    if (chan->amb_src == 0) {
+        amb.x += (chan->amb.r + 1.0f) / 256.0f;
+        amb.y += (chan->amb.g + 1.0f) / 256.0f;
+        amb.z += (chan->amb.b + 1.0f) / 256.0f;
+        PSVECScale((Vec*)&amb, (Vec*)&amb, 128.0f);
+    }
+    if (amb.x > 255.0f) {
+        amb.x = 255.0f;
+    }
+    if (amb.y > 255.0f) {
+        amb.y = 255.0f;
+    }
+    if (amb.z > 255.0f) {
+        amb.z = 255.0f;
+    }
+    f32 scale;
+    switch (model->field_0x155) {
+    case 0:
+    case 1:
+        switch (gxCsScale[model->field_0x155]) {
+        case 0:
+            scale = 1.0f;
+            break;
+        case 1:
+            scale = 2.0f;
+            break;
+        case 2:
+            scale = 4.0f;
+            break;
+        case 4:
+            scale = 0.75f;
+            break;
+        case 5:
+            scale = 1.5f;
+            break;
+        case 3:
+        default:
+            scale = 0.5f;
+            break;
+        }
+        break;
+    case 5:
+        scale = 1.0f;
+        break;
+    case 6:
+        scale = 2.0f;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    default:
+        scale = 0.5f;
+        break;
+    }
+    amb.w = scale;
+    return scale;
+}
 
-INCLUDE_ASM(TexBlend__FPC11cPolyHeaderP10cModelInfoRP9TEXHeader);
+/* Moves the texture of a model on; the coordinates stay between 0 and 2. */
+void uv_animate(cModelInfo* info)
+{
+    TEX_ANM* anm = &info->tex_anm;
+    if (SPF_CK(STOP_FLAG_04)) {
+        return;
+    }
+    if (info->tex_anm.flag & 0x1) {
+        anm->u += anm->speed_u;
+        anm->v += anm->speed_v;
+        while (anm->u > 2.0f) {
+            anm->u -= 2.0f;
+        }
+        while (anm->v > 2.0f) {
+            anm->v -= 2.0f;
+        }
+        while (anm->u < 0.0f) {
+            anm->u += 2.0f;
+        }
+        while (anm->v < 0.0f) {
+            anm->v += 2.0f;
+        }
+    } else {
+        anm->u = 0.0f;
+        anm->v = 0.0f;
+    }
+}
+
+/* Takes a texture that the game draws itself in place of the one of the polygons, when the list of the model says so. */
+int TexBlend(const cPolyHeader* poly, cModelInfo* info, TEXHeader*& tex)
+{
+    TEXBLEND_TBL* tbl = info->blend_tbl;
+    int ret = tex->field_0x06;
+    for (u32 i = 0; i < tbl->field_0x00; i++) {
+        if (poly->field_0x01 == tbl->tex[i].no || tbl->tex[i].no == 0xF7) {
+            blend_tex.tex0_bits = GetTexRenderMgrAddr(tbl->tex[i].render_no - 0xF8)->tex0_bits;
+            tex = &blend_tex;
+        }
+    }
+    return ret;
+}
 
 INCLUDE_ASM(MakeWeightPalette__FPC6WEIGHTP6cModeliPA3_A3_f);
 
-INCLUDE_ASM(func_0025CD28);
+INCLUDE_ASM(InsertPacketThermo__FP6cModel);
 
-INCLUDE_ASM(func_0025D770);
+INCLUDE_ASM(InsertPacketSCRThermo__FP6cModel);
 
 INCLUDE_ASM(specular_setup__FPC11cPolyHeaderPC10cModelInfoPC9TEXHeaderPA3_CfRC6tagVecRUiP3OTW);
 
-INCLUDE_ASM(calc_specular_mtx__FP6cModelPA3_f);
+/* The matrix that turns normals of the model into places of the texture for highlights. */
+void calc_specular_mtx(cModel* model, Mtx out)
+{
+    Mtx m;
+    if (model->sca.x == 1.0f && model->sca.y == 1.0f && model->sca.z == 1.0f) {
+        PSMTXCopy(model->field_0x10, m);
+    } else {
+        PSMTXScale(m, 1.0f / model->sca.x, 1.0f / model->sca.y, 1.0f / model->sca.z);
+        PSMTXConcat(m, model->field_0x10, m);
+    }
+    PSMTXConcat(pG->camera.view, m, m);
+    EspMTXInverse((float (*)[4][4])m, (float (*)[4][4])m);
+    out[0][0] = m[0][0];
+    out[0][1] = m[1][0];
+    out[0][2] = m[2][0];
+    out[0][3] = 0.0f;
+    out[1][0] = m[0][1];
+    out[1][1] = m[1][1];
+    out[1][2] = m[2][1];
+    out[1][3] = 0.0f;
+    out[2][0] = m[0][2];
+    out[2][1] = m[1][2];
+    out[2][2] = m[2][2];
+    out[2][3] = 0.0f;
+    out[3][0] = 0.0f;
+    out[3][1] = 0.0f;
+    out[3][2] = 0.0f;
+    out[3][3] = 1.0f;
+}

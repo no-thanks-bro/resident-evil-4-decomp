@@ -30,7 +30,8 @@ struct cPolyHeader {
     u8 field_0x08[0x2];              /* 0x08 */
     u8 field_0x0a;                   /* 0x0A ? */
     u8 field_0x0b[0x1];              /* 0x0B */
-    /* size 0xC or more */
+    u32 num;                         /* 0x0C: how many polygons, or an offset to their packets */
+    /* size 0x10 */
 };
 
 void Trans_before();

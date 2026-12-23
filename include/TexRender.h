@@ -2,6 +2,7 @@
 #define TEXRENDER_H
 
 #include "types.h"
+#include "libgraph.h"
 #include "vec.h"
 
 enum RTX_REPTYPE { RTX_REPTYPE_0 };
@@ -11,7 +12,10 @@ class TexRenderMng {
 public:
     u32 tbp;            /* 0x00: its place in video memory, as the registers want it */
     u32 addr;           /* 0x04: the same in words, 0 = none */
-    u64 tex0;           /* 0x08 */
+    union {
+        u64 tex0;       /* 0x08: for the register TEX0 */
+        sceGsTex0 tex0_bits;
+    };
     int used;           /* 0x10 */
     u8 field_0x14[0x40];
     int field_0x54;     /* 0x54 */
