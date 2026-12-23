@@ -31,6 +31,11 @@ float COSF(float);
 
 #define RAD(deg) ((deg) * (PI / 180.0f))
 
+/* The square of the distance of two points. */
+#define SquareDistance(a, b)                                                                           \
+    (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) +                   \
+     ((a)->z - (b)->z) * ((a)->z - (b)->z))
+
 /* Takes the size out of a matrix. */
 #define MtxNormalize(m)      \
 {                                                                   \

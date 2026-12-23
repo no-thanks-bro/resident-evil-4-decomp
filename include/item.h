@@ -107,7 +107,7 @@ public:
     void flagclear();
     int check(u16);
     int arm(cItem*);
-    void reloadable();
+    int reloadable();
     int reloadable(cItem*, u32);
     void reload();
     int reload(cItem*, u32);

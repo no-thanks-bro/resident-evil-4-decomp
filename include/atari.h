@@ -110,7 +110,7 @@ public:
 
     void initEffInfo();
     void registEffInfo(EAT_EFFECT_TYPE, const AtEffInfo*);
-    int getEffInfo(EAT_EFFECT_TYPE) const;
+    AtEffInfo* getEffInfo(EAT_EFFECT_TYPE) const;
 };
 
 class cSat : public cUnit {

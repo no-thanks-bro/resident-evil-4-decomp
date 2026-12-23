@@ -260,3 +260,5 @@ main,0x4561e8,OldWepId
 main,0x1212f0,checkArea__FP3cEmi
 main,0x3ce178,Light_area_file
 main,0x282c78,clothTrans__FPv
+main,0x150ab8,LaserMarkSet__FP6tagVecT0
+main,0x150e70,DrawLine3d__FPC6tagVecT0PA3_fUiUi

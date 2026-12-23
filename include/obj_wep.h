@@ -5,6 +5,7 @@
 #include "vec.h"
 #include "obj.h"
 #include "angle.h"
+#include "pad.h"
 
 class cEm;
 class cModel;
@@ -51,21 +52,6 @@ public:
     virtual void init(const cModel*) { setAbility(5.73f, 2.86f, 0.2864f, 0.2864f); }
     virtual void setMotion(cPlayer*) {}
     virtual void setHand() {}
-    virtual void interrupt();
-    virtual void endReload(int);
-    virtual int reloadable();
-    virtual int keyKamae();    // inline
-    virtual void fire() {}
-    virtual void beginReload() {}
-
-    void setDisp(int, bool);
-    void parentSet(const cModel*, u32, tagVec*, tagVec*);
-    void parentRelease();
-    void resetMotion();
-    void trigger();
-    int bulletNum();
-    void drawLaserSight(bool, bool, bool);
-    void getMarkerPos(tagVec&, tagVec&);
     void setMode(u8 mode)
     {
         field_0x416 = mode;
@@ -78,11 +64,37 @@ public:
         field_0x400 = c * DEG_TO_RAD;
         field_0x404 = d * DEG_TO_RAD;
     }
+    void getAbility(float& a, float& b, float& c, float& d)
+    {
+        a = field_0x3f8;
+        b = field_0x3fc;
+        c = field_0x400;
+        d = field_0x404;
+    }
+    float getAbility(u32 no) { return (&field_0x3f8)[no]; }
+    virtual void interrupt();
+    virtual void endReload(int);
+    virtual int reloadable();
+    virtual int keyKamae() { return (Key.on & 0x10) != 0; }
+    virtual void fire() {}
+    virtual void beginReload() {}
+
+    bool ckFlag(u32 bits) { return (field_0x418 & bits) != 0; }
+    void setDisp(int, bool);
+    void parentSet(const cModel*, u32, tagVec*, tagVec*);
+    void parentRelease();
+    void resetMotion();
+    void trigger();
+    int bulletNum();
+    void drawLaserSight(bool, bool, bool);
+    void getMarkerPos(tagVec&, tagVec&);
 };
 
-class cObjHand {
+class cObjHand : public cObjWep {
 public:
-    int keyKamae();
+    virtual void setMotion(cPlayer*);
+    virtual void setHand();
+    virtual int keyKamae();
 };
 
 void Draw_line3d_222(const tagVec&, const tagVec&, u32, u32);

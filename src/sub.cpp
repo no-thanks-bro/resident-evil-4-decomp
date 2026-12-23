@@ -215,11 +215,6 @@ void PosToPos(Vec* a, Vec* b, Vec* out, f32 t)
     PSVECAdd(&v, &w, out);
 }
 
-inline f32 SquareDistance(const Vec* a, const Vec* b)
-{
-    return (a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) + (a->z - b->z) * (a->z - b->z);
-}
-
 /* Whether the line from a to b meets a sphere, and where first. */
 int LineSphereCrossCk(Vec* a, Vec* b, Vec* center, f32 radius, Vec* out)
 {
