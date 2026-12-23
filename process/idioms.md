@@ -132,3 +132,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] one `return 0` in the middle that a later test jumps back to -> the last test the right way round, `if (ok) { ...; return 1; } return 0;`, the tests before it with an early return.
 - [flow] `beqz x; sw zero, m` (slot)`; b end` where ours has one `bnez` to the end -> `m = 0;` stands in both branches, not in front of the `if` (Em39DamageCk).
 - [code] In a loop, the constants of a `switch` sit in saved registers together with `x = 1;` of the bodies, in the game they are loaded again: loop.c joins a later constant with an earlier one of the same or a wider type (Em39WarpCk, parked, not solved).
+- [flow] `bc1tl; li v1,1` where ours has `bc1t; li; li; movn` for `if (f(a, b) <= r) { ret = 1; }`: put the result into a variable first, `f32 dist = f(a, b); if (dist <= r) { ret = 1; }` (cameraHitCheck).
