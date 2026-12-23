@@ -8,6 +8,9 @@
    instructions in front of gcse (table of 227); the game's order comes with 225 (446 to 449 instructions), 237 (470 to 473) or 241 (478 to 481).
    `th` left out (`t + sw`) gives 450 and the same code: one more is missing. 200 further texts gave no other step down;
    up: `v.x *= 0.5f; v.x += ...` +2, `ofs.y` calculated in two statements +1; the four arms written as eight 469, but other code (82%).
+   Third round, 830 texts: 449 (table of 225, the order of the game) comes with z in place of one 1.0f (`z / v.w` 96.9%, `pt[..].w = z`,
+   `pos[..].w = z`, z set later) or without z and th, but each of them changes the code. `t + sw` (450) with the same code stays the base:
+   one instruction less in front of gcse is wanted that is no constant 1.0f.
    Older idea: what changes the order in which the compiler shares the two addresses: the place of Vec st, of the call
    EspTexSetShimmer, another variable less or more in front of them. */
 void Esp18_Trans(cEsp* esp)
