@@ -1134,8 +1134,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
-        # the fourteen helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: fourteen ordinary helpers, two in two forms", len(R.ORDINARY) == 16, sorted(R.ORDINARY))
+        # the fifteen helpers with ordinary instructions: as they stand in the headers, and changed in any way
+        check("check_rules.py: fifteen ordinary helpers, two in two forms", len(R.ORDINARY) == 17, sorted(R.ORDINARY))
         for name, (rel, stmt) in sorted(R.ORDINARY.items()):
             made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
             text = made % (name, stmt)
@@ -1168,6 +1168,10 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         for name, a, b in (("LIMIT_ANGLE", '"$f4", ', ""), ("ABSF", ' : "memory"', ""), ("ABSF", "asm(", "asm volatile("),
                            ("AddST", '"$8", "$9", "memory"', '"memory"'), ("AddST", "4(%0)", "12(%0)"),
                            ("AppendST", "4(%0)", "12(%0)"), ("AddST", '"r"(reg)', '"r"(p)'),
+                           ("AddST", '"r"(&s), "r"(&t), "r"(reg)', '"r"(reg), "r"(&s), "r"(&t)'),
+                           ("AppendST", '"r"(&s), "r"(&t), "r"(reg)', '"r"(reg), "r"(&s), "r"(&t)'),
+                           ("PutClt", '"$13", "memory"', '"$13"'), ("PutClt", "=&r", "=r"), ("PutClt", "sq $11, 112(%0)", "sq $11, 96(%0)"),
+                           ("PutClt", '"r"(cbp), "r"(adr)', '"r"(adr), "r"(cbp)'),
                            ("PutMatrix", '"$11", ', ""), ("PutMatrix", "0x30(%0)", "0x40(%0)"), ("PutMatrix", "%0, 64", "%0, 80"),
                            ("SavePoseM", '"m"(p->pos)', '"m"(p->ang)'), ("SavePoseM", '"$10")', '"$10", "memory")'),
                            ("ClearPose", '"=m"(p->sca)', '"=m"(p->pos)'), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\""),

@@ -1,7 +1,6 @@
 #include "new.h"
 #include "ps2otw.h"
 #include "geometry.h"
-#include "include_asm.h"
 #include "global.h"
 #include "libdma.h"
 #include "libgraph.h"
@@ -17,7 +16,7 @@
 #define VIF_MSKPATH3 0x06000000
 
 /* Sends 16 x 16 colours; the place in the graphics synthesizer's memory and the address of the colours are filled in. */
-const u32 OTW::clt_packet[8][4] __attribute__((aligned(16))) = {
+const u32 OTW::clt_packet[8][4] __attribute__((aligned(64))) = {
     { 0x10000006, 0, 0, 0x50000006 },
     { 0x00000004, 0x10000000, 0x0E, 0 },
     { 0, 0x00010000, SCE_GS_BITBLTBUF, 0 },
@@ -29,7 +28,7 @@ const u32 OTW::clt_packet[8][4] __attribute__((aligned(16))) = {
 };
 
 /* The same for a picture */
-const u32 OTW::tex_packet[8][4] __attribute__((aligned(16))) = {
+const u32 OTW::tex_packet[8][4] __attribute__((aligned(64))) = {
     { 0x10000006, 0, 0, 0x50000006 },
     { 0x00000004, 0x10000000, 0x0E, 0 },
     { 0, 0, SCE_GS_BITBLTBUF, 0 },
@@ -136,9 +135,61 @@ void OTW::InsEND()
     PutQuad(vif1_ptr, 0, 0, 0, VIF_MSKPATH3);
 }
 
-INCLUDE_ASM(InsCLT__3OTWPC9TEXHeader);
+/* Sends the colours of a picture. */
+void OTW::InsCLT(const TEXHeader* tex)
+{
+    u128* p = vif1_ptr;
+    const void* clt = clt_packet;
+    u32 cbp = (u32)(tex->tex0 >> 37) & 0x3FFF;
+    u32 adr = (u32)tex->field_0x24;
 
-INCLUDE_ASM(InsCLTNonTexture__3OTWPC9TEXHeaderi);
+    PutClt(vif1_ptr, p, clt, cbp, adr);
+}
+
+/* Sends other colours in place of the picture's own; a picture of 8 bits whose first 16 colours have little green keeps its own. */
+void OTW::InsCLTNonTexture(const TEXHeader* tex, int type)
+{
+    const u8* col = (const u8*)tex->field_0x24;
+    u32 sum = 0;
+    u32 ofs;
+    int i;
+
+    switch (type) {
+    case 4:
+        if (tex->field_0x04 == 8) {
+            for (i = 0; i < 8; i++) {
+                sum += col[1];
+                col += 4;
+            }
+            col += 32;
+            for (i = 0; i < 8; i++) {
+                sum += col[1];
+                col += 4;
+            }
+            if (sum < 0x400) {
+                InsCLT(tex);
+                return;
+            }
+            ofs = 0x810;
+        } else {
+            ofs = 0x410;
+        }
+        break;
+    case 2:
+        ofs = 0x410;
+        break;
+    default:
+        ofs = 0x10;
+        break;
+    }
+
+    u128* p = vif1_ptr;
+    const void* clt = clt_packet;
+    u32 cbp = (u32)(tex->tex0 >> 37) & 0x3FFF;
+    u32 adr = (u32)DataAdr(pG->core_data, 18) + ofs;
+
+    PutClt(vif1_ptr, p, clt, cbp, adr);
+}
 
 /* Sends a picture to the memory of the graphics synthesizer, to the place its TEX0 names. */
 void OTW::InsTEX(const TEXHeader* tex, u32 eop)

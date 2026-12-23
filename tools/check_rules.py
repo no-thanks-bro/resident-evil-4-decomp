@@ -87,11 +87,17 @@ ORDINARY = {
         'asm("sw %1, 0(%0)\\n" "sw %2, 4(%0)\\n" "sw %3, 8(%0)\\n" "sw %4, 12(%0)\\n" "addiu %0, %0, 16" '
         ': "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory")'),
     "AddST": ("include/vu0packet.h",
-        'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
-        ': "=&r"(p) : "0"(p), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+        'asm("lw $8, 0(%2)\\n" "lw $9, 0(%3)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %4, 8(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(p) : "0"(p), "r"(&s), "r"(&t), "r"(reg) : "$8", "$9", "memory")'),
     "AppendST": ("include/vu0packet.h",      # AddST with the pointer of the OTW itself as its operand
-        'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
-        ': "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+        'asm("lw $8, 0(%2)\\n" "lw $9, 0(%3)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %4, 8(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(&s), "r"(&t), "r"(reg) : "$8", "$9", "memory")'),
+    "PutClt": ("include/vu0packet.h",
+        'asm("lq $8, 0(%1)\\n" "lq $9, 16(%1)\\n" "lq $10, 32(%1)\\n" "lq $11, 112(%1)\\n" "dsll32 $12, %2, 0\\n" "dsll32 $13, %3, 0\\n" '
+        '"sq $8, 0(%0)\\n" "sq $9, 16(%0)\\n" "or $10, $10, $12\\n" "or $11, $11, $13\\n" "lq $8, 48(%1)\\n" "lq $9, 64(%1)\\n" '
+        '"sq $10, 32(%0)\\n" "sq $11, 112(%0)\\n" "lq $12, 80(%1)\\n" "lq $13, 96(%1)\\n" "sq $8, 48(%0)\\n" "sq $9, 64(%0)\\n" '
+        '"sq $12, 80(%0)\\n" "sq $13, 96(%0)\\n" "addiu %0, %0, 128" '
+        ': "=&r"(out) : "r"(clt), "r"(cbp), "r"(adr), "0"(p) : "$8", "$9", "$10", "$11", "$12", "$13", "memory")'),
     "PutMatrix": ("include/vu0packet.h",
         'asm("lq $8, 0x00(%1)\\n" "lq $9, 0x10(%1)\\n" "lq $10, 0x20(%1)\\n" "lq $11, 0x30(%1)\\n" '
         '"sq $8, 0x00(%0)\\n" "sq $9, 0x10(%0)\\n" "sq $10, 0x20(%0)\\n" "sq $11, 0x30(%0)\\n" "addiu %0, %0, 64" '

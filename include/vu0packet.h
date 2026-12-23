@@ -82,13 +82,13 @@ inline void AddWords(u64*& p, u32 x, u32 y, u32 z, u32 w)
 template <class T>
 inline void AddST(u128*& p, T s, T t, u64 reg = SCE_GS_ST)
 {
-    asm("lw $8, 0(%3)\n"
-        "lw $9, 0(%4)\n"
+    asm("lw $8, 0(%2)\n"
+        "lw $9, 0(%3)\n"
         "sw $8, 0(%0)\n"
         "sw $9, 4(%0)\n"
-        "sd %2, 8(%0)\n"
+        "sd %4, 8(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(p) : "0"(p), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory");
+        : "=&r"(p) : "0"(p), "r"(&s), "r"(&t), "r"(reg) : "$8", "$9", "memory");
 }
 
 /* Four words. */
@@ -153,13 +153,13 @@ inline void WriteQuad(OTW* otw, u64 lo, u64 hi)
 /* AddST at the end of the packet: here the pointer of the OTW itself is the operand. */
 inline void AppendST(OTW* otw, f32 s, f32 t, u64 reg = SCE_GS_ST)
 {
-    asm("lw $8, 0(%3)\n"
-        "lw $9, 0(%4)\n"
+    asm("lw $8, 0(%2)\n"
+        "lw $9, 0(%3)\n"
         "sw $8, 0(%0)\n"
         "sw $9, 4(%0)\n"
-        "sd %2, 8(%0)\n"
+        "sd %4, 8(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory");
+        : "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(&s), "r"(&t), "r"(reg) : "$8", "$9", "memory");
 }
 
 inline void AppendQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)
@@ -167,6 +167,35 @@ inline void AppendQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)
     u128* p = otw->vif1_ptr;
     PutQuad(p, x, y, z, w);
     otw->vif1_ptr = p;
+}
+
+/* The 8 quadwords that send 16 x 16 colours: copied to the packet, with the place in the graphics synthesizer's memory
+   (third quadword) and the address of the colours (last one) filled in. */
+inline void PutClt(u128 *&out, u128* p, const void* clt, u32 cbp, u32 adr)
+{
+    asm("lq $8, 0(%1)\n"
+        "lq $9, 16(%1)\n"
+        "lq $10, 32(%1)\n"
+        "lq $11, 112(%1)\n"
+        "dsll32 $12, %2, 0\n"
+        "dsll32 $13, %3, 0\n"
+        "sq $8, 0(%0)\n"
+        "sq $9, 16(%0)\n"
+        "or $10, $10, $12\n"
+        "or $11, $11, $13\n"
+        "lq $8, 48(%1)\n"
+        "lq $9, 64(%1)\n"
+        "sq $10, 32(%0)\n"
+        "sq $11, 112(%0)\n"
+        "lq $12, 80(%1)\n"
+        "lq $13, 96(%1)\n"
+        "sq $8, 48(%0)\n"
+        "sq $9, 64(%0)\n"
+        "sq $12, 80(%0)\n"
+        "sq $13, 96(%0)\n"
+        "addiu %0, %0, 128"
+        : "=&r"(out) : "r"(clt), "r"(cbp), "r"(adr), "0"(p)
+        : "$8", "$9", "$10", "$11", "$12", "$13", "memory");
 }
 
 /* A matrix. */
