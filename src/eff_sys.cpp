@@ -49,16 +49,16 @@ static int EspTexDataSet(TEXPalette* tpl, cAnm* anm, u8 id, u32 file);
 static int EspEstDataSet(void* adr, SST_TABLE* table, u32 file);
 static int EspSstDataSet(void* adr, SST_TABLE* table, u32 file);
 static int EspPathDataSet(void* adr, SST_TABLE* table, u32 file);
-int EspEfmDataSet(void* adr, void* tpl, u32* motion, u32* data, u8 id, u32 file);
-int EspTexDataRelease(u32 file);
-int EspEstDataRelease(u32 file);
-int EspSstDataRelease(u32 file);
-int EspPathDataRelease(u32 file);
-int EspEfmDataRelease(u32 file);
-void EspCoreKindInit();
+static int EspEfmDataSet(void* adr, void* tpl, u32* motion, u32* data, u8 id, u32 file);
+static int EspTexDataRelease(u32 file);
+static int EspEstDataRelease(u32 file);
+static int EspSstDataRelease(u32 file);
+static int EspPathDataRelease(u32 file);
+static int EspEfmDataRelease(u32 file);
+static void EspCoreKindInit();
 static int EspCoreKindCk(u8 no);
 static void EspCoreKindOn(u8 no);
-void EspCoreKindOff(u8 no);
+static void EspCoreKindOff(u8 no);
 static int EffAreaStateCk(u32 no);
 static void EffAreaStateSet(u32 no, int on);
 
@@ -69,7 +69,59 @@ void EspInit()
     EffSetId();
 }
 
-INCLUDE_ASM(EspRoomInit__Fv);
+void EspRoomInit()
+{
+    EffCrearRoomSeFunc();
+    g_pEspSys = (cEspSystem*)mem_alloc(ESP_SYSTEM_SIZE, NULL, 0, true, 13, 16);
+    memset(g_pEspSys, 0, ESP_SYSTEM_SIZE);
+    cEspSystem* sys = g_pEspSys;
+    if (View.zfar == 1000000.0f) {
+        _esp_l_box = View.frustum;
+    }
+    sys->area_state = 0;
+    EffSetFinalCol(0xFF, 0xFF, 0xFF, 0xFF);
+    g_pEspSys->dmy_esp = &g_DmyEsp;
+    pEffParentWorld = &g_EffParentWorld;
+    PSMTXIdentity(g_EffParentWorld.field_0x10);
+    sys->esp_array = NULL;
+    sys->field_0x9b44 = CORE_KIND_SYSTEM;
+    EspCoreKindInit();
+    for (u32 i = 0; i < CORE_KIND_SYSTEM; i++) {
+        EspCoreKindOn(i);
+    }
+    sys->sst_disp_flag = 0xFFFFFFFF;
+    u32 i;
+    ESP_TEX* tex = sys->tex;
+    for (i = 0; i < 256; i++, tex++) {
+        tex->file = ESP_FILE_NONE;
+    }
+    ESP_EFM* efm = sys->efm;
+    for (i = 0; i < 256; i++, efm++) {
+        efm->file = ESP_FILE_NONE;
+    }
+    ESP_FILE* est = sys->est_data;
+    for (i = 0; i < ESP_FILE_NUM; i++, est++) {
+        est->tex_no = ESP_FILE_NONE;
+    }
+    ESP_FILE* sst = sys->est_file;
+    for (i = 0; i < ESP_FILE_NUM; i++, sst++) {
+        sst->tex_no = ESP_FILE_NONE;
+    }
+    ESP_FILE* path = sys->path_file;
+    for (i = 0; i < ESP_FILE_NUM; i++, path++) {
+        path->tex_no = ESP_FILE_NONE;
+    }
+    EspDataLoad(DataAdr(pG->field_0x50, 5), EST_COMMON, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(pG->field_0x50, 20), EST_CORE, ESP_DATALOAD_FLG_0);
+    move_loop = 200;
+    cModel** list = EspEvModList;
+    for (i = 0; i < 128; i++, list++) {
+        *list = NULL;
+    }
+    if (pG->room_no == 0x316) {
+        sys->field_0x9b46 = 1;
+    }
+}
 
 /* Gives num places one behind the other in the table of the textures. */
 TEXHeader** EspPullTexObj(u32 num)
@@ -157,7 +209,29 @@ int EffAreaDataLoad(u32 adr)
     return 1;
 }
 
-INCLUDE_ASM(EspDataRelease__FUiii);
+/* once = 1: only when no one else has loaded the file too */
+int EspDataRelease(u32 file, int once, int)
+{
+    cEspSystem* sys = g_pEspSys;
+    u8* cnt = sys->file_cnt;
+    if (cnt[file] == 0) {
+        return 0;
+    }
+    cnt[file]--;
+    if (once == 1) {
+        if (cnt[file]) {
+            return 1;
+        }
+    } else {
+        cnt[file] = 0;
+    }
+    EspTexDataRelease(file);
+    EspEstDataRelease(file);
+    EspSstDataRelease(file);
+    EspPathDataRelease(file);
+    EspEfmDataRelease(file);
+    return 1;
+}
 
 ESP_TEX* EspGetTexWk(u8 id, int)
 {
@@ -295,7 +369,22 @@ static inline u32 EspTableSearch(SST_TABLE* table, u32 no)
     return ret;
 }
 
-INCLUDE_ASM(EspGetEstAddr__FUiUci);
+cEspSeqHead* EspGetEstAddr(u32 file, u8 id, int)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return NULL;
+    }
+    ESP_FILE* p = &sys->est_data[file];
+    if (p->tex_no == ESP_FILE_NONE) {
+        return NULL;
+    }
+    u32 no = EspTableSearch((SST_TABLE*)p->sub, id);
+    if (no != 0xFFFFFFFF) {
+        return (cEspSeqHead*)EspPartAdr(p->adr, no);
+    }
+    return NULL;
+}
 
 tagPATH_HEADER* EspGetPathAddr(u32 file, u8 id)
 {
@@ -346,9 +435,25 @@ static int EspPathDataSet(void* adr, SST_TABLE* table, u32 file)
     return 1;
 }
 
-INCLUDE_ASM(EspEfmDataSet__FPvT0PUiT2UcUi);
+static int EspEfmDataSet(void* adr, void* tpl, u32* motion, u32* data, u8 id, u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return 0;
+    }
+    ESP_EFM* efm = &sys->efm[id];
+    if (efm->file == ESP_FILE_NONE) {
+        efm->adr = adr;
+        efm->tpl = tpl;
+        efm->motion = motion;
+        efm->field_0x0c = data;
+        efm->file = file;
+        return 1;
+    }
+    return 0;
+}
 
-int EspTexDataRelease(u32 file)
+static int EspTexDataRelease(u32 file)
 {
     cEspSystem* sys = g_pEspSys;
     ESP_TEX* tex = sys->tex;
@@ -364,7 +469,7 @@ int EspTexDataRelease(u32 file)
     return 1;
 }
 
-int EspEstDataRelease(u32 file)
+static int EspEstDataRelease(u32 file)
 {
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < ESP_FILE_NUM; i++) {
@@ -376,7 +481,7 @@ int EspEstDataRelease(u32 file)
     return 1;
 }
 
-int EspSstDataRelease(u32 file)
+static int EspSstDataRelease(u32 file)
 {
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < ESP_FILE_NUM; i++) {
@@ -388,7 +493,7 @@ int EspSstDataRelease(u32 file)
     return 1;
 }
 
-int EspPathDataRelease(u32 file)
+static int EspPathDataRelease(u32 file)
 {
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < ESP_FILE_NUM; i++) {
@@ -400,7 +505,7 @@ int EspPathDataRelease(u32 file)
     return 1;
 }
 
-int EspEfmDataRelease(u32 file)
+static int EspEfmDataRelease(u32 file)
 {
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < 256; i++) {
@@ -450,7 +555,7 @@ int EspGetEfmMotAddr(u8 id, u32 no, u32* adr)
     return 1;
 }
 
-void EspCoreKindInit()
+static void EspCoreKindInit()
 {
     cEspSystem* sys = g_pEspSys;
     for (u32 i = 0; i < 32; i++) {
@@ -476,7 +581,14 @@ static void EspCoreKindOn(u8 no)
     sys->core_kind_flag[no >> 3] |= bit;
 }
 
-INCLUDE_ASM(EspCoreKindOff__FUc);
+static void EspCoreKindOff(u8 no)
+{
+    cEspSystem* sys = g_pEspSys;
+    EspCoreKindCk(no);
+    u32 idx = no >> 3;
+    u8 bit = 1 << (no & 7);
+    sys->core_kind_flag[idx] &= ~bit;
+}
 
 /* A kind of effects that no one else uses, to remove them together; 0 = none left */
 int EspPullCoreKind()

@@ -126,3 +126,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `lwc1` of a work member again behind the store of its neighbour, where ours keeps the value: the pointer is declared `WORK* wk = NULL;` and set to `&work` below; then the compiler no longer knows that it is not the stack (cEsp4e::move).
 - [code] A float constant of a loop is moved in front of it (`$f20` and up, saved): it stands in a variable at the top of the body, `float ofs_x = 1792.0f;` (esp09).
 - [code] `ori $v0,$zero,0x8000; or` in a GIF tag where ours has `ori ..., 0x8000`: the tag is made in an inline function with `eop` as a parameter (esp09).
+- [regs] several simple loops one after the other, counter and pointer exchanged in all of them ($v1 / $a0) -> one `u32 i;` for all loops in place of
+  `for (u32 i ...)`, each with its own pointer (EspRoomInit); a loop with calls keeps a counter of its own.
+- [order] `and x, 7` before `srl x, 3` in `flag[no >> 3] &= ~(1 << (no & 7))` -> `u32 idx = no >> 3;` in front of the bit (EspCoreKindOff).
+- [flow] one `return 0` in the middle that a later test jumps back to -> the last test the right way round, `if (ok) { ...; return 1; } return 0;`, the tests before it with an early return.
