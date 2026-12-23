@@ -172,7 +172,14 @@ int GetGameTime(u32* hour, u32* min, u32* sec)
     return time;
 }
 
-INCLUDE_ASM(SetGameTime__Fv);
+void SetGameTime()
+{
+    pG->game_time += (int)OSGetTime() - pG->start_time;
+    pG->start_time = (int)OSGetTime();
+    if (pG->game_time > GAME_TIME_MAX) {
+        pG->game_time = GAME_TIME_MAX;
+    }
+}
 
 void StopwatchStart()
 {

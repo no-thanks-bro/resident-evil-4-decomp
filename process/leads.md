@@ -164,3 +164,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `ABSF` keeps too much (`Em10ActBtnCk`, em10 at `-O1`): the game loads `pPL` again behind it, ours keeps the value from before. With `: "memory"` in the asm of `ABSF` (`vu0math.h`)
   the function matches, and all other users stay as they are (em10 at both levels, ctrl14, em_bar, math, route; tried in a lane). The text is fixed in `tools/check_rules.py`
   (`ORDINARY`), so the main session decides, as for `LIMIT_ANGLE`.
+- `DrawTexture` (main_sub) needs the same texture coordinate helper as `FILTER09::draw_scrn` (the ninth, not allowed so far); draft at 88% in `process/parked/main_sub/`. In it: a packet written as `u128* p = otw.vif1_ptr; PutQuad(p, ...); otw.vif1_ptr = p;` in an inline function gives the two stores (`0x20($sp)` and `0xC($sp)`) behind each quadword.
