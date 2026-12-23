@@ -138,6 +138,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
   (`mesSelect(no)` = `cMes.MesSet(...)`, `return SceMesGetSelection();`, r503).
 - A local array of `cEmWrap` with a loop that does nothing at the end of the function: the empty destructor, it is in `em_wrap.h` now (r508).
 - Two constants of a loop with their registers swapped: the same formula written out in both branches of the `if`, `frame = (i * 450 + 150) % 4500` (r508).
+- `lui a1, func; li a0, 20; addiu a1` (the address starts before the first argument) behind a loop: what follows the loop stands **in** it,
+  `for (;;) { if (x) { ...; SceExec(..); SceExit(); break; } SceSleep(1); }` (r51e; r31c has the same function).
+- `r51e` and `r31c`: the class with the count down (`countStart`, `countEnd`, `setPause`, `setDisp`, `isTimeOut`) is the same text.
+- `if (Rnd() & 1) x++; else x = 1;` that ours makes with `movz`: `if ((Rnd() & 1) == 0) { x = 1; break; } x++; break;` (r51e).
 - `& 4; movz 0` on byte 0x151 of an effect: `((cEsp06*)esp)->isEnd()`.
 
 ## Found with the island
