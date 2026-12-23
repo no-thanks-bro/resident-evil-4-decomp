@@ -186,3 +186,132 @@ ID_UNIT field_0x98 prev_unit       # the one in front of it with the same parent
 ID_UNIT field_0x9c next_unit       # the one behind it with the same parent
 ID_UNIT field_0xa0 tex_no          # 0xFF = none
 GLOBAL_WORK sce_at_flag loop_flag  # flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit
+EM10_WORK field_0x0 work_vec0            # what it is depends on r_no[1]: a place, a way or a scale
+EM10_WORK field_0x10 set_pos             # where it was set, for setReset()
+EM10_WORK field_0x20 guard_pos           # the place it guards: guard_r counts from here
+EM10_WORK field_0x30 dest_pos            # where it goes instead of to the player
+EM10_WORK field_0x50 pl_route            # where it must go to come to the player
+EM10_WORK field_0x60 sub_route           # the same for pSUB
+EM10_WORK field_0x70 target_route        # the same for the one it goes for, or for dest_pos
+EM10_WORK field_0x80 slope               # how the ground lies under it
+EM10_WORK field_0x90 speed               # of a jump or a fall
+EM10_WORK field_0xa0 work_vec1           # by r_no[1]: a place to go to, or the way that is left
+EM10_WORK field_0xb0 goto_pos            # of setGoto(), or where it has seen or heard the player last
+EM10_WORK field_0xc0 dest_sca            # the scale it takes on slowly
+EM10_WORK field_0xd0 camera_pos          # where the camera moves to
+EM10_WORK field_0xe8 work0               # by r_no[1], mostly a second timer
+EM10_WORK field_0xec work1
+EM10_WORK field_0xf0 work2
+EM10_WORK field_0xf4 work3
+EM10_WORK field_0xf8 work_f0             # by r_no[1], mostly an angle
+EM10_WORK field_0xfc work_f1
+EM10_WORK field_0x100 work4              # by r_no[1]: a sound, or 1 = has been done
+EM10_WORK field_0x104 model_tpl          # its files: _bin = model, _tpl = textures, _mot = motion, 0 = it has none
+EM10_WORK field_0x108 model_bin
+EM10_WORK field_0x10c face_bin           # Em10SetFaceModel()
+EM10_WORK field_0x110 face_break_bin     # with the head broken
+EM10_WORK field_0x114 face_break_bin2    # another one of these
+EM10_WORK field_0x118 face_tpl
+EM10_WORK field_0x11c hand_r_bin0        # the number is the type for setHand()
+EM10_WORK field_0x120 hand_r_bin1
+EM10_WORK field_0x124 hand_r_bin2
+EM10_WORK field_0x128 hand_r_bin3        # holds a weapon
+EM10_WORK field_0x12c hand_r_bin3_6      # holds one of wep_type 6
+EM10_WORK field_0x130 hand_l_bin0
+EM10_WORK field_0x134 hand_l_bin1
+EM10_WORK field_0x138 hand_l_bin2
+EM10_WORK field_0x13c hand_l_bin3
+EM10_WORK field_0x140 hand_l_bin3_6
+EM10_WORK field_0x148 body_tpl           # Em10SetBodyModel(), only type 6
+EM10_WORK field_0x14c body_bin1
+EM10_WORK field_0x150 body_bin0
+EM10_WORK field_0x154 sub_bin            # Em10DispSubModel(), only type 6
+EM10_WORK field_0x158 head_bin           # Em10HeadModelInit(): over the head of one with a torch
+EM10_WORK field_0x15c head_tpl
+EM10_WORK field_0x160 parts1_bin         # Em10PartsInit(): what it wears, by em_flag; the number is that of parts_model
+EM10_WORK field_0x164 parts1_tpl
+EM10_WORK field_0x168 parts1_tpl2        # the same with other textures
+EM10_WORK field_0x16c parts0_bin
+EM10_WORK field_0x170 parts0_bin2
+EM10_WORK field_0x174 parts2_bin
+EM10_WORK field_0x178 parts2_tpl
+EM10_WORK field_0x17c parts3_bin
+EM10_WORK field_0x180 parts3_tpl
+EM10_WORK field_0x184 parts4_bin
+EM10_WORK field_0x188 parts4_tpl
+EM10_WORK field_0x18c parts5_bin
+EM10_WORK field_0x190 parts5_tpl
+EM10_WORK field_0x194 parts6_bin
+EM10_WORK field_0x198 parts6_tpl
+EM10_WORK field_0x19c parts7_bin
+EM10_WORK field_0x1a0 parts7_tpl
+EM10_WORK field_0x1a4 parts7_tpl2
+EM10_WORK field_0x1a8 wep_type1_bin      # for Em10CreateWeapon(), by wep_type
+EM10_WORK field_0x1ac wep_type1_tpl
+EM10_WORK field_0x1b0 wep_type5_bin      # something it carries from one place to another
+EM10_WORK field_0x1b4 wep_type5_tpl
+EM10_WORK field_0x1b8 wep_type5_take_mot
+EM10_WORK field_0x1bc wep_type5_carry_mot
+EM10_WORK field_0x1c0 wep_type5_put_mot
+EM10_WORK field_0x1c4 push_obj_bin
+EM10_WORK field_0x1c8 push_obj_tpl
+EM10_WORK field_0x1cc push_obj_mot
+EM10_WORK field_0x1d0 push_obj_stop_mot
+EM10_WORK field_0x1d4 head_obj1_bin      # for head_obj, one of three kinds
+EM10_WORK field_0x1d8 head_obj1_tpl
+EM10_WORK field_0x1dc head_obj1_tpl2
+EM10_WORK field_0x1e0 head_obj2_bin
+EM10_WORK field_0x1e4 head_obj2_tpl
+EM10_WORK field_0x1e8 head_obj2_tpl2
+EM10_WORK field_0x1ec head_obj3_bin
+EM10_WORK field_0x1f0 head_obj3_tpl
+EM10_WORK field_0x1f4 head_obj3_tpl2
+EM10_WORK field_0x1f8 face_obj_bin
+EM10_WORK field_0x1fc face_obj_tpl
+EM10_WORK field_0x200 wep_type3_bin
+EM10_WORK field_0x204 wep_type3_tpl
+EM10_WORK field_0x208 wep_type2_bin      # and of type 11
+EM10_WORK field_0x20c wep_type2_tpl
+EM10_WORK field_0x210 torch_bin          # wep_type 4
+EM10_WORK field_0x214 torch_tpl
+EM10_WORK field_0x218 wep_type6_bin      # and of type 15
+EM10_WORK field_0x21c wep_type6_tpl
+EM10_WORK field_0x220 wep_type7_bin      # and of type 16
+EM10_WORK field_0x224 wep_type7_tpl
+EM10_WORK field_0x228 bowgun_bin         # wep_type 8
+EM10_WORK field_0x22c bowgun_tpl
+EM10_WORK field_0x230 arrow_bin          # what the bowgun shoots
+EM10_WORK field_0x234 arrow_tpl
+EM10_WORK field_0x238 wep_type10_bin
+EM10_WORK field_0x23c wep_type10_tpl
+EM10_WORK field_0x24c head_obj           # on its head, falls off when the head breaks
+EM10_WORK field_0x250 face_obj           # in front of its face
+EM10_WORK field_0x254 push_obj           # what it pushes along, r_no[1] = 9
+EM10_WORK field_0x258 hand_r_model
+EM10_WORK field_0x25c hand_l_model
+EM10_WORK field_0x260 face_model
+EM10_WORK field_0x268 body_model
+EM10_WORK field_0x26c sub_model
+EM10_WORK field_0x270 head_model
+EM10_WORK field_0x274 parts_model0       # what it wears; all but number 4 go with the head
+EM10_WORK field_0x278 parts_model1
+EM10_WORK field_0x27c parts_model2
+EM10_WORK field_0x280 parts_model3
+EM10_WORK field_0x284 parts_model4
+EM10_WORK field_0x288 parts_model5
+EM10_WORK field_0x28c parts_model6
+EM10_WORK field_0x290 parts_model7
+EM10_WORK field_0x298 set_ang            # with set_pos
+EM10_WORK field_0x2a4 pl_ang_dir         # the same as pl_ang, with its sign
+EM10_WORK field_0x2ac sub_ang_dir        # the same for pSUB
+EM10_WORK field_0x2b0 sub_ang
+EM10_WORK field_0x2b4 sub_dist           # square of the distance to pSUB
+EM10_WORK field_0x2b8 target_ang_dir     # the same for target_route
+EM10_WORK field_0x2bc target_ang
+EM10_WORK field_0x2c0 target_dist        # square of the distance
+EM10_WORK field_0x2c4 pl_route_dist      # how long the way to the player is
+EM10_WORK field_0x2c8 sub_route_dist     # and to pSUB
+EM10_WORK field_0x2cc guard_pl_dist      # how long the way from guard_pos to the player is
+EM10_WORK field_0x2d0 guard_dist         # and to itself
+EM10_WORK field_0x2d8 robot              # Em10RobotCk(): the one it rides on
+EM10_WORK field_0x2e0 drill              # setDrill()

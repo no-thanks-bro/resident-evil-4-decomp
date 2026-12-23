@@ -327,8 +327,8 @@ static void gateEnd(int down)
         if (em) {
             em->atari_info.flag |= 0x300;
         }
-        ((cEm10*)pWork->em[17].getPtr())->wk.field_0x20 = pWork->em[17].getPtr()->pos;
-        ((cEm10*)pWork->em[21].getPtr())->wk.field_0x20 = pWork->em[21].getPtr()->pos;
+        ((cEm10*)pWork->em[17].getPtr())->wk.guard_pos = pWork->em[17].getPtr()->pos;
+        ((cEm10*)pWork->em[21].getPtr())->wk.guard_pos = pWork->em[21].getPtr()->pos;
         RSF_ON(pG->room_no, FLAG_GATE_SEEN);
     }
     SPF_OFF(STOP_FLAG_03);

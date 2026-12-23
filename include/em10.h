@@ -28,149 +28,149 @@ class cSat;
 
 /* What the villagers, cultists and soldiers have in addition to every enemy. */
 struct EM10_WORK {
-    Vec field_0x0;                    /* 0x00 */
-    Vec field_0x10;                   /* 0x10 */
-    Vec field_0x20;                   /* 0x20 */
-    Vec field_0x30;                   /* 0x30 */
+    Vec work_vec0;                    /* 0x00: what it is depends on r_no[1]: a place, a way or a scale */
+    Vec set_pos;                      /* 0x10: where it was set, for setReset() */
+    Vec guard_pos;                    /* 0x20: the place it guards: guard_r counts from here */
+    Vec dest_pos;                     /* 0x30: where it goes instead of to the player */
     Vec field_0x40;                   /* 0x40 */
-    Vec field_0x50;                   /* 0x50 */
-    Vec field_0x60;                   /* 0x60 */
-    Vec field_0x70;                   /* 0x70 */
-    Vec field_0x80;                   /* 0x80 */
-    Vec field_0x90;                   /* 0x90 */
-    Vec field_0xa0;                   /* 0xA0 */
-    Vec field_0xb0;                   /* 0xB0 */
-    Vec field_0xc0;                   /* 0xC0 */
-    Vec field_0xd0;                   /* 0xD0 */
+    Vec pl_route;                     /* 0x50: where it must go to come to the player */
+    Vec sub_route;                    /* 0x60: the same for pSUB */
+    Vec target_route;                 /* 0x70: the same for the one it goes for, or for dest_pos */
+    Vec slope;                        /* 0x80: how the ground lies under it */
+    Vec speed;                        /* 0x90: of a jump or a fall */
+    Vec work_vec1;                    /* 0xA0: by r_no[1]: a place to go to, or the way that is left */
+    Vec goto_pos;                     /* 0xB0: of setGoto(), or where it has seen or heard the player last */
+    Vec dest_sca;                     /* 0xC0: the scale it takes on slowly */
+    Vec camera_pos;                   /* 0xD0: where the camera moves to */
     u32 flag;                         /* 0xE0 */
     s32 timer;                        /* 0xE4: counts down */
-    s32 field_0xe8;                   /* 0xE8 */
-    s32 field_0xec;                   /* 0xEC */
-    s32 field_0xf0;                   /* 0xF0 ? */
-    s32 field_0xf4;                   /* 0xF4 */
-    float field_0xf8;                 /* 0xF8 */
-    float field_0xfc;                 /* 0xFC */
-    u32 field_0x100;                  /* 0x100 */
-    u32 field_0x104;                  /* 0x104 */
-    u32 field_0x108;                  /* 0x108 */
-    u32 field_0x10c;                  /* 0x10C */
-    u32 field_0x110;                  /* 0x110 */
-    u32 field_0x114;                  /* 0x114 */
-    u32 field_0x118;                  /* 0x118 */
-    u32 field_0x11c;                  /* 0x11C */
-    u32 field_0x120;                  /* 0x120 */
-    u32 field_0x124;                  /* 0x124 */
-    u32 field_0x128;                  /* 0x128 */
-    u32 field_0x12c;                  /* 0x12C */
-    u32 field_0x130;                  /* 0x130 */
-    u32 field_0x134;                  /* 0x134 */
-    u32 field_0x138;                  /* 0x138 */
-    u32 field_0x13c;                  /* 0x13C */
-    u32 field_0x140;                  /* 0x140 */
+    s32 work0;                        /* 0xE8: by r_no[1], mostly a second timer */
+    s32 work1;                        /* 0xEC */
+    s32 work2;                        /* 0xF0 ? */
+    s32 work3;                        /* 0xF4 */
+    float work_f0;                    /* 0xF8: by r_no[1], mostly an angle */
+    float work_f1;                    /* 0xFC */
+    u32 work4;                        /* 0x100: by r_no[1]: a sound, or 1 = has been done */
+    u32 model_tpl;                    /* 0x104: its files: _bin = model, _tpl = textures, _mot = motion, 0 = it has none */
+    u32 model_bin;                    /* 0x108 */
+    u32 face_bin;                     /* 0x10C: Em10SetFaceModel() */
+    u32 face_break_bin;               /* 0x110: with the head broken */
+    u32 face_break_bin2;              /* 0x114: another one of these */
+    u32 face_tpl;                     /* 0x118 */
+    u32 hand_r_bin0;                  /* 0x11C: the number is the type for setHand() */
+    u32 hand_r_bin1;                  /* 0x120 */
+    u32 hand_r_bin2;                  /* 0x124 */
+    u32 hand_r_bin3;                  /* 0x128: holds a weapon */
+    u32 hand_r_bin3_6;                /* 0x12C: holds one of wep_type 6 */
+    u32 hand_l_bin0;                  /* 0x130 */
+    u32 hand_l_bin1;                  /* 0x134 */
+    u32 hand_l_bin2;                  /* 0x138 */
+    u32 hand_l_bin3;                  /* 0x13C */
+    u32 hand_l_bin3_6;                /* 0x140 */
     u32 field_0x144;                  /* 0x144 */
-    u32 field_0x148;                  /* 0x148 */
-    u32 field_0x14c;                  /* 0x14C */
-    u32 field_0x150;                  /* 0x150 */
-    u32 field_0x154;                  /* 0x154 */
-    u32 field_0x158;                  /* 0x158 */
-    u32 field_0x15c;                  /* 0x15C */
-    u32 field_0x160;                  /* 0x160 */
-    u32 field_0x164;                  /* 0x164 */
-    u32 field_0x168;                  /* 0x168 */
-    u32 field_0x16c;                  /* 0x16C */
-    u32 field_0x170;                  /* 0x170 */
-    u32 field_0x174;                  /* 0x174 */
-    u32 field_0x178;                  /* 0x178 */
-    u32 field_0x17c;                  /* 0x17C */
-    u32 field_0x180;                  /* 0x180 */
-    u32 field_0x184;                  /* 0x184 */
-    u32 field_0x188;                  /* 0x188 */
-    u32 field_0x18c;                  /* 0x18C */
-    u32 field_0x190;                  /* 0x190 */
-    u32 field_0x194;                  /* 0x194 */
-    u32 field_0x198;                  /* 0x198 */
-    u32 field_0x19c;                  /* 0x19C */
-    u32 field_0x1a0;                  /* 0x1A0 */
-    u32 field_0x1a4;                  /* 0x1A4 */
-    s32 field_0x1a8;                  /* 0x1A8 */
-    s32 field_0x1ac;                  /* 0x1AC */
-    s32 field_0x1b0;                  /* 0x1B0 */
-    s32 field_0x1b4;                  /* 0x1B4 */
-    s32 field_0x1b8;                  /* 0x1B8 */
-    s32 field_0x1bc;                  /* 0x1BC */
-    s32 field_0x1c0;                  /* 0x1C0 */
-    s32 field_0x1c4;                  /* 0x1C4 */
-    s32 field_0x1c8;                  /* 0x1C8 */
-    s32 field_0x1cc;                  /* 0x1CC */
-    s32 field_0x1d0;                  /* 0x1D0 */
-    s32 field_0x1d4;                  /* 0x1D4 */
-    s32 field_0x1d8;                  /* 0x1D8 */
-    s32 field_0x1dc;                  /* 0x1DC */
-    s32 field_0x1e0;                  /* 0x1E0 */
-    s32 field_0x1e4;                  /* 0x1E4 */
-    s32 field_0x1e8;                  /* 0x1E8 */
-    s32 field_0x1ec;                  /* 0x1EC */
-    s32 field_0x1f0;                  /* 0x1F0 */
-    s32 field_0x1f4;                  /* 0x1F4 */
-    s32 field_0x1f8;                  /* 0x1F8 */
-    s32 field_0x1fc;                  /* 0x1FC */
-    s32 field_0x200;                  /* 0x200 */
-    s32 field_0x204;                  /* 0x204 */
-    s32 field_0x208;                  /* 0x208 */
-    s32 field_0x20c;                  /* 0x20C */
-    s32 field_0x210;                  /* 0x210 */
-    s32 field_0x214;                  /* 0x214 */
-    s32 field_0x218;                  /* 0x218 */
-    s32 field_0x21c;                  /* 0x21C */
-    s32 field_0x220;                  /* 0x220 */
-    s32 field_0x224;                  /* 0x224 */
-    s32 field_0x228;                  /* 0x228 */
-    s32 field_0x22c;                  /* 0x22C */
-    s32 field_0x230;                  /* 0x230 */
-    s32 field_0x234;                  /* 0x234 */
-    s32 field_0x238;                  /* 0x238 */
-    s32 field_0x23c;                  /* 0x23C */
+    u32 body_tpl;                     /* 0x148: Em10SetBodyModel(), only type 6 */
+    u32 body_bin1;                    /* 0x14C */
+    u32 body_bin0;                    /* 0x150 */
+    u32 sub_bin;                      /* 0x154: Em10DispSubModel(), only type 6 */
+    u32 head_bin;                     /* 0x158: Em10HeadModelInit(): over the head of one with a torch */
+    u32 head_tpl;                     /* 0x15C */
+    u32 parts1_bin;                   /* 0x160: Em10PartsInit(): what it wears, by em_flag; the number is that of parts_model */
+    u32 parts1_tpl;                   /* 0x164 */
+    u32 parts1_tpl2;                  /* 0x168: the same with other textures */
+    u32 parts0_bin;                   /* 0x16C */
+    u32 parts0_bin2;                  /* 0x170 */
+    u32 parts2_bin;                   /* 0x174 */
+    u32 parts2_tpl;                   /* 0x178 */
+    u32 parts3_bin;                   /* 0x17C */
+    u32 parts3_tpl;                   /* 0x180 */
+    u32 parts4_bin;                   /* 0x184 */
+    u32 parts4_tpl;                   /* 0x188 */
+    u32 parts5_bin;                   /* 0x18C */
+    u32 parts5_tpl;                   /* 0x190 */
+    u32 parts6_bin;                   /* 0x194 */
+    u32 parts6_tpl;                   /* 0x198 */
+    u32 parts7_bin;                   /* 0x19C */
+    u32 parts7_tpl;                   /* 0x1A0 */
+    u32 parts7_tpl2;                  /* 0x1A4 */
+    s32 wep_type1_bin;                /* 0x1A8: for Em10CreateWeapon(), by wep_type */
+    s32 wep_type1_tpl;                /* 0x1AC */
+    s32 wep_type5_bin;                /* 0x1B0: something it carries from one place to another */
+    s32 wep_type5_tpl;                /* 0x1B4 */
+    s32 wep_type5_take_mot;           /* 0x1B8 */
+    s32 wep_type5_carry_mot;          /* 0x1BC */
+    s32 wep_type5_put_mot;            /* 0x1C0 */
+    s32 push_obj_bin;                 /* 0x1C4 */
+    s32 push_obj_tpl;                 /* 0x1C8 */
+    s32 push_obj_mot;                 /* 0x1CC */
+    s32 push_obj_stop_mot;            /* 0x1D0 */
+    s32 head_obj1_bin;                /* 0x1D4: for head_obj, one of three kinds */
+    s32 head_obj1_tpl;                /* 0x1D8 */
+    s32 head_obj1_tpl2;               /* 0x1DC */
+    s32 head_obj2_bin;                /* 0x1E0 */
+    s32 head_obj2_tpl;                /* 0x1E4 */
+    s32 head_obj2_tpl2;               /* 0x1E8 */
+    s32 head_obj3_bin;                /* 0x1EC */
+    s32 head_obj3_tpl;                /* 0x1F0 */
+    s32 head_obj3_tpl2;               /* 0x1F4 */
+    s32 face_obj_bin;                 /* 0x1F8 */
+    s32 face_obj_tpl;                 /* 0x1FC */
+    s32 wep_type3_bin;                /* 0x200 */
+    s32 wep_type3_tpl;                /* 0x204 */
+    s32 wep_type2_bin;                /* 0x208: and of type 11 */
+    s32 wep_type2_tpl;                /* 0x20C */
+    s32 torch_bin;                    /* 0x210: wep_type 4 */
+    s32 torch_tpl;                    /* 0x214 */
+    s32 wep_type6_bin;                /* 0x218: and of type 15 */
+    s32 wep_type6_tpl;                /* 0x21C */
+    s32 wep_type7_bin;                /* 0x220: and of type 16 */
+    s32 wep_type7_tpl;                /* 0x224 */
+    s32 bowgun_bin;                   /* 0x228: wep_type 8 */
+    s32 bowgun_tpl;                   /* 0x22C */
+    s32 arrow_bin;                    /* 0x230: what the bowgun shoots */
+    s32 arrow_tpl;                    /* 0x234 */
+    s32 wep_type10_bin;               /* 0x238 */
+    s32 wep_type10_tpl;               /* 0x23C */
     cEmWep* wep;                      /* 0x240: the weapon in the hand */
     cEmWep* wep2;                     /* 0x244: the second weapon */
     cEmShield* shield;                /* 0x248 */
-    cObj12* field_0x24c;              /* 0x24C */
-    cObj12* field_0x250;              /* 0x250 */
-    cModel* field_0x254;              /* 0x254 */
-    cModelInfo* field_0x258;          /* 0x258 */
-    cModelInfo* field_0x25c;          /* 0x25C */
-    cModelInfo* field_0x260;          /* 0x260 */
+    cObj12* head_obj;                 /* 0x24C: on its head, falls off when the head breaks */
+    cObj12* face_obj;                 /* 0x250: in front of its face */
+    cModel* push_obj;                 /* 0x254: what it pushes along, r_no[1] = 9 */
+    cModelInfo* hand_r_model;         /* 0x258 */
+    cModelInfo* hand_l_model;         /* 0x25C */
+    cModelInfo* face_model;           /* 0x260 */
     cModelInfo* field_0x264;          /* 0x264 */
-    cModelInfo* field_0x268;          /* 0x268 ? */
-    cModelInfo* field_0x26c;          /* 0x26C */
-    cModelInfo* field_0x270;          /* 0x270 */
-    cModelInfo* field_0x274;          /* 0x274 */
-    cModelInfo* field_0x278;          /* 0x278 */
-    cModelInfo* field_0x27c;          /* 0x27C */
-    cModelInfo* field_0x280;          /* 0x280 */
-    cModelInfo* field_0x284;          /* 0x284 */
-    cModelInfo* field_0x288;          /* 0x288 */
-    cModelInfo* field_0x28c;          /* 0x28C */
-    cModelInfo* field_0x290;          /* 0x290 */
+    cModelInfo* body_model;           /* 0x268 ? */
+    cModelInfo* sub_model;            /* 0x26C */
+    cModelInfo* head_model;           /* 0x270 */
+    cModelInfo* parts_model0;         /* 0x274: what it wears; all but number 4 go with the head */
+    cModelInfo* parts_model1;         /* 0x278 */
+    cModelInfo* parts_model2;         /* 0x27C */
+    cModelInfo* parts_model3;         /* 0x280 */
+    cModelInfo* parts_model4;         /* 0x284 */
+    cModelInfo* parts_model5;         /* 0x288 */
+    cModelInfo* parts_model6;         /* 0x28C */
+    cModelInfo* parts_model7;         /* 0x290 */
     cModelInfo* field_0x294;          /* 0x294 */
-    float field_0x298;                /* 0x298 */
+    float set_ang;                    /* 0x298: with set_pos */
     cObjLadder* ladder;               /* 0x29C */
     cEmSwitch* goto_switch;           /* 0x2A0 */
-    float field_0x2a4;                /* 0x2A4 */
+    float pl_ang_dir;                 /* 0x2A4: the same as pl_ang, with its sign */
     float pl_ang;                     /* 0x2A8: angle to the player, without sign */
-    float field_0x2ac;                /* 0x2AC */
-    float field_0x2b0;                /* 0x2B0 */
-    float field_0x2b4;                /* 0x2B4 */
-    float field_0x2b8;                /* 0x2B8 */
-    float field_0x2bc;                /* 0x2BC */
-    float field_0x2c0;                /* 0x2C0 */
-    float field_0x2c4;                /* 0x2C4 */
-    float field_0x2c8;                /* 0x2C8 */
-    float field_0x2cc;                /* 0x2CC */
-    float field_0x2d0;                /* 0x2D0 */
+    float sub_ang_dir;                /* 0x2AC: the same for pSUB */
+    float sub_ang;                    /* 0x2B0 */
+    float sub_dist;                   /* 0x2B4: square of the distance to pSUB */
+    float target_ang_dir;             /* 0x2B8: the same for target_route */
+    float target_ang;                 /* 0x2BC */
+    float target_dist;                /* 0x2C0: square of the distance */
+    float pl_route_dist;              /* 0x2C4: how long the way to the player is */
+    float sub_route_dist;             /* 0x2C8: and to pSUB */
+    float guard_pl_dist;              /* 0x2CC: how long the way from guard_pos to the player is */
+    float guard_dist;                 /* 0x2D0: and to itself */
     cEmWindow* window;                /* 0x2D4 */
-    cModel* field_0x2d8;              /* 0x2D8 */
+    cModel* robot;                    /* 0x2D8: Em10RobotCk(): the one it rides on */
     cObjGondola* gondola;             /* 0x2DC */
-    cModel* field_0x2e0;              /* 0x2E0 */
+    cModel* drill;                    /* 0x2E0: setDrill() */
     cObjGatling* gatling;             /* 0x2E4 */
     cCtrl14* ctrl14;                  /* 0x2E8 */
     cObj16* parasite;                 /* 0x2EC */

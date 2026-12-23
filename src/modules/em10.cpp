@@ -636,17 +636,17 @@ cEm10::~cEm10()
         wk->wep2 = NULL;
         wk->wep2_type = 0;
     }
-    if (wk->field_0x24c) {
-        if (wk->field_0x24c->isAlive()) {
-            ObjMgr.destroy(wk->field_0x24c);
+    if (wk->head_obj) {
+        if (wk->head_obj->isAlive()) {
+            ObjMgr.destroy(wk->head_obj);
         }
-        wk->field_0x24c = NULL;
+        wk->head_obj = NULL;
     }
-    if (wk->field_0x250) {
-        if (wk->field_0x250->isAlive()) {
-            ObjMgr.destroy(wk->field_0x250);
+    if (wk->face_obj) {
+        if (wk->face_obj->isAlive()) {
+            ObjMgr.destroy(wk->face_obj);
         }
-        wk->field_0x250 = NULL;
+        wk->face_obj = NULL;
     }
     if (wk->shield) {
         if (wk->shield->isAlive()) {
@@ -654,13 +654,13 @@ cEm10::~cEm10()
         }
         wk->shield = NULL;
     }
-    if (wk->field_0x254 && wk->field_0x1d0) {
-        MotionSetCore(wk->field_0x254, &wk->field_0x254->motion, (void*)wk->field_0x1d0, NULL, 0, 0, 0);
-        wk->field_0x254->atari_info.init(0.0f, 150.0f, -300.0f, 300.0f, 300.0f, 300.0f, 150.0f, 1, 0x2000, 10);
-        wk->field_0x254->atari_info.flag &= ~0x100;
-        wk->field_0x254->atari_info.flag |= 0x200;
-        wk->field_0x254->atari_info.flag |= 0x8;
-        wk->field_0x254 = NULL;
+    if (wk->push_obj && wk->push_obj_stop_mot) {
+        MotionSetCore(wk->push_obj, &wk->push_obj->motion, (void*)wk->push_obj_stop_mot, NULL, 0, 0, 0);
+        wk->push_obj->atari_info.init(0.0f, 150.0f, -300.0f, 300.0f, 300.0f, 300.0f, 150.0f, 1, 0x2000, 10);
+        wk->push_obj->atari_info.flag &= ~0x100;
+        wk->push_obj->atari_info.flag |= 0x200;
+        wk->push_obj->atari_info.flag |= 0x8;
+        wk->push_obj = NULL;
     }
     if (wk->wep_type == 4) {
         SndStop(wk->field_0x38c, 0);
@@ -720,25 +720,25 @@ void cEm10::setNoSuspend(int flag)
             wk->wep2 = NULL;
         }
     }
-    if (wk->field_0x24c) {
-        if (wk->field_0x24c->isAlive()) {
-            wk->field_0x24c->setNoSuspend(flag);
+    if (wk->head_obj) {
+        if (wk->head_obj->isAlive()) {
+            wk->head_obj->setNoSuspend(flag);
         } else {
-            wk->field_0x24c = NULL;
+            wk->head_obj = NULL;
         }
     }
-    if (wk->field_0x250) {
-        if (wk->field_0x250->isAlive()) {
-            wk->field_0x250->setNoSuspend(flag);
+    if (wk->face_obj) {
+        if (wk->face_obj->isAlive()) {
+            wk->face_obj->setNoSuspend(flag);
         } else {
-            wk->field_0x250 = NULL;
+            wk->face_obj = NULL;
         }
     }
-    if (wk->field_0x254) {
-        if (wk->field_0x254->isAlive()) {
-            wk->field_0x254->setNoSuspend(flag);
+    if (wk->push_obj) {
+        if (wk->push_obj->isAlive()) {
+            wk->push_obj->setNoSuspend(flag);
         } else {
-            wk->field_0x254 = NULL;
+            wk->push_obj = NULL;
         }
     }
     if (wk->shield) {
@@ -930,7 +930,7 @@ static void Em10DamageCk(cEm10* em)
         wk->ladder->setDown2();
         wk->ladder = NULL;
     }
-    if (wk->field_0x2d8) {
+    if (wk->robot) {
         em->dmg_info.flag = 0;
         if (em->hp > 0) {
             switch (em->dmg_info.kind) {
@@ -949,7 +949,7 @@ static void Em10DamageCk(cEm10* em)
         }
         return;
     }
-    if (wk->field_0x2e0) {
+    if (wk->drill) {
         em->dmg_info.flag = 0;
         if (em->hp > 0) {
             YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -3103,9 +3103,9 @@ void cEm10::move()
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
     } else {
-        em->sca.x = em->sca.x * 0.9f + wk->field_0xc0.x * 0.1f;
-        em->sca.y = em->sca.y * 0.9f + wk->field_0xc0.y * 0.1f;
-        em->sca.z = em->sca.z * 0.9f + wk->field_0xc0.z * 0.1f;
+        em->sca.x = em->sca.x * 0.9f + wk->dest_sca.x * 0.1f;
+        em->sca.y = em->sca.y * 0.9f + wk->dest_sca.y * 0.1f;
+        em->sca.z = em->sca.z * 0.9f + wk->dest_sca.z * 0.1f;
     }
     Em10ChainMove(em);
     if (!(wk->flag & 0x400000)) {
@@ -3220,19 +3220,19 @@ void cEm10::move()
             wk->field_0x38c = 0;
         }
     }
-    if (wk->field_0x254) {
+    if (wk->push_obj) {
         if (em->r_no[0] != 1 || em->r_no[1] != 9) {
-            if (wk->field_0x1d0) {
-                MotionSetCore(wk->field_0x254, &wk->field_0x254->motion, (void*)wk->field_0x1d0, NULL, 0, 0, 0);
+            if (wk->push_obj_stop_mot) {
+                MotionSetCore(wk->push_obj, &wk->push_obj->motion, (void*)wk->push_obj_stop_mot, NULL, 0, 0, 0);
             }
-            wk->field_0x254->atari_info.init(0.0f, 150.0f, -300.0f, 300.0f, 300.0f, 300.0f, 150.0f, 1, 0x2000, 10);
-            wk->field_0x254->atari_info.flag &= ~0x100;
-            wk->field_0x254->atari_info.flag |= 0x200;
-            wk->field_0x254->atari_info.flag |= 0x8;
-            EstSet(wk->field_0x254, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->field_0x254, NULL);
-            EstSet(wk->field_0x254, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->field_0x254, NULL);
-            EstSet(wk->field_0x254, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->field_0x254, NULL);
-            wk->field_0x254 = NULL;
+            wk->push_obj->atari_info.init(0.0f, 150.0f, -300.0f, 300.0f, 300.0f, 300.0f, 150.0f, 1, 0x2000, 10);
+            wk->push_obj->atari_info.flag &= ~0x100;
+            wk->push_obj->atari_info.flag |= 0x200;
+            wk->push_obj->atari_info.flag |= 0x8;
+            EstSet(wk->push_obj, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->push_obj, NULL);
+            EstSet(wk->push_obj, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->push_obj, NULL);
+            EstSet(wk->push_obj, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->push_obj, NULL);
+            wk->push_obj = NULL;
         }
     }
     Em10ArrowDisp(em);
@@ -3340,11 +3340,11 @@ void cEm10::move()
     if ((em->em_flag & 0x40) && !(wk->flag & 0x100) && pG->room_no == 0x206) {
         em->setFindPL();
     }
-    if (wk->field_0x24c) {
+    if (wk->head_obj) {
         if (STA_CK(STATUS_FLAG_25)) {
-            wk->field_0x24c->model_type = 0;
+            wk->head_obj->model_type = 0;
         } else {
-            wk->field_0x24c->model_type = 1;
+            wk->head_obj->model_type = 1;
         }
     }
 }
@@ -3386,13 +3386,13 @@ static void Em10SetInit(cEm10* em)
     wk->field_0x388 = Rnd() % 450 + 150;
     wk->field_0x3c2 = Rnd() % 90 + 90;
     wk->field_0x3c4 = 0;
-    wk->field_0x80.x = 0.0f;
-    wk->field_0x80.y = 0.0f;
-    wk->field_0x80.z = 0.0f;
-    wk->field_0x2c4 = 100000000.0f;
-    wk->field_0x2cc = 100000000.0f;
-    wk->field_0x2d0 = 100000000.0f;
-    wk->field_0x2c8 = 100000000.0f;
+    wk->slope.x = 0.0f;
+    wk->slope.y = 0.0f;
+    wk->slope.z = 0.0f;
+    wk->pl_route_dist = 100000000.0f;
+    wk->guard_pl_dist = 100000000.0f;
+    wk->guard_dist = 100000000.0f;
+    wk->sub_route_dist = 100000000.0f;
     wk->field_0x364 = 0;
     wk->field_0x390 = 0;
     wk->field_0x3e2 = 0xFF;
@@ -3414,7 +3414,7 @@ static void Em10SetInit(cEm10* em)
     for (i = 0; i < 5; i++) {
         wk->parasite_parts[i] = NULL;
     }
-    wk->field_0x2d8 = NULL;
+    wk->robot = NULL;
     wk->field_0x37c = 0;
     wk->field_0x3ec = 0;
     wk->field_0x3e3 = 0;
@@ -3436,7 +3436,7 @@ static void Em10SetInit(cEm10* em)
     wk->field_0x3aa = 450;
     wk->field_0x3ca = Rnd() % 150 + 150;
     wk->field_0x3f5 = 0;
-    wk->field_0x2e0 = NULL;
+    wk->drill = NULL;
     wk->gatling = NULL;
     wk->field_0x3ae = 0;
     wk->field_0x3b0 = 0;
@@ -3587,8 +3587,8 @@ static void Em10SetInit(cEm10* em)
         em->r_no[3] = 0;
         break;
     case 0xB:
-        if (wk->field_0x1c4 && wk->field_0x1c8) {
-            wk->field_0x254 = SetObj12(wk->field_0x1c4, wk->field_0x1c8, &em->pos, &em->ang);
+        if (wk->push_obj_bin && wk->push_obj_tpl) {
+            wk->push_obj = SetObj12(wk->push_obj_bin, wk->push_obj_tpl, &em->pos, &em->ang);
         }
         Em10SetStandMotion(em, 0);
         em->setStatus(EM_STATUS_5);
@@ -3940,9 +3940,9 @@ static void Em10SetInit(cEm10* em)
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
-        wk->field_0xc0.x = 1.0f;
-        wk->field_0xc0.y = 1.0f;
-        wk->field_0xc0.z = 1.0f;
+        wk->dest_sca.x = 1.0f;
+        wk->dest_sca.y = 1.0f;
+        wk->dest_sca.z = 1.0f;
         em->r_no[0] = 1;
         em->r_no[1] = 0x66;
         em->r_no[2] = 0;
@@ -4096,7 +4096,7 @@ static void Em10_R0_Init(cEm10* em)
     em->sca.x = scale;
     em->sca.y = scale;
     em->sca.z = scale;
-    wk->field_0xc0 = em->sca;
+    wk->dest_sca = em->sca;
     em->parts_tbl = (s32)Em10_parts_tbl;
     switch (em->type) {
     default:
@@ -4131,14 +4131,14 @@ static void Em10_R0_Init(cEm10* em)
     }
     wk->ctrl11 = GetCtrlCtrl11();
     wk->ctrl12 = GetCtrlCtrl12();
-    wk->field_0x10 = em->pos;
-    wk->field_0x298 = em->ang.y;
+    wk->set_pos = em->pos;
+    wk->set_ang = em->ang.y;
     if (pG->room_no == 0x301 && em->list_no == 0x12) {
-        wk->field_0x20.x = 0.0f;
-        wk->field_0x20.y = 0.0f;
-        wk->field_0x20.z = 0.0f;
+        wk->guard_pos.x = 0.0f;
+        wk->guard_pos.y = 0.0f;
+        wk->guard_pos.z = 0.0f;
     } else {
-        wk->field_0x20 = wk->field_0x10;
+        wk->guard_pos = wk->set_pos;
     }
     wk->field_0x3cc = em->set_no;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 2);
@@ -4371,7 +4371,7 @@ static void Em10_R1_01(cEm10* em)
                 return;
             }
             if (wk->flag & 0x100) {
-                if (wk->field_0x2cc < em->guard_r) {
+                if (wk->guard_pl_dist < em->guard_r) {
                     Em10NextAct(em);
                     break;
                 }
@@ -4410,7 +4410,7 @@ static void Em10_R1_01(cEm10* em)
         mot0 = EmMotion(em, 24);
         mot1 = EmMotion(em, 25);
         flag = 1;
-        if (wk->field_0x2b8 < 0.0f) {
+        if (wk->target_ang_dir < 0.0f) {
             flag = 0x41;
         } else {
             flag = 1;
@@ -4429,14 +4429,14 @@ static void Em10_R1_01(cEm10* em)
             mot1 = EmMotion(em, 279);
         }
         MotionSetCore(em, &em->motion, mot0, mot1, 0xA, flag, 0);
-        wk->field_0xf8 = em->ang.y + 3.1415927f;
+        wk->work_f0 = em->ang.y + 3.1415927f;
         wk->timer = 0x3C;
         em->r_no[2]++;
     case 3:
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &pPL->pos, wk->field_0xf8, 0.09817477f);
-            wk->field_0xf8 += ang;
-            wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+            ang = Muku(&em->pos, &pPL->pos, wk->work_f0, 0.09817477f);
+            wk->work_f0 += ang;
+            wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -4544,12 +4544,12 @@ static void Em10_R1_03(cEm10* em)
             EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1F, 0, wk->field_0x3d9, wk->wep, NULL);
         }
         floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
-        wk->field_0x20 = em->pos;
-        wk->field_0x20.y = floor;
+        wk->guard_pos = em->pos;
+        wk->guard_pos.y = floor;
         if (pG->room_no == 0x227) {
             wk->field_0x3ed = 1;
         }
-        wk->field_0xa0 = em->pos;
+        wk->work_vec1 = em->pos;
         em->r_no[0] = 1;
         em->r_no[1] = 0x43;
         em->r_no[2] = 0;
@@ -4602,18 +4602,18 @@ static void Em10_R1_04(cEm10* em)
         em->r_no[3] = 0;
         Em10SetRunMotion(em);
         wk->field_0x3e1 = 0;
-        RouteCkToPos(em, &pPL->pos, &wk->field_0x50, 0, NULL);
-        wk->field_0x2a4 = Muku(&em->pos, &wk->field_0x50, em->ang.y, 3.1415927f);
-        wk->pl_ang = ABSF(wk->field_0x2a4);
-        wk->field_0x70 = wk->field_0x50;
-        wk->field_0x2b8 = wk->field_0x2a4;
-        wk->field_0x2bc = wk->pl_ang;
-        wk->field_0x2c0 = em->pl_dist;
+        RouteCkToPos(em, &pPL->pos, &wk->pl_route, 0, NULL);
+        wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, 3.1415927f);
+        wk->pl_ang = ABSF(wk->pl_ang_dir);
+        wk->target_route = wk->pl_route;
+        wk->target_ang_dir = wk->pl_ang_dir;
+        wk->target_ang = wk->pl_ang;
+        wk->target_dist = em->pl_dist;
         em->r_no[2]++;
     case 3:
         em->dmg_info.time = 0xA;
         wk->flag |= 0x1000;
-        em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.15707964f);
+        em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.15707964f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
         v.x = 0.0f;
@@ -4622,10 +4622,10 @@ static void Em10_R1_04(cEm10* em)
         PSMTXMultVec(em->mat, &v, &v);
         floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
         if (floor < (em->pos.y - 350.0f)) {
-            wk->field_0x20 = em->pos;
-            wk->field_0x20.y = floor;
+            wk->guard_pos = em->pos;
+            wk->guard_pos.y = floor;
             em->dmg_info.time = 0xA;
-            wk->field_0xa0 = em->pos;
+            wk->work_vec1 = em->pos;
             em->r_no[0] = 1;
             em->r_no[1] = 0x43;
             em->r_no[2] = 0;
@@ -4690,26 +4690,26 @@ static void Em10_R1_4B(cEm10* em)
         EffectEspDelete(0, wk->field_0x3d7, em, NULL);
         EffectEspgenDelete(0, wk->field_0x3d7, em);
         EffectEfmDelete(0, wk->field_0x3d7, em);
-        if (wk->field_0x274) {
-            wk->field_0x274->be_flag &= ~0x8;
+        if (wk->parts_model0) {
+            wk->parts_model0->be_flag &= ~0x8;
         }
-        if (wk->field_0x278) {
-            wk->field_0x278->be_flag &= ~0x8;
+        if (wk->parts_model1) {
+            wk->parts_model1->be_flag &= ~0x8;
         }
-        if (wk->field_0x27c) {
-            wk->field_0x27c->be_flag &= ~0x8;
+        if (wk->parts_model2) {
+            wk->parts_model2->be_flag &= ~0x8;
         }
-        if (wk->field_0x280) {
-            wk->field_0x280->be_flag &= ~0x8;
+        if (wk->parts_model3) {
+            wk->parts_model3->be_flag &= ~0x8;
         }
-        if (wk->field_0x288) {
-            wk->field_0x288->be_flag &= ~0x8;
+        if (wk->parts_model5) {
+            wk->parts_model5->be_flag &= ~0x8;
         }
-        if (wk->field_0x28c) {
-            wk->field_0x28c->be_flag &= ~0x8;
+        if (wk->parts_model6) {
+            wk->parts_model6->be_flag &= ~0x8;
         }
-        if (wk->field_0x290) {
-            wk->field_0x290->be_flag &= ~0x8;
+        if (wk->parts_model7) {
+            wk->parts_model7->be_flag &= ~0x8;
         }
         em->em_flag |= 0x100000;
         em->setFindPL();
@@ -4774,7 +4774,7 @@ static void Em10_R1_52(cEm10* em)
         em->dmg_info.time = 30;
         MotionSetCore(em, &em->motion, EmMotion(em, 174), EmMotion(em, 175), 3, 5, 0);
         wk->timer = 90;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -4784,7 +4784,7 @@ static void Em10_R1_52(cEm10* em)
             seat.y = -1000.0f;
             seat.z = 2000.0f;
             PSMTXMultVec(mat, &seat, &seat);
-            if (wk->field_0x100) {
+            if (wk->work4) {
                 if (wk->timer) {
                     wk->timer--;
                     PosToPos(&em->pos, &seat, &em->pos, 0.1f);
@@ -4796,7 +4796,7 @@ static void Em10_R1_52(cEm10* em)
                 float dis = SQ_DIST_XZ(&em->pos, &seat);
                 if (dis < 10000.0f) {
                     Em10SetStandMotion(em, 10);
-                    wk->field_0x100 = 1;
+                    wk->work4 = 1;
                     if (wk->ctrl14) {
                         wk->ctrl14->setFire();
                     }
@@ -4872,12 +4872,12 @@ static void Em10_R1_52(cEm10* em)
     case 4:
         Em10SetStandMotion(em, 0);
         wk->timer = 150;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->ctrl14->setFire();
-        wk->field_0xf8 = 0.0f;
-        wk->field_0xfc = wk->ctrl14->getDir2();
-        wk->field_0xe8 = 30;
-        wk->field_0xec = 15;
+        wk->work_f0 = 0.0f;
+        wk->work_f1 = wk->ctrl14->getDir2();
+        wk->work0 = 30;
+        wk->work1 = 15;
         em->r_no[2]++;
     case 5:
         if (wk->ctrl14) {
@@ -4887,14 +4887,14 @@ static void Em10_R1_52(cEm10* em)
             seat.z = 2000.0f;
             PSMTXMultVec(mat, &seat, &em->pos);
             if (wk->timer > 30) {
-                if (wk->field_0xe8) {
-                    wk->field_0xe8--;
+                if (wk->work0) {
+                    wk->work0--;
                 } else {
-                    dir = SINF(wk->field_0xf8) * 0.19634955f;
-                    wk->ctrl14->setDir(wk->field_0xfc + dir);
-                    wk->field_0xf8 += 0.06981317f;
-                    if (wk->field_0xec) {
-                        wk->field_0xec--;
+                    dir = SINF(wk->work_f0) * 0.19634955f;
+                    wk->ctrl14->setDir(wk->work_f1 + dir);
+                    wk->work_f0 += 0.06981317f;
+                    if (wk->work1) {
+                        wk->work1--;
                     } else {
                         Em10DownPLCk(em);
                     }
@@ -4951,7 +4951,7 @@ static void Em10_R1_53(cEm10* em)
         em->dmg_info.time = 30;
         MotionSetCore(em, &em->motion, EmMotion(em, 174), EmMotion(em, 175), 3, 5, 0);
         wk->timer = 90;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -4961,7 +4961,7 @@ static void Em10_R1_53(cEm10* em)
             seat.y = -1000.0f;
             seat.z = 2000.0f;
             PSMTXMultVec(mat, &seat, &seat);
-            if (wk->field_0x100) {
+            if (wk->work4) {
                 if (wk->timer) {
                     wk->timer--;
                     PosToPos(&em->pos, &seat, &em->pos, 0.1f);
@@ -4973,7 +4973,7 @@ static void Em10_R1_53(cEm10* em)
                 float dis = SQ_DIST_XZ(&em->pos, &seat);
                 if (dis < 10000.0f) {
                     Em10SetStandMotion(em, 10);
-                    wk->field_0x100 = 1;
+                    wk->work4 = 1;
                     if (wk->ctrl14) {
                         wk->ctrl14->setFire();
                     }
@@ -5055,12 +5055,12 @@ static void Em10_R1_53(cEm10* em)
     case 4:
         Em10SetStandMotion(em, 0);
         wk->timer = 150;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->ctrl14->setFire();
-        wk->field_0xf8 = 0.0f;
-        wk->field_0xfc = wk->ctrl14->getDir2();
-        wk->field_0xe8 = 30;
-        wk->field_0xec = 15;
+        wk->work_f0 = 0.0f;
+        wk->work_f1 = wk->ctrl14->getDir2();
+        wk->work0 = 30;
+        wk->work1 = 15;
         em->r_no[2]++;
     case 5:
         if (wk->ctrl14) {
@@ -5070,14 +5070,14 @@ static void Em10_R1_53(cEm10* em)
             seat.z = 2000.0f;
             PSMTXMultVec(mat, &seat, &em->pos);
             if (wk->timer > 30) {
-                if (wk->field_0xe8) {
-                    wk->field_0xe8--;
+                if (wk->work0) {
+                    wk->work0--;
                 } else {
-                    dir = SINF(wk->field_0xf8) * 0.19634955f;
-                    wk->ctrl14->setDir(wk->field_0xfc + dir);
-                    wk->field_0xf8 += 0.06981317f;
-                    if (wk->field_0xec) {
-                        wk->field_0xec--;
+                    dir = SINF(wk->work_f0) * 0.19634955f;
+                    wk->ctrl14->setDir(wk->work_f1 + dir);
+                    wk->work_f0 += 0.06981317f;
+                    if (wk->work1) {
+                        wk->work1--;
                     } else {
                         Em10DownPLCk(em);
                     }
@@ -5187,12 +5187,12 @@ static void Em10_R1_54(cEm10* em)
     case 2:
         Em10SetStandMotion(em, 0);
         wk->timer = 150;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->ctrl14->setFire();
-        wk->field_0xf8 = 0.0f;
-        wk->field_0xfc = wk->ctrl14->getDir2();
-        wk->field_0xe8 = 30;
-        wk->field_0xec = 15;
+        wk->work_f0 = 0.0f;
+        wk->work_f1 = wk->ctrl14->getDir2();
+        wk->work0 = 30;
+        wk->work1 = 15;
         em->r_no[2]++;
     case 3:
         if (wk->ctrl14) {
@@ -5202,14 +5202,14 @@ static void Em10_R1_54(cEm10* em)
             seat.z = 2000.0f;
             PSMTXMultVec(mat, &seat, &em->pos);
             if (wk->timer > 30) {
-                if (wk->field_0xe8) {
-                    wk->field_0xe8--;
+                if (wk->work0) {
+                    wk->work0--;
                 } else {
-                    dir = SINF(wk->field_0xf8) * 0.19634955f;
-                    wk->ctrl14->setDir(wk->field_0xfc + dir);
-                    wk->field_0xf8 += 0.06981317f;
-                    if (wk->field_0xec) {
-                        wk->field_0xec--;
+                    dir = SINF(wk->work_f0) * 0.19634955f;
+                    wk->ctrl14->setDir(wk->work_f1 + dir);
+                    wk->work_f0 += 0.06981317f;
+                    if (wk->work1) {
+                        wk->work1--;
                     } else {
                         Em10DownPLCk(em);
                     }
@@ -5294,7 +5294,7 @@ static void Em10_R1_61(cEm10* em)
     case 1:
         MotionMove(em, NULL);
         if (em->em_flag & 1) {
-            wk->field_0xa0 = em->pos;
+            wk->work_vec1 = em->pos;
             em->set_no = 0;
             wk->flag |= 0x10080000;
             em->r_no[0] = 1;
@@ -5339,7 +5339,7 @@ static void Em10_R1_62(cEm10* em)
         em->dmg_info.time = 10;
         MotionMove(em, NULL);
         if (Em10DropCk(em)) {
-            wk->field_0xa0 = em->pos;
+            wk->work_vec1 = em->pos;
             em->set_no = 0;
             break;
         }
@@ -5363,10 +5363,10 @@ static void Em10_R1_63(cEm10* em)
             info->color.g = 0x30;
             info->color.b = 0x30;
         }
-        if (wk->field_0x24c) {
-            wk->field_0x24c->setBurn();
+        if (wk->head_obj) {
+            wk->head_obj->setBurn();
         }
-        wk->field_0xe8 = 10;
+        wk->work0 = 10;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -5770,13 +5770,13 @@ static void Em10_R1_59(cEm10* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 277), NULL, 3, 1, 0);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x76, 0, 0, em, NULL);
         wk->timer = 25;
-        wk->field_0xe8 = 46;
+        wk->work0 = 46;
         if (em->r_no[3] == 0) {
             Em10CallVoice(em, 0x71, 6);
         }
         if (wk->field_0x340 == 0) {
             if (Rnd() % 10 >= 5) {
-                wk->field_0xb0 = pPL->pos;
+                wk->goto_pos = pPL->pos;
             }
             wk->field_0x3ae = 150;
         }
@@ -5791,7 +5791,7 @@ static void Em10_R1_59(cEm10* em)
                 break;
             }
             if (!(wk->flag & 0x08000000)) {
-                float dis = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+                float dis = SQ_DIST_XZ(&em->pos, &wk->pl_route);
                 if (dis > 9e6f) {
                     wk->field_0x3e1 = 0;
                     em->r_no[0] = 1;
@@ -5811,7 +5811,7 @@ static void Em10_R1_59(cEm10* em)
         em->r_no[3] = 1;
         if (wk->field_0x340 == 0) {
             if (Rnd() % 10 >= 5) {
-                wk->field_0xb0 = pPL->pos;
+                wk->goto_pos = pPL->pos;
             }
             wk->field_0x3ae = 150;
         }
@@ -5822,7 +5822,7 @@ static void Em10_R1_59(cEm10* em)
                 break;
             }
             if (!(wk->flag & 0x08000000)) {
-                float dis = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+                float dis = SQ_DIST_XZ(&em->pos, &wk->pl_route);
                 if (dis > 9e6f) {
                     wk->field_0x3e1 = 0;
                     em->r_no[0] = 1;
@@ -5945,13 +5945,13 @@ static void Em10_R1_5C(cEm10* em)
     case 0:
         Em10SetStandMotion(em, 0);
         em->atari_info.off();
-        wk->field_0xc0.x = 1.0f;
-        wk->field_0xc0.y = 1.0f;
-        wk->field_0xc0.z = 1.0f;
+        wk->dest_sca.x = 1.0f;
+        wk->dest_sca.y = 1.0f;
+        wk->dest_sca.z = 1.0f;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (wk->field_0x2e0 == NULL) {
+        if (wk->drill == NULL) {
             break;
         }
         if (wk->field_0x344 == 0) {
@@ -5966,7 +5966,7 @@ static void Em10_R1_5C(cEm10* em)
         MotionSetCore(em, &em->motion, (void*)wk->field_0x344, NULL, 0, 5, 0);
         em->r_no[2]++;
     case 3:
-        if (wk->field_0x100) {
+        if (wk->work4) {
             seat.x = 465.71f;
             seat.y = 550.9f;
             seat.z = -1243.91f;
@@ -5975,9 +5975,9 @@ static void Em10_R1_5C(cEm10* em)
             seat.y = 550.9f;
             seat.z = -1243.91f;
         }
-        parts = wk->field_0x2e0->getPartsPtr(0);
+        parts = wk->drill->getPartsPtr(0);
         PSMTXMultVec(parts->mat, &seat, &em->pos);
-        em->ang.y = wk->field_0x2e0->ang.y;
+        em->ang.y = wk->drill->ang.y;
         MotionMove(em, NULL);
         if (em->hp <= 0) {
             em->r_no[2]++;
@@ -5989,7 +5989,7 @@ static void Em10_R1_5C(cEm10* em)
         Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
         em->r_no[2]++;
     case 5:
-        if (wk->field_0x100) {
+        if (wk->work4) {
             seat.x = 465.71f;
             seat.y = 550.9f;
             seat.z = -1243.91f;
@@ -5998,9 +5998,9 @@ static void Em10_R1_5C(cEm10* em)
             seat.y = 550.9f;
             seat.z = -1243.91f;
         }
-        parts = wk->field_0x2e0->getPartsPtr(0);
+        parts = wk->drill->getPartsPtr(0);
         PSMTXMultVec(parts->mat, &seat, &em->pos);
-        em->ang.y = wk->field_0x2e0->ang.y;
+        em->ang.y = wk->drill->ang.y;
         if (MotionMove(em, NULL)) {
             EmSetDie(em);
             EmReserveDropItem(em);
@@ -6033,9 +6033,9 @@ static void Em10_R1_5F(cEm10* em)
             Em10SetStandMotion(em, 0);
         }
         em->atari_info.off();
-        wk->field_0xc0.x = 1.0f;
-        wk->field_0xc0.y = 1.0f;
-        wk->field_0xc0.z = 1.0f;
+        wk->dest_sca.x = 1.0f;
+        wk->dest_sca.y = 1.0f;
+        wk->dest_sca.z = 1.0f;
         if (!(em->em_flag & 1)) {
             MotionMove(em, NULL);
             break;
@@ -6176,7 +6176,7 @@ static void Em10_R1_5E(cEm10* em)
         MotionSetCore(em, &em->motion, (void*)wk->field_0x348, NULL, 0, 5, 0);
         em->setStatus(EM_STATUS_5);
         em->setFindPL();
-        wk->field_0xb0 = pPL->pos;
+        wk->goto_pos = pPL->pos;
         wk->timer = 30;
         Em10CallVoice(em, wk->field_0x400, 8);
         em->r_no[2]++;
@@ -6521,7 +6521,7 @@ static void Em10_R1_05(cEm10* em)
         mot = EmMotion(em, 24);
         seq = EmMotion(em, 25);
         flag = 1;
-        if (wk->field_0x2b8 < 0.0f) {
+        if (wk->target_ang_dir < 0.0f) {
             flag = 0x41;
         } else {
             flag = 1;
@@ -6668,11 +6668,11 @@ static void Em10_R1_07(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 431), EmMotion(em, 432), 3, 1, 0);
-        if (wk->wep_type == 5 && wk->wep && wk->field_0x1b8) {
+        if (wk->wep_type == 5 && wk->wep && wk->wep_type5_take_mot) {
             wk->wep->ang.x = 0.0f;
             wk->wep->ang.y = 0.0f;
             wk->wep->ang.z = 0.0f;
-            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->field_0x1b8, NULL, 0, 0, 0);
+            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->wep_type5_take_mot, NULL, 0, 0, 0);
         }
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x12, 0, wk->field_0x3d8, em, NULL);
         em->r_no[2]++;
@@ -6687,16 +6687,16 @@ static void Em10_R1_07(cEm10* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 433), EmMotion(em, 434), 3, 5, 0);
-        if (wk->wep_type == 5 && wk->wep && wk->field_0x1bc) {
-            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->field_0x1bc, NULL, 0, 4, 0);
+        if (wk->wep_type == 5 && wk->wep && wk->wep_type5_carry_mot) {
+            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->wep_type5_carry_mot, NULL, 0, 4, 0);
         }
-        wk->field_0xa0 = take_pos[no];
+        wk->work_vec1 = take_pos[no];
         em->r_no[2]++;
     case 3:
         if ((pG->field_0x8240[0] & 7) == (em->list_no & 7)) {
-            RouteCkToPos(em, &take_pos[no], &wk->field_0xa0, 0, NULL);
+            RouteCkToPos(em, &take_pos[no], &wk->work_vec1, 0, NULL);
         }
-        em->ang.y += Muku(&em->pos, &wk->field_0xa0, em->ang.y, 0.09817477f);
+        em->ang.y += Muku(&em->pos, &wk->work_vec1, em->ang.y, 0.09817477f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
         dis = SQ_DIST_XZ(&em->pos, &take_pos[no]);
@@ -6707,8 +6707,8 @@ static void Em10_R1_07(cEm10* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 435), EmMotion(em, 436), 10, 1, 0);
-        if (wk->wep_type == 5 && wk->wep && wk->field_0x1bc) {
-            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->field_0x1c0, NULL, 0, 0, 0);
+        if (wk->wep_type == 5 && wk->wep && wk->wep_type5_carry_mot) {
+            MotionSetCore(wk->wep, &wk->wep->motion, (void*)wk->wep_type5_put_mot, NULL, 0, 0, 0);
         }
         EffectEspDelete(0, wk->field_0x3d8, em, NULL);
         EffectEspgenDelete(0, wk->field_0x3d8, em);
@@ -6729,13 +6729,13 @@ static void Em10_R1_07(cEm10* em)
         EffectEspgenDelete(0, wk->field_0x3d8, em);
         EffectEfmDelete(0, wk->field_0x3d8, em);
         MotionSetCore(em, &em->motion, EmMotion(em, 8), EmMotion(em, 11), 5, 5, 0);
-        wk->field_0xa0 = put_pos[no];
+        wk->work_vec1 = put_pos[no];
         em->r_no[2]++;
     case 7:
         if ((pG->field_0x8240[0] & 7) == (em->list_no & 7)) {
-            RouteCkToPos(em, &put_pos[no], &wk->field_0xa0, 0, NULL);
+            RouteCkToPos(em, &put_pos[no], &wk->work_vec1, 0, NULL);
         }
-        em->ang.y += Muku(&em->pos, &wk->field_0xa0, em->ang.y, 0.09817477f);
+        em->ang.y += Muku(&em->pos, &wk->work_vec1, em->ang.y, 0.09817477f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
         parts = em->getPartsPtr(10);
@@ -6912,7 +6912,7 @@ static void Em10_R1_67(cEm10* em)
         floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             SndCall(8, 5, &em->pos, em->id, 0, em);
             MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
             MotionMove(em, NULL);
@@ -7094,20 +7094,20 @@ static void Em10_R1_09(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 440), EmMotion(em, 441), 3, 5, 0);
-        if (wk->field_0x254 && wk->field_0x1cc) {
-            MotionSetCore(wk->field_0x254, &wk->field_0x254->motion, (void*)wk->field_0x1cc, NULL, 0, 4, 0);
+        if (wk->push_obj && wk->push_obj_mot) {
+            MotionSetCore(wk->push_obj, &wk->push_obj->motion, (void*)wk->push_obj_mot, NULL, 0, 4, 0);
         }
         wk->timer = 0;
-        wk->field_0xe8 = Rnd() % 15 + 5;
+        wk->work0 = Rnd() % 15 + 5;
         em->r_no[2]++;
     case 1:
-        RouteCkToPos(em, &route[wk->timer], &wk->field_0x70, 0, NULL);
-        wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, 3.1415927f);
-        wk->field_0x2bc = ABSF(wk->field_0x2b8);
-        wk->field_0x2c0 = SQ_DIST_XZ(&em->pos, &route[wk->timer]);
-        em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.012271847f);
+        RouteCkToPos(em, &route[wk->timer], &wk->target_route, 0, NULL);
+        wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, 3.1415927f);
+        wk->target_ang = ABSF(wk->target_ang_dir);
+        wk->target_dist = SQ_DIST_XZ(&em->pos, &route[wk->timer]);
+        em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.012271847f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
-        if (wk->field_0x2c0 < 1000000.0f) {
+        if (wk->target_dist < 1000000.0f) {
             wk->timer++;
             if (wk->timer >= 7) {
                 wk->timer = 0;
@@ -7124,20 +7124,20 @@ static void Em10_R1_09(cEm10* em)
         return;
     }
     Em10SetHandModel(em, 0);
-    if (wk->field_0x254) {
+    if (wk->push_obj) {
         Vec front;
 
         front.x = 0.0f;
         front.y = 0.0f;
         front.z = 1700.0f;
-        PSMTXMultVec(em->mat, &front, &wk->field_0x254->pos);
-        wk->field_0x254->ang = em->ang;
+        PSMTXMultVec(em->mat, &front, &wk->push_obj->pos);
+        wk->push_obj->ang = em->ang;
     }
-    if (wk->field_0xe8) {
-        wk->field_0xe8--;
+    if (wk->work0) {
+        wk->work0--;
     } else {
-        wk->field_0xe8 = Rnd() % 30 + 15;
-        EstSet(wk->field_0x254, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->field_0x254, NULL);
+        wk->work0 = Rnd() % 30 + 15;
+        EstSet(wk->push_obj, 0xFFFFFFFF, NULL, NULL, 0x10, 0x16, 0, 0, wk->push_obj, NULL);
     }
 }
 
@@ -7358,7 +7358,7 @@ static void Em10_R1_0C(cEm10* em)
                 break;
             }
             if (wk->wep && wk->wep_type == 9 && wk->field_0x370 == 0) {
-                if (wk->field_0x2c4 < 15000.0f || em->character == 2 || em->character == 6 || em->character == 7) {
+                if (wk->pl_route_dist < 15000.0f || em->character == 2 || em->character == 6 || em->character == 7) {
                     if (wk->flag & 1) {
                         if (em->em_flag & 0x10000) {
                             em->r_no[0] = 1;
@@ -7483,7 +7483,7 @@ static void Em10_R1_0E(cEm10* em)
             Em10NextAct(em);
             break;
         }
-        if ((em->motion.seq_flag & 1) && wk->field_0x2bc > 1.9634955f) {
+        if ((em->motion.seq_flag & 1) && wk->target_ang > 1.9634955f) {
             em->r_no[0] = 1;
             em->r_no[1] = 0x15;
             em->r_no[2] = 0;
@@ -7598,7 +7598,7 @@ static void Em10_R1_ck_10(cEm10* em)
         return;
     }
     if (wk->flag & 0x20000000) {
-        float dis = SQ_DIST_XZ(&em->pos, &wk->field_0x20);
+        float dis = SQ_DIST_XZ(&em->pos, &wk->guard_pos);
         if (dis < 4000000.0f) {
             wk->flag &= ~0x20000000;
             em->r_no[0] = 1;
@@ -7607,7 +7607,7 @@ static void Em10_R1_ck_10(cEm10* em)
             em->r_no[3] = 0;
             return;
         }
-        if (em->pl_dist < 4000000.0f && wk->field_0x2d0 < em->guard_r) {
+        if (em->pl_dist < 4000000.0f && wk->guard_dist < em->guard_r) {
             wk->flag &= ~0x20000000;
         }
     }
@@ -7630,9 +7630,9 @@ static void Em10_R1_10(cEm10* em)
         Em10HandAngReset(em);
         Em10SetWalkMotion(em, 7);
         wk->timer = Rnd() & 1;
-        wk->field_0xe8 = 0;
-        wk->field_0xec = 15;
-        wk->field_0xfc = 0.0f;
+        wk->work0 = 0;
+        wk->work1 = 15;
+        wk->work_f1 = 0.0f;
         if (wk->flag & 0x100) {
             wk->field_0x3ed = 1;
         }
@@ -7641,11 +7641,11 @@ static void Em10_R1_10(cEm10* em)
         if ((em->em_flag & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
             ang = Muku(&em->pos, &pPL->pos, em->ang.y, 3.1415927f);
         } else {
-            ang = Muku(&em->pos, &wk->field_0x70, em->ang.y, 3.1415927f);
+            ang = Muku(&em->pos, &wk->target_route, em->ang.y, 3.1415927f);
         }
-        wk->field_0xfc = ang * 0.3f;
-        wk->field_0xfc = Muku2(0.0f, wk->field_0xfc, 0.15707964f);
-        em->ang.y += wk->field_0xfc;
+        wk->work_f1 = ang * 0.3f;
+        wk->work_f1 = Muku2(0.0f, wk->work_f1, 0.15707964f);
+        em->ang.y += wk->work_f1;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         end = MotionMove(em, NULL);
         if ((wk->flag & 0x80) && wk->field_0x3f6 == 0 && em->hp == 1) {
@@ -7692,7 +7692,7 @@ static void Em10_R1_10(cEm10* em)
                 break;
             }
         } else {
-            if (wk->field_0x3fa <= 0 && wk->field_0x2bc > 2.7488937f && em->pl_dist > 3.6e7f) {
+            if (wk->field_0x3fa <= 0 && wk->target_ang > 2.7488937f && em->pl_dist > 3.6e7f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x15;
                 em->r_no[2] = 0;
@@ -7716,8 +7716,8 @@ static void Em10_R1_10(cEm10* em)
         }
         if (wk->timer) {
             if (Em10AimedCk(em)) {
-                wk->field_0xe8++;
-                if (wk->field_0xe8 > 10) {
+                wk->work0++;
+                if (wk->work0 > 10) {
                     if (Rnd() % 3) {
                         em->r_no[0] = 1;
                         em->r_no[1] = 0x1D;
@@ -7732,7 +7732,7 @@ static void Em10_R1_10(cEm10* em)
                     break;
                 }
             } else {
-                wk->field_0xe8 = 0;
+                wk->work0 = 0;
             }
         }
         if (Em10FindCk(em, 2)) {
@@ -7810,7 +7810,7 @@ static void Em10_R1_ck_11(cEm10* em)
         return;
     }
     if (wk->flag & 0x20000000) {
-        float dis = SQ_DIST_XZ(&em->pos, &wk->field_0x20);
+        float dis = SQ_DIST_XZ(&em->pos, &wk->guard_pos);
         if (dis < 4000000.0f) {
             wk->flag &= ~0x20000000;
             em->r_no[0] = 1;
@@ -7819,7 +7819,7 @@ static void Em10_R1_ck_11(cEm10* em)
             em->r_no[3] = 0;
             return;
         }
-        if (em->pl_dist < 4000000.0f && wk->field_0x2d0 < em->guard_r) {
+        if (em->pl_dist < 4000000.0f && wk->guard_dist < em->guard_r) {
             wk->flag &= ~0x20000000;
         }
     }
@@ -7853,9 +7853,9 @@ static void Em10_R1_11(cEm10* em)
             wk->field_0x388 = Rnd() % 150 + 150;
         }
         if (em->type == 0xA || em->type == 0xA) {
-            wk->field_0xec = 60;
+            wk->work1 = 60;
         } else {
-            wk->field_0xec = 15;
+            wk->work1 = 15;
         }
         if (wk->flag & 0x100) {
             wk->field_0x3ed = 1;
@@ -7865,7 +7865,7 @@ static void Em10_R1_11(cEm10* em)
         if ((em->em_flag & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.19634955f);
         } else {
-            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.19634955f);
+            em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.19634955f);
         }
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         end = MotionMove(em, NULL);
@@ -7913,7 +7913,7 @@ static void Em10_R1_11(cEm10* em)
                 break;
             }
         } else {
-            if (wk->field_0x3fa <= 0 && wk->field_0x2bc > 1.9634955f) {
+            if (wk->field_0x3fa <= 0 && wk->target_ang > 1.9634955f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x15;
                 em->r_no[2] = 0;
@@ -7946,14 +7946,14 @@ static void Em10_R1_11(cEm10* em)
         if (em->type == 0xA || em->type == 0xD) {
             dis = 0.0f;
         }
-        if (em->type == 0x16 && wk->field_0x2c4 < 5000.0f) {
+        if (em->type == 0x16 && wk->pl_route_dist < 5000.0f) {
             em->r_no[0] = 1;
             em->r_no[1] = 0x6D;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             break;
         }
-        if (wk->field_0x2c4 < dis && wk->timer) {
+        if (wk->pl_route_dist < dis && wk->timer) {
             frame = MotionRate(&em->motion);
             em->r_no[0] = 1;
             em->r_no[1] = 0x10;
@@ -8036,7 +8036,7 @@ static void Em10_R1_12(cEm10* em)
         }
         em->r_no[2]++;
     case 1:
-        em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.09817477f);
+        em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.09817477f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         end = MotionMove(em, NULL);
         if ((wk->flag & 0x80) && wk->field_0x3f6 == 0 && em->hp == 1) {
@@ -8127,8 +8127,8 @@ static void Em10_R1_ck_13(cEm10* em)
     if (Em10WindowCk(em)) {
         return;
     }
-    if (em->r_no[2] == 0 && wk->field_0x340 != 8 && wk->field_0x2bc > 1.9198622f) {
-        dist = SQ_DIST(&em->pos, &wk->field_0xb0);
+    if (em->r_no[2] == 0 && wk->field_0x340 != 8 && wk->target_ang > 1.9198622f) {
+        dist = SQ_DIST(&em->pos, &wk->goto_pos);
         if (wk->field_0x3fa <= 0 && dist > 1000000.0f) {
             em->r_no[0] = 1;
             em->r_no[1] = 0x15;
@@ -8175,10 +8175,10 @@ static void Em10_R1_13(cEm10* em)
         switch (wk->field_0x340) {
         case 6:
         case 10:
-            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.09817477f);
+            em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.09817477f);
             break;
         default:
-            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.2617994f);
+            em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.2617994f);
             break;
         }
         em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -8195,7 +8195,7 @@ static void Em10_R1_13(cEm10* em)
         }
         float dist;
         float limit;
-        dist = SQ_DIST(&em->pos, &wk->field_0xb0);
+        dist = SQ_DIST(&em->pos, &wk->goto_pos);
         limit = 250000.0f;
         if (wk->field_0x340 == 15) {
             limit = 9000000.0f;
@@ -8210,7 +8210,7 @@ static void Em10_R1_13(cEm10* em)
             case 13:
             case 15:
                 wk->field_0x340 = 0;
-                wk->field_0x20 = em->pos;
+                wk->guard_pos = em->pos;
                 switch (em->set_no) {
                 default:
                     switch (em->character) {
@@ -8275,7 +8275,7 @@ static void Em10_R1_13(cEm10* em)
                 break;
             case 2:
                 wk->field_0x340 = 0;
-                wk->field_0x20 = em->pos;
+                wk->guard_pos = em->pos;
                 em->r_no[0] = 1;
                 em->r_no[1] = 0xD;
                 em->r_no[2] = 0;
@@ -8379,7 +8379,7 @@ static void Em10_R1_13(cEm10* em)
             }
             break;
         }
-        if (wk->field_0x3fa <= 0 && wk->field_0x2bc > 1.9198622f) {
+        if (wk->field_0x3fa <= 0 && wk->target_ang > 1.9198622f) {
             em->r_no[0] = 1;
             em->r_no[1] = 0x15;
             em->r_no[2] = 0;
@@ -8397,7 +8397,7 @@ static void Em10_R1_13(cEm10* em)
             Em10FindCk(em, 2);
             if (wk->flag & 0x100) {
                 wk->field_0x340 = 0;
-                wk->field_0x20 = em->pos;
+                wk->guard_pos = em->pos;
                 wk->field_0x3e1 = Rnd() % 11;
                 Em10FindCall(em);
                 switch (em->set_no) {
@@ -8467,7 +8467,7 @@ static void Em10_R1_13(cEm10* em)
             if (pSUB && (wk->flag & 0x8000000)) {
                 height = pSUB->pos.y - em->pos.y;
                 height = ABSF(height);
-                if ((wk->flag & 2) && height < 1500.0f && wk->field_0x2b4 < 1.6e7f) {
+                if ((wk->flag & 2) && height < 1500.0f && wk->sub_dist < 1.6e7f) {
                     em->setFindPL();
                     wk->field_0x340 = 0;
                     Em10NextAct(em);
@@ -8564,7 +8564,7 @@ static void Em10_R1_13(cEm10* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 35), EmMotion(em, 36), 3, 1, 0);
-        em->ang.y = GetXZAngle(&em->pos, &wk->field_0x30);
+        em->ang.y = GetXZAngle(&em->pos, &wk->dest_pos);
         wk->field_0x340 = 0;
         em->atari_info.flag &= ~0x300;
         em->hp = 0;
@@ -8589,8 +8589,8 @@ static void Em10_R1_13(cEm10* em)
         MotionSetCore(em, &em->motion, mot0, mot1, 0xA, flag, 0);
         em->r_no[2]++;
     case 7:
-        wk->field_0x0 = wk->field_0x30;
-        em->ang.y += Muku(&em->pos, &wk->field_0x0, em->ang.y, 0.19634955f);
+        wk->work_vec0 = wk->dest_pos;
+        em->ang.y += Muku(&em->pos, &wk->work_vec0, em->ang.y, 0.19634955f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (em->motion.seq_flag & 0x20) {
             Em10CallVoice(em, wk->field_0x400, 8);
@@ -8612,7 +8612,7 @@ static void Em10_R1_13(cEm10* em)
     case 9:
         if (MotionMove(em, NULL)) {
             wk->field_0x340 = 0;
-            wk->field_0x20 = em->pos;
+            wk->guard_pos = em->pos;
             em->r_no[0] = 1;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -8622,7 +8622,7 @@ static void Em10_R1_13(cEm10* em)
         Em10FindCk(em, 2);
         if (wk->flag & 0x100) {
             wk->field_0x340 = 0;
-            wk->field_0x20 = em->pos;
+            wk->guard_pos = em->pos;
             wk->field_0x3e1 = Rnd() % 11;
             switch (em->set_no) {
             default:
@@ -8708,7 +8708,7 @@ static void Em10_R1_14(cEm10* em)
         if ((em->em_flag & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.09817477f);
         } else {
-            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.09817477f);
+            em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.09817477f);
         }
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         end = MotionMove(em, NULL);
@@ -8780,7 +8780,7 @@ static void Em10_R1_15(cEm10* em)
             mot1 = EmMotion(em, 23);
             break;
         }
-        if (wk->field_0x2b8 < 0.0f) {
+        if (wk->target_ang_dir < 0.0f) {
             flag = 0x41;
         } else {
             flag = 1;
@@ -8799,19 +8799,19 @@ static void Em10_R1_15(cEm10* em)
             mot1 = EmMotion(em, 279);
         }
         MotionSetCore(em, &em->motion, mot0, mot1, 0xA, flag, 0);
-        wk->field_0xf8 = em->ang.y + 3.1415927f;
-        wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+        wk->work_f0 = em->ang.y + 3.1415927f;
+        wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
         wk->timer = 0x3C;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 8) {
             if ((em->em_flag & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
-                ang = Muku(&em->pos, &pPL->pos, wk->field_0xf8, 0.09817477f);
+                ang = Muku(&em->pos, &pPL->pos, wk->work_f0, 0.09817477f);
             } else {
-                ang = Muku(&em->pos, &wk->field_0x70, wk->field_0xf8, 0.09817477f);
+                ang = Muku(&em->pos, &wk->target_route, wk->work_f0, 0.09817477f);
             }
-            wk->field_0xf8 += ang;
-            wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+            wk->work_f0 += ang;
+            wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -8819,7 +8819,7 @@ static void Em10_R1_15(cEm10* em)
             if ((em->em_flag & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
                 em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.09817477f);
             } else {
-                em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.09817477f);
+                em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.09817477f);
             }
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -9034,7 +9034,7 @@ static void Em10_R1_18(cEm10* em)
             }
             break;
         }
-        if (wk->field_0x2c4 < 4000.0f) {
+        if (wk->pl_route_dist < 4000.0f) {
             Em10NextAct(em);
             break;
         }
@@ -9066,7 +9066,7 @@ static void Em10_R1_19(cEm10* em)
             em->r_no[3] = em->r_no[3];
             break;
         }
-        if (wk->field_0x2cc < em->guard_r) {
+        if (wk->guard_pl_dist < em->guard_r) {
             em->setFindPL();
             Em10NextAct(em);
             break;
@@ -9109,7 +9109,7 @@ static void Em10_R1_1A(cEm10* em)
         em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.19634955f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (em->r_no[3] != 0) {
-            if (wk->field_0x2c4 < 3000.0f) {
+            if (wk->pl_route_dist < 3000.0f) {
                 em->setFindPL();
                 em->r_no[2]++;
                 break;
@@ -9125,7 +9125,7 @@ static void Em10_R1_1A(cEm10* em)
                 break;
             }
         } else {
-            if (wk->field_0x2c4 < 3000.0f) {
+            if (wk->pl_route_dist < 3000.0f) {
                 em->setFindPL();
                 em->r_no[2]++;
                 break;
@@ -9200,7 +9200,7 @@ static void Em10_R1_1B(cEm10* em)
                 wk->shield = NULL;
             }
         }
-        wk->field_0xe8 = 0x23;
+        wk->work0 = 0x23;
         em->r_no[2]++;
     case 1:
         em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.024543693f);
@@ -9215,10 +9215,10 @@ static void Em10_R1_1B(cEm10* em)
         if (Em10LostCk(em)) {
             break;
         }
-        if (wk->field_0xe8 != 0) {
-            wk->field_0xe8--;
+        if (wk->work0 != 0) {
+            wk->work0--;
         }
-        if (wk->field_0xe8 == 0 && Ctrl12Ck(wk->ctrl12, CTRL12_ID_9) == 0 && Ctrl12Ck(wk->ctrl12, CTRL12_ID_6) == 0 && wk->field_0x3c0 == 0) {
+        if (wk->work0 == 0 && Ctrl12Ck(wk->ctrl12, CTRL12_ID_9) == 0 && Ctrl12Ck(wk->ctrl12, CTRL12_ID_6) == 0 && wk->field_0x3c0 == 0) {
             if (Em10ReturnCk(em)) {
                 break;
             }
@@ -9229,14 +9229,14 @@ static void Em10_R1_1B(cEm10* em)
                 if (Em10DashCk(em)) {
                     if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
                         em->r_no[2] = 1;
-                        wk->field_0xe8 = 0x23;
+                        wk->work0 = 0x23;
                     }
                     break;
                 }
                 Em10NextAct(em);
                 break;
             }
-            if (wk->field_0x2cc < em->guard_r) {
+            if (wk->guard_pl_dist < em->guard_r) {
                 Em10NextAct(em);
                 break;
             }
@@ -9246,7 +9246,7 @@ static void Em10_R1_1B(cEm10* em)
             }
         }
         if (wk->flag & 0x20000000) {
-            if (!(wk->flag & 1) || em->pl_dist > 2.25e8f || wk->field_0x2d0 > em->guard_r + 10000.0f) {
+            if (!(wk->flag & 1) || em->pl_dist > 2.25e8f || wk->guard_dist > em->guard_r + 10000.0f) {
                 wk->field_0x3e1 = Rnd() % 3;
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x11;
@@ -9263,7 +9263,7 @@ static void Em10_R1_1B(cEm10* em)
         mot0 = EmMotion(em, 24);
         mot1 = EmMotion(em, 25);
         flag = 1;
-        if (wk->field_0x2b8 < 0.0f) {
+        if (wk->target_ang_dir < 0.0f) {
             flag = 0x41;
         } else {
             flag = 1;
@@ -9282,14 +9282,14 @@ static void Em10_R1_1B(cEm10* em)
             mot1 = EmMotion(em, 279);
         }
         MotionSetCore(em, &em->motion, mot0, mot1, 0xA, flag, 0);
-        wk->field_0xf8 = em->ang.y + 3.1415927f;
+        wk->work_f0 = em->ang.y + 3.1415927f;
         wk->timer = 0x3C;
         em->r_no[2]++;
     case 3:
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &pPL->pos, wk->field_0xf8, 0.09817477f);
-            wk->field_0xf8 += ang;
-            wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+            ang = Muku(&em->pos, &pPL->pos, wk->work_f0, 0.09817477f);
+            wk->work_f0 += ang;
+            wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -9329,7 +9329,7 @@ static void Em10_R1_1C(cEm10* em)
     case 0:
         Em10SetStandMotion(em, 0xA);
         wk->timer = 0xA;
-        wk->field_0xe8 = 0x23;
+        wk->work0 = 0x23;
         em->r_no[2]++;
     case 1:
         if (wk->timer != 0) {
@@ -9423,7 +9423,7 @@ static void Em10_R1_1D(cEm10* em)
             break;
         }
         wk->timer = 0xF;
-        wk->field_0xe8 = 0;
+        wk->work0 = 0;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -9433,13 +9433,13 @@ static void Em10_R1_1D(cEm10* em)
         if (wk->timer != 0) {
             wk->timer--;
         } else if (Em10AimedCk(em)) {
-            wk->field_0xe8++;
-            if (wk->field_0xe8 >= 0xB) {
+            wk->work0++;
+            if (wk->work0 >= 0xB) {
                 em->r_no[2] = 2;
                 break;
             }
         } else {
-            wk->field_0xe8 = 0;
+            wk->work0 = 0;
         }
         break;
     case 2:
@@ -9624,15 +9624,15 @@ static void Em10_R1_3C(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 31), EmMotion(em, 32), 0xA, 1, 0);
-        PSVECSubtract(&wk->field_0xa0, &em->pos, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &em->pos, &wk->work_vec1);
         PSMTXRotRad(m, 'y', em->ang.y);
         PSMTXInverse(m, m);
-        PSMTXMultVecSR(m, &wk->field_0xa0, &wk->field_0xa0);
-        wk->field_0xa0.y = 0.0f;
+        PSMTXMultVecSR(m, &wk->work_vec1, &wk->work_vec1);
+        wk->work_vec1.y = 0.0f;
         em->r_no[2]++;
     case 1:
-        PSVECScale(&wk->field_0xa0, &v, 0.2f);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECScale(&wk->work_vec1, &v, 0.2f);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         PSMTXRotRad(m, 'y', em->ang.y);
         PSMTXMultVecSR(m, &v, &v);
         PSVECAdd(&em->pos, &v, &em->pos);
@@ -9942,7 +9942,7 @@ static void Em10_R1_40(cEm10* em)
         pos.y = 0.0f;
         pos.z = 300.0f;
         PSMTXMultVec(m, &pos, &pos);
-        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        PSVECSubtract(&pos, &em->pos, &wk->work_vec1);
         em->ang.y = wk->ladder->ang.y + 3.1415927f;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         em->r_no[3] = Rnd() & 1;
@@ -9953,16 +9953,16 @@ static void Em10_R1_40(cEm10* em)
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 188), EmMotion(em, 189), 0xA, flag, 0);
         wk->timer = wk->ladder->getLadderNum();
-        wk->field_0x0 = em->pos;
+        wk->work_vec0 = em->pos;
         em->r_no[2]++;
     case 1:
         wk->flag |= 0x10000;
         em->setStatus(EM_STATUS_3);
-        em->pos.x = wk->field_0x0.x;
-        em->pos.z = wk->field_0x0.z;
-        PSVECScale(&wk->field_0xa0, &v, 0.3f);
+        em->pos.x = wk->work_vec0.x;
+        em->pos.z = wk->work_vec0.z;
+        PSVECScale(&wk->work_vec1, &v, 0.3f);
         PSVECAdd(&em->pos, &v, &em->pos);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
         scale = 1.0f / em->sca.x;
         PSVECScale(&speed, &speed, scale);
@@ -9988,8 +9988,8 @@ static void Em10_R1_40(cEm10* em)
     case 3:
         wk->flag |= 0x10000;
         em->setStatus(EM_STATUS_3);
-        em->pos.x = wk->field_0x0.x;
-        em->pos.z = wk->field_0x0.z;
+        em->pos.x = wk->work_vec0.x;
+        em->pos.z = wk->work_vec0.z;
         MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
         scale = 1.0f / em->sca.x;
         PSVECScale(&speed, &speed, scale);
@@ -10029,8 +10029,8 @@ static void Em10_R1_40(cEm10* em)
         em->r_no[2]++;
     case 5:
         if (!(em->motion.seq_flag & 4)) {
-            em->pos.x = wk->field_0x0.x;
-            em->pos.z = wk->field_0x0.z;
+            em->pos.x = wk->work_vec0.x;
+            em->pos.z = wk->work_vec0.z;
             wk->flag |= 0x10000;
             em->setStatus(EM_STATUS_3);
         }
@@ -10066,7 +10066,7 @@ static void Em10_R1_40(cEm10* em)
         }
         break;
     }
-    wk->field_0x0 = em->pos;
+    wk->work_vec0 = em->pos;
     status = wk->ladder->getStatus();
     if ((wk->flag & 0x10000) && status == 3) {
         em->dmg_info.pos = pPL->pos;
@@ -10110,12 +10110,12 @@ static void Em10_R1_41(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         PSMTXRotRad(m, 'y', wk->field_0x33c + 3.1415927f);
-        TransMatrix(m, wk->field_0xa0);
+        TransMatrix(m, wk->work_vec1);
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 100.0f;
         PSMTXMultVec(m, &pos, &pos);
-        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        PSVECSubtract(&pos, &em->pos, &wk->work_vec1);
         wk->timer = em->r_no[3];
         em->r_no[3] = Rnd() & 1;
         if (em->r_no[3] != 0) {
@@ -10128,9 +10128,9 @@ static void Em10_R1_41(cEm10* em)
     case 1:
         wk->flag |= 0x10000;
         em->setStatus(EM_STATUS_3);
-        PSVECScale(&wk->field_0xa0, &v, 0.3f);
+        PSVECScale(&wk->work_vec1, &v, 0.3f);
         PSVECAdd(&em->pos, &v, &em->pos);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         em->ang.y += Muku2(em->ang.y, wk->field_0x33c, 0.3926991f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
@@ -10267,15 +10267,15 @@ static void Em10_R1_42(cEm10* em)
         }
         wk->field_0x33c = Muku2(em->ang.y, wk->field_0x33c, 3.1415927f);
         PSMTXMultVec(m, &pos, &pos);
-        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        PSVECSubtract(&pos, &em->pos, &wk->work_vec1);
         MotionSetCore(em, &em->motion, EmMotion(em, 186), NULL, 0xA, flag, 0);
         wk->timer = 0x1F;
-        wk->field_0xe8 = wk->timer + 0x52;
+        wk->work0 = wk->timer + 0x52;
         em->r_no[2]++;
     case 1:
-        PSVECScale(&wk->field_0xa0, &v, 0.2f);
+        PSVECScale(&wk->work_vec1, &v, 0.2f);
         PSVECAdd(&em->pos, &v, &em->pos);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         ang = wk->field_0x33c * 0.2f;
         em->ang.y += ang;
         wk->field_0x33c -= ang;
@@ -10286,8 +10286,8 @@ static void Em10_R1_42(cEm10* em)
                 wk->ladder->setReset(1);
             }
         }
-        if (wk->field_0xe8 != 0) {
-            wk->field_0xe8--;
+        if (wk->work0 != 0) {
+            wk->work0--;
             if (wk->timer == 0) {
                 wk->flag |= 0x200000;
             }
@@ -10315,28 +10315,28 @@ static void Em10_R1_43(cEm10* em)
     case 0:
         if (em->r_no[3] != 0) {
             MotionSetCore(em, &em->motion, EmMotion(em, 35), EmMotion(em, 36), 3, 1, 0);
-            PSVECSubtract(&wk->field_0xa0, &em->pos, &wk->field_0xa0);
-            wk->field_0xa0.y = 0.0f;
+            PSVECSubtract(&wk->work_vec1, &em->pos, &wk->work_vec1);
+            wk->work_vec1.y = 0.0f;
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 33), EmMotion(em, 34), 3, 1, 0);
-            wk->field_0xa0.x = 0.0f;
-            wk->field_0xa0.y = 0.0f;
-            wk->field_0xa0.z = 0.0f;
+            wk->work_vec1.x = 0.0f;
+            wk->work_vec1.y = 0.0f;
+            wk->work_vec1.z = 0.0f;
         }
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         Em10CallVoice(em, wk->field_0x40e, 8);
         em->r_no[2]++;
     case 1:
-        PSVECScale(&wk->field_0xa0, &v, 0.2f);
+        PSVECScale(&wk->work_vec1, &v, 0.2f);
         PSVECAdd(&em->pos, &v, &em->pos);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         wk->flag |= 0x10080000;
         em->setStatus(EM_STATUS_3);
         end = MotionMove(em, NULL);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10354,7 +10354,7 @@ static void Em10_R1_43(cEm10* em)
         floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             SndCall(8, 5, &em->pos, em->id, 0, em);
             MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
             MotionMove(em, NULL);
@@ -10367,19 +10367,19 @@ static void Em10_R1_43(cEm10* em)
         }
         break;
     case 2:
-        wk->field_0x90.x = 0.0f;
-        wk->field_0x90.y = -400.0f;
-        wk->field_0x90.z = 0.0f;
+        wk->speed.x = 0.0f;
+        wk->speed.y = -400.0f;
+        wk->speed.z = 0.0f;
         em->r_no[2]++;
     case 3:
         wk->flag |= 0x10080000;
         em->setStatus(EM_STATUS_3);
-        PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
-        wk->field_0x90.y -= 20.0f;
-        if (wk->field_0x100 == 0) {
+        PSVECAdd(&em->pos, &wk->speed, &em->pos);
+        wk->speed.y -= 20.0f;
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10395,7 +10395,7 @@ static void Em10_R1_43(cEm10* em)
         floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             SndCall(8, 5, &em->pos, em->id, 0, em);
             MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
             MotionMove(em, NULL);
@@ -10406,8 +10406,8 @@ static void Em10_R1_43(cEm10* em)
     case 4:
         if (CheckInWater(em, 0) != 0) {
             Em10LandEffSet(em);
-            if (wk->field_0x100 == 0) {
-                wk->field_0x100 = 1;
+            if (wk->work4 == 0) {
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10462,14 +10462,14 @@ static void Em10_R1_44(cEm10* em)
         pos.z = dist;
         PSMTXMultVec(m, &pos, &pos);
         floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
-        wk->field_0xf8 = floor - em->pos.y;
+        wk->work_f0 = floor - em->pos.y;
         if (floor > 1000.0f) {
-            wk->field_0xf8 = 0.0f;
+            wk->work_f0 = 0.0f;
         }
         if (floor < 0.0f) {
-            wk->field_0xf8 = 0.0f;
+            wk->work_f0 = 0.0f;
         }
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         Em10CallVoice(em, wk->field_0x40e, 8);
         em->r_no[2]++;
     case 1:
@@ -10478,18 +10478,18 @@ static void Em10_R1_44(cEm10* em)
             wk->flag |= 0x80000;
             wk->flag |= 0x100000;
             wk->flag |= 0x1000;
-            floor = wk->field_0xf8 * 0.1f;
+            floor = wk->work_f0 * 0.1f;
             em->pos.y += floor;
-            wk->field_0xf8 -= floor;
+            wk->work_f0 -= floor;
             scale = 1.0f / em->sca.x;
             PSVECScale(&speed, &speed, scale);
         }
         MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
         em->setStatus(EM_STATUS_3);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10505,7 +10505,7 @@ static void Em10_R1_44(cEm10* em)
             floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
             if (em->pos.y < floor) {
                 em->pos.y = floor;
-                wk->field_0x90.y = 0.0f;
+                wk->speed.y = 0.0f;
                 SndCall(8, 5, &em->pos, em->id, 0, em);
                 MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
                 MotionMove(em, NULL);
@@ -10519,19 +10519,19 @@ static void Em10_R1_44(cEm10* em)
         }
         break;
     case 2:
-        wk->field_0x90.x = 0.0f;
-        wk->field_0x90.y = -400.0f;
-        wk->field_0x90.z = 0.0f;
+        wk->speed.x = 0.0f;
+        wk->speed.y = -400.0f;
+        wk->speed.z = 0.0f;
         em->r_no[2]++;
     case 3:
         wk->flag |= 0x10080000;
         em->setStatus(EM_STATUS_3);
-        PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
-        wk->field_0x90.y -= 20.0f;
-        if (wk->field_0x100 == 0) {
+        PSVECAdd(&em->pos, &wk->speed, &em->pos);
+        wk->speed.y -= 20.0f;
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10547,7 +10547,7 @@ static void Em10_R1_44(cEm10* em)
         floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             SndCall(8, 5, &em->pos, em->id, 0, em);
             MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
             MotionMove(em, NULL);
@@ -10558,8 +10558,8 @@ static void Em10_R1_44(cEm10* em)
     case 4:
         if (CheckInWater(em, 0) != 0) {
             Em10LandEffSet(em);
-            if (wk->field_0x100 == 0) {
-                wk->field_0x100 = 1;
+            if (wk->work4 == 0) {
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -10597,14 +10597,14 @@ static void Em10_R1_45(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 416), EmMotion(em, 417), 0xA, 1, 0);
-        wk->field_0xf8 = (wk->field_0xa0.y - em->pos.y) + 500.0f;
-        wk->field_0xf8 *= 0.010989011f;
-        wk->field_0x90.x = 0.0f;
-        wk->field_0x90.y = wk->field_0xf8 * 13.0f;
-        wk->field_0x90.z = 0.0f;
+        wk->work_f0 = (wk->work_vec1.y - em->pos.y) + 500.0f;
+        wk->work_f0 *= 0.010989011f;
+        wk->speed.x = 0.0f;
+        wk->speed.y = wk->work_f0 * 13.0f;
+        wk->speed.z = 0.0f;
         em->ang.y = wk->field_0x33c;
         PSMTXRotRad(m, 'y', wk->field_0x33c);
-        TransMatrix(m, wk->field_0xa0);
+        TransMatrix(m, wk->work_vec1);
         ScaleMatrix(m, em->sca);
         pos0.x = 0.0f;
         pos0.y = 0.0f;
@@ -10617,8 +10617,8 @@ static void Em10_R1_45(cEm10* em)
         pos1.y = 0.0f;
         pos1.z = 1448.59f;
         PSMTXMultVec(em->mat, &pos1, &pos1);
-        PSVECSubtract(&pos0, &pos1, &wk->field_0x0);
-        wk->field_0x0.y = 0.0f;
+        PSVECSubtract(&pos0, &pos1, &wk->work_vec0);
+        wk->work_vec0.y = 0.0f;
         Em10CallVoice(em, wk->field_0x40d, 8);
         em->r_no[2]++;
     case 1:
@@ -10626,16 +10626,16 @@ static void Em10_R1_45(cEm10* em)
             wk->flag |= 0x80000;
             wk->flag |= 0x100000;
             if (em->motion.seq_flag & 4) {
-                PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
-                wk->field_0x90.y -= 33.333332f;
+                PSVECAdd(&em->pos, &wk->speed, &em->pos);
+                wk->speed.y -= 33.333332f;
             } else {
                 em->dmg_info.time = 2;
-                PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
-                wk->field_0x90.y -= wk->field_0xf8;
+                PSVECAdd(&em->pos, &wk->speed, &em->pos);
+                wk->speed.y -= wk->work_f0;
             }
-            PSVECScale(&wk->field_0x0, &v, 0.1f);
+            PSVECScale(&wk->work_vec0, &v, 0.1f);
             PSVECAdd(&em->pos, &v, &em->pos);
-            PSVECSubtract(&wk->field_0x0, &v, &wk->field_0x0);
+            PSVECSubtract(&wk->work_vec0, &v, &wk->work_vec0);
         }
         if (MotionMove(em, NULL)) {
             wk->field_0x3c0 = 0xF;
@@ -10712,10 +10712,10 @@ static void Em10_R1_47(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 442), NULL, 0, 5, 0);
-        wk->field_0x2d8 = NULL;
-        wk->field_0xc0.x = 1.0f;
-        wk->field_0xc0.y = 1.0f;
-        wk->field_0xc0.z = 1.0f;
+        wk->robot = NULL;
+        wk->dest_sca.x = 1.0f;
+        wk->dest_sca.y = 1.0f;
+        wk->dest_sca.z = 1.0f;
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -10737,11 +10737,11 @@ static void Em10_R1_47(cEm10* em)
         RotMatrix(em->mat, em->ang);
         TransMatrix(em->mat, em->pos);
         ScaleMatrix(em->mat, em->sca);
-        parts = wk->field_0x2d8->getPartsPtr(0);
+        parts = wk->robot->getPartsPtr(0);
         PSMTXConcat(parts->mat, em->mat, em->mat);
         em->motion.state |= 0x40000000;
         MotionMove(em, NULL);
-        if (em->hp <= 0 || (((cEm*)wk->field_0x2d8)->em_flag & 2)) {
+        if (em->hp <= 0 || (((cEm*)wk->robot)->em_flag & 2)) {
             em->r_no[2]++;
             break;
         }
@@ -10758,7 +10758,7 @@ static void Em10_R1_47(cEm10* em)
         em->ang.x = 0.0f;
         em->ang.y = 0.0f;
         em->ang.z = 0.0f;
-        parts = wk->field_0x2d8->getPartsPtr(0);
+        parts = wk->robot->getPartsPtr(0);
         RotMatrix(em->mat, em->ang);
         TransMatrix(em->mat, em->pos);
         ScaleMatrix(em->mat, em->sca);
@@ -10866,7 +10866,7 @@ static void Em10_R1_20(cEm10* em)
             frame = 0x1E;
             float dist;
             if (wk->parasite_em->ckLock() && pSUB) {
-                dist = wk->field_0x2b4;
+                dist = wk->sub_dist;
             } else {
                 dist = em->pl_dist;
             }
@@ -11113,13 +11113,13 @@ static void Em10_R1_21(cEm10* em)
             }
             wk->field_0x3ba = 0xA;
             wk->field_0x3f7 = 1;
-            if ((wk->wep) && wk->field_0x230 != 0 && wk->field_0x234 != 0) {
+            if ((wk->wep) && wk->arrow_bin != 0 && wk->arrow_tpl != 0) {
                 Vec pos;
                 pos.x = 0.0f;
                 pos.y = 57.4f;
                 pos.z = 232.98f;
                 PSMTXMultVec(wk->wep->mat, &pos, &pos);
-                cEmWep* wep = SetWeapon(wk->field_0x230, wk->field_0x234, &pos, &em->ang, 0);
+                cEmWep* wep = SetWeapon(wk->arrow_bin, wk->arrow_tpl, &pos, &em->ang, 0);
                 if (wep) {
                     Vec speed;
                     speed.x = fRand1_1() * 50.0f;
@@ -11473,8 +11473,8 @@ static void Em10_R1_23(cEm10* em)
         SndCall(8, 0xB3, &em->pos, em->id, 0, em);
         wk->timer = 0xF;
         wk->field_0x39c = 0.0f;
-        wk->field_0xec = 0;
-        wk->field_0xf0 = 0;
+        wk->work1 = 0;
+        wk->work2 = 0;
         em->r_no[2]++;
     case 1:
         parts = em->getPartsPtr(0xA);
@@ -11495,7 +11495,7 @@ static void Em10_R1_23(cEm10* em)
     case 2:
         wk->field_0x3a0 = 0xA;
         wk->field_0x3a4 = 0;
-        wk->field_0xe8 = 0x32;
+        wk->work0 = 0x32;
         em->r_no[2]++;
     case 3:
         wk->field_0x3e0 = 1;
@@ -11615,18 +11615,18 @@ static void Em10_R1_23(cEm10* em)
                 float save = wk->field_0x334;
                 Em10WaistMove(em);
                 em->partsWorldCalc();
-                if (Em10GatlingShoot(em) && wk->field_0xe8 >= 9) {
-                    wk->field_0xe8 = 8;
+                if (Em10GatlingShoot(em) && wk->work0 >= 9) {
+                    wk->work0 = 8;
                 }
                 wk->field_0x334 = save;
             }
             wk->timer--;
         } else {
-            if (wk->pl_ang > RAD(120.0f) && wk->field_0xe8 >= 6) {
-                wk->field_0xe8 = 5;
+            if (wk->pl_ang > RAD(120.0f) && wk->work0 >= 6) {
+                wk->work0 = 5;
             }
-            if (wk->field_0xe8) {
-                wk->field_0xe8--;
+            if (wk->work0) {
+                wk->work0--;
                 em->r_no[2] = 4;
             }
         }
@@ -11692,7 +11692,7 @@ static void Em10_R1_24(cEm10* em)
             break;
         }
         wk->timer = 0xA;
-        wk->field_0xe8 = 0;
+        wk->work0 = 0;
         Em10CallVoice(em, wk->field_0x408, 8);
         em->r_no[2]++;
     case 1:
@@ -11768,10 +11768,10 @@ static void Em10_R1_24(cEm10* em)
             wk->field_0x3ba = 0xA;
         }
         if (wk->wep && GetEm10EyeEffectEnable()) {
-            if (wk->field_0xe8) {
-                wk->field_0xe8--;
+            if (wk->work0) {
+                wk->work0--;
             } else {
-                wk->field_0xe8 = 0xE;
+                wk->work0 = 0xE;
                 switch (wk->wep_type) {
                 case 2:
                     EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x89, 0, 0, wk->wep, NULL);
@@ -11849,21 +11849,21 @@ static void Em10_R1_50(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         Em10SetStandMotion(em, 0xA);
-        wk->field_0xf8 = em->ang.y;
+        wk->work_f0 = em->ang.y;
         em->r_no[2]++;
     case 1:
         if (em->r_no[3]) {
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 32.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         } else {
-            ang = Muku(&em->pos, &pPL->pos, wk->field_0xf8, RAD(180.0f));
+            ang = Muku(&em->pos, &pPL->pos, wk->work_f0, RAD(180.0f));
             if (ang > RAD(10.0f)) {
                 ang = RAD(10.0f);
             }
             if (ang < RAD(-10.0f)) {
                 ang = RAD(-10.0f);
             }
-            ang += wk->field_0xf8;
+            ang += wk->work_f0;
             ang = LIMIT_ANGLE(ang);
             em->ang.y += Muku2(em->ang.y, ang, PI / 32.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -11888,7 +11888,7 @@ static void Em10_R1_50(cEm10* em)
             em->r_no[2] = 4;
             break;
         }
-        if (wk->field_0x2cc < em->guard_r) {
+        if (wk->guard_pl_dist < em->guard_r) {
             em->set_no = 0;
             em->r_no[0] = 1;
             em->r_no[1] = 0x1B;
@@ -12034,7 +12034,7 @@ static void Em10_R1_50(cEm10* em)
         em->r_no[2]++;
     case 11:
         MotionMove(em, NULL);
-        if (wk->field_0x2c4 < 3000.0f) {
+        if (wk->pl_route_dist < 3000.0f) {
             em->setFindPL();
             em->r_no[2]++;
             break;
@@ -12084,8 +12084,8 @@ static void Em10_R1_6A(cEm10* em)
         Em10SetStandMotion(em, 0xA);
         em->r_no[2]++;
     case 1:
-        PosToPos(&em->pos, &wk->field_0x10, &em->pos, 0.01f);
-        em->ang.y += Muku2(em->ang.y, wk->field_0x298, PI / 32.0f);
+        PosToPos(&em->pos, &wk->set_pos, &em->pos, 0.01f);
+        em->ang.y += Muku2(em->ang.y, wk->set_ang, PI / 32.0f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
         if (Em10LostCk(em)) {
@@ -12121,7 +12121,7 @@ static void Em10_R1_6A(cEm10* em)
         if (wk->timer) {
             wk->timer--;
         } else if (em->r_no[3]) {
-            em->ang.y += Muku2(em->ang.y, wk->field_0x298, PI / 32.0f);
+            em->ang.y += Muku2(em->ang.y, wk->set_ang, PI / 32.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (em->motion.seq_flag & 4) {
@@ -12196,7 +12196,7 @@ static void Em10_R1_6C(cEm10* em)
             em->r_no[2] = 4;
             break;
         }
-        if (wk->field_0x2cc < em->guard_r) {
+        if (wk->guard_pl_dist < em->guard_r) {
             em->set_no = 0;
             em->r_no[0] = 1;
             em->r_no[1] = 0x10;
@@ -12292,7 +12292,7 @@ static void Em10_R1_60(cEm10* em)
     switch (em->r_no[2]) {
     case 0:
         Em10SetStandMotion(em, 0xA);
-        wk->field_0xf8 = em->ang.y;
+        wk->work_f0 = em->ang.y;
         em->r_no[2]++;
     case 1:
         em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 32.0f);
@@ -12614,10 +12614,10 @@ static void Em10_R1_28(cEm10* em)
         } else {
             flag = 1;
         }
-        wk->field_0xe8 = 0;
+        wk->work0 = 0;
         MotionSetCore(em, &em->motion, EmMotion(em, 132), EmMotion(em, 133), 0xA, flag, 0);
         wk->field_0x3c6 = 60;
-        wk->field_0xe8 = 1;
+        wk->work0 = 1;
         SndCall(8, 0x8C, &em->pos, em->id, 0, em);
         wk->timer = 10;
         wk->field_0x3d1 = 0;
@@ -12825,7 +12825,7 @@ static void Em10_R1_2A(cEm10* em)
         }
         wk->field_0x3d1 = 0;
         Em10CallVoice(em, wk->field_0x408, 8);
-        wk->field_0xe8 = 31;
+        wk->work0 = 31;
         em->r_no[2]++;
     case 1:
         if (wk->timer) {
@@ -12845,9 +12845,9 @@ static void Em10_R1_2A(cEm10* em)
                 em->ang.y = LIMIT_ANGLE(em->ang.y);
             }
         }
-        if (wk->field_0xe8) {
-            wk->field_0xe8--;
-            if (wk->field_0xe8 == 0) {
+        if (wk->work0) {
+            wk->work0--;
+            if (wk->work0 == 0) {
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x43, 0, 0, em, NULL);
             }
         }
@@ -12921,7 +12921,7 @@ static void Em10_R1_2B(cEm10* em)
         if (pG->rank > 6) {
             wk->timer = 30;
         }
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3d1 = 0;
         em->r_no[2]++;
     case 1:
@@ -12936,7 +12936,7 @@ static void Em10_R1_2B(cEm10* em)
             } else {
                 step = PI / 16.0f;
             }
-            em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, step);
+            em->ang.y += Muku(&em->pos, &wk->pl_route, em->ang.y, step);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (em->motion.seq_flag & 0x20) {
@@ -13007,7 +13007,7 @@ static void Em10_R1_2B(cEm10* em)
                 Em10AtkHitCk(em, &pos0, &pos1, type, no);
             }
             if (wk->field_0x3d1) {
-                wk->field_0x100++;
+                wk->work4++;
             }
         }
         if (MotionMove(em, NULL)) {
@@ -13038,7 +13038,7 @@ static void Em10_R1_2B(cEm10* em)
                 if (Em10ChainsawAtkCk2(em)) {
                     break;
                 }
-                float dist = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+                float dist = SQ_DIST_XZ(&em->pos, &wk->pl_route);
                 if (dist > 4000.0f * 4000.0f) {
                     if (em->r_no[0] != 1 || em->r_no[1] != 0x11) {
                         Em10CallVoice(em, 0x71, 6);
@@ -13119,7 +13119,7 @@ static void Em10_R1_ck_6D(cEm10* em)
         return;
     }
     if (wk->flag & 0x20000000) {
-        float dist = SQ_DIST_XZ(&em->pos, &wk->field_0x20);
+        float dist = SQ_DIST_XZ(&em->pos, &wk->guard_pos);
         if (dist < 2000.0f * 2000.0f) {
             wk->flag &= ~0x20000000;
             em->r_no[0] = 1;
@@ -13128,7 +13128,7 @@ static void Em10_R1_ck_6D(cEm10* em)
             em->r_no[3] = 0;
             return;
         }
-        if (em->pl_dist < 2000.0f * 2000.0f && wk->field_0x2d0 < em->guard_r) {
+        if (em->pl_dist < 2000.0f * 2000.0f && wk->guard_dist < em->guard_r) {
             wk->flag &= ~0x20000000;
         }
     }
@@ -13161,14 +13161,14 @@ static void Em10_R1_6D(cEm10* em)
         if (pG->rank > 6) {
             wk->timer = 30;
         }
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3d1 = 0;
         em->r_no[2]++;
     case 1:
-        ang = Muku(&em->pos, &wk->field_0x70, em->ang.y, RAD(180.0f));
-        wk->field_0xfc = ang * 0.3f;
-        wk->field_0xfc = Muku2(0.0f, wk->field_0xfc, RAD(9.0f));
-        em->ang.y += wk->field_0xfc;
+        ang = Muku(&em->pos, &wk->target_route, em->ang.y, RAD(180.0f));
+        wk->work_f1 = ang * 0.3f;
+        wk->work_f1 = Muku2(0.0f, wk->work_f1, RAD(9.0f));
+        em->ang.y += wk->work_f1;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         end = MotionMove(em, NULL);
         if ((wk->flag & 0x80) && wk->field_0x3f6 == 0 && em->hp == 1) {
@@ -13209,7 +13209,7 @@ static void Em10_R1_6D(cEm10* em)
                     em->r_no[3] = 0;
                     break;
                 }
-            } else if (wk->field_0x3fa <= 0 && wk->field_0x2bc > PI * 0.875f && em->pl_dist > 6000.0f * 6000.0f) {
+            } else if (wk->field_0x3fa <= 0 && wk->target_ang > PI * 0.875f && em->pl_dist > 6000.0f * 6000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x15;
                 em->r_no[2] = 0;
@@ -13295,18 +13295,18 @@ static void Em10_R1_2C(cEm10* em)
         Em10CallVoice(em, wk->field_0x408, 8);
         wk->field_0x3ae = 0;
         wk->timer = (u8)(Rnd() % 5u) + 10;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3d1 = 0;
         em->r_no[2]++;
     case 1:
-        dist = SQ_DIST(&em->pos, &wk->field_0x50);
+        dist = SQ_DIST(&em->pos, &wk->pl_route);
         if (dist < 1000.0f * 1000.0f) {
             wk->timer = 0;
         } else {
-            ang = Muku(&em->pos, &wk->field_0x70, em->ang.y, RAD(180.0f));
-            wk->field_0xfc = ang * 0.3f;
-            wk->field_0xfc = Muku2(0.0f, wk->field_0xfc, PI / 16.0f);
-            em->ang.y += wk->field_0xfc;
+            ang = Muku(&em->pos, &wk->target_route, em->ang.y, RAD(180.0f));
+            wk->work_f1 = ang * 0.3f;
+            wk->work_f1 = Muku2(0.0f, wk->work_f1, PI / 16.0f);
+            em->ang.y += wk->work_f1;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         end = MotionMove(em, NULL);
@@ -13396,7 +13396,7 @@ static void Em10_R1_2C(cEm10* em)
                 Em10NextAct(em);
                 break;
             }
-            if (wk->field_0x3fa <= 0 && wk->field_0x2bc > PI * 0.625f) {
+            if (wk->field_0x3fa <= 0 && wk->target_ang > PI * 0.625f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x15;
                 em->r_no[2] = 0;
@@ -13409,7 +13409,7 @@ static void Em10_R1_2C(cEm10* em)
     case 2: {
         MotionSetCore(em, &em->motion, EmMotion(em, 277), NULL, 3, 1, 0);
         wk->timer = 25;
-        wk->field_0xe8 = 46;
+        wk->work0 = 46;
         cParts* body = em->getPartsPtr(0);
         SndCall(6, 0x71, &body->world, 0, 0, em);
         em->r_no[2]++;
@@ -13512,7 +13512,7 @@ static void Em10_R1_2D(cEm10* em)
         wk->field_0x3aa = 450;
         wk->field_0x3ae = 0;
         wk->timer = 80;
-        wk->field_0xe8 = 15;
+        wk->work0 = 15;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_frame > 14.7f && em->motion.seq_frame < 15.3f) {
@@ -13523,7 +13523,7 @@ static void Em10_R1_2D(cEm10* em)
                 wk->field_0x3f4 = 1;
             }
         }
-        em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, PI / 8.0f);
+        em->ang.y += Muku(&em->pos, &wk->pl_route, em->ang.y, PI / 8.0f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (wk->timer) {
             wk->timer--;
@@ -13545,19 +13545,19 @@ static void Em10_R1_2D(cEm10* em)
         mot = EmMotion(em, 267);
         seq = EmMotion(em, 268);
         MotionSetCore(em, &em->motion, mot, seq, 3, 5, 3);
-        wk->field_0x100 = 1;
+        wk->work4 = 1;
         em->r_no[2]++;
     case 3:
-        dist = SQ_DIST(&wk->field_0x50, &em->pos);
-        if (dist > 7000.0f * 7000.0f && wk->field_0x100) {
+        dist = SQ_DIST(&wk->pl_route, &em->pos);
+        if (dist > 7000.0f * 7000.0f && wk->work4) {
             if (wk->pl_ang < RAD(30.0f)) {
-                em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, PI / 64.0f);
+                em->ang.y += Muku(&em->pos, &wk->pl_route, em->ang.y, PI / 64.0f);
                 em->ang.y = LIMIT_ANGLE(em->ang.y);
             } else {
-                wk->field_0x100 = 0;
+                wk->work4 = 0;
             }
         } else {
-            wk->field_0x100 = 0;
+            wk->work4 = 0;
         }
         MotionMove(em, NULL);
         pos0.x = 0.0f;
@@ -13588,7 +13588,7 @@ static void Em10_R1_2D(cEm10* em)
         seq = EmMotion(em, 287);
         MotionSetCore(em, &em->motion, mot, seq, 3, 1, 0);
         Em10CallVoice(em, wk->field_0x408, 8);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         em->r_no[2]++;
     case 5:
         if (em->motion.seq_flag & 0x20) {
@@ -13617,7 +13617,7 @@ static void Em10_R1_2D(cEm10* em)
             Em10NextAct(em);
             break;
         }
-        if ((em->motion.seq_flag & 2) && wk->field_0x100 == 0) {
+        if ((em->motion.seq_flag & 2) && wk->work4 == 0) {
             pos0.x = 50.0f;
             pos0.y = 1440.0f;
             pos0.z = 0.0f;
@@ -13637,12 +13637,12 @@ static void Em10_R1_2D(cEm10* em)
                 } else {
                     EstSet(NULL, 0xFFFFFFFF, &pos1, &ang, 0x10, 0x7D, 0, 0, NULL, NULL);
                 }
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 parts = em->getPartsPtr(0);
                 SndCall(6, 0x72, &parts->world, 0, 0, em);
             }
         }
-        if ((em->motion.seq_flag & 4) && wk->field_0x100) {
+        if ((em->motion.seq_flag & 4) && wk->work4) {
             em->r_no[2] = 6;
             break;
         }
@@ -13811,7 +13811,7 @@ static void Em10_R1_2F(cEm10* em)
     case 1:
         if (wk->timer) {
             wk->timer--;
-            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, PI / 32.0f);
+            em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, PI / 32.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (MotionMove(em, NULL)) {
@@ -13853,10 +13853,10 @@ static void Em10_R1_30(cEm10* em)
             break;
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 251), NULL, 5, 1, 0);
-        wk->field_0xe8 = 0;
+        wk->work0 = 0;
         PlSetDamageSe(0);
         SndStop(wk->field_0x324, 0);
-        wk->field_0x100 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
+        wk->work4 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
         if (isEffJpn() && (u8)(Rnd() % 10u) >= 5) {
             em->r_no[3] = 1;
         } else {
@@ -13864,35 +13864,35 @@ static void Em10_R1_30(cEm10* em)
         }
         PlGachaInit();
         wk->timer = 19;
-        wk->field_0xe8 = 41;
+        wk->work0 = 41;
         GameAddPoint(LVADD_2);
-        wk->field_0xec = 0;
+        wk->work1 = 0;
         VibSetData(DataAdr(pG->core_data, 7), 0xD, 1);
         em->r_no[2]++;
     case 1:
         Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 5);
         if (wk->wep) {
-            if (wk->field_0xec) {
-                wk->field_0xec--;
+            if (wk->work1) {
+                wk->work1--;
             } else {
-                wk->field_0xec = 2;
+                wk->work1 = 2;
                 EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x50, 0, 0, wk->wep, NULL);
             }
         }
         if (wk->timer) {
             wk->timer--;
         } else {
-            if (wk->field_0xe8) {
-                wk->field_0xe8--;
+            if (wk->work0) {
+                wk->work0--;
             } else {
                 pG->pl_life = 0;
             }
         }
         if (pG->pl_life > 0) {
-            if (wk->field_0xe8) {
-                wk->field_0xe8--;
+            if (wk->work0) {
+                wk->work0--;
             } else {
-                wk->field_0xe8 = 10;
+                wk->work0 = 10;
                 if (wk->wep) {
                     pos.x = 0.0f;
                     pos.y = 0.0f;
@@ -13904,7 +13904,7 @@ static void Em10_R1_30(cEm10* em)
         } else {
             em->dmg_info.time = 2;
             em->r_no[2] = 4;
-            SndStop(wk->field_0x100, 0);
+            SndStop(wk->work4, 0);
             SndCall(6, 0x54, &em->pos, 0, 0, em);
             break;
         }
@@ -13912,7 +13912,7 @@ static void Em10_R1_30(cEm10* em)
         if (end || PlGachaGet() > 30) {
             em->dmg_info.time = 2;
             em->r_no[2]++;
-            SndStop(wk->field_0x100, 0);
+            SndStop(wk->work4, 0);
             SndCall(6, 0x54, &em->pos, 0, 0, em);
             break;
         }
@@ -14139,12 +14139,12 @@ static void Em10_R1_32(cEm10* em)
             EmCatchPLSet(em, 0.0f, 2, 24.27f, 0.0f, 805.87f, Em10PlCatch_02);
             break;
         }
-        wk->field_0xe8 = 0;
+        wk->work0 = 0;
         SndStop(wk->field_0x324, 0);
-        wk->field_0x100 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
+        wk->work4 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
         em->r_no[3] = 1;
         wk->timer = 18;
-        wk->field_0xec = 0;
+        wk->work1 = 0;
         GameAddPoint(LVADD_2);
         if (isEffJpn()) {
             SndCall(6, 0x5C, &pPL->pos, 0, 0, pPL);
@@ -14156,16 +14156,16 @@ static void Em10_R1_32(cEm10* em)
         if (wk->timer) {
             wk->timer--;
             if (wk->wep) {
-                if (wk->field_0xec) {
-                    wk->field_0xec--;
+                if (wk->work1) {
+                    wk->work1--;
                 } else {
-                    wk->field_0xec = 2;
+                    wk->work1 = 2;
                     EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4F, 0, 0, wk->wep, NULL);
                 }
             }
         }
         if (em->motion.seq_frame > 17.7f && em->motion.seq_frame < 18.3f) {
-            SndStop(wk->field_0x100, 0);
+            SndStop(wk->work4, 0);
             SndCall(6, 0x54, &em->pos, 0, 0, em);
         }
         if (EmCatchMotionMove(em, 0.3f, 0.2f)) {
@@ -14284,55 +14284,55 @@ static void Em10_R1_33(cEm10* em)
         add = ABSF(ang);
         if (add < RAD(75.0f)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 134), EmMotion(em, 135), 0xA, 1, 0);
-            wk->field_0x100 = 0;
+            wk->work4 = 0;
         } else if (add < PI * 0.625f) {
             if (ang < 0.0f) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 MotionSetCore(em, &em->motion, EmMotion(em, 136), EmMotion(em, 137), 0xA, 0x41, 0);
             } else {
-                wk->field_0x100 = 2;
+                wk->work4 = 2;
                 MotionSetCore(em, &em->motion, EmMotion(em, 136), EmMotion(em, 137), 0xA, 1, 0);
             }
         } else {
-            wk->field_0x100 = 3;
+            wk->work4 = 3;
             if (ang < 0.0f) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 138), EmMotion(em, 139), 0xA, 0x41, 0);
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 138), EmMotion(em, 139), 0xA, 1, 0);
             }
         }
-        wk->field_0xf8 = em->ang.y;
-        switch (wk->field_0x100) {
+        wk->work_f0 = em->ang.y;
+        switch (wk->work4) {
         default:
         case 0:
-            wk->field_0xf8 = em->ang.y;
+            wk->work_f0 = em->ang.y;
             break;
         case 1:
-            wk->field_0xf8 = em->ang.y - RAD(90.0f);
+            wk->work_f0 = em->ang.y - RAD(90.0f);
             break;
         case 2:
-            wk->field_0xf8 = em->ang.y + RAD(90.0f);
+            wk->work_f0 = em->ang.y + RAD(90.0f);
             break;
         case 3:
-            wk->field_0xf8 = em->ang.y + RAD(180.0f);
+            wk->work_f0 = em->ang.y + RAD(180.0f);
             break;
         }
-        wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
-        wk->field_0xfc = RAD(18.0f);
+        wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
+        wk->work_f1 = RAD(18.0f);
         if (pG->rank < 4) {
-            wk->field_0xfc = RAD(6.0f);
+            wk->work_f1 = RAD(6.0f);
         }
         Em10CallVoice(em, wk->field_0x401, 8);
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 8) {
             if (em->r_no[3] && pSUB) {
-                add = Muku(&em->pos, &pSUB->pos, wk->field_0xf8, wk->field_0xfc);
+                add = Muku(&em->pos, &pSUB->pos, wk->work_f0, wk->work_f1);
             } else {
-                add = Muku(&em->pos, &pPL->pos, wk->field_0xf8, wk->field_0xfc);
+                add = Muku(&em->pos, &pPL->pos, wk->work_f0, wk->work_f1);
             }
-            wk->field_0xf8 += add;
-            wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+            wk->work_f0 += add;
+            wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
             em->ang.y += add;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -14368,7 +14368,7 @@ static void Em10_R1_34(cEm10* em)
     Em10AtkWaitSet(em, 1);
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -14386,10 +14386,10 @@ static void Em10_R1_34(cEm10* em)
         }
         em->dmg_info.set(0, 0);
         wk->timer = 15;
-        wk->field_0xe8 = 40;
-        wk->field_0xec = pG->pl_life;
+        wk->work0 = 40;
+        wk->work1 = pG->pl_life;
         SndCall(8, 0x85, &em->pos, em->id, 0, em);
-        wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+        wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         em->r_no[3] = 0;
         PlGachaInit();
         GameAddPoint(LVADD_2);
@@ -14399,8 +14399,8 @@ static void Em10_R1_34(cEm10* em)
         Em10CatchCamera(em, em->r_no[3], 0.1f, 0);
         PlGachaMove();
         if (em->motion.seq_frame > 43.7f && em->motion.seq_frame < 44.3f) {
-            SndStop(wk->field_0x100, 0);
-            wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+            SndStop(wk->work4, 0);
+            wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         }
         damage = 10;
         rate = Em10GetDamageRate(em);
@@ -14411,7 +14411,7 @@ static void Em10_R1_34(cEm10* em)
         LifeDownSet2(pPL, damage, 0, 1);
         if (EmCatchMotionMove(em, 0.3f, 0.2f) || (em->motion.seq_frame > 34.7f && em->motion.seq_frame < 35.3f)) {
             em->dmg_info.time = 2;
-            if (PlGachaGet() < 10 || (pG->pl_life < 2 && wk->field_0xec < 200)) {
+            if (PlGachaGet() < 10 || (pG->pl_life < 2 && wk->work1 < 200)) {
                 if (pG->pl_life < 2) {
                     pG->pl_life = 0;
                 }
@@ -14425,7 +14425,7 @@ static void Em10_R1_34(cEm10* em)
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 656), EmMotion(em, 657), 5, 1, 0);
         wk->timer = 48;
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         Em10CallVoice(em, wk->field_0x409, 8);
         if (pG->room_no != 0x21B && (pG->room_no != 0x513 || !(pPL->carry_flag & 1))) {
             Em10WaterCamera(em);
@@ -14445,7 +14445,7 @@ static void Em10_R1_34(cEm10* em)
         }
         if (end) {
             wk->flag &= ~0x800;
-            em->sca = em->sca; // the size kept in field_0x0 is not given back
+            em->sca = em->sca; // the size kept in work_vec0 is not given back
             em->atari_info.flag &= ~0x4;
             if ((wk->flag & 0x80) && wk->field_0x3f6 == 0 && em->hp == 1) {
                 em->hp = 0;
@@ -14478,7 +14478,7 @@ static void Em10_R1_34(cEm10* em)
             pPL->r_no[2] = 4;
             break;
         }
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         em->r_no[3] = 1;
         wk->timer = 55;
         damage = 100;
@@ -14716,7 +14716,7 @@ static void Em10_R1_35(cEm10* em)
     Em10AtkWaitSet(em, 1);
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -14725,15 +14725,15 @@ static void Em10_R1_35(cEm10* em)
         EmCatchSubSet(em, pSUB, 0.0f, 2, -180.0f, 0.0f, 470.18f, Em10SubCatch_00);
         em->dmg_info.set(0, 0);
         wk->timer = 15;
-        wk->field_0xe8 = 40;
+        wk->work0 = 40;
         SndCall(8, 0x85, &em->pos, em->id, 0, em);
-        wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+        wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         em->r_no[2]++;
     case 1:
         Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 5);
         if (em->motion.seq_frame > 43.7f && em->motion.seq_frame < 44.3f) {
-            SndStop(wk->field_0x100, 0);
-            wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+            SndStop(wk->work4, 0);
+            wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         }
         if (EmCatchMotionMove(em, 0.3f, 0.2f)) {
             em->r_no[2] = 2;
@@ -14743,7 +14743,7 @@ static void Em10_R1_35(cEm10* em)
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 658), EmMotion(em, 659), 5, 1, 0);
         wk->timer = 14;
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         wk->flag |= 0x20;
         em->r_no[2]++;
     case 3:
@@ -14840,7 +14840,7 @@ static void Em10_R1_36(cEm10* em)
     Em10AtkWaitSet(em, 1);
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -14848,11 +14848,11 @@ static void Em10_R1_36(cEm10* em)
         EmCatchPLSet(em, 0.0f, 2, -150.33f, 0.0f, 415.26f, Em10PlCatch_04);
         em->dmg_info.set(0, 0);
         wk->timer = 15;
-        wk->field_0xe8 = 40;
-        wk->field_0xec = pG->pl_life;
+        wk->work0 = 40;
+        wk->work1 = pG->pl_life;
         if (pG->sub_costume != 2) {
             SndCall(8, 0x85, &em->pos, em->id, 0, em);
-            wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+            wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         }
         SndCall(1, 7, &em->pos, 0, 0, em);
         em->r_no[3] = 0;
@@ -14866,8 +14866,8 @@ static void Em10_R1_36(cEm10* em)
         Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 5);
         Em10CatchCamera(em, em->r_no[3], 0.1f, 0);
         if (em->motion.seq_frame > 39.7f && em->motion.seq_frame < 40.3f) {
-            SndStop(wk->field_0x100, 0);
-            wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+            SndStop(wk->work4, 0);
+            wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         }
         if (wk->timer) {
             wk->timer--;
@@ -14891,7 +14891,7 @@ static void Em10_R1_36(cEm10* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 427), NULL, 5, 1, 0);
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         Em10CallVoice(em, wk->field_0x409, 8);
         SndCall(1, 0xD, &em->pos, 0, 0, em);
         em->r_no[3] = Rnd() & 1;
@@ -14904,7 +14904,7 @@ static void Em10_R1_36(cEm10* em)
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 425), EmMotion(em, 426), 5, 1, 0);
         wk->timer = 14;
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         em->r_no[3] = (Rnd() & 1) + 1;
         wk->timer = 55;
         SndCall(1, 0x35, &em->pos, 0, 0, em);
@@ -15041,7 +15041,7 @@ static void Em10_R1_37(cEm10* em)
         Ctrl12Set(wk->ctrl12, CTRL12_ID_6, 0);
         Ctrl12Set(wk->ctrl12, CTRL12_ID_8, 0);
         Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 0);
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -15064,19 +15064,19 @@ static void Em10_R1_37(cEm10* em)
             wk->field_0x370 = 30;
         }
         SndCall(8, 0x85, &parts->world, em->id, 0, pPL);
-        wk->field_0x100 = SndCall(8, 0x85, &parts->world, em->id, 0, pPL);
+        wk->work4 = SndCall(8, 0x85, &parts->world, em->id, 0, pPL);
         em->r_no[3] = 0;
         PlGachaInit();
         STA_ON(STATUS_FLAG_32);
-        wk->field_0xe8 = 45;
+        wk->work0 = 45;
         em->r_no[2]++;
     case 1:
         Em10CatchCamera(em, em->r_no[3], 0.1f, 0);
         PlGachaMove();
-        if (wk->field_0xe8) {
-            wk->field_0xe8--;
+        if (wk->work0) {
+            wk->work0--;
         }
-        if (EmCatchMotionMove(em, 0.3f, 0.2f) || wk->field_0xe8 == 0) {
+        if (EmCatchMotionMove(em, 0.3f, 0.2f) || wk->work0 == 0) {
             em->dmg_info.time = 2;
             em->r_no[2] = 2;
             break;
@@ -15087,7 +15087,7 @@ static void Em10_R1_37(cEm10* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 661), EmMotion(em, 662), 5, 1, 0);
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         damage = 100;
         if (!(wk->flag & 0x80)) {
             if (PlGachaGet() >= 41) {
@@ -15159,7 +15159,7 @@ static void Em10_R1_37(cEm10* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 87), EmMotion(em, 88), 5, 1, 0);
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         em->sca = em->sca;
         wk->flag &= ~0x800;
         em->atari_info.flag &= ~0x4;
@@ -15230,7 +15230,7 @@ static void Em10_R1_38(cEm10* em)
     Em10AtkWaitSet(em, 1);
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -15253,18 +15253,18 @@ static void Em10_R1_38(cEm10* em)
             wk->field_0x370 = 150;
         }
         SndCall(8, 0x85, &em->pos, em->id, 0, em);
-        wk->field_0x100 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
+        wk->work4 = SndCall(8, 0x85, &em->pos, em->id, 0, em);
         em->r_no[3] = 0;
         PlGachaInit();
         STA_ON(STATUS_FLAG_32);
-        wk->field_0xe8 = 80;
+        wk->work0 = 80;
         em->r_no[2]++;
     case 1:
         Em10CatchCamera(em, em->r_no[3], 0.1f, 0);
         PlGachaMove();
-        if (wk->field_0xe8) {
-            wk->field_0xe8--;
-            if (wk->field_0xe8 == 0) {
+        if (wk->work0) {
+            wk->work0--;
+            if (wk->work0 == 0) {
                 if (wk->field_0x370) {
                     wk->field_0x370 = 0;
                 }
@@ -15286,7 +15286,7 @@ static void Em10_R1_38(cEm10* em)
                 Em10MercPointSet(em);
                 em->clearStatus(EM_STATUS_5);
                 em->setStatus(EM_STATUS_8);
-                SndStop(wk->field_0x100, 0);
+                SndStop(wk->work4, 0);
                 SndCall(8, 0x96, &em->pos, em->id, 0, em);
                 cam = &pG->camera;
                 parts = em->getPartsPtr(0);
@@ -15327,7 +15327,7 @@ static void Em10_R1_38(cEm10* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 661), EmMotion(em, 662), 5, 1, 0);
-        SndStop(wk->field_0x100, 0);
+        SndStop(wk->work4, 0);
         SndCall(1, 0x3D, &pPL->pos, 0, 0, pPL);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4A, 0, 0, em, NULL);
         EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4C, 0, 0, pPL, NULL);
@@ -15492,7 +15492,7 @@ static void Em10_R1_3A(cEm10* em)
     wk->flag |= 0x4000;
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x0 = em->sca;
+        wk->work_vec0 = em->sca;
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
@@ -15500,13 +15500,13 @@ static void Em10_R1_3A(cEm10* em)
         EmCatchSubSet(em, pSUB, 0.0f, 2, -194.22f, 0.0f, 582.05f, Em10SubCarry);
         em->dmg_info.set(0, 0);
         em->em_flag &= ~0x400;
-        wk->field_0xe8 = 40;
+        wk->work0 = 40;
         Em10RouteAngSet(em);
         Em10JumpPointCk(em);
-        RouteCkToPos(em, &wk->field_0x30, &wk->field_0x70, 1, &wk->field_0x378);
-        wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, 3.1415927f);
-        wk->field_0x2bc = ABSF(wk->field_0x2b8);
-        wk->field_0x2c0 = SQ_DIST_XZ(&em->pos, &wk->field_0x30);
+        RouteCkToPos(em, &wk->dest_pos, &wk->target_route, 1, &wk->field_0x378);
+        wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, 3.1415927f);
+        wk->target_ang = ABSF(wk->target_ang_dir);
+        wk->target_dist = SQ_DIST_XZ(&em->pos, &wk->dest_pos);
         wk->field_0x3e4 = 1;
         em->setWeaponFall();
         if (wk->shield) {
@@ -15544,7 +15544,7 @@ static void Em10_R1_3A(cEm10* em)
     case 3:
         wk->flag |= 0x4000000;
         Em10JumpPointCk(em);
-        em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, 0.09817477f);
+        em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, 0.09817477f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
         if (pG->sub_costume == 2) {
@@ -15591,7 +15591,7 @@ static void Em10_R1_3A(cEm10* em)
             em->r_no[3] = 0;
             return;
         }
-        dist = SQ_DIST(&em->pos, &wk->field_0x30);
+        dist = SQ_DIST(&em->pos, &wk->dest_pos);
         if (dist < 640000.0f) {
             em->r_no[2] = 14;
             break;
@@ -15603,14 +15603,14 @@ static void Em10_R1_3A(cEm10* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 146), EmMotion(em, 147), 10, 1, 0);
-        PSVECSubtract(&wk->field_0xa0, &em->pos, &wk->field_0xa0);
-        wk->field_0xa0.y = 0.0f;
+        PSVECSubtract(&wk->work_vec1, &em->pos, &wk->work_vec1);
+        wk->work_vec1.y = 0.0f;
         em->r_no[2]++;
     case 5:
         em->setStatus(EM_STATUS_3);
-        PSVECScale(&wk->field_0xa0, &v, 0.2f);
+        PSVECScale(&wk->work_vec1, &v, 0.2f);
         PSVECAdd(&em->pos, &v, &em->pos);
-        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        PSVECSubtract(&wk->work_vec1, &v, &wk->work_vec1);
         if (em->motion.seq_flag & 4) {
             wk->flag |= 0x20000;
         }
@@ -15621,17 +15621,17 @@ static void Em10_R1_3A(cEm10* em)
         break;
     case 6:
         MotionSetCore(em, &em->motion, EmMotion(em, 148), EmMotion(em, 149), 3, 1, 0);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         em->r_no[2]++;
     case 7:
         em->dmg_info.time = 2;
         wk->flag |= 0x10080000;
         em->setStatus(EM_STATUS_3);
         MotionMove(em, NULL);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0)) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -15651,7 +15651,7 @@ static void Em10_R1_3A(cEm10* em)
             break;
         }
         em->pos.y = floor;
-        wk->field_0x90.y = 0.0f;
+        wk->speed.y = 0.0f;
         em->r_no[2]++;
         MotionSetCore(em, &em->motion, EmMotion(em, 150), NULL, 3, 1, 0);
         MotionMove(em, NULL);
@@ -15661,8 +15661,8 @@ static void Em10_R1_3A(cEm10* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 150), NULL, 3, 1, 0);
         if (CheckInWater(em, 0)) {
             Em10LandEffSet(em);
-            if (wk->field_0x100 == 0) {
-                wk->field_0x100 = 1;
+            if (wk->work4 == 0) {
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -15685,7 +15685,7 @@ static void Em10_R1_3A(cEm10* em)
         break;
     case 14:
         MotionSetCore(em, &em->motion, EmMotion(em, 151), NULL, 3, 5, 0);
-        wk->field_0xec = 30;
+        wk->work1 = 30;
         em->r_no[2]++;
     case 15:
         MotionMove(em, NULL);
@@ -15693,9 +15693,9 @@ static void Em10_R1_3A(cEm10* em)
             Em10NextAct(em);
             break;
         }
-        if (wk->field_0xec) {
-            wk->field_0xec--;
-            if (wk->field_0xec == 0) {
+        if (wk->work1) {
+            wk->work1--;
+            if (wk->work1 == 0) {
                 SceEventStart(false);
                 pPL->dmg_info.set(0, 0x80);
                 pPL->setNoSuspend(1);
@@ -15741,11 +15741,11 @@ static void Em10_R1_3A(cEm10* em)
                 obj->setNoSuspend(0);
             }
         }
-        wk->field_0xec = 50;
+        wk->work1 = 50;
         em->r_no[2]++;
     case 17:
-        if (wk->field_0xec) {
-            wk->field_0xec--;
+        if (wk->work1) {
+            wk->work1--;
         } else {
             em->alpha -= 0.04f;
             if (em->alpha < 0.0f) {
@@ -16155,10 +16155,10 @@ static void Em10_R1_Dm_00(cEm10* em)
             type = 12;
         }
         wk->timer = 0;
-        wk->field_0xe8 = 0;
-        wk->field_0xec = 2;
-        wk->field_0xf4 = 10;
-        wk->field_0x100 = 0;
+        wk->work0 = 0;
+        wk->work1 = 2;
+        wk->work3 = 10;
+        wk->work4 = 0;
         if (em->type == 6 || em->type == 0x16) {
             if (type == 8) {
                 type = 5;
@@ -16245,7 +16245,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot = EmMotion(em, 51);
                 mot2 = EmMotion(em, 52);
                 wk->timer = 10;
-                wk->field_0xe8 = 60;
+                wk->work0 = 60;
                 wk->field_0x3e6 = wk->field_0x3fd;
                 break;
             }
@@ -16306,7 +16306,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot = EmMotion(em, 51);
                 mot2 = EmMotion(em, 52);
                 wk->timer = 10;
-                wk->field_0xe8 = 60;
+                wk->work0 = 60;
                 wk->field_0x3e6 = wk->field_0x3fd;
                 break;
             }
@@ -16344,7 +16344,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot2 = EmMotion(em, 52);
                 flag = 0x41;
                 wk->timer = 10;
-                wk->field_0xe8 = 60;
+                wk->work0 = 60;
                 wk->field_0x3e6 = wk->field_0x3fd;
                 break;
             }
@@ -16404,7 +16404,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot = EmMotion(em, 51);
                 mot2 = EmMotion(em, 52);
                 wk->timer = 10;
-                wk->field_0xe8 = 60;
+                wk->work0 = 60;
                 wk->field_0x3e6 = wk->field_0x3fd;
                 break;
             }
@@ -16448,7 +16448,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 wk->timer = 999;
                 break;
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             flag = 1;
             if (wk->shield) {
                 mot = EmMotion(em, 372);
@@ -16484,7 +16484,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 wk->timer = 999;
                 break;
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             flag = 0x41;
             if (wk->shield) {
                 mot = EmMotion(em, 372);
@@ -16541,7 +16541,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                     flag = 1;
                 }
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             wk->timer = 10;
             break;
         case 8:
@@ -16552,8 +16552,8 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot = EmMotion(em, 57);
                 mot2 = EmMotion(em, 58);
                 wk->timer = 10;
-                wk->field_0xf4 = 0;
-                wk->field_0x100 = 1;
+                wk->work3 = 0;
+                wk->work4 = 1;
                 break;
             case 2:
                 mot = EmMotion(em, 81);
@@ -16572,9 +16572,9 @@ static void Em10_R1_Dm_00(cEm10* em)
                     flag = 1;
                 }
                 wk->timer = 0;
-                wk->field_0x100 = 2;
+                wk->work4 = 2;
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             break;
         case 9:
             switch (Rnd() % 3) {
@@ -16584,8 +16584,8 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot = EmMotion(em, 57);
                 mot2 = EmMotion(em, 58);
                 wk->timer = 10;
-                wk->field_0xf4 = 0;
-                wk->field_0x100 = 1;
+                wk->work3 = 0;
+                wk->work4 = 1;
                 break;
             case 2:
                 mot = EmMotion(em, 81);
@@ -16604,9 +16604,9 @@ static void Em10_R1_Dm_00(cEm10* em)
                     flag = 1;
                 }
                 wk->timer = 0;
-                wk->field_0x100 = 2;
+                wk->work4 = 2;
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             break;
         case 10:
             mot = EmMotion(em, 71);
@@ -16616,7 +16616,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot2 = EmMotion(em, 86);
                 em->setWeaponFall();
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             flag = 1;
             if (wk->shield) {
                 mot = EmMotion(em, 374);
@@ -16636,7 +16636,7 @@ static void Em10_R1_Dm_00(cEm10* em)
                 mot2 = EmMotion(em, 86);
                 em->setWeaponFall();
             }
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             flag = 0x41;
             if (wk->shield) {
                 mot = EmMotion(em, 374);
@@ -16653,12 +16653,12 @@ static void Em10_R1_Dm_00(cEm10* em)
             mot2 = EmMotion(em, 82);
             wk->flag |= 0x20;
             wk->timer = 999;
-            wk->field_0xf4 = 0;
+            wk->work3 = 0;
             flag = 1;
             break;
         }
         MotionSetCore(em, &em->motion, mot, mot2, 6, flag, 0);
-        wk->field_0xf0 = 10;
+        wk->work2 = 10;
         Em10DownEffSet(em, 0);
         SndStop(wk->field_0x324, 0);
         if (wk->parasite && wk->parasite->ckAtkEnable()) {
@@ -16674,9 +16674,9 @@ static void Em10_R1_Dm_00(cEm10* em)
         }
         em->r_no[2]++;
     case 1:
-        if (wk->field_0xec) {
-            wk->field_0xec--;
-            if (wk->field_0xec == 0) {
+        if (wk->work1) {
+            wk->work1--;
+            if (wk->work1 == 0) {
                 Em10DamageVoice(em, wk->field_0x3e6, wk->field_0x3fc);
             }
         }
@@ -16685,8 +16685,8 @@ static void Em10_R1_Dm_00(cEm10* em)
         } else {
             wk->flag &= ~0x8;
         }
-        if (wk->field_0xe8) {
-            wk->field_0xe8--;
+        if (wk->work0) {
+            wk->work0--;
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 32.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -16715,16 +16715,16 @@ static void Em10_R1_Dm_00(cEm10* em)
                 break;
             }
         }
-        if (!(em->motion.seq_flag & 0x80) && wk->field_0xf4) {
-            wk->field_0xf4--;
-            if (wk->field_0xf4 == 0 && Em10AimAngSet(em)) {
+        if (!(em->motion.seq_flag & 0x80) && wk->work3) {
+            wk->work3--;
+            if (wk->work3 == 0 && Em10AimAngSet(em)) {
                 break;
             }
         }
         break;
     }
     Em10SetHandModel(em, 0);
-    switch (wk->field_0x100) {
+    switch (wk->work4) {
     default:
     case 0:
         break;
@@ -16828,8 +16828,8 @@ static void Em10_R1_Dm_01(cEm10* em)
             }
         }
         wk->timer = 15;
-        wk->field_0xec = 2;
-        if (wk->field_0x24c) {
+        wk->work1 = 2;
+        if (wk->head_obj) {
             if (Rnd() % 10 >= 5 || em->type == 2) {
                 switch (wk->field_0x3e9) {
                 case 0:
@@ -16841,28 +16841,28 @@ static void Em10_R1_Dm_01(cEm10* em)
                     v.y = 40.0f;
                     v.z = -50.0f;
                     PSMTXMultVecSR(em->mat, &v, &v);
-                    wk->field_0x24c->setFall(&v, 2);
-                    wk->field_0x24c = NULL;
+                    wk->head_obj->setFall(&v, 2);
+                    wk->head_obj = NULL;
                     wk->field_0x3e9 = 0;
                     break;
                 case 3:
                 case 4:
-                    ObjMgr.destroy(wk->field_0x24c);
-                    wk->field_0x24c = NULL;
+                    ObjMgr.destroy(wk->head_obj);
+                    wk->head_obj = NULL;
                     wk->field_0x3e9 = 0;
                     break;
                 }
             }
         }
-        if (wk->field_0x250) {
+        if (wk->face_obj) {
             throw_ang = GetXZAngle(&pPL->pos, &em->pos);
             PSMTXRotRad(mat, 'y', throw_ang);
             v.x = 0.0f;
             v.y = 40.0f;
             v.z = -50.0f;
             PSMTXMultVecSR(em->mat, &v, &v);
-            wk->field_0x250->setFall(&v, 3);
-            wk->field_0x250 = NULL;
+            wk->face_obj->setFall(&v, 3);
+            wk->face_obj = NULL;
         }
         Em10DownEffSet(em, 0);
         SndStop(wk->field_0x324, 0);
@@ -16876,9 +16876,9 @@ static void Em10_R1_Dm_01(cEm10* em)
         }
         em->r_no[2]++;
     case 1:
-        if (wk->field_0xec) {
-            wk->field_0xec--;
-            if (wk->field_0xec == 0) {
+        if (wk->work1) {
+            wk->work1--;
+            if (wk->work1 == 0) {
                 Em10DamageVoice(em, wk->field_0x3fe, wk->field_0x3fc);
             }
         }
@@ -16919,7 +16919,7 @@ static void Em10_R1_Dm_0D(cEm10* em)
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 686), EmMotion(em, 687), 6, flag, Rnd() % 5);
         wk->timer = 15;
-        wk->field_0xec = 2;
+        wk->work1 = 2;
         Em10DownEffSet(em, 0);
         SndStop(wk->field_0x324, 0);
         if (wk->parasite && wk->parasite->ckAtkEnable()) {
@@ -16932,9 +16932,9 @@ static void Em10_R1_Dm_0D(cEm10* em)
         }
         em->r_no[2]++;
     case 1:
-        if (wk->field_0xec) {
-            wk->field_0xec--;
-            if (wk->field_0xec == 0) {
+        if (wk->work1) {
+            wk->work1--;
+            if (wk->work1 == 0) {
                 Em10DamageVoice(em, wk->field_0x3fe, wk->field_0x3fc);
             }
         }
@@ -17018,7 +17018,7 @@ static void Em10_R1_Dm_0E(cEm10* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 273), EmMotion(em, 274), 3, 1, 0);
         }
         Em10DamageVoice(em, wk->field_0x3fd, wk->field_0x3fc);
-        wk->field_0xb0 = pG->sound_pos;
+        wk->goto_pos = pG->sound_pos;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -17060,14 +17060,14 @@ static void Em10_R1_Dm_0F(cEm10* em)
             EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, 0x10, 0x77, 0, 0, wk->parasite, NULL);
         }
         Em10SetVoice(em, wk->field_0x3fd);
-        wk->field_0xb0 = pG->sound_pos;
-        wk->field_0xf8 = em->ang.y + PI;
+        wk->goto_pos = pG->sound_pos;
+        wk->work_f0 = em->ang.y + PI;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 8) {
-            add = Muku(&em->pos, &wk->field_0x70, wk->field_0xf8, PI / 32.0f);
-            wk->field_0xf8 += add;
-            wk->field_0xf8 = LIMIT_ANGLE(wk->field_0xf8);
+            add = Muku(&em->pos, &wk->target_route, wk->work_f0, PI / 32.0f);
+            wk->work_f0 += add;
+            wk->work_f0 = LIMIT_ANGLE(wk->work_f0);
             em->ang.y += add;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -17155,9 +17155,9 @@ static void Em10_R1_Dm_10(cEm10* em)
         }
         Em10DownEffSet(em, 1);
         SndStop(wk->field_0x324, 0);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3f2 = 0;
-        wk->field_0xec = 0;
+        wk->work1 = 0;
         if (Rnd() % 100 < 40) {
             LifeDownSet(em, 9999, 0);
         } else {
@@ -17206,8 +17206,8 @@ static void Em10_R1_Dm_10(cEm10* em)
         if (em->motion.seq_flag & 2) {
             Em10DownEffSet(em, 1);
         }
-        if (wk->field_0x100 == 0 && CheckInWater(em, 0)) {
-            wk->field_0x100 = 1;
+        if (wk->work4 == 0 && CheckInWater(em, 0)) {
+            wk->work4 = 1;
             if (pG->room_no == 0x311) {
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                 SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -17271,9 +17271,9 @@ static void Em10_R1_Dm_14(cEm10* em)
         }
         Em10DownEffSet(em, 1);
         SndStop(wk->field_0x324, 0);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3f2 = 0;
-        wk->field_0xec = 0;
+        wk->work1 = 0;
         if (Rnd() % 100 < 40) {
             LifeDownSet(em, 9999, 0);
         } else {
@@ -17437,7 +17437,7 @@ static void Em10_R1_Dm_12(cEm10* em)
             }
         }
         wk->timer = 12;
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3f2 = 0;
         em->r_no[2]++;
     case 1:
@@ -17448,14 +17448,14 @@ static void Em10_R1_Dm_12(cEm10* em)
         }
         em->atari_info.flag |= 4;
         wk->field_0x3f1 = 2;
-        wk->field_0xec++;
+        wk->work1++;
         em->dmg_info.set(0, 2);
         wk->flag |= 0x80000;
         em->setStatus(EM_STATUS_3);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0)) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -17489,10 +17489,10 @@ static void Em10_R1_Dm_12(cEm10* em)
             v.x += 10.0f;
             if (em->pos.y < floor) {
                 em->pos.y = floor;
-                wk->field_0x90.y = 0.0f;
+                wk->speed.y = 0.0f;
                 em->r_no[2]++;
                 MotionMove(em, NULL);
-                if (wk->field_0xec > 30) {
+                if (wk->work1 > 30) {
                     em->hp = 0;
                 } else {
                     SndCall(8, 0x77, &em->pos, em->id, 0, em);
@@ -17511,7 +17511,7 @@ static void Em10_R1_Dm_12(cEm10* em)
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 694), NULL, 3, 1, 0);
         {
-            int damage = wk->field_0xec * 50;
+            int damage = wk->work1 * 50;
             if (em->type == 6) {
                 damage = 0;
             }
@@ -17585,7 +17585,7 @@ static void Em10_R1_Dm_13(cEm10* em)
         Em10DownEffSet(em, 0);
         SndStop(wk->field_0x324, 0);
         GameAddPoint(LVADD_9);
-        wk->field_0xf0 = 10;
+        wk->work2 = 10;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 0x80) {
@@ -17761,56 +17761,56 @@ static void Em10_R1_Dm_04(cEm10* em)
         }
         ang = Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
         ang = ABSF(ang);
-        wk->field_0xf8 = 1.0f;
+        wk->work_f0 = 1.0f;
         if (!(Rnd() % 10 < 7 && em->hp <= 0)) {
             if (ang < (PI / 2.0f)) {
                 if ((Rnd() & 1) || (wk->flag & 0x80)) {
                     MotionSetCore(em, &em->motion, EmMotion(em, 67), EmMotion(em, 68), 3, flag, 0);
                     em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
                     wk->flag &= ~0x20;
-                    wk->field_0x90.x = 0.0f;
-                    wk->field_0x90.y = -100.0f;
-                    wk->field_0x90.z = -100.0f;
+                    wk->speed.x = 0.0f;
+                    wk->speed.y = -100.0f;
+                    wk->speed.z = -100.0f;
                 } else {
                     MotionSetCore(em, &em->motion, EmMotion(em, 63), EmMotion(em, 64), 3, flag, 0);
                     em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
                     wk->flag |= 0x20;
-                    wk->field_0x90.x = 0.0f;
-                    wk->field_0x90.y = -100.0f;
-                    wk->field_0x90.z = -100.0f;
+                    wk->speed.x = 0.0f;
+                    wk->speed.y = -100.0f;
+                    wk->speed.z = -100.0f;
                 }
             } else if (Rnd() & 1) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 75), EmMotion(em, 76), 3, flag, 0);
                 em->ang.y += Muku(&em->dmg_info.pos, &em->pos, em->ang.y, PI);
                 wk->flag |= 0x20;
-                wk->field_0x90.x = 0.0f;
-                wk->field_0x90.y = -100.0f;
-                wk->field_0x90.z = 100.0f;
+                wk->speed.x = 0.0f;
+                wk->speed.y = -100.0f;
+                wk->speed.z = 100.0f;
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 77), EmMotion(em, 78), 3, flag, 0);
                 em->ang.y += Muku(&em->dmg_info.pos, &em->pos, em->ang.y, PI);
                 wk->flag &= ~0x20;
-                wk->field_0x90.x = 0.0f;
-                wk->field_0x90.y = -100.0f;
-                wk->field_0x90.z = 100.0f;
+                wk->speed.x = 0.0f;
+                wk->speed.y = -100.0f;
+                wk->speed.z = 100.0f;
             }
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         } else {
             if (ang < (PI / 2.0f) && Rnd() % 10 >= 7) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 65), EmMotion(em, 66), 3, flag, 0);
                 wk->flag &= ~0x20;
-                wk->field_0x90.x = 0.0f;
-                wk->field_0x90.y = -200.0f;
-                wk->field_0x90.z = -100.0f;
+                wk->speed.x = 0.0f;
+                wk->speed.y = -200.0f;
+                wk->speed.z = -100.0f;
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 59), EmMotion(em, 60), 3, flag, 0);
                 wk->flag |= 0x20;
                 if (em->r_no[3] == 1) {
-                    wk->field_0xf8 = 2.0f;
+                    wk->work_f0 = 2.0f;
                 }
-                wk->field_0x90.x = 0.0f;
-                wk->field_0x90.y = -200.0f;
-                wk->field_0x90.z = -100.0f;
+                wk->speed.x = 0.0f;
+                wk->speed.y = -200.0f;
+                wk->speed.z = -100.0f;
             }
             em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -17831,9 +17831,9 @@ static void Em10_R1_Dm_04(cEm10* em)
         }
         Em10DownEffSet(em, 1);
         SndStop(wk->field_0x324, 0);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         wk->field_0x3f2 = 0;
-        wk->field_0xec = 0;
+        wk->work1 = 0;
         em->r_no[2]++;
     case 1:
         if (wk->field_0x3f2 == 0) {
@@ -17861,12 +17861,12 @@ static void Em10_R1_Dm_04(cEm10* em)
             Em10DownEffSet(em, 1);
         }
         MotionGetSpeed(em, &em->motion, 0, &speed, &rot);
-        PSVECScale(&speed, &speed, wk->field_0xf8);
+        PSVECScale(&speed, &speed, wk->work_f0);
         MotionAddSpeed(em, &em->motion, &speed, &rot);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0)) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -17981,19 +17981,19 @@ static void Em10_R1_Dm_04(cEm10* em)
     case 3:
         em->atari_info.flag |= 4;
         wk->field_0x3f1 = 2;
-        wk->field_0xec++;
+        wk->work1++;
         em->dmg_info.set(0, 2);
         if (em->motion.seq_flag & 0x10) {
             wk->flag |= 0x80000;
             em->setStatus(EM_STATUS_3);
         }
-        wk->field_0x90.y -= 20.0f;
-        PSMTXMultVecSR(em->mat, &wk->field_0x90, &pos);
+        wk->speed.y -= 20.0f;
+        PSMTXMultVecSR(em->mat, &wk->speed, &pos);
         PSVECAdd(&em->pos, &pos, &em->pos);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0)) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -18009,10 +18009,10 @@ static void Em10_R1_Dm_04(cEm10* em)
         pos.x += 10.0f;
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             em->r_no[2]++;
             MotionMove(em, NULL);
-            if (wk->field_0xec > 60) {
+            if (wk->work1 > 60) {
                 em->hp = 0;
             } else {
                 SndCall(8, 0x77, &em->pos, em->id, 0, em);
@@ -18039,7 +18039,7 @@ static void Em10_R1_Dm_04(cEm10* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 84), NULL, 3, flag, 0);
         }
         s32 damage;
-        damage = wk->field_0xec * 50;
+        damage = wk->work1 * 50;
         if (em->type == 6) {
             damage = 0;
         }
@@ -18220,19 +18220,19 @@ static void Em10_R1_Dm_06(cEm10* em)
         Em10DownEffSet(em, 1);
         SndStop(wk->field_0x324, 0);
         GameAddPoint((LVADD)9);
-        wk->field_0x100 = 0;
+        wk->work4 = 0;
         em->r_no[2]++;
     case 1:
         em->dmg_info.set(0, 2);
         wk->flag |= 0x80000;
         em->setStatus(EM_STATUS_3);
         if (MotionMove(em, NULL)) {
-            wk->field_0x100 = 1;
+            wk->work4 = 1;
         }
         if (!(em->motion.seq_flag & 4)) {
             break;
         }
-        if (wk->field_0x100 != 0) {
+        if (wk->work4 != 0) {
             em->pos.y -= 1000.0f;
         }
         wk->timer++;
@@ -18243,7 +18243,7 @@ static void Em10_R1_Dm_06(cEm10* em)
             break;
         }
         em->pos.y = floor;
-        wk->field_0x90.y = 0.0f;
+        wk->speed.y = 0.0f;
         em->r_no[2]++;
     case 2:
         if (em->r_no[3] != 0) {
@@ -18352,28 +18352,28 @@ static void Em10_R1_Dm_07(cEm10* em)
         }
         em->em_flag &= ~0x400;
         wk->timer = 0;
-        wk->field_0xe8 = 0xF;
-        wk->field_0x100 = 0;
+        wk->work0 = 0xF;
+        wk->work4 = 0;
         Em10DownEffSet(em, 1);
         SndStop(wk->field_0x324, 0);
-        wk->field_0xf8 = Muku2(em->ang.y, wk->field_0x33c, PI);
-        wk->field_0xec = 0x14;
+        wk->work_f0 = Muku2(em->ang.y, wk->field_0x33c, PI);
+        wk->work1 = 0x14;
         em->r_no[2]++;
     case 1:
         em->dmg_info.set(0, 2);
         em->em_flag &= ~0x400;
-        ang = wk->field_0xf8 * 0.1f;
+        ang = wk->work_f0 * 0.1f;
         em->ang.y += ang;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
-        wk->field_0xf8 -= ang;
-        if (wk->field_0xe8 != 0) {
-            wk->field_0xe8--;
-            if (wk->field_0xe8 == 0) {
+        wk->work_f0 -= ang;
+        if (wk->work0 != 0) {
+            wk->work0--;
+            if (wk->work0 == 0) {
                 STA_ON(STATUS_FLAG_2E);
             }
         }
-        if (wk->field_0xec != 0) {
-            wk->field_0xec--;
+        if (wk->work1 != 0) {
+            wk->work1--;
             if ((em->r_no[3] == 2) && (wk->gondola)) {
                 cParts* parts = wk->gondola->getPartsPtr(0);
                 Vec move;
@@ -18396,10 +18396,10 @@ static void Em10_R1_Dm_07(cEm10* em)
         pos = em->pos;
         pos.y = em->old_pos.y;
         floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
-        if (wk->field_0x100 == 0) {
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -18411,7 +18411,7 @@ static void Em10_R1_Dm_07(cEm10* em)
         }
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             if (em->r_no[3] != 0) {
                 flag = 1;
             } else {
@@ -18428,9 +18428,9 @@ static void Em10_R1_Dm_07(cEm10* em)
         }
         break;
     case 2:
-        wk->field_0x90.x = 0.0f;
-        wk->field_0x90.y = -300.0f;
-        wk->field_0x90.z = 0.0f;
+        wk->speed.x = 0.0f;
+        wk->speed.y = -300.0f;
+        wk->speed.z = 0.0f;
         if (wk->gondola) {
             wk->gondola->setGetOffEm(em);
             wk->gondola = NULL;
@@ -18442,12 +18442,12 @@ static void Em10_R1_Dm_07(cEm10* em)
         wk->flag |= 0x80000;
         wk->flag |= 0x1000;
         em->setStatus(EM_STATUS_3);
-        PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
-        wk->field_0x90.y -= 20.0f;
-        if (wk->field_0x100 == 0) {
+        PSVECAdd(&em->pos, &wk->speed, &em->pos);
+        wk->speed.y -= 20.0f;
+        if (wk->work4 == 0) {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
                 if (pG->room_no == 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -18460,7 +18460,7 @@ static void Em10_R1_Dm_07(cEm10* em)
                 Vec eff = em->pos;
                 eff.y = -9900.0f;
                 EstSet(NULL, 0xFFFFFFFF, &eff, NULL, 1, 6, 0, 0, NULL, NULL);
-                wk->field_0x100 = 1;
+                wk->work4 = 1;
             }
         }
         MotionMove(em, NULL);
@@ -18469,7 +18469,7 @@ static void Em10_R1_Dm_07(cEm10* em)
         floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->field_0x90.y = 0.0f;
+            wk->speed.y = 0.0f;
             if (em->r_no[3] != 0) {
                 flag = 1;
             } else {
@@ -18496,8 +18496,8 @@ static void Em10_R1_Dm_07(cEm10* em)
         } else {
             Em10LandEffSet(em);
             if (CheckInWater(em, 0) != 0) {
-                if (wk->field_0x100 == 0) {
-                    wk->field_0x100 = 1;
+                if (wk->work4 == 0) {
+                    wk->work4 = 1;
                     if (pG->room_no == 0x311) {
                         EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
                         SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -18608,7 +18608,7 @@ static void Em10_R1_Dm_08(cEm10* em)
         Em10DownEffSet(em, 0);
         SndStop(wk->field_0x324, 0);
         GameAddPoint((LVADD)9);
-        wk->field_0xf0 = 0xA;
+        wk->work2 = 0xA;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 0x80) {
@@ -18680,7 +18680,7 @@ static void Em10_R1_Dm_09(cEm10* em)
                 wk->parasite_em->setDamage();
             }
         }
-        wk->field_0xf0 = 0xA;
+        wk->work2 = 0xA;
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 0x80) {
@@ -18827,8 +18827,8 @@ static void Em10_R1_Dm_0B(cEm10* em)
                 info->color.b = info->color.r;
                 info = info->next_info;
             }
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setBurn();
+            if (wk->head_obj) {
+                wk->head_obj->setBurn();
             }
             if (wk->parasite) {
                 wk->parasite->setBurn();
@@ -19067,18 +19067,18 @@ static void Em10_R1_Die_03(cEm10* em)
             wk->parasite_em = NULL;
         }
         wk->timer = 0xF;
-        wk->field_0xe8 = 0x35;
-        wk->field_0xec = 1;
+        wk->work0 = 0x35;
+        wk->work1 = 1;
         if (wk->wep_type == 4) {
-            wk->field_0xec = 0x3C;
+            wk->work1 = 0x3C;
         }
         SndCall(8, 0x44, &em->pos, em->id, 0, em);
         wk->field_0x338 = 1.0f;
         em->r_no[2]++;
     case 1:
-        if (wk->field_0xec != 0) {
-            wk->field_0xec--;
-            if (wk->field_0xec == 0) {
+        if (wk->work1 != 0) {
+            wk->work1--;
+            if (wk->work1 == 0) {
                 em->setStatus(EM_STATUS_8);
             }
         }
@@ -19092,8 +19092,8 @@ static void Em10_R1_Die_03(cEm10* em)
             em->pos.y -= 6.0f;
         }
         TransMatrix(em->mat, em->pos);
-        if (wk->field_0xe8 != 0) {
-            wk->field_0xe8--;
+        if (wk->work0 != 0) {
+            wk->work0--;
         } else {
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
@@ -19333,7 +19333,7 @@ static void Em10_R1_Die_05(cEm10* em)
         em->setStatus(EM_STATUS_8);
         EmSetDropItem(em);
         wk->timer = 1;
-        wk->field_0xe8 = 3;
+        wk->work0 = 3;
         SndCall(8, 0x96, &em->pos, em->id, 0, em);
         SndCall(8, 8, &em->pos, em->id, 0, em);
         MotionMove(em, NULL);
@@ -19366,8 +19366,8 @@ static void Em10_R1_Die_05(cEm10* em)
                 }
             }
         }
-        if (wk->field_0xe8 != 0) {
-            wk->field_0xe8--;
+        if (wk->work0 != 0) {
+            wk->work0--;
         } else {
             SndStop(wk->field_0x318, 0);
             SndStop(wk->field_0x31c, 0);
@@ -19433,21 +19433,21 @@ static void Em10RouteCk(cEm10* em)
                 dy = pSUB->pos.y - em->pos.y;
                 dy = ABSF(dy);
                 if (dy < 1000.0f) {
-                    wk->field_0x70 = pSUB->pos;
-                    wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, PI);
-                    wk->field_0x2bc = ABSF(wk->field_0x2b8);
+                    wk->target_route = pSUB->pos;
+                    wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, PI);
+                    wk->target_ang = ABSF(wk->target_ang_dir);
                 }
             } else {
                 dy = pPL->pos.y - em->pos.y;
                 dy = ABSF(dy);
                 if (dy < 1000.0f) {
-                    wk->field_0x50 = pPL->pos;
-                    wk->field_0x2a4 = Muku(&em->pos, &wk->field_0x50, em->ang.y, PI);
-                    wk->pl_ang = ABSF(wk->field_0x2a4);
-                    wk->field_0x70 = wk->field_0x50;
-                    wk->field_0x2b8 = wk->field_0x2a4;
-                    wk->field_0x2bc = wk->pl_ang;
-                    wk->field_0x2c0 = em->pl_dist;
+                    wk->pl_route = pPL->pos;
+                    wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, PI);
+                    wk->pl_ang = ABSF(wk->pl_ang_dir);
+                    wk->target_route = wk->pl_route;
+                    wk->target_ang_dir = wk->pl_ang_dir;
+                    wk->target_ang = wk->pl_ang;
+                    wk->target_dist = em->pl_dist;
                 }
             }
         }
@@ -19456,9 +19456,9 @@ static void Em10RouteCk(cEm10* em)
     wk->field_0x3e4 = 0;
     if (wk->flag & 0x8000) {
         wk->flag &= ~0x8000000;
-        wk->field_0x50 = pPL->pos;
-        wk->field_0x2a4 = Muku(&em->pos, &wk->field_0x50, em->ang.y, PI);
-        wk->pl_ang = ABSF(wk->field_0x2a4);
+        wk->pl_route = pPL->pos;
+        wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, PI);
+        wk->pl_ang = ABSF(wk->pl_ang_dir);
         if (wk->field_0x3df & 1) {
             pos0.x = 200.0f;
             pos0.y = 1500.0f;
@@ -19476,10 +19476,10 @@ static void Em10RouteCk(cEm10* em)
         if (!EatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x4000)) {
             wk->flag |= 1;
         }
-        wk->field_0x70 = wk->field_0x50;
-        wk->field_0x2b8 = wk->field_0x2a4;
-        wk->field_0x2bc = wk->pl_ang;
-        wk->field_0x2c0 = em->pl_dist;
+        wk->target_route = wk->pl_route;
+        wk->target_ang_dir = wk->pl_ang_dir;
+        wk->target_ang = wk->pl_ang;
+        wk->target_dist = em->pl_dist;
         Em10ActiveCk(em);
         return;
     }
@@ -19617,12 +19617,12 @@ static void Em10RouteCk(cEm10* em)
     } else {
         wk->field_0x3c4 = 0;
     }
-    wk->field_0x2c4 = RouteCkPosToPosDis(&em->pos, &pPL->pos);
-    wk->field_0x2cc = RouteCkPosToPosDis(&wk->field_0x20, &pPL->pos);
-    wk->field_0x2d0 = RouteCkPosToPosDis(&wk->field_0x20, &em->pos);
+    wk->pl_route_dist = RouteCkPosToPosDis(&em->pos, &pPL->pos);
+    wk->guard_pl_dist = RouteCkPosToPosDis(&wk->guard_pos, &pPL->pos);
+    wk->guard_dist = RouteCkPosToPosDis(&wk->guard_pos, &em->pos);
     if ((em->type == 0xA) || (em->type == 0xD)) {
         if ((wk->field_0x340 == 0) && (wk->flag & 0x100)) {
-            target = wk->field_0xb0;
+            target = wk->goto_pos;
         }
     }
     wk->flag &= ~0x3;
@@ -19630,12 +19630,12 @@ static void Em10RouteCk(cEm10* em)
     if (pPL->pos.y > em->pos.y + 1000.0f) {
         mode = 1;
     }
-    if (RouteCkToPos(em, &target, &wk->field_0x50, mode, &wk->field_0x378)) {
+    if (RouteCkToPos(em, &target, &wk->pl_route, mode, &wk->field_0x378)) {
     }
-    wk->field_0x2a4 = Muku(&em->pos, &wk->field_0x50, em->ang.y, PI);
-    wk->pl_ang = ABSF(wk->field_0x2a4);
+    wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, PI);
+    wk->pl_ang = ABSF(wk->pl_ang_dir);
     if (em->r_no[0] == 0) {
-        wk->field_0x2a4 = 0.0f;
+        wk->pl_ang_dir = 0.0f;
         wk->pl_ang = 0.0f;
         em->pl_dist = 100000000.0f;
     }
@@ -19656,7 +19656,7 @@ static void Em10RouteCk(cEm10* em)
     if (!EatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x4000)) {
         wk->flag |= 1;
     }
-    if ((em->character == 5) && (wk->flag & 1) && (wk->field_0x2c4 < 5000.0f)) {
+    if ((em->character == 5) && (wk->flag & 1) && (wk->pl_route_dist < 5000.0f)) {
         float dy = pPL->pos.y - em->pos.y;
         dy = ABSF(dy);
         if (dy < 1000.0f) {
@@ -19664,16 +19664,16 @@ static void Em10RouteCk(cEm10* em)
         }
     }
     if (pSUB) {
-        if (RouteCkToEm(em, pSUB, &wk->field_0x60, 0)) {
+        if (RouteCkToEm(em, pSUB, &wk->sub_route, 0)) {
         }
-        wk->field_0x2c8 = RouteCkPosToPosDis(&em->pos, &pSUB->pos);
-        wk->field_0x2b4 = SQ_DIST_XZ(&em->pos, &pSUB->pos);
-        wk->field_0x2ac = Muku(&em->pos, &wk->field_0x60, em->ang.y, PI);
-        wk->field_0x2b0 = ABSF(wk->field_0x2ac);
+        wk->sub_route_dist = RouteCkPosToPosDis(&em->pos, &pSUB->pos);
+        wk->sub_dist = SQ_DIST_XZ(&em->pos, &pSUB->pos);
+        wk->sub_ang_dir = Muku(&em->pos, &wk->sub_route, em->ang.y, PI);
+        wk->sub_ang = ABSF(wk->sub_ang_dir);
         if (em->r_no[0] == 0) {
-            wk->field_0x2ac = 0.0f;
-            wk->field_0x2b0 = 0.0f;
-            wk->field_0x2b4 = 100000000.0f;
+            wk->sub_ang_dir = 0.0f;
+            wk->sub_ang = 0.0f;
+            wk->sub_dist = 100000000.0f;
         }
         pos0.x = em->pos.x;
         pos0.y = em->pos.y + 1500.0f;
@@ -19686,18 +19686,18 @@ static void Em10RouteCk(cEm10* em)
         }
     } else {
         wk->flag &= ~0x8000000;
-        wk->field_0x60 = wk->field_0x50;
-        wk->field_0x2c8 = 100000000.0f;
-        wk->field_0x2b4 = 1e16f;
-        wk->field_0x2ac = 0.0f;
-        wk->field_0x2b0 = 0.0f;
+        wk->sub_route = wk->pl_route;
+        wk->sub_route_dist = 100000000.0f;
+        wk->sub_dist = 1e16f;
+        wk->sub_ang_dir = 0.0f;
+        wk->sub_ang = 0.0f;
     }
     if ((wk->flag & 0x20000000) && !(wk->flag & 0x4000)) {
-        wk->field_0x30 = wk->field_0x20;
+        wk->dest_pos = wk->guard_pos;
         wk->flag |= 0x4000000;
     }
     if (wk->field_0x340 != 0) {
-        wk->field_0x30 = wk->field_0xb0;
+        wk->dest_pos = wk->goto_pos;
         wk->flag |= 0x4000000;
     }
     if (!(wk->flag & 0x4000000)) {
@@ -19715,60 +19715,60 @@ static void Em10RouteCk(cEm10* em)
     default:
     case 0:
         wk->flag &= ~0x8000000;
-        wk->field_0x70 = wk->field_0x50;
-        wk->field_0x2b8 = wk->field_0x2a4;
-        wk->field_0x2bc = wk->pl_ang;
-        wk->field_0x2c0 = em->pl_dist;
+        wk->target_route = wk->pl_route;
+        wk->target_ang_dir = wk->pl_ang_dir;
+        wk->target_ang = wk->pl_ang;
+        wk->target_dist = em->pl_dist;
         if (wk->field_0x3a8 != 0) {
             if (em->pl_dist > 36000000.0f) {
                 wk->field_0x3a8 = 0;
             }
-            RouteCkEscEm(em, pPL, &wk->field_0x70);
+            RouteCkEscEm(em, pPL, &wk->target_route);
         }
         break;
     case 1:
         wk->flag |= 0x8000000;
-        wk->field_0x70 = wk->field_0x60;
-        wk->field_0x2b8 = wk->field_0x2ac;
-        wk->field_0x2bc = wk->field_0x2b0;
-        wk->field_0x2c0 = wk->field_0x2b4;
+        wk->target_route = wk->sub_route;
+        wk->target_ang_dir = wk->sub_ang_dir;
+        wk->target_ang = wk->sub_ang;
+        wk->target_dist = wk->sub_dist;
         break;
     }
     if (wk->field_0x3ee != 0) {
         wk->flag |= 0x4000000;
-        wk->field_0x30.x = 109672.0f;
-        wk->field_0x30.y = 500.0f;
-        wk->field_0x30.z = -48196.0f;
-        dist = SQ_DIST_XZ(&em->pos, &wk->field_0x30);
+        wk->dest_pos.x = 109672.0f;
+        wk->dest_pos.y = 500.0f;
+        wk->dest_pos.z = -48196.0f;
+        dist = SQ_DIST_XZ(&em->pos, &wk->dest_pos);
         if (dist < 4000000.0f) {
             wk->field_0x3ee = 0;
         }
         pos = em->pos;
         pos.y += 500.0f;
-        if (!SatMgr.hitCheck(pos, wk->field_0x30, NULL, NULL, 0, 0)) {
+        if (!SatMgr.hitCheck(pos, wk->dest_pos, NULL, NULL, 0, 0)) {
             wk->field_0x3ee = 0;
         }
     }
     if (wk->field_0x3ef != 0) {
         wk->flag |= 0x4000000;
-        wk->field_0x30.x = 113323.0f;
-        wk->field_0x30.y = 500.0f;
-        wk->field_0x30.z = -51441.0f;
-        dist = SQ_DIST_XZ(&em->pos, &wk->field_0x30);
+        wk->dest_pos.x = 113323.0f;
+        wk->dest_pos.y = 500.0f;
+        wk->dest_pos.z = -51441.0f;
+        dist = SQ_DIST_XZ(&em->pos, &wk->dest_pos);
         if (dist < 4000000.0f) {
             wk->field_0x3ef = 0;
         }
         pos = em->pos;
         pos.y += 500.0f;
-        if (!SatMgr.hitCheck(pos, wk->field_0x30, NULL, NULL, 0, 0)) {
+        if (!SatMgr.hitCheck(pos, wk->dest_pos, NULL, NULL, 0, 0)) {
             wk->field_0x3ef = 0;
         }
     }
     if (wk->flag & 0x4000000) {
-        RouteCkToPos(em, &wk->field_0x30, &wk->field_0x70, 1, &wk->field_0x378);
-        wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, PI);
-        wk->field_0x2bc = ABSF(wk->field_0x2b8);
-        wk->field_0x2c0 = SQ_DIST_XZ(&em->pos, &wk->field_0x30);
+        RouteCkToPos(em, &wk->dest_pos, &wk->target_route, 1, &wk->field_0x378);
+        wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, PI);
+        wk->target_ang = ABSF(wk->target_ang_dir);
+        wk->target_dist = SQ_DIST_XZ(&em->pos, &wk->dest_pos);
         wk->field_0x3e4 = 1;
     }
     if (em->be_flag & 0x20000000) {
@@ -19778,21 +19778,21 @@ static void Em10RouteCk(cEm10* em)
             dy = pSUB->pos.y - em->pos.y;
             dy = ABSF(dy);
             if (dy < 1000.0f) {
-                wk->field_0x70 = pSUB->pos;
-                wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, PI);
-                wk->field_0x2bc = ABSF(wk->field_0x2b8);
+                wk->target_route = pSUB->pos;
+                wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, PI);
+                wk->target_ang = ABSF(wk->target_ang_dir);
             }
         } else {
             dy = pPL->pos.y - em->pos.y;
             dy = ABSF(dy);
             if (dy < 1000.0f) {
-                wk->field_0x50 = pPL->pos;
-                wk->field_0x2a4 = Muku(&em->pos, &wk->field_0x50, em->ang.y, PI);
-                wk->pl_ang = ABSF(wk->field_0x2a4);
-                wk->field_0x70 = wk->field_0x50;
-                wk->field_0x2b8 = wk->field_0x2a4;
-                wk->field_0x2bc = wk->pl_ang;
-                wk->field_0x2c0 = em->pl_dist;
+                wk->pl_route = pPL->pos;
+                wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, PI);
+                wk->pl_ang = ABSF(wk->pl_ang_dir);
+                wk->target_route = wk->pl_route;
+                wk->target_ang_dir = wk->pl_ang_dir;
+                wk->target_ang = wk->pl_ang;
+                wk->target_dist = em->pl_dist;
             }
         }
     }
@@ -19900,7 +19900,7 @@ static bool Em10ActiveCk(cEm10* em)
     if (pG->stage == 5 && pG->room == 0x10) {
         return false;
     }
-    if (wk->field_0x2c4 < wk->field_0x2c8 + 2000.0f) {
+    if (wk->pl_route_dist < wk->sub_route_dist + 2000.0f) {
         return false;
     } else {
         return true;
@@ -20015,10 +20015,10 @@ static bool Em10PointMove(cEm10* em)
         return false;
     }
     Em10GetPointPos(em, &pos);
-    RouteCkToPos(em, &pos, &wk->field_0x70, 0, NULL);
-    wk->field_0x2b8 = Muku(&em->pos, &wk->field_0x70, em->ang.y, PI);
-    wk->field_0x2bc = ABSF(wk->field_0x2b8);
-    wk->field_0x2c0 = SQ_DIST_XZ(&em->pos, &wk->field_0x70);
+    RouteCkToPos(em, &pos, &wk->target_route, 0, NULL);
+    wk->target_ang_dir = Muku(&em->pos, &wk->target_route, em->ang.y, PI);
+    wk->target_ang = ABSF(wk->target_ang_dir);
+    wk->target_dist = SQ_DIST_XZ(&em->pos, &wk->target_route);
     return true;
 }
 
@@ -20260,7 +20260,7 @@ static bool Em10FireThrowCk(cEm10* em)
     if (dy > 300.0f) {
         return false;
     }
-    if (wk->field_0x2b4 > 1210000.0f) {
+    if (wk->sub_dist > 1210000.0f) {
         return false;
     }
     pos0 = em->pos;
@@ -20717,28 +20717,28 @@ static bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
     EffectEspDelete(0, wk->field_0x3d7, em, NULL);
     EffectEspgenDelete(0, wk->field_0x3d7, em);
     EffectEfmDelete(0, wk->field_0x3d7, em);
-    if (wk->field_0x274) {
-        wk->field_0x274->be_flag &= ~0x8;
+    if (wk->parts_model0) {
+        wk->parts_model0->be_flag &= ~0x8;
     }
-    if (wk->field_0x278) {
-        wk->field_0x278->be_flag &= ~0x8;
+    if (wk->parts_model1) {
+        wk->parts_model1->be_flag &= ~0x8;
     }
-    if (wk->field_0x27c) {
-        wk->field_0x27c->be_flag &= ~0x8;
+    if (wk->parts_model2) {
+        wk->parts_model2->be_flag &= ~0x8;
     }
-    if (wk->field_0x280) {
-        wk->field_0x280->be_flag &= ~0x8;
+    if (wk->parts_model3) {
+        wk->parts_model3->be_flag &= ~0x8;
     }
-    if (wk->field_0x288) {
-        wk->field_0x288->be_flag &= ~0x8;
+    if (wk->parts_model5) {
+        wk->parts_model5->be_flag &= ~0x8;
     }
-    if (wk->field_0x28c) {
-        wk->field_0x28c->be_flag &= ~0x8;
+    if (wk->parts_model6) {
+        wk->parts_model6->be_flag &= ~0x8;
     }
-    if (wk->field_0x290) {
-        wk->field_0x290->be_flag &= ~0x8;
+    if (wk->parts_model7) {
+        wk->parts_model7->be_flag &= ~0x8;
     }
-    if (wk->field_0x24c) {
+    if (wk->head_obj) {
         switch (wk->field_0x3e9) {
         case 0:
             break;
@@ -20749,27 +20749,27 @@ static bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
             speed.y = 40.0f;
             speed.z = -50.0f;
             PSMTXMultVecSR(em->mat, &speed, &speed);
-            wk->field_0x24c->setFall(&speed, 2);
-            wk->field_0x24c = NULL;
+            wk->head_obj->setFall(&speed, 2);
+            wk->head_obj = NULL;
             wk->field_0x3e9 = 0;
             break;
         case 3:
         case 4:
-            ObjMgr.destroy(wk->field_0x24c);
-            wk->field_0x24c = NULL;
+            ObjMgr.destroy(wk->head_obj);
+            wk->head_obj = NULL;
             wk->field_0x3e9 = 0;
             break;
         }
     }
-    if (wk->field_0x250) {
+    if (wk->face_obj) {
         ang = GetXZAngle(&pPL->pos, &em->pos);
         PSMTXRotRad(mat, 'y', ang);
         speed.x = 0.0f;
         speed.y = 40.0f;
         speed.z = -50.0f;
         PSMTXMultVecSR(em->mat, &speed, &speed);
-        wk->field_0x250->setFall(&speed, 3);
-        wk->field_0x250 = NULL;
+        wk->face_obj->setFall(&speed, 3);
+        wk->face_obj = NULL;
     }
     em->setWeaponFall();
     if (wk->shield) {
@@ -20926,16 +20926,16 @@ static bool Em10ModelInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
-    if (!em->modelInit(wk->field_0x108, wk->field_0x104)) {
+    if (!em->modelInit(wk->model_bin, wk->model_tpl)) {
         LogErr(0, 0, "EM10 pEm->modelInit() failed.");
         return false;
     }
     wk->field_0x264 = NULL;
-    wk->field_0x268 = NULL;
-    wk->field_0x26c = NULL;
+    wk->body_model = NULL;
+    wk->sub_model = NULL;
     if (em->type == 6) {
-        if (wk->field_0x144 && wk->field_0x148) {
-            wk->field_0x264 = ModInfoMgr.create(wk->field_0x144, wk->field_0x148);
+        if (wk->field_0x144 && wk->body_tpl) {
+            wk->field_0x264 = ModInfoMgr.create(wk->field_0x144, wk->body_tpl);
             if (wk->field_0x264) {
                 em->addModel(wk->field_0x264);
             }
@@ -20943,13 +20943,13 @@ static bool Em10ModelInit(cEm10* em)
         Em10SetBodyModel(em, 0);
         Em10DispSubModel(em, 0);
     }
-    wk->field_0x260 = 0;
+    wk->face_model = 0;
     Em10SetFaceModel(em, 0);
-    wk->field_0x258 = NULL;
-    wk->field_0x25c = NULL;
+    wk->hand_r_model = NULL;
+    wk->hand_l_model = NULL;
     Em10SetHandModel(em, 0);
     em->foot_shadow = &Em10_fs_tbl;
-    wk->field_0x254 = NULL;
+    wk->push_obj = NULL;
     Em10PartsInit(em);
     Em10WeaponInit(em);
     Em10ShieldInit(em);
@@ -21071,24 +21071,24 @@ static void Em10WeaponInit(cEm10* em)
     }
     if ((em->em_flag & 0x40000000) && (wk->wep == NULL)) {
         if (wk->field_0x3fb == 0) {
-            if ((wk->field_0x1b0 != 0) && (wk->field_0x1b4 != 0)) {
+            if ((wk->wep_type5_bin != 0) && (wk->wep_type5_tpl != 0)) {
                 wk->wep_type = 5;
             }
         } else {
             wk->wep_type = 0xC;
         }
     }
-    if ((wk->field_0x218 != 0) && (wk->field_0x21c != 0) && (em->em_flag & 0x4000000) && (wk->wep == NULL)) {
+    if ((wk->wep_type6_bin != 0) && (wk->wep_type6_tpl != 0) && (em->em_flag & 0x4000000) && (wk->wep == NULL)) {
         if (wk->field_0x3fb == 2) {
             wk->wep_type = 0xF;
         } else {
             wk->wep_type = 6;
         }
     }
-    if ((wk->field_0x1a8 != 0) && (wk->field_0x1ac != 0) && (wk->field_0x3fb == 0) && (em->em_flag & 0x80000000) && (wk->wep == NULL)) {
+    if ((wk->wep_type1_bin != 0) && (wk->wep_type1_tpl != 0) && (wk->field_0x3fb == 0) && (em->em_flag & 0x80000000) && (wk->wep == NULL)) {
         wk->wep_type = 1;
     }
-    if ((wk->field_0x208 != 0) && (wk->field_0x20c != 0) && (em->em_flag & 0x20000000) && (wk->wep == NULL)) {
+    if ((wk->wep_type2_bin != 0) && (wk->wep_type2_tpl != 0) && (em->em_flag & 0x20000000) && (wk->wep == NULL)) {
         if (wk->field_0x3fb == 0) {
             if (!(em->em_flag & 0x2000)) {
                 wk->wep_type = 2;
@@ -21098,27 +21098,27 @@ static void Em10WeaponInit(cEm10* em)
             wk->wep_type = 0xB;
         }
     }
-    if ((wk->field_0x200 != 0) && (wk->field_0x204 != 0) && (em->em_flag & 0x8000000) && (wk->wep == NULL) && !(em->em_flag & 0x2000)) {
+    if ((wk->wep_type3_bin != 0) && (wk->wep_type3_tpl != 0) && (em->em_flag & 0x8000000) && (wk->wep == NULL) && !(em->em_flag & 0x2000)) {
         if (wk->field_0x3fb == 2) {
             wk->wep_type = 2;
         } else {
             wk->wep_type = 3;
         }
     }
-    if ((wk->field_0x238 != 0) && (wk->field_0x23c != 0) && (em->em_flag & 0x4000) && (wk->wep == NULL) && !(em->em_flag & 0x2000)) {
+    if ((wk->wep_type10_bin != 0) && (wk->wep_type10_tpl != 0) && (em->em_flag & 0x4000) && (wk->wep == NULL) && !(em->em_flag & 0x2000)) {
         wk->wep_type = 0xA;
     }
-    if ((wk->field_0x210 != 0) && (wk->field_0x214 != 0) && (em->em_flag & 0x10000000) && (wk->wep == NULL)) {
+    if ((wk->torch_bin != 0) && (wk->torch_tpl != 0) && (em->em_flag & 0x10000000) && (wk->wep == NULL)) {
         wk->wep_type = 4;
     }
-    if ((wk->field_0x220 != 0) && (wk->field_0x224 != 0) && (em->em_flag & 0x800) && (wk->wep == NULL)) {
+    if ((wk->wep_type7_bin != 0) && (wk->wep_type7_tpl != 0) && (em->em_flag & 0x800) && (wk->wep == NULL)) {
         if (wk->field_0x3fb == 2) {
             wk->wep_type = 0x10;
         } else {
             wk->wep_type = 7;
         }
     }
-    if ((wk->field_0x228 != 0) && (wk->field_0x22c != 0) && (em->type == 6)) {
+    if ((wk->bowgun_bin != 0) && (wk->bowgun_tpl != 0) && (em->type == 6)) {
         em->em_flag |= 0x1A000;
     }
     if ((em->em_flag & 0x8000) && (wk->wep == NULL)) {
@@ -21148,17 +21148,17 @@ static void Em10PartsInit(cEm10* em)
     Vec pos;
     Vec ang;
 
-    wk->field_0x24c = NULL;
+    wk->head_obj = NULL;
     wk->field_0x3e9 = 0;
-    wk->field_0x250 = NULL;
-    wk->field_0x274 = NULL;
-    wk->field_0x278 = NULL;
-    wk->field_0x27c = NULL;
-    wk->field_0x280 = NULL;
-    wk->field_0x284 = NULL;
-    wk->field_0x288 = NULL;
-    wk->field_0x28c = NULL;
-    wk->field_0x290 = NULL;
+    wk->face_obj = NULL;
+    wk->parts_model0 = NULL;
+    wk->parts_model1 = NULL;
+    wk->parts_model2 = NULL;
+    wk->parts_model3 = NULL;
+    wk->parts_model4 = NULL;
+    wk->parts_model5 = NULL;
+    wk->parts_model6 = NULL;
+    wk->parts_model7 = NULL;
     wk->field_0x294 = NULL;
     if (em->type == 10) {
         return;
@@ -21169,105 +21169,105 @@ static void Em10PartsInit(cEm10* em)
     switch (em->type) {
     case 0:
     default:
-        if (wk->field_0x1d4 && wk->field_0x1d8 && (em->em_flag & 0x800000) && wk->field_0x24c == NULL) {
+        if (wk->head_obj1_bin && wk->head_obj1_tpl && (em->em_flag & 0x800000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 125.7f;
             pos.z = 20.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1d4, wk->field_0x1d8, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj1_bin, wk->head_obj1_tpl, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 1;
             }
         }
-        if (wk->field_0x1d4 && wk->field_0x1dc && (em->em_flag & 0x80000) && wk->field_0x24c == NULL) {
+        if (wk->head_obj1_bin && wk->head_obj1_tpl2 && (em->em_flag & 0x80000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 125.7f;
             pos.z = 20.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1d4, wk->field_0x1dc, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj1_bin, wk->head_obj1_tpl2, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 2;
             }
         }
-        if (wk->field_0x1e0 && wk->field_0x1e4 && (em->em_flag & 0x400000) && wk->field_0x24c == NULL) {
+        if (wk->head_obj2_bin && wk->head_obj2_tpl && (em->em_flag & 0x400000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 5.0f;
             pos.z = 0.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1e0, wk->field_0x1e4, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj2_bin, wk->head_obj2_tpl, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 3;
             }
         }
-        if (wk->field_0x1e0 && wk->field_0x1e8 && (em->em_flag & 0x40000) && wk->field_0x24c == NULL) {
+        if (wk->head_obj2_bin && wk->head_obj2_tpl2 && (em->em_flag & 0x40000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 5.0f;
             pos.z = 0.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1e0, wk->field_0x1e8, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj2_bin, wk->head_obj2_tpl2, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 4;
             }
         }
-        if (wk->field_0x1ec && wk->field_0x1f0 && (em->em_flag & 0x200) && wk->field_0x24c == NULL) {
+        if (wk->head_obj3_bin && wk->head_obj3_tpl && (em->em_flag & 0x200) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 87.0f;
             pos.z = 11.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1ec, wk->field_0x1f0, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj3_bin, wk->head_obj3_tpl, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 5;
             }
         }
-        if (wk->field_0x1ec && wk->field_0x1f4 && (em->em_flag & 0x100) && wk->field_0x24c == NULL) {
+        if (wk->head_obj3_bin && wk->head_obj3_tpl2 && (em->em_flag & 0x100) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 87.0f;
             pos.z = 11.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12(wk->field_0x1ec, wk->field_0x1f4, &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12(wk->head_obj3_bin, wk->head_obj3_tpl2, &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 6;
             }
         }
-        if (wk->field_0x1f8 && wk->field_0x1fc && (em->em_flag & 0x200000)) {
+        if (wk->face_obj_bin && wk->face_obj_tpl && (em->em_flag & 0x200000)) {
             pos.x = 0.0f;
             pos.y = 54.71f;
             pos.z = 72.73f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x250 = SetObj12(wk->field_0x1f8, wk->field_0x1fc, &pos, &ang);
-            if (wk->field_0x250) {
-                wk->field_0x250->setParent(em, 4, 1);
+            wk->face_obj = SetObj12(wk->face_obj_bin, wk->face_obj_tpl, &pos, &ang);
+            if (wk->face_obj) {
+                wk->face_obj->setParent(em, 4, 1);
             }
         }
-        if (wk->field_0x160 && wk->field_0x164 && (em->em_flag & 0x400000)) {
-            info = ModInfoMgr.create(wk->field_0x160, wk->field_0x164);
+        if (wk->parts1_bin && wk->parts1_tpl && (em->em_flag & 0x400000)) {
+            info = ModInfoMgr.create(wk->parts1_bin, wk->parts1_tpl);
             em->addModel(info);
-            wk->field_0x278 = info;
+            wk->parts_model1 = info;
         }
-        if (wk->field_0x160 && wk->field_0x168 && (em->em_flag & 0x40000)) {
-            info = ModInfoMgr.create(wk->field_0x160, wk->field_0x168);
+        if (wk->parts1_bin && wk->parts1_tpl2 && (em->em_flag & 0x40000)) {
+            info = ModInfoMgr.create(wk->parts1_bin, wk->parts1_tpl2);
             em->addModel(info);
-            wk->field_0x278 = info;
+            wk->parts_model1 = info;
         }
         break;
     case 5:
@@ -21283,62 +21283,62 @@ static void Em10PartsInit(cEm10* em)
             em->em_flag &= ~0x80000;
             em->em_flag |= 0x1000;
         }
-        if ((em->em_flag & 0x80000) && wk->field_0x16c && wk->field_0x104) {
-            info = ModInfoMgr.create(wk->field_0x16c, wk->field_0x104);
+        if ((em->em_flag & 0x80000) && wk->parts0_bin && wk->model_tpl) {
+            info = ModInfoMgr.create(wk->parts0_bin, wk->model_tpl);
             em->addModel(info);
-            wk->field_0x274 = info;
+            wk->parts_model0 = info;
         }
-        if ((em->em_flag & 0x1000) && wk->field_0x170 && wk->field_0x104) {
-            info = ModInfoMgr.create(wk->field_0x170, wk->field_0x104);
+        if ((em->em_flag & 0x1000) && wk->parts0_bin2 && wk->model_tpl) {
+            info = ModInfoMgr.create(wk->parts0_bin2, wk->model_tpl);
             em->addModel(info);
-            wk->field_0x274 = info;
-            if (wk->field_0x260) {
-                wk->field_0x260->be_flag &= ~8;
+            wk->parts_model0 = info;
+            if (wk->face_model) {
+                wk->face_model->be_flag &= ~8;
             }
             em->em_flag &= ~0x204000;
         }
-        if ((em->em_flag & 0x800000) && wk->field_0x174 && wk->field_0x178) {
-            info = ModInfoMgr.create(wk->field_0x174, wk->field_0x178);
+        if ((em->em_flag & 0x800000) && wk->parts2_bin && wk->parts2_tpl) {
+            info = ModInfoMgr.create(wk->parts2_bin, wk->parts2_tpl);
             em->addModel(info);
-            wk->field_0x27c = info;
+            wk->parts_model2 = info;
         }
-        if ((em->em_flag & 0x400000) && wk->field_0x17c && wk->field_0x180) {
-            info = ModInfoMgr.create(wk->field_0x17c, wk->field_0x180);
+        if ((em->em_flag & 0x400000) && wk->parts3_bin && wk->parts3_tpl) {
+            info = ModInfoMgr.create(wk->parts3_bin, wk->parts3_tpl);
             em->addModel(info);
-            wk->field_0x280 = info;
+            wk->parts_model3 = info;
         }
-        if ((em->em_flag & 0x40000) && wk->field_0x184 && wk->field_0x188) {
-            info = ModInfoMgr.create(wk->field_0x184, wk->field_0x188);
+        if ((em->em_flag & 0x40000) && wk->parts4_bin && wk->parts4_tpl) {
+            info = ModInfoMgr.create(wk->parts4_bin, wk->parts4_tpl);
             em->addModel(info);
-            wk->field_0x284 = info;
+            wk->parts_model4 = info;
         }
-        if ((em->em_flag & 2) && wk->field_0x284 == NULL && wk->field_0x184) {
-            info = ModInfoMgr.create(wk->field_0x184, (u32)EmMotion(em, 544));
+        if ((em->em_flag & 2) && wk->parts_model4 == NULL && wk->parts4_bin) {
+            info = ModInfoMgr.create(wk->parts4_bin, (u32)EmMotion(em, 544));
             em->addModel(info);
-            wk->field_0x284 = info;
+            wk->parts_model4 = info;
         }
-        if ((em->em_flag & 0x200) && wk->field_0x18c && wk->field_0x190) {
-            info = ModInfoMgr.create(wk->field_0x18c, wk->field_0x190);
+        if ((em->em_flag & 0x200) && wk->parts5_bin && wk->parts5_tpl) {
+            info = ModInfoMgr.create(wk->parts5_bin, wk->parts5_tpl);
             em->addModel(info);
-            wk->field_0x288 = info;
-            if (wk->field_0x260) {
-                wk->field_0x260->be_flag &= ~8;
+            wk->parts_model5 = info;
+            if (wk->face_model) {
+                wk->face_model->be_flag &= ~8;
             }
         }
-        if ((em->em_flag & 0x100) && wk->field_0x194 && wk->field_0x198) {
-            info = ModInfoMgr.create(wk->field_0x194, wk->field_0x198);
+        if ((em->em_flag & 0x100) && wk->parts6_bin && wk->parts6_tpl) {
+            info = ModInfoMgr.create(wk->parts6_bin, wk->parts6_tpl);
             em->addModel(info);
-            wk->field_0x28c = info;
+            wk->parts_model6 = info;
         }
-        if ((em->em_flag & 0x200000) && wk->field_0x19c && wk->field_0x1a0) {
-            info = ModInfoMgr.create(wk->field_0x19c, wk->field_0x1a0);
+        if ((em->em_flag & 0x200000) && wk->parts7_bin && wk->parts7_tpl) {
+            info = ModInfoMgr.create(wk->parts7_bin, wk->parts7_tpl);
             em->addModel(info);
-            wk->field_0x290 = info;
+            wk->parts_model7 = info;
         }
-        if ((em->em_flag & 0x4000) && wk->field_0x290 == NULL && wk->field_0x19c && wk->field_0x1a4) {
-            info = ModInfoMgr.create(wk->field_0x19c, wk->field_0x1a4);
+        if ((em->em_flag & 0x4000) && wk->parts_model7 == NULL && wk->parts7_bin && wk->parts7_tpl2) {
+            info = ModInfoMgr.create(wk->parts7_bin, wk->parts7_tpl2);
             em->addModel(info);
-            wk->field_0x290 = info;
+            wk->parts_model7 = info;
         }
         break;
     case 14:
@@ -21351,77 +21351,77 @@ static void Em10PartsInit(cEm10* em)
     case 21:
     case 23:
     case 24:
-        if ((em->em_flag & 0x800000) && wk->field_0x24c == NULL) {
+        if ((em->em_flag & 0x800000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 80.0f;
             pos.z = 0.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12((u32)EmMotion(em, 613), (u32)EmMotion(em, 614), &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12((u32)EmMotion(em, 613), (u32)EmMotion(em, 614), &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 9;
             }
         }
-        if ((em->em_flag & 0x200000) && wk->field_0x24c == NULL) {
+        if ((em->em_flag & 0x200000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 80.0f;
             pos.z = 0.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12((u32)EmMotion(em, 610), (u32)EmMotion(em, 611), &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12((u32)EmMotion(em, 610), (u32)EmMotion(em, 611), &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 9;
             }
         }
-        if ((em->em_flag & 0x80000) && wk->field_0x24c == NULL) {
+        if ((em->em_flag & 0x80000) && wk->head_obj == NULL) {
             pos.x = 0.0f;
             pos.y = 80.0f;
             pos.z = 0.0f;
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x24c = SetObj12((u32)EmMotion(em, 610), (u32)EmMotion(em, 611), &pos, &ang);
-            if (wk->field_0x24c) {
-                wk->field_0x24c->setParent(em, 4, 1);
+            wk->head_obj = SetObj12((u32)EmMotion(em, 610), (u32)EmMotion(em, 611), &pos, &ang);
+            if (wk->head_obj) {
+                wk->head_obj->setParent(em, 4, 1);
                 wk->field_0x3e9 = 9;
             }
         }
         if (em->em_flag & 0x200) {
             info = ModInfoMgr.create((u32)EmMotion(em, 591), (u32)EmMotion(em, 592));
             em->addModel(info);
-            wk->field_0x288 = info;
-            if (wk->field_0x260) {
-                wk->field_0x260->be_flag &= ~8;
+            wk->parts_model5 = info;
+            if (wk->face_model) {
+                wk->face_model->be_flag &= ~8;
             }
         }
         if (em->em_flag & 0x100) {
             info = ModInfoMgr.create((u32)EmMotion(em, 579), (u32)EmMotion(em, 580));
             em->addModel(info);
-            wk->field_0x284 = info;
+            wk->parts_model4 = info;
         }
-        if ((em->em_flag & 2) && wk->field_0x284 == NULL) {
-            info = ModInfoMgr.create((u32)EmMotion(em, 581), wk->field_0x104);
+        if ((em->em_flag & 2) && wk->parts_model4 == NULL) {
+            info = ModInfoMgr.create((u32)EmMotion(em, 581), wk->model_tpl);
             em->addModel(info);
-            wk->field_0x284 = info;
+            wk->parts_model4 = info;
         }
-        if ((em->em_flag & 0x40000) && wk->field_0x274 == NULL) {
+        if ((em->em_flag & 0x40000) && wk->parts_model0 == NULL) {
             info = ModInfoMgr.create((u32)EmMotion(em, 573), (u32)EmMotion(em, 574));
             em->addModel(info);
-            wk->field_0x274 = info;
+            wk->parts_model0 = info;
         }
-        if ((em->em_flag & 0x4000) && wk->field_0x274 == NULL) {
+        if ((em->em_flag & 0x4000) && wk->parts_model0 == NULL) {
             info = ModInfoMgr.create((u32)EmMotion(em, 575), (u32)EmMotion(em, 576));
             em->addModel(info);
-            wk->field_0x274 = info;
+            wk->parts_model0 = info;
         }
-        if ((em->em_flag & 0x1000) && wk->field_0x274 == NULL) {
+        if ((em->em_flag & 0x1000) && wk->parts_model0 == NULL) {
             info = ModInfoMgr.create((u32)EmMotion(em, 577), (u32)EmMotion(em, 578));
             em->addModel(info);
-            wk->field_0x274 = info;
+            wk->parts_model0 = info;
         }
         break;
     case 2:
@@ -21431,9 +21431,9 @@ static void Em10PartsInit(cEm10* em)
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->field_0x24c = SetObj12((u32)EmMotion(em, 607), (u32)EmMotion(em, 608), &pos, &ang);
-        if (wk->field_0x24c) {
-            wk->field_0x24c->setParent(em, 4, 1);
+        wk->head_obj = SetObj12((u32)EmMotion(em, 607), (u32)EmMotion(em, 608), &pos, &ang);
+        if (wk->head_obj) {
+            wk->head_obj->setParent(em, 4, 1);
             wk->field_0x3e9 = 10;
         }
     }
@@ -21457,57 +21457,57 @@ static cEmWep* Em10CreateWeapon(cEm10* em, u8 type)
     default:
         break;
     case 1:
-        if (wk->field_0x1a8 && wk->field_0x1ac) {
-            wep = SetWeapon(wk->field_0x1a8, wk->field_0x1ac, &pos, &ang, 0);
+        if (wk->wep_type1_bin && wk->wep_type1_tpl) {
+            wep = SetWeapon(wk->wep_type1_bin, wk->wep_type1_tpl, &pos, &ang, 0);
         }
         break;
     case 2:
         if (wk->field_0x3fb == 2) {
-            if (wk->field_0x200 && wk->field_0x204) {
-                wep = SetWeapon(wk->field_0x200, wk->field_0x204, &pos, &ang, 0);
+            if (wk->wep_type3_bin && wk->wep_type3_tpl) {
+                wep = SetWeapon(wk->wep_type3_bin, wk->wep_type3_tpl, &pos, &ang, 0);
             }
         } else {
-            if (wk->field_0x208 && wk->field_0x20c) {
-                wep = SetWeapon(wk->field_0x208, wk->field_0x20c, &pos, &ang, 0);
+            if (wk->wep_type2_bin && wk->wep_type2_tpl) {
+                wep = SetWeapon(wk->wep_type2_bin, wk->wep_type2_tpl, &pos, &ang, 0);
             }
         }
         break;
     case 11:
-        if (wk->field_0x208 && wk->field_0x20c) {
-            wep = SetWeapon(wk->field_0x208, wk->field_0x20c, &pos, &ang, 0);
+        if (wk->wep_type2_bin && wk->wep_type2_tpl) {
+            wep = SetWeapon(wk->wep_type2_bin, wk->wep_type2_tpl, &pos, &ang, 0);
             if (wep) {
                 wep->setCloth(em);
             }
         }
         break;
     case 3:
-        if (wk->field_0x200 && wk->field_0x204) {
-            wep = SetWeapon(wk->field_0x200, wk->field_0x204, &pos, &ang, 0);
+        if (wk->wep_type3_bin && wk->wep_type3_tpl) {
+            wep = SetWeapon(wk->wep_type3_bin, wk->wep_type3_tpl, &pos, &ang, 0);
         }
         break;
     case 10:
-        if (wk->field_0x238 && wk->field_0x23c) {
-            wep = SetWeapon(wk->field_0x238, wk->field_0x23c, &pos, &ang, 0);
+        if (wk->wep_type10_bin && wk->wep_type10_tpl) {
+            wep = SetWeapon(wk->wep_type10_bin, wk->wep_type10_tpl, &pos, &ang, 0);
         }
         break;
     case 4:
-        if (wk->field_0x210 && wk->field_0x214) {
-            wep = SetWeapon(wk->field_0x210, wk->field_0x214, &pos, &ang, 0);
+        if (wk->torch_bin && wk->torch_tpl) {
+            wep = SetWeapon(wk->torch_bin, wk->torch_tpl, &pos, &ang, 0);
         }
         break;
     case 5:
-        if (wk->field_0x1b0 && wk->field_0x1b4) {
-            wep = SetWeapon(wk->field_0x1b0, wk->field_0x1b4, &pos, &ang, 0);
+        if (wk->wep_type5_bin && wk->wep_type5_tpl) {
+            wep = SetWeapon(wk->wep_type5_bin, wk->wep_type5_tpl, &pos, &ang, 0);
         }
         break;
     case 6:
-        if (wk->field_0x218 && wk->field_0x21c) {
-            wep = SetWeapon(wk->field_0x218, wk->field_0x21c, &pos, &ang, 0);
+        if (wk->wep_type6_bin && wk->wep_type6_tpl) {
+            wep = SetWeapon(wk->wep_type6_bin, wk->wep_type6_tpl, &pos, &ang, 0);
         }
         break;
     case 15:
-        if (wk->field_0x218 && wk->field_0x21c) {
-            wep = SetWeapon(wk->field_0x218, wk->field_0x21c, &pos, &ang, 0);
+        if (wk->wep_type6_bin && wk->wep_type6_tpl) {
+            wep = SetWeapon(wk->wep_type6_bin, wk->wep_type6_tpl, &pos, &ang, 0);
             if (wep) {
                 wep->setEffAlways(0xD1, 0);
                 wep->setSeAlways(8, 0x60, em->id, 0x13);
@@ -21515,18 +21515,18 @@ static cEmWep* Em10CreateWeapon(cEm10* em, u8 type)
         }
         break;
     case 7:
-        if (wk->field_0x220 && wk->field_0x224) {
-            wep = SetWeapon(wk->field_0x220, wk->field_0x224, &pos, &ang, 0);
+        if (wk->wep_type7_bin && wk->wep_type7_tpl) {
+            wep = SetWeapon(wk->wep_type7_bin, wk->wep_type7_tpl, &pos, &ang, 0);
         }
         break;
     case 16:
-        if (wk->field_0x220 && wk->field_0x224) {
-            wep = SetWeapon(wk->field_0x220, wk->field_0x224, &pos, &ang, 0);
+        if (wk->wep_type7_bin && wk->wep_type7_tpl) {
+            wep = SetWeapon(wk->wep_type7_bin, wk->wep_type7_tpl, &pos, &ang, 0);
         }
         break;
     case 8:
-        if (wk->field_0x228 && wk->field_0x22c) {
-            wep = SetWeapon(wk->field_0x228, wk->field_0x22c, &pos, &ang, 0);
+        if (wk->bowgun_bin && wk->bowgun_tpl) {
+            wep = SetWeapon(wk->bowgun_bin, wk->bowgun_tpl, &pos, &ang, 0);
         }
         break;
     case 12:
@@ -21914,7 +21914,7 @@ static void Em10SetHandModel(cEm10* em, u32 type)
     if (wk->wep) {
         type = 3;
     }
-    if (wk->field_0x258 && wk->field_0x25c && wk->field_0x3e2 == type) {
+    if (wk->hand_r_model && wk->hand_l_model && wk->field_0x3e2 == type) {
         if (wk->field_0x3e2 == 0 && wk->wep) {
         } else {
             return;
@@ -21923,57 +21923,57 @@ static void Em10SetHandModel(cEm10* em, u32 type)
     switch (type) {
     default:
     case 0:
-        right = wk->field_0x11c;
-        left = wk->field_0x130;
+        right = wk->hand_r_bin0;
+        left = wk->hand_l_bin0;
         break;
     case 1:
-        right = wk->field_0x120;
-        left = wk->field_0x134;
+        right = wk->hand_r_bin1;
+        left = wk->hand_l_bin1;
         break;
     case 2:
         if (em->em_flag & 0x1000000) {
-            right = wk->field_0x11c;
-            left = wk->field_0x138;
+            right = wk->hand_r_bin0;
+            left = wk->hand_l_bin2;
         } else {
-            right = wk->field_0x124;
-            left = wk->field_0x130;
+            right = wk->hand_r_bin2;
+            left = wk->hand_l_bin0;
         }
         break;
     }
     if (wk->wep) {
         if (em->em_flag & 0x1000000) {
-            left = wk->field_0x13c;
+            left = wk->hand_l_bin3;
         } else {
-            right = wk->field_0x128;
+            right = wk->hand_r_bin3;
         }
         if (wk->wep_type == 1 || wk->wep_type == 4) {
-            right = wk->field_0x128;
-            left = wk->field_0x13c;
+            right = wk->hand_r_bin3;
+            left = wk->hand_l_bin3;
         }
         if (wk->wep_type == 6) {
-            left = wk->field_0x140;
+            left = wk->hand_l_bin3_6;
         }
     }
     if (wk->wep_type == 12) {
         right = (u32)EmMotion(em, 398);
     }
-    info = ModInfoMgr.create(right, wk->field_0x104);
+    info = ModInfoMgr.create(right, wk->model_tpl);
     if (info) {
-        if (wk->field_0x258) {
-            em->swapModelInfo(wk->field_0x258->model_data, info);
+        if (wk->hand_r_model) {
+            em->swapModelInfo(wk->hand_r_model->model_data, info);
         } else {
             em->addModel(info);
         }
-        wk->field_0x258 = info;
+        wk->hand_r_model = info;
     }
-    info = ModInfoMgr.create(left, wk->field_0x104);
+    info = ModInfoMgr.create(left, wk->model_tpl);
     if (info) {
-        if (wk->field_0x25c) {
-            em->swapModelInfo(wk->field_0x25c->model_data, info);
+        if (wk->hand_l_model) {
+            em->swapModelInfo(wk->hand_l_model->model_data, info);
         } else {
             em->addModel(info);
         }
-        wk->field_0x25c = info;
+        wk->hand_l_model = info;
     }
     wk->field_0x3e2 = type;
 }
@@ -22001,54 +22001,54 @@ void cEm10::setHand(u32 hand, u32 type)
     if (type == 24) {
         return;
     }
-    if (wk->field_0x258 && wk->field_0x25c && wk->field_0x3e2 == type) {
+    if (wk->hand_r_model && wk->hand_l_model && wk->field_0x3e2 == type) {
         return;
     }
     switch (type) {
     default:
     case 0:
-        right = wk->field_0x11c;
-        left = wk->field_0x130;
+        right = wk->hand_r_bin0;
+        left = wk->hand_l_bin0;
         break;
     case 1:
-        right = wk->field_0x120;
-        left = wk->field_0x134;
+        right = wk->hand_r_bin1;
+        left = wk->hand_l_bin1;
         break;
     case 2:
-        right = wk->field_0x124;
-        left = wk->field_0x138;
+        right = wk->hand_r_bin2;
+        left = wk->hand_l_bin2;
         break;
     case 3:
-        right = wk->field_0x128;
-        left = wk->field_0x13c;
+        right = wk->hand_r_bin3;
+        left = wk->hand_l_bin3;
         if (wk->wep_type == 6) {
-            left = wk->field_0x140;
+            left = wk->hand_l_bin3_6;
         }
         if (wk->wep_type == 6) {
-            right = wk->field_0x12c;
-            left = wk->field_0x13c;
+            right = wk->hand_r_bin3_6;
+            left = wk->hand_l_bin3;
         }
         break;
     }
     if (hand) {
-        info = ModInfoMgr.create(right, wk->field_0x104);
+        info = ModInfoMgr.create(right, wk->model_tpl);
         if (info) {
-            if (wk->field_0x258) {
-                em->swapModelInfo(wk->field_0x258->model_data, info);
+            if (wk->hand_r_model) {
+                em->swapModelInfo(wk->hand_r_model->model_data, info);
             } else {
                 em->addModel(info);
             }
-            wk->field_0x258 = info;
+            wk->hand_r_model = info;
         }
     } else {
-        info = ModInfoMgr.create(left, wk->field_0x104);
+        info = ModInfoMgr.create(left, wk->model_tpl);
         if (info) {
-            if (wk->field_0x25c) {
-                em->swapModelInfo(wk->field_0x25c->model_data, info);
+            if (wk->hand_l_model) {
+                em->swapModelInfo(wk->hand_l_model->model_data, info);
             } else {
                 em->addModel(info);
             }
-            wk->field_0x25c = info;
+            wk->hand_l_model = info;
         }
     }
 }
@@ -22074,31 +22074,31 @@ static void Em10SetFaceModel(cEm10* em, u32 type)
     switch (type) {
     default:
     case 0:
-        face = wk->field_0x10c;
+        face = wk->face_bin;
         break;
     case 1:
         if (wk->field_0x3fb == 1 && em->hp > 0) {
             if ((Rnd() & 3) && !(em->em_flag & 0x204000)) {
                 cParts* parts = em->getPartsPtr(0x24);
                 parts->ang.x = RAD(-40.0f);
-                face = wk->field_0x114;
+                face = wk->face_break_bin2;
             } else {
-                face = wk->field_0x110;
+                face = wk->face_break_bin;
             }
         } else {
-            face = wk->field_0x110;
+            face = wk->face_break_bin;
         }
         break;
     }
-    info = ModInfoMgr.create(face, wk->field_0x118);
+    info = ModInfoMgr.create(face, wk->face_tpl);
     if (info) {
-        if (wk->field_0x260) {
-            em->swapModelInfo(wk->field_0x260->model_data, info);
+        if (wk->face_model) {
+            em->swapModelInfo(wk->face_model->model_data, info);
         } else {
             em->addModel(info);
         }
-        wk->field_0x260 = info;
-        wk->field_0x260->be_flag |= 8;
+        wk->face_model = info;
+        wk->face_model->be_flag |= 8;
     }
 }
 
@@ -22114,20 +22114,20 @@ static void Em10SetBodyModel(cEm10* em, u32 type)
     switch (type) {
     default:
     case 0:
-        body = wk->field_0x150;
+        body = wk->body_bin0;
         break;
     case 1:
-        body = wk->field_0x14c;
+        body = wk->body_bin1;
         break;
     }
-    info = ModInfoMgr.create(body, wk->field_0x148);
+    info = ModInfoMgr.create(body, wk->body_tpl);
     if (info) {
-        if (wk->field_0x268) {
-            em->swapModelInfo(wk->field_0x268->model_data, info);
+        if (wk->body_model) {
+            em->swapModelInfo(wk->body_model->model_data, info);
         } else {
             em->addModel(info);
         }
-        wk->field_0x268 = info;
+        wk->body_model = info;
     }
 }
 
@@ -22140,18 +22140,18 @@ static void Em10DispSubModel(cEm10* em, u32 disp)
     if (em->type != 6) {
         return;
     }
-    if (wk->field_0x26c == NULL) {
-        model = wk->field_0x154;
-        info = ModInfoMgr.create(model, wk->field_0x104);
+    if (wk->sub_model == NULL) {
+        model = wk->sub_bin;
+        info = ModInfoMgr.create(model, wk->model_tpl);
         if (info) {
             em->addModel(info);
         }
-        wk->field_0x26c = info;
+        wk->sub_model = info;
     }
     if (disp == 0) {
-        wk->field_0x26c->be_flag &= ~8;
+        wk->sub_model->be_flag &= ~8;
     } else {
-        wk->field_0x26c->be_flag |= 8;
+        wk->sub_model->be_flag |= 8;
     }
 }
 
@@ -22162,24 +22162,24 @@ static void Em10HeadModelInit(cEm10* em)
     if (wk->wep_type != 4) {
         return;
     }
-    if (wk->field_0x158 == 0) {
+    if (wk->head_bin == 0) {
         return;
     }
-    if (wk->field_0x15c == 0) {
+    if (wk->head_tpl == 0) {
         return;
     }
-    cModelInfo* info = ModInfoMgr.create(wk->field_0x158, wk->field_0x15c);
+    cModelInfo* info = ModInfoMgr.create(wk->head_bin, wk->head_tpl);
     if (info) {
-        if (wk->field_0x270) {
-            em->swapModelInfo(wk->field_0x270->model_data, info);
+        if (wk->head_model) {
+            em->swapModelInfo(wk->head_model->model_data, info);
         } else {
             em->addModel(info);
         }
-        wk->field_0x270 = info;
+        wk->head_model = info;
     }
     if (em->type == 11 || em->type == 12) {
-        if (wk->field_0x260) {
-            wk->field_0x260->be_flag &= ~8;
+        if (wk->face_model) {
+            wk->face_model->be_flag &= ~8;
         }
         EstSet(em, -1, NULL, NULL, 0x10, 0x55, 0, 0, em, NULL);
     }
@@ -22216,7 +22216,7 @@ static u32 Em10GetFenceType(cEm10* em)
     }
     float ang = Vu0Atan2f(-norm.x, -norm.z);
     em->ang.y = ang;
-    wk->field_0xa0 = em->pos;
+    wk->work_vec1 = em->pos;
     Mtx mat;
     Vec pos;
     Vec p0;
@@ -22253,13 +22253,13 @@ static u32 Em10GetFenceType(cEm10* em)
         pos.x = -300.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(mat, &pos, &wk->field_0xa0);
+        PSMTXMultVec(mat, &pos, &wk->work_vec1);
     }
     if (side & 2) {
         pos.x = 300.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(mat, &pos, &wk->field_0xa0);
+        PSMTXMultVec(mat, &pos, &wk->work_vec1);
     }
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -22338,8 +22338,8 @@ static u32 Em10GetWindowType(cEm10* em)
     start.x = 0.0f;
     start.y = 0.0f;
     start.z = -400.0f;
-    PSMTXMultVec(mat, &start, &wk->field_0xa0);
-    wk->field_0xa0.y = em->pos.y;
+    PSMTXMultVec(mat, &start, &wk->work_vec1);
+    wk->work_vec1.y = em->pos.y;
     Vec old = em->pos;
     Vec pos;
     pos.x = 0.0f;
@@ -22367,7 +22367,7 @@ static u32 Em10GetWindowType(cEm10* em)
                 }
                 return 4;
             }
-            if (!EmRackCk(em, &wk->field_0xa0, ang)) {
+            if (!EmRackCk(em, &wk->work_vec1, ang)) {
                 if (!Em10OtherWaitCk(em)) {
                     return 0;
                 }
@@ -22927,7 +22927,7 @@ static bool Em10LadderClimbCk(cEm10* em)
     if (wk->field_0x340 == 0 && em->character == 5) {
         return false;
     }
-    float height = wk->field_0x70.y - em->pos.y;
+    float height = wk->target_route.y - em->pos.y;
     if (height < 1000.0f) {
         return false;
     }
@@ -23028,7 +23028,7 @@ static bool Em10LadderCk(cEm10* em)
     if (wk->field_0x340 == 0 && em->character == 5) {
         return false;
     }
-    float height = wk->field_0x70.y - em->pos.y;
+    float height = wk->target_route.y - em->pos.y;
     if (height < 1000.0f) {
         return false;
     }
@@ -23082,11 +23082,11 @@ static bool Em10LadderCk(cEm10* em)
         return false;
     }
     wk->field_0x33c = ang;
-    wk->field_0xa0 = pos;
+    wk->work_vec1 = pos;
     if (em->type == 2 || em->type == 22) {
         wk->field_0x33c = ang;
-        wk->field_0xa0 = pos;
-        wk->field_0xa0.y += num * 1000.0f;
+        wk->work_vec1 = pos;
+        wk->work_vec1.y += num * 1000.0f;
         em->r_no[0] = 1;
         em->r_no[1] = 0x45;
         em->r_no[2] = 0;
@@ -23105,7 +23105,7 @@ static bool Em10LadderResetCk(cEm10* em)
     EM10_WORK* wk = &em->wk;
     cObjLadder* ladder;
 
-    float height = wk->field_0x70.y - em->pos.y;
+    float height = wk->target_route.y - em->pos.y;
     if (height < 1000.0f) {
         return false;
     }
@@ -23153,7 +23153,7 @@ static u32 Em10GetDropType(cEm10* em)
     }
     if (wk->field_0x3e4 == 0) {
         if ((wk->flag & 0x8000000) && pSUB) {
-            if (wk->field_0x2b4 < 25000000.0f && pSUB->pos.y > em->pos.y - 500.0f) {
+            if (wk->sub_dist < 25000000.0f && pSUB->pos.y > em->pos.y - 500.0f) {
                 return 0;
             }
         } else {
@@ -23231,7 +23231,7 @@ static bool Em10DropCk(cEm10* em)
     if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
         float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
         if (floor < em->pos.y - 350.0f) {
-            wk->field_0xa0 = em->pos;
+            wk->work_vec1 = em->pos;
             em->r_no[0] = 1;
             em->r_no[1] = 0x43;
             em->r_no[2] = 0;
@@ -23246,14 +23246,14 @@ static bool Em10DropCk(cEm10* em)
     case 0:
         return false;
     case 1:
-        wk->field_0xa0 = em->pos;
+        wk->work_vec1 = em->pos;
         em->r_no[0] = 1;
         em->r_no[1] = 0x43;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
         return true;
     case 2:
-        wk->field_0xa0 = em->pos;
+        wk->work_vec1 = em->pos;
         em->r_no[0] = 1;
         em->r_no[1] = 0x43;
         em->r_no[2] = 0;
@@ -23517,7 +23517,7 @@ static bool Em10ParasiteAtkCk(cEm10* em)
         if (!(wk->flag & 2)) {
             return false;
         }
-        if (wk->field_0x2b4 > 2250000.0f) {
+        if (wk->sub_dist > 2250000.0f) {
             return false;
         }
         height = em->pos.y - pSUB->pos.y;
@@ -23525,7 +23525,7 @@ static bool Em10ParasiteAtkCk(cEm10* em)
         if (height > 1500.0f) {
             return false;
         }
-        if (wk->field_0x2b0 > RAD(45.0f)) {
+        if (wk->sub_ang > RAD(45.0f)) {
             return false;
         }
         pos0 = em->pos;
@@ -23918,7 +23918,7 @@ static bool Em10WepAtkCk_00(cEm10* em)
         if (!(wk->flag & 2)) {
             return false;
         }
-        if (wk->field_0x2b0 > RAD(45.0f)) {
+        if (wk->sub_ang > RAD(45.0f)) {
             return false;
         }
         height = em->pos.y - pSUB->pos.y;
@@ -23926,7 +23926,7 @@ static bool Em10WepAtkCk_00(cEm10* em)
         if (height > 1500.0f) {
             return false;
         }
-        if (wk->field_0x2b4 > 2250000.0f) {
+        if (wk->sub_dist > 2250000.0f) {
             return false;
         }
         pos0 = em->pos;
@@ -24035,7 +24035,7 @@ static bool Em10WepAtkCk_01(cEm10* em)
         if (!(wk->flag & 2)) {
             return false;
         }
-        if (wk->field_0x2b0 > RAD(45.0f)) {
+        if (wk->sub_ang > RAD(45.0f)) {
             return false;
         }
         height = em->pos.y - pSUB->pos.y;
@@ -24043,7 +24043,7 @@ static bool Em10WepAtkCk_01(cEm10* em)
         if (height > 1500.0f) {
             return false;
         }
-        if (wk->field_0x2b4 > 4000000.0f) {
+        if (wk->sub_dist > 4000000.0f) {
             return false;
         }
         pos0 = em->pos;
@@ -24313,17 +24313,17 @@ static bool Em10ChainsawAtkCk(cEm10* em)
     if (wk->pl_ang > RAD(45.0f)) {
         return false;
     }
-    height = em->pos.y - wk->field_0x50.y;
+    height = em->pos.y - wk->pl_route.y;
     height = ABSF(height);
     if (height > 1500.0f) {
         return false;
     }
-    dis = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+    dis = SQ_DIST_XZ(&em->pos, &wk->pl_route);
     if (dis > 1960000.0f) {
         return false;
     }
     pos0 = em->pos;
-    pos1 = wk->field_0x50;
+    pos1 = wk->pl_route;
     pos0.y += 1500.0f;
     pos1.y += 1500.0f;
     if (EatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x4000)) {
@@ -24503,7 +24503,7 @@ static bool Em10TorchAtkCk(cEm10* em)
         if (!(wk->flag & 2)) {
             return false;
         }
-        if (wk->field_0x2b0 > RAD(45.0f)) {
+        if (wk->sub_ang > RAD(45.0f)) {
             return false;
         }
         height = em->pos.y - pSUB->pos.y;
@@ -24511,7 +24511,7 @@ static bool Em10TorchAtkCk(cEm10* em)
         if (height > 500.0f) {
             return false;
         }
-        if (wk->field_0x2b4 > 2250000.0f) {
+        if (wk->sub_dist > 2250000.0f) {
             return false;
         }
         pos0 = em->pos;
@@ -24899,11 +24899,11 @@ static bool Em10FindCk(cEm10* em, u32 mode)
                     r = 25000.0f;
                 }
                 dis = SQ_DIST(&em->pos, &pG->sound_pos);
-                if (dis < r * r && (wk->flag & 1) && wk->field_0x2c4 < 25000.0f) {
+                if (dis < r * r && (wk->flag & 1) && wk->pl_route_dist < 25000.0f) {
                     find = 1;
                 }
             }
-            if (STA_CK(STATUS_FLAG_08) && wk->field_0x2c4 < 25000.0f) {
+            if (STA_CK(STATUS_FLAG_08) && wk->pl_route_dist < 25000.0f) {
                 find = 1;
             }
             break;
@@ -24940,7 +24940,7 @@ static bool Em10BattleCk(cEm10* em)
         if (pG->sound_kind == 2) {
             dis = SQ_DIST(&em->pos, &pG->sound_pos);
             if (dis < 4e8f) {
-                wk->field_0xb0 = pG->sound_pos;
+                wk->goto_pos = pG->sound_pos;
                 wk->field_0x3aa = 0;
                 return true;
             }
@@ -24948,7 +24948,7 @@ static bool Em10BattleCk(cEm10* em)
         if (pG->sound_kind == 1) {
             dis = SQ_DIST(&em->pos, &pG->sound_pos);
             if (dis < 4e8f) {
-                wk->field_0xb0 = pG->sound_pos;
+                wk->goto_pos = pG->sound_pos;
                 return true;
             }
         }
@@ -24959,16 +24959,16 @@ static bool Em10BattleCk(cEm10* em)
             dis = 6.4e7f;
         }
         if (em->pl_dist < dis) {
-            wk->field_0xb0 = pPL->pos;
+            wk->goto_pos = pPL->pos;
             return true;
         }
     }
     if (em->pl_dist < 1000000.0f) {
-        wk->field_0xb0 = pPL->pos;
+        wk->goto_pos = pPL->pos;
         return true;
     }
-    if (STA_CK(STATUS_FLAG_08) && wk->field_0x2c4 < 25000.0f) {
-        wk->field_0xb0 = pPL->pos;
+    if (STA_CK(STATUS_FLAG_08) && wk->pl_route_dist < 25000.0f) {
+        wk->goto_pos = pPL->pos;
         return true;
     }
     return false;
@@ -25221,7 +25221,7 @@ static void Em10NextAct(cEm10* em)
         em->r_no[3] = 0;
         return;
     case 0x23:
-        if (wk->field_0x2cc < em->guard_r) {
+        if (wk->guard_pl_dist < em->guard_r) {
             em->set_no = 0;
         } else {
             em->r_no[0] = 1;
@@ -25232,7 +25232,7 @@ static void Em10NextAct(cEm10* em)
         }
         break;
     case 0x3C:
-        if (wk->field_0x2cc < em->guard_r) {
+        if (wk->guard_pl_dist < em->guard_r) {
             em->set_no = 0;
         } else {
             em->r_no[0] = 1;
@@ -25283,7 +25283,7 @@ static void Em10NextAct(cEm10* em)
         em->r_no[3] = 0;
         return;
     }
-    if (wk->field_0x3fa <= 0 && wk->field_0x2bc > 2.7488937f) {
+    if (wk->field_0x3fa <= 0 && wk->target_ang > 2.7488937f) {
         em->r_no[0] = 1;
         em->r_no[1] = 0x15;
         em->r_no[2] = 0;
@@ -25478,9 +25478,9 @@ static void Em10SlopeMove(cEm10* em)
         ang = 0.0f;
         wk->field_0x3b8 = 30;
     }
-    wk->field_0x80.x = wk->field_0x80.x * 0.95f + ang * 0.05f;
-    RotMatrix(mat, wk->field_0x80);
-    len = wk->field_0x80.x;
+    wk->slope.x = wk->slope.x * 0.95f + ang * 0.05f;
+    RotMatrix(mat, wk->slope);
+    len = wk->slope.x;
     if (len > 0.0f) {
         len -= 0.1f;
         if (len < 0.0f) {
@@ -25521,13 +25521,13 @@ static void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
         pos.x = 500.0f;
         pos.y = 1600.0f;
         pos.z = -2000.0f;
-        PSMTXMultVec(pPL->mat, &pos, &wk->field_0xd0);
+        PSMTXMultVec(pPL->mat, &pos, &wk->camera_pos);
         break;
     case 1:
         pos.x = 1500.0f;
         pos.y = 1600.0f;
         pos.z = 500.0f;
-        PSMTXMultVec(pPL->mat, &pos, &wk->field_0xd0);
+        PSMTXMultVec(pPL->mat, &pos, &wk->camera_pos);
         break;
     }
     pl_parts = pPL->getPartsPtr(4);
@@ -25547,7 +25547,7 @@ static void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
     }
     if (no1 != 0) {
         PosToPos(&cam->target, &pos, &wk->camera.target, dist);
-        PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, dist);
+        PosToPos(&cam->pos, &wk->camera_pos, &wk->camera.pos, dist);
         pos.x = fRand1_1() * 10.0f;
         pos.y = fRand1_1() * 10.0f;
         pos.z = fRand1_1() * 10.0f;
@@ -25555,7 +25555,7 @@ static void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
         PSVECAdd(&wk->camera.target, &pos, &wk->camera.target);
     } else {
         PosToPos(&cam->target, &pos, &wk->camera.target, dist);
-        PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, dist);
+        PosToPos(&cam->pos, &wk->camera_pos, &wk->camera.pos, dist);
     }
     float dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
     Vec hit;
@@ -25594,13 +25594,13 @@ static void Em10WaterCamera(cEm10* em)
     } else {
         pos = left;
     }
-    PSMTXMultVec(em->mat, &pos, &wk->field_0xd0);
+    PSMTXMultVec(em->mat, &pos, &wk->camera_pos);
     parts = pPL->getPartsPtr(4);
     pos = parts->world;
-    if (GetWaterHeight(em->pos, &height) && wk->field_0xd0.y < height) {
-        wk->field_0xd0.y = em->pos.y + 1500.0f;
+    if (GetWaterHeight(em->pos, &height) && wk->camera_pos.y < height) {
+        wk->camera_pos.y = em->pos.y + 1500.0f;
     }
-    if (EatMgr.hitCheck(pos, wk->field_0xd0, &hit, NULL, 0, 0)) {
+    if (EatMgr.hitCheck(pos, wk->camera_pos, &hit, NULL, 0, 0)) {
         Vec dir;
         float len;
         PSVECSubtract(&hit, &pos, &dir);
@@ -25608,10 +25608,10 @@ static void Em10WaterCamera(cEm10* em)
         len -= 250.0f;
         VECNormalize(&dir, &dir);
         PSVECScale(&dir, &dir, len);
-        PSVECAdd(&pos, &dir, &wk->field_0xd0);
+        PSVECAdd(&pos, &dir, &wk->camera_pos);
     }
     wk->camera.target = pos;
-    wk->camera.pos = wk->field_0xd0;
+    wk->camera.pos = wk->camera_pos;
     wk->camera.up.x = 0.0f;
     wk->camera.up.y = -1.0f;
     wk->camera.up.z = 0.0f;
@@ -25632,18 +25632,18 @@ static void Em10HoldCamera(cEm10* em)
     Vec hit;
 
     pos = parts->world;
-    PSVECSubtract(&wk->field_0xd0, &pos, &dir);
+    PSVECSubtract(&wk->camera_pos, &pos, &dir);
     len = dir.x * dir.x + dir.z * dir.z;
     if (len > 2890000.0f) {
         dir.y = 0.0f;
         VECNormalize(&dir, &dir);
         PSVECScale(&dir, &dir, 1700.0f);
         PSVECAdd(&pos, &dir, &dir);
-        dir.y = wk->field_0xd0.y;
-        PosToPos(&wk->field_0xd0, &dir, &wk->field_0xd0, 0.2f);
+        dir.y = wk->camera_pos.y;
+        PosToPos(&wk->camera_pos, &dir, &wk->camera_pos, 0.2f);
     }
     PosToPos(&cam->target, &pos, &wk->camera.target, 1.0f);
-    PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, 1.0f);
+    PosToPos(&cam->pos, &wk->camera_pos, &wk->camera.pos, 1.0f);
     dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
     if (dis > 100.0f) {
         Vec dir;
@@ -26591,7 +26591,7 @@ static bool Em10DashCk(cEm10* em)
     if (Em10ReturnCk(em)) {
         return true;
     }
-    if (em->character == 0 && wk->field_0x3ed == 0 && wk->field_0x2cc > em->guard_r + 2000.0f) {
+    if (em->character == 0 && wk->field_0x3ed == 0 && wk->guard_pl_dist > em->guard_r + 2000.0f) {
         em->r_no[0] = 1;
         em->r_no[1] = 0x1B;
         em->r_no[2] = 0;
@@ -26627,7 +26627,7 @@ static bool Em10DashCk(cEm10* em)
             continue;
         }
         e_wk = &((cEm10*)e)->wk;
-        if (e_wk->field_0x2c4 < wk->field_0x2c4) {
+        if (e_wk->pl_route_dist < wk->pl_route_dist) {
             num++;
         }
     }
@@ -26642,19 +26642,19 @@ static bool Em10DashCk(cEm10* em)
     }
     if (em->character == 2 || em->character == 6 || em->character == 7) {
         if (pG->rank < 4) {
-            if (wk->field_0x2c4 > 6000.0f) {
+            if (wk->pl_route_dist > 6000.0f) {
                 return false;
             }
         } else {
-            if (wk->field_0x2c4 > 4000.0f) {
+            if (wk->pl_route_dist > 4000.0f) {
                 return false;
             }
         }
     }
-    if (num < 8 && wk->field_0x2c4 > 8000.0f) {
+    if (num < 8 && wk->pl_route_dist > 8000.0f) {
         return false;
     }
-    if (wk->field_0x2c4 > 12000.0f) {
+    if (wk->pl_route_dist > 12000.0f) {
         return false;
     }
     em->r_no[0] = 1;
@@ -26696,7 +26696,7 @@ static bool Em10OtherDashCk(cEm10* em)
         if (!(e_wk->flag & 0x8000000)) {
             continue;
         }
-        if (e_wk->field_0x2c8 < wk->field_0x2c8) {
+        if (e_wk->sub_route_dist < wk->sub_route_dist) {
             num++;
         }
     }
@@ -26711,19 +26711,19 @@ static bool Em10OtherDashCk(cEm10* em)
     }
     if (em->character == 2 || em->character == 6 || em->character == 7) {
         if (pG->rank < 4) {
-            if (wk->field_0x2c8 > 6000.0f) {
+            if (wk->sub_route_dist > 6000.0f) {
                 return false;
             }
         } else {
-            if (wk->field_0x2c8 > 4000.0f) {
+            if (wk->sub_route_dist > 4000.0f) {
                 return false;
             }
         }
     }
-    if (num < 8 && wk->field_0x2c8 > 8000.0f) {
+    if (num < 8 && wk->sub_route_dist > 8000.0f) {
         return false;
     }
-    if (wk->field_0x2c8 > 12000.0f) {
+    if (wk->sub_route_dist > 12000.0f) {
         return false;
     }
     em->r_no[0] = 1;
@@ -26776,7 +26776,7 @@ static bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag)
         atk.field_0x08 = (u16)(atk.field_0x08 * rate);
         break;
     case 13:
-        switch (wk->field_0x100) {
+        switch (wk->work4) {
         case 0:
             atk.field_0x08 = 640;
             break;
@@ -27787,12 +27787,12 @@ void cEm10::setGoto(tagVec* pos, u32 type)
         return;
     }
     wk->field_0x340 = type;
-    wk->field_0xb0 = *(Vec*)pos;
-    float y = SatMgr.getFloor(&wk->field_0xb0, NULL, 600.0f, 100000.0f, 0);
+    wk->goto_pos = *(Vec*)pos;
+    float y = SatMgr.getFloor(&wk->goto_pos, NULL, 600.0f, 100000.0f, 0);
     if (y != -100000.0f) {
-        wk->field_0xb0.y = y + 50.0f;
+        wk->goto_pos.y = y + 50.0f;
     }
-    wk->field_0x30 = *(Vec*)pos;
+    wk->dest_pos = *(Vec*)pos;
     wk->flag |= 0x4000000;
     if (!(em->em_flag & 0x40)) {
         wk->flag &= ~0x100;
@@ -27814,16 +27814,16 @@ void cEm10::setGotoSwitch(cEmSwitch* sw, u32 type, tagVec* pos)
         wk->field_0x340 = 4;
     }
     if (pos) {
-        wk->field_0xb0 = *(Vec*)pos;
+        wk->goto_pos = *(Vec*)pos;
     } else {
-        wk->field_0xb0 = sw->pos;
+        wk->goto_pos = sw->pos;
     }
-    float y = SatMgr.getFloor(&wk->field_0xb0, NULL, 600.0f, 100000.0f, 0);
+    float y = SatMgr.getFloor(&wk->goto_pos, NULL, 600.0f, 100000.0f, 0);
     if (y != -100000.0f) {
-        wk->field_0xb0.y = y + 50.0f;
+        wk->goto_pos.y = y + 50.0f;
     }
     wk->goto_switch = sw;
-    wk->field_0x30 = wk->field_0xb0;
+    wk->dest_pos = wk->goto_pos;
     wk->flag |= 0x4000004;
     if (!(em->em_flag & 0x40)) {
         wk->flag &= ~0x100;
@@ -28789,7 +28789,7 @@ static bool Em10LadderDownCk(cEm10* em)
         em->r_no[2] = 0;
         em->r_no[3] = 1;
     }
-    wk->field_0xa0 = pos;
+    wk->work_vec1 = pos;
     if ((wk->flag & 0x200000) && wk->ladder) {
         wk->ladder->setDown2();
         wk->ladder = NULL;
@@ -29356,39 +29356,39 @@ void cEm10::setReset()
     em->sca.x = scale;
     em->sca.y = scale;
     em->sca.z = scale;
-    wk->field_0xc0 = em->sca;
+    wk->dest_sca = em->sca;
     cParts* parts = em->getPartsPtr(0x1B);
     parts->sca.x = 1.0f;
     parts->sca.y = 1.0f;
     parts->sca.z = 1.0f;
-    em->pos = wk->field_0x10;
+    em->pos = wk->set_pos;
     em->old_pos = em->pos;
     em->ang.x = 0.0f;
-    em->ang.y = wk->field_0x298;
+    em->ang.y = wk->set_ang;
     em->ang.z = 0.0f;
     em->hp = em->max_hp;
-    wk->field_0x20 = wk->field_0x10;
+    wk->guard_pos = wk->set_pos;
     em->set_no = wk->field_0x3cc;
-    if (wk->field_0x274) {
-        wk->field_0x274->be_flag |= 8;
+    if (wk->parts_model0) {
+        wk->parts_model0->be_flag |= 8;
     }
-    if (wk->field_0x278) {
-        wk->field_0x278->be_flag |= 8;
+    if (wk->parts_model1) {
+        wk->parts_model1->be_flag |= 8;
     }
-    if (wk->field_0x27c) {
-        wk->field_0x27c->be_flag |= 8;
+    if (wk->parts_model2) {
+        wk->parts_model2->be_flag |= 8;
     }
-    if (wk->field_0x280) {
-        wk->field_0x280->be_flag |= 8;
+    if (wk->parts_model3) {
+        wk->parts_model3->be_flag |= 8;
     }
-    if (wk->field_0x288) {
-        wk->field_0x288->be_flag |= 8;
+    if (wk->parts_model5) {
+        wk->parts_model5->be_flag |= 8;
     }
-    if (wk->field_0x28c) {
-        wk->field_0x28c->be_flag |= 8;
+    if (wk->parts_model6) {
+        wk->parts_model6->be_flag |= 8;
     }
-    if (wk->field_0x290) {
-        wk->field_0x290->be_flag |= 8;
+    if (wk->parts_model7) {
+        wk->parts_model7->be_flag |= 8;
     }
     if (wk->field_0x294) {
         wk->field_0x294->be_flag |= 8;
@@ -29447,8 +29447,8 @@ void cEm10::setDrill(u32 mot0, u32 mot1, cObj* obj, u32 no)
 
     wk->field_0x344 = mot0;
     wk->field_0x348 = mot1;
-    wk->field_0x2e0 = obj;
-    wk->field_0x100 = no;
+    wk->drill = obj;
+    wk->work4 = no;
 }
 
 /* Puts him behind the large gun, with the motions for it. */
@@ -30048,7 +30048,7 @@ static bool Em10RobotCk(cEm10* em)
         }
         EM3B_WORK* robo = &((cEm3b*)e)->wk;
         robo->rider = em;
-        wk->field_0x2d8 = e;
+        wk->robot = e;
         return true;
     }
     return false;
@@ -30245,7 +30245,7 @@ static void Em10RouteAngSet(cEm10* em)
             }
         }
         if (found != -1) {
-            wk->field_0x30 = target;
+            wk->dest_pos = target;
             return;
         }
     }
@@ -30298,13 +30298,13 @@ static void Em10RouteAngSet(cEm10* em)
         }
     }
     if (found == -1) {
-        wk->field_0x30.x = 0.0f;
-        wk->field_0x30.y = 0.0f;
-        wk->field_0x30.z = 0.0f;
+        wk->dest_pos.x = 0.0f;
+        wk->dest_pos.y = 0.0f;
+        wk->dest_pos.z = 0.0f;
         return;
     }
     target.y += 300.0f;
-    wk->field_0x30 = target;
+    wk->dest_pos = target;
 }
 
 /* Near the lower end of a way: the target is its upper end. */
@@ -30345,7 +30345,7 @@ static void Em10JumpPointCk(cEm10* em)
                     if (emi2->field_0x16 != emi->field_0x16) {
                         continue;
                     }
-                    wk->field_0x30 = emi2->pos;
+                    wk->dest_pos = emi2->pos;
                     return;
                 }
             }
@@ -30540,13 +30540,13 @@ static bool Em10ReturnCk(cEm10* em)
     if (em->hp < em->max_hp / 2) {
         return false;
     }
-    if (wk->field_0x2c4 < 3000.0f) {
+    if (wk->pl_route_dist < 3000.0f) {
         return false;
     }
-    if (wk->field_0x2cc < em->guard_r) {
+    if (wk->guard_pl_dist < em->guard_r) {
         return false;
     }
-    dis = SQ_DIST(&em->pos, &wk->field_0x20);
+    dis = SQ_DIST(&em->pos, &wk->guard_pos);
     if (dis < 2500.0f * 2500.0f) {
         if (em->r_no[0] != 1 || em->r_no[1] != 0x1B) {
             em->r_no[0] = 1;
@@ -30740,7 +30740,7 @@ static bool Em10BombAct(cEm10* em)
         return true;
     }
     if (wk->wep && wk->wep_type == 9 && wk->field_0x370 == 0) {
-        if (wk->field_0x2c4 < 15000.0f || em->character == 2 || em->character == 6 || em->character == 7) {
+        if (wk->pl_route_dist < 15000.0f || em->character == 2 || em->character == 6 || em->character == 7) {
             if (wk->flag & 1) {
                 if (em->em_flag & 0x10000) {
                     em->r_no[0] = 1;
@@ -30787,7 +30787,7 @@ static bool Em10ChainsawAct(cEm10* em)
             if (Em10ChainsawAtkCk2(em)) {
                 return true;
             }
-            dis = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+            dis = SQ_DIST_XZ(&em->pos, &wk->pl_route);
             if (dis > 4000.0f * 4000.0f) {
                 if (em->r_no[0] != 1 || em->r_no[1] != 0x11) {
                     Em10CallVoice(em, 0x71, 6);
