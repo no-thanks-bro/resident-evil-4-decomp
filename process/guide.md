@@ -52,6 +52,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `image.py em10 --info` | a module: sections, functions, imports |
 | `try.py SRC -f FUNC` | compile and compare: score, class, first differing rows, attempt log |
 | `variants.py` | many forms of one function in one go |
+| `permute.py SRC -f FUNC --from F` | above about 95%: changes the text by itself in small natural steps and keeps what is better; several thousand forms in 5 minutes. `-j 5`: other lanes need the PC too. Read a result before you use it |
 | `lreg.py SRC "u32 Func("` | which variable got which saved register and why: uses, length, priority |
 | `gcse.py SRC FUNC [--variants F]` | `-O2`: the order of the stack places of values kept over a loop, and how to turn it |
 | `deadstrip.py OBJ --unit U -v -o OUT` | leftovers of removed functions: source against game |

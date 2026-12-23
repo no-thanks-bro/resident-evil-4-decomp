@@ -1,10 +1,4 @@
-/* FILTER0A::filter0a_bokashi: 97.8%, class regs: all operations fit, only num ($s4 in the game, $s3 here) and &Screen of the
-   loop ($s3, $s4 here) are swapped. Tried without a change: num as w / 256, declared at other places, i outside the loop, while,
-   another variable for bottom, another order of the four floats. filter07_blend, almost the same function, has them as here.
-   Numbers of the register allocator: num 108.1 (4 uses, length 74), &Screen 104.5 (7 uses, length 134): num needs a length of 77, so an instruction
-   between num and the loop that goes away later. `bottom += dy;` behind num gives the right registers, but the add.s is then at the wrong place
-   (99.37%, no match). About 60 forms tried: copies of bottom, num, otw, x, y; pointers to the floats; the loop, its body or the
-   power of two as inline functions; do-while, while, a block, `if (num)`. */
+/* FILTER0A::filter0a_bokashi: MATCH, only to be put into src/filter0a.cpp. One variable num for the width of the picture and later for the number of strips. */
 /* Adds the small picture to the larger one, moved by dx, dy. */
 void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
 {
@@ -12,7 +6,8 @@ void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
     u16 th = Calc_twh((u32)Screen.h / 8);
     u16 tbw = (u32)Screen.w / 8 / 64;
     u16 tbp = mEnv.tbp[2];
-    u16 fbw = (u32)Screen.w / 4 / 64;
+    u32 num = (u32)Screen.w / 4;
+    u16 fbw = num / 64;
     u16 fbp = mEnv.fbp[3];
     u16 x = 0x800 - (u32)Screen.w / 4;
     u16 y = 0x800 - (u32)Screen.h / 4;
@@ -35,7 +30,7 @@ void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
         bottom *= 2.0f;
     }
     bottom = ((u32)Screen.h / 8) / bottom + dy;
-    u32 num = (u32)Screen.w / 4 / 64;
+    num = (u32)Screen.w / 4 / 64;
     for (u32 i = 0; i < num; i++) {
         PutQuad(otw->vif1_ptr, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, (u32)Screen.h / 4 - 1), SCE_GS_SCISSOR_2);
         PutQuad(otw->vif1_ptr, *(u32*)&left, *(u32*)&top, SCE_GS_ST, 0);

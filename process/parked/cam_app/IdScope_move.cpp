@@ -1,7 +1,4 @@
-/* move__7IdScopePv: best 99.53%, 211 = 211 instructions, order only. At the first setCharSpace the game has
-   `lui v0,scope_space_x; addiu s1,s1,cMes; lb v0; addiu s0,s1,0x1FC`, ours has the `lb` right behind the `lui`.
-   About 30 forms tried (inline with MessageControl& or *, Message&, int/s8/s16 parameters, reversed parameters, nested, local
-   variables): all give the same order or worse. Everything else is right. */
+/* move__7IdScopePv: MATCH as it stands here since the headers of today (it was 99.53% before); only to be put into src/cam_app.cpp. */
 
 void IdScope::move(void* p)
 {
