@@ -1,3 +1,4 @@
+/* The Chicago Typewriter as an object. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

@@ -1,3 +1,4 @@
+/* The screens of the merchant. */
 #include "fade_white.h"
 #include "cockpit.h"
 #include "dvd.h"

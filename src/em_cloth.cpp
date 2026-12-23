@@ -1,3 +1,4 @@
+/* The cloth, hair and ropes on enemies: where each one hangs and what holds it away from the body. */
 #include "em_cloth.h"
 #include "em.h"
 #include "math.h"

@@ -1,3 +1,4 @@
+/* A string that hangs down from a place, or between two. */
 #include "esp16.h"
 #include "camera.h"
 #include "coord.h"

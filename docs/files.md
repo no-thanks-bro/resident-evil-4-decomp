@@ -428,46 +428,46 @@ What an effect does is its `move()`, its `Trans` and the work that `SetFreeWork`
 | `esp02` | A flat sprite with a direction of its own. |
 | `esp03` | A line along the way the effect has gone. |
 | `esp04` | A picture that covers the screen. |
-| `esp05` | Floats, like dust. |
-| `esp06` | Moves along a path. |
-| `esp07` | Falls and jumps up from the ground, like a cartridge case. |
+| `esp05` | An effect that floats, like dust. |
+| `esp06` | An effect that moves along a path. |
+| `esp07` | An effect that falls and jumps up from the ground, like a cartridge case. |
 | `esp08` | A square whose picture is repeated and moves. |
 | `esp09` | Something bright that leaves a trace. |
 | `esp0a` | A light with a trace. |
 | `esp0b` | Shakes, like the air around a flame. |
-| `esp0c` | Starts another effect on the ground, or on the water. |
+| `esp0c` | An effect that starts another effect on the ground, or on the water. |
 | `esp0d` | An effect that does nothing. |
 | `esp0e` | The flare of a lamp. |
 | `esp0f` | An effect that does nothing. |
-| `esp10` | Put on the ground, or on the water. |
+| `esp10` | An effect that is put on the ground, or on the water. |
 | `esp11` | An effect whose work is set but that draws nothing of its own. |
 | `esp12` | A sprite that draws a band behind it. |
 | `esp13` | An effect that does nothing. |
 | `esp14` | A reflection on the ground, long towards the camera. |
 | `esp15` | Snow or dust everywhere around the camera. |
 | `esp16` | A string that hangs down from a place, or between two. |
-| `esp17` | Stays in front of the camera. |
+| `esp17` | An effect that stays in front of the camera. |
 | `esp18` | Air that shimmers, drawn from the picture behind it. |
 | `esp19` | A line to a point, like the one of a laser sight. |
-| `esp1a` | Comes out of the line between two parts of a model. |
+| `esp1a` | An effect that comes out of the line between two parts of a model. |
 | `esp1b` | A sprite whose work holds a number from 2 to 64 and three vectors; what they are for is not clear. |
 | `esp3f` | Memory for other effects: a sprite that is not drawn, with more of them behind it. |
-| `esp40` | Floats on the water. |
-| `esp41` | Is pushed away by the player. |
+| `esp40` | An effect that floats on the water. |
+| `esp41` | An effect that is pushed away by the player. |
 | `esp42` | An effect that does nothing and cannot be made. |
 | `esp43` | An effect that does nothing and cannot be made. |
-| `esp44` | Calls a sound of the room. |
+| `esp44` | An effect that calls a sound of the room. |
 | `esp45` | A light that spreads over the picture. |
 | `esp46` | The glare filter. |
 | `esp47` | A sprite in screen coordinates that comes back on the other side. |
-| `esp48` | Swings. |
-| `esp49` | Fades just below the surface of the water, and ends there. |
-| `esp4a` | Shakes the camera. |
-| `esp4b` | Begins with a given picture, or with any. |
+| `esp48` | An effect that swings. |
+| `esp49` | An effect that fades just below the surface of the water, and ends there. |
+| `esp4a` | An effect that shakes the camera. |
+| `esp4b` | An effect that begins with a given picture, or with any. |
 | `esp4c` | The surface of the water (espgen45) with other colors and sizes. |
 | `esp4d` | Waves on the water. |
 | `esp4e` | A flag or a curtain that moves in the wind. |
-| `esp4f` | Disappears in an area of the room. |
+| `esp4f` | An effect that disappears in an area of the room. |
 
 ## Effect generators
 

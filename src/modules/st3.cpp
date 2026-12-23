@@ -1,3 +1,4 @@
+/* The rooms of stage 3, the island: two functions for each room. */
 #include "cockpit.h"
 #include "datactrl.h"
 #include "debug.h"

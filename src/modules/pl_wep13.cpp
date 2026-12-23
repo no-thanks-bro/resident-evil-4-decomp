@@ -1,3 +1,4 @@
+/* The Rocket Launcher in Leon's hand. */
 #include "new.h"
 #include "light.h"
 #include "flag.h"

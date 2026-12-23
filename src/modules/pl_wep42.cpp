@@ -1,3 +1,4 @@
+/* What Krauser throws: the Flash Grenade. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

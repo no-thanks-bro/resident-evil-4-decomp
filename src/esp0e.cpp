@@ -1,3 +1,4 @@
+/* The flare of a lamp. */
 #include "esp0e.h"
 #include "eff_sys.h"
 #include "esp_sub.h"

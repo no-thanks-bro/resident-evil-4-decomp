@@ -1,3 +1,4 @@
+/* A model as an effect that breaks into its parts. */
 #include "obj05.h"
 #include "atari.h"
 #include "esp_sub.h"

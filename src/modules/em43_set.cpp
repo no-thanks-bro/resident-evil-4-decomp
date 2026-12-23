@@ -1,3 +1,4 @@
+/* The soldiers of em43: kind 14 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 #include "global.h"

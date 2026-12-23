@@ -1,3 +1,4 @@
+/* A thing to shoot at, alone or on a part of another one; also the beetle that flies away. */
 #include "new.h"
 #include "em_hit.h"
 #include "EtcModel.h"

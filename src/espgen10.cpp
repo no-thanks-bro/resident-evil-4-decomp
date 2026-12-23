@@ -1,3 +1,4 @@
+/* Makes the effects of a table one after the other. */
 #include "espgen10.h"
 #include "eff_sys.h"
 #include "esp_sub.h"

@@ -1,3 +1,4 @@
+/* A part of the scenery that turns or swings. */
 #include "obj02.h"
 #include "motion.h"
 #include "ps2mtx.h"

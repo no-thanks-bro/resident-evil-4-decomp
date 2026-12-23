@@ -1,3 +1,4 @@
+/* A filter that does nothing any more. */
 #include "filter05.h"
 #include "filter.h"
 #include "new.h"

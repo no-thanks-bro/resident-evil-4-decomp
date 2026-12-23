@@ -1,3 +1,4 @@
+/* An effect that is pushed away by the player. */
 #include "esp41.h"
 #include "esp_sub.h"
 #include "new.h"

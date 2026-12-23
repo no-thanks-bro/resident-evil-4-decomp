@@ -1,3 +1,4 @@
+/* Leon without a weapon: his empty hand. */
 #include "weapon.h"
 #include "global.h"
 #include "obj_wep.h"

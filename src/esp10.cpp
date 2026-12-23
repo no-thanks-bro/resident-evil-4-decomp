@@ -1,3 +1,4 @@
+/* An effect that is put on the ground, or on the water. */
 #include "esp10.h"
 #include "atari.h"
 #include "coord.h"

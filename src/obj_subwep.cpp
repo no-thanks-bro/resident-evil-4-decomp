@@ -1,3 +1,4 @@
+/* What the player throws: grenades, fire bottles, flashes and eggs. */
 #include "new.h"
 #include "obj_subwep.h"
 #include "at_check.h"

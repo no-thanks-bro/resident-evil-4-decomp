@@ -1,3 +1,4 @@
+/* Lays a picture of the screen, taken once and blurred, over the new ones. */
 #include "filter0d.h"
 #include "main_sub.h"
 #include "ps2otw.h"

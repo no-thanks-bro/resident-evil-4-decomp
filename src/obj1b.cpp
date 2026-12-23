@@ -1,3 +1,4 @@
+/* The spear of the boat: held, thrown, in a body, or on the ground. */
 #include "obj1b.h"
 #include "at_check.h"
 #include "atari.h"

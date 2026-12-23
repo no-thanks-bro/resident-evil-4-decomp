@@ -1,3 +1,4 @@
+/* The figures of the shooting range, which stand up and fall when they are hit. */
 #include "global.h"
 #include "vu0math.h"
 #include "emmark.h"

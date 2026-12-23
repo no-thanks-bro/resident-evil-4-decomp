@@ -1,3 +1,4 @@
+/* The places of a room and what happens there: doors, messages, items, functions of the room. */
 #include "sce_at.h"
 #include "noname.h"
 #include "new.h"

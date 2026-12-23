@@ -1,3 +1,4 @@
+/* The manager of the objects of a room, and which class each kind has. */
 #include "new.h"
 #include "obj.h"
 #include "global.h"

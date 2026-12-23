@@ -1,3 +1,4 @@
+/* The fish: swims away, jumps, can be taken when it drifts on the water. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

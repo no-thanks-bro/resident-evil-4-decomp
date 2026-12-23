@@ -1,3 +1,4 @@
+/* What the things of a room that are made like enemies have in common. */
 #include "em_obj.h"
 #include "at_check.h"
 #include "atari.h"

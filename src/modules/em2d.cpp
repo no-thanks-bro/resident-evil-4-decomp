@@ -1,3 +1,5 @@
+/* The flying insect that walks on walls and spits acid. The texts call such a creature Novistador, without the
+   number. */
 #include "new.h"
 #include "flag.h"
 #include "global.h"

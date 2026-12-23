@@ -1,3 +1,4 @@
+/* Snow or dust everywhere around the camera. */
 #include "esp15.h"
 #include "eff_sys.h"
 #include "esp_sub.h"

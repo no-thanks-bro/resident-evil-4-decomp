@@ -1,3 +1,4 @@
+/* A window: it breaks, and the player can go through some. */
 #include "new.h"
 #include "em_window.h"
 #include "EtcModel.h"

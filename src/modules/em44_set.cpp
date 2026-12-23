@@ -1,3 +1,4 @@
+/* The villagers of em44: kinds 0, 4, 11, 26 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 #include "global.h"

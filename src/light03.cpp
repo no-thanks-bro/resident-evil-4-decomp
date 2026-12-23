@@ -1,3 +1,4 @@
+/* A light whose direction turns by a fixed angle every frame. */
 #include "light03.h"
 #include "light.h"
 #include "math.h"

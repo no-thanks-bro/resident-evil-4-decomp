@@ -1,3 +1,4 @@
+/* The gun turret with an enemy at it: 0 = gatling gun, 1 = cannon. */
 #include "vu0vec.h"
 #include "debug.h"
 #include "angle.h"

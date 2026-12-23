@@ -1,3 +1,4 @@
+/* The glare: spreads the bright parts of the picture. */
 #include "filter03.h"
 #include "global.h"
 #include "gx.h"

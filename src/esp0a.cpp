@@ -1,3 +1,4 @@
+/* A light with a trace. */
 #include "esp0a.h"
 #include "coord.h"
 #include "eff_sys.h"

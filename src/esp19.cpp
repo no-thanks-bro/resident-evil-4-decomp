@@ -1,3 +1,4 @@
+/* A line to a point, like the one of a laser sight. */
 #include "esp19.h"
 #include "camera.h"
 #include "coord.h"

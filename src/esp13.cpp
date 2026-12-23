@@ -1,3 +1,4 @@
+/* An effect that does nothing. */
 #include "esp13.h"
 #include "new.h"
 

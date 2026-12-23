@@ -1,3 +1,5 @@
+/* Salazar in the wall: a body with a head that bites and one eye, two arms behind covers, and he himself behind a
+   shell. */
 #include "global.h"
 #include "vu0math.h"
 #include "em38.h"

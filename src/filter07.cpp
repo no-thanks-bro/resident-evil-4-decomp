@@ -1,3 +1,4 @@
+/* The heat sight: the brightness of the picture turned into colours. */
 #include "filter07.h"
 #include "est.h"
 #include "global.h"

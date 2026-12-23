@@ -1,3 +1,4 @@
+/* The gatling gun on a stand that an enemy shoots with. */
 #include "obj15.h"
 #include "at_check.h"
 #include "atari.h"

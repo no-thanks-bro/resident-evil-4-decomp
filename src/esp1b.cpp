@@ -1,3 +1,4 @@
+/* A sprite whose work holds a number from 2 to 64 and three vectors; what they are for is not clear. */
 #include "esp1b.h"
 #include "esp_sub.h"
 #include "new.h"

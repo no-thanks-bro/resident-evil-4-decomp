@@ -1,3 +1,4 @@
+/* An effect that swings. */
 #include "esp48.h"
 #include "esp_sub.h"
 #include "math.h"

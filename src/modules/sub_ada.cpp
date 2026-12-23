@@ -1,3 +1,4 @@
+/* Ada as the partner (module pl12). */
 #include "em.h"
 #include "global.h"
 #include "pl_npc.h"

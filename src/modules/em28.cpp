@@ -1,3 +1,4 @@
+/* The hen: picks at the ground, runs away, lays eggs. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

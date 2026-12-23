@@ -1,3 +1,4 @@
+/* Blurs what is far from the camera. */
 #include "light.h"
 #include "filter01.h"
 #include "libgraph.h"

@@ -1,3 +1,4 @@
+/* The parasite that comes out of the neck of an enemy. */
 #include "new.h"
 #include "obj16.h"
 #include "ctrl12.h"

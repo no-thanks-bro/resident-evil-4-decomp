@@ -1,3 +1,4 @@
+/* The helicopter that helps the player; its pilot speaks. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

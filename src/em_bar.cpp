@@ -1,3 +1,4 @@
+/* A bar in the way that the player can break. */
 #include "new.h"
 #include "em_bar.h"
 #include "EtcModel.h"

@@ -1,3 +1,4 @@
+/* The Red9 as an object, with its stock. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

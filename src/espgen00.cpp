@@ -1,3 +1,4 @@
+/* Makes the effect of one line of an effect file again and again. */
 #include "espgen00.h"
 #include "eff_sys.h"
 #include "esp_array.h"

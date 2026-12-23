@@ -1,3 +1,4 @@
+/* An effect that floats on the water. */
 #include "esp40.h"
 #include "coord.h"
 #include "eff_sys.h"

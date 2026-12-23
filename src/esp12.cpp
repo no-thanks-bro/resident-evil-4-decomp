@@ -1,3 +1,4 @@
+/* A sprite that draws a band behind it. */
 #include "esp12.h"
 #include "camera.h"
 #include "coord.h"

@@ -1,3 +1,4 @@
+/* Ways of leading an enemy: over a list of places, on patrol, on guard. */
 #include "em_ctrl.h"
 #include "libc.h"
 #include "math.h"

@@ -1,3 +1,4 @@
+/* A light that dies away after some time. */
 #include "light10.h"
 #include "light.h"
 

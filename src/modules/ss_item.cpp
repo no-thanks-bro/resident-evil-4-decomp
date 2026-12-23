@@ -1,3 +1,4 @@
+/* The screen with the items that are not in the case: choosing, using and combining them. */
 #include "fade_white.h"
 #include "light.h"
 #include "cockpit.h"

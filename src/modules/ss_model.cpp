@@ -1,3 +1,4 @@
+/* The models that the menu shows, and the player with his weapon. */
 #include "light.h"
 #include "examine.h"
 #include "global.h"

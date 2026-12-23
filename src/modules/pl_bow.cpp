@@ -1,3 +1,4 @@
+/* What Krauser does with his bow. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

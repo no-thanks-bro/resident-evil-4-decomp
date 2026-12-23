@@ -1,3 +1,4 @@
+/* Krauser: knife, guns, bow, and the arm that becomes a blade. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

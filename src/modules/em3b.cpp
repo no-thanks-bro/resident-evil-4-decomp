@@ -1,3 +1,5 @@
+/* Something large that walks along its way, with a rider or without, burns, falls and explodes, and crushes who
+   stands where it treads; what it is, is not clear. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

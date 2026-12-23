@@ -1,3 +1,4 @@
+/* The fog, by the depth of each point. */
 #include "filter0c.h"
 #include "libc.h"
 #include "main.h"

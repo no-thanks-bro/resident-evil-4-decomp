@@ -1,3 +1,4 @@
+/* The reflections of a light in the lens. */
 #include "espgen01.h"
 #include "atari.h"
 #include "eff_sys.h"

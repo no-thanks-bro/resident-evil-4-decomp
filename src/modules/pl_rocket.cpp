@@ -1,3 +1,4 @@
+/* What the player does with the rocket launcher in his hands. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

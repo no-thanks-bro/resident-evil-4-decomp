@@ -1,3 +1,4 @@
+/* Makes an effect again and again along a path. */
 #include "espgen02.h"
 #include "eff_sys.h"
 #include "esp_array.h"

@@ -1,3 +1,4 @@
+/* A torch or a lamp: on a wall, in a hand, or fallen and burning. */
 #include "new.h"
 #include "em_torch.h"
 #include "EtcModel.h"

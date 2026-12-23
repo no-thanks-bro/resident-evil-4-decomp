@@ -1,3 +1,4 @@
+/* What belongs to a player besides his class: hair and clothes, the effects of steps, voices. */
 #include "fade_white.h"
 #include "pl_sub.h"
 #include "act_btn.h"

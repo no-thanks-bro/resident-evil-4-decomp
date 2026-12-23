@@ -1,3 +1,4 @@
+/* The Mine Thrower as an object. */
 #include "weapon.h"
 #include "global.h"
 #include "atari.h"

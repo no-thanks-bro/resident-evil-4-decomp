@@ -1,3 +1,4 @@
+/* A thing in a hand or on a body: an event or an enemy lets it fall. */
 #include "obj00.h"
 #include "atari.h"
 #include "em.h"

@@ -1,3 +1,4 @@
+/* The rooms of stage 2, the castle: two functions for each room. */
 #include "debug.h"
 #include "roomdata.h"
 #include "read.h"

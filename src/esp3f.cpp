@@ -1,3 +1,4 @@
+/* Memory for other effects: a sprite that is not drawn, with more of them behind it. */
 #include "esp3f.h"
 #include "light.h"
 #include "new.h"

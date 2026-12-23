@@ -1,3 +1,4 @@
+/* A surface of sand. */
 #include "espgen43.h"
 #include "esp_sub.h"
 #include "espgen.h"

@@ -1,3 +1,4 @@
+/* A light whose brightness follows a path. */
 #include "light05.h"
 #include "light.h"
 #include "light_area.h"

@@ -1,3 +1,4 @@
+/* The start of the game, its loop, and the callbacks of the picture. */
 #include "new.h"
 #include "light.h"
 #include "global.h"

@@ -1,3 +1,4 @@
+/* An island that floats on the water; it slides away after a crash. */
 #include "new.h"
 #include "obj1c.h"
 #include "eff_sys.h"

@@ -1,3 +1,4 @@
+/* Blurs the picture where a mask texture says so. */
 #include "light.h"
 #include "filter0a.h"
 #include "global.h"

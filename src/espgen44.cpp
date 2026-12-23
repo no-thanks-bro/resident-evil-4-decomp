@@ -1,3 +1,4 @@
+/* Turns a filter on as long as it lives: rain, or one that does nothing any more. */
 #include "espgen44.h"
 #include "esp_sub.h"
 #include "espgen.h"

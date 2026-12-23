@@ -1,3 +1,4 @@
+/* The Handgun as an object, with its silencer. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

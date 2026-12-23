@@ -1,3 +1,4 @@
+/* The Punisher as an object: its models, its motions, its shots. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

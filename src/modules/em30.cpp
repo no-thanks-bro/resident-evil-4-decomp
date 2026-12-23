@@ -1,3 +1,4 @@
+/* Something with three parasites on its back that goes to the player or his partner; what it is, is not clear. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

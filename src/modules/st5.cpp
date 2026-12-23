@@ -1,3 +1,4 @@
+/* The rooms of stage 5, Ada's story "Separate Ways": two functions for each room. */
 #include "debug.h"
 #include "light.h"
 #include "roomdata.h"

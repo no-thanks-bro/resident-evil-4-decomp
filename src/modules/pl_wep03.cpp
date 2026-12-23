@@ -1,3 +1,4 @@
+/* The Red9 with nothing of its own in the hand; this file is in a module that nobody loads. */
 #include "weapon.h"
 #include "obj.h"
 #include "pl_wep.h"

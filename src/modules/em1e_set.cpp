@@ -1,3 +1,4 @@
+/* The soldiers of em1e: kinds 6, 14, 15, 23, 25 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 #include "eff_sys.h"

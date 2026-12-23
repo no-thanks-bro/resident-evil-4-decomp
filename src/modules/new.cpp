@@ -1,3 +1,4 @@
+/* The operator new of the library, in every module. */
 #include "angle.h"
 #include "main_mem.h"
 #include "unit.h"

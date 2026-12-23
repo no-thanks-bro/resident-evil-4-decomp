@@ -1,3 +1,4 @@
+/* The Shotgun in Leon's hand. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

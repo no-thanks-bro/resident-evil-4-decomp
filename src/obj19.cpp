@@ -1,3 +1,4 @@
+/* An item that lies in the room. */
 #include "obj19.h"
 
 /* An item that lies in the room. */

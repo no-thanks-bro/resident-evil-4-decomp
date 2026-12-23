@@ -1,3 +1,4 @@
+/* The screen with the bottle caps. */
 #include "fade_white.h"
 #include "light.h"
 #include "cockpit.h"

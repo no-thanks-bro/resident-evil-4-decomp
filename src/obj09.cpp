@@ -1,3 +1,4 @@
+/* A box that falls, rolls, swims and is pushed away by the player. */
 #include "obj09.h"
 #include "atari.h"
 #include "em.h"

@@ -1,3 +1,4 @@
+/* What the screens of the menu share. */
 #include "new.h"
 #include "light.h"
 #include "angle.h"

@@ -1,3 +1,4 @@
+/* The semi-automatic Rifle as an object. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

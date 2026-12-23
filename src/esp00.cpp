@@ -1,3 +1,4 @@
+/* A plain sprite: moves by its values and shows its picture. */
 #include "esp00.h"
 #include "new.h"
 

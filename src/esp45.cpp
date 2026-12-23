@@ -1,3 +1,4 @@
+/* A light that spreads over the picture. */
 #include "new.h"
 #include "filter.h"
 #include "esp45.h"

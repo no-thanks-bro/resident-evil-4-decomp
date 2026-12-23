@@ -1,3 +1,4 @@
+/* An effect whose work is set but that draws nothing of its own. */
 #include "esp11.h"
 #include "esp_sub.h"
 #include "light.h"

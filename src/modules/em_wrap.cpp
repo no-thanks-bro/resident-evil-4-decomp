@@ -1,3 +1,4 @@
+/* The enemies as the rooms use them: every call checks first whether the enemy is still there. */
 #include "em_wrap.h"
 #include "camera.h"
 #include "em10.h"

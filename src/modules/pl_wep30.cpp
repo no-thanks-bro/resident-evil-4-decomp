@@ -1,3 +1,4 @@
+/* What Ada throws: grenades and eggs. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

@@ -1,3 +1,4 @@
+/* What Hunk and Wesker throw: grenades and eggs. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

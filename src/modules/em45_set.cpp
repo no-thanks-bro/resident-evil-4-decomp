@@ -1,3 +1,4 @@
+/* The villagers of em45: kinds 0, 1, 3, 11, 12 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 #include "global.h"

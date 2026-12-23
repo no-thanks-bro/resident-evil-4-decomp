@@ -1,3 +1,4 @@
+/* A flag or a curtain that moves in the wind. */
 #include "esp4e.h"
 #include "cloth.h"
 #include "coord.h"

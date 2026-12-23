@@ -1,3 +1,4 @@
+/* The giant, "El Gigante" in the texts: throws rocks and trees, holds the player; a parasite on its back. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

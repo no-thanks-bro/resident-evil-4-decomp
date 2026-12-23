@@ -1,3 +1,4 @@
+/* What Ada does with her bow. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

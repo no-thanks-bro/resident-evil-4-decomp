@@ -1,3 +1,4 @@
+/* What the player does with a handgun in the hand: takes it up, aims, shoots, reloads. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

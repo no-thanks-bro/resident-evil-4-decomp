@@ -1,3 +1,4 @@
+/* The boss of room 221: hides, strikes with a long tail and from the ceiling; can be frozen. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

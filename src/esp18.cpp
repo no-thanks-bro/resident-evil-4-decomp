@@ -1,3 +1,4 @@
+/* Air that shimmers, drawn from the picture behind it. */
 #include "camera.h"
 #include "eff_sys.h"
 #include "esp18.h"

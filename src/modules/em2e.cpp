@@ -1,3 +1,4 @@
+/* A small winged insect that sits on the floor or a wall. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

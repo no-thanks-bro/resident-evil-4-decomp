@@ -1,3 +1,4 @@
+/* The screen with the map. */
 #include "at_check.h"
 #include "cam_ctrl.h"
 #include "camera.h"

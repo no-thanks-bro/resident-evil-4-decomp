@@ -1,3 +1,4 @@
+/* A spot light that follows a part of an enemy. */
 #include "light08.h"
 #include "em.h"
 

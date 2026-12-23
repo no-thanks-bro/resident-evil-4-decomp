@@ -1,3 +1,4 @@
+/* A semi-automatic Rifle of Wesker's; the table puts it at the number of the Broken Butterfly. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

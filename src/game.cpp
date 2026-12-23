@@ -1,3 +1,4 @@
+/* The course of the game: start, stages, rooms, the end, and the jump to another room. */
 #include "new.h"
 #include "light.h"
 #include "filter.h"

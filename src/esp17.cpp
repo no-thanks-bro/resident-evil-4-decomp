@@ -1,3 +1,4 @@
+/* An effect that stays in front of the camera. */
 #include "esp17.h"
 #include "global.h"
 #include "new.h"

@@ -1,3 +1,4 @@
+/* The state of the graphics hardware, and functions of the GameCube's sound library that do nothing here. */
 #include "new.h"
 #include "ps2global.h"
 

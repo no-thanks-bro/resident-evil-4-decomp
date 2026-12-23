@@ -1,3 +1,4 @@
+/* An effect that falls and jumps up from the ground, like a cartridge case. */
 #include "esp07.h"
 #include "atari.h"
 #include "eff_sys.h"

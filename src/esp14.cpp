@@ -1,3 +1,4 @@
+/* A reflection on the ground, long towards the camera. */
 #include "esp14.h"
 #include "global.h"
 #include "math.h"

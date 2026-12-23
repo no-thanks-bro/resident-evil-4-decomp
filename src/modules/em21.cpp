@@ -1,3 +1,4 @@
+/* The dog: caught in a trap, freed by the player, helps him against the giant. */
 #include "global.h"
 #include "vu0math.h"
 #include "em21.h"

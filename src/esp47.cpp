@@ -1,3 +1,4 @@
+/* A sprite in screen coordinates that comes back on the other side. */
 #include "esp47.h"
 #include "TexSys.h"
 #include "eff_sys.h"

@@ -1,3 +1,4 @@
+/* An effect that fades just below the surface of the water, and ends there. */
 #include "esp49.h"
 #include "coord.h"
 #include "eff_sys.h"

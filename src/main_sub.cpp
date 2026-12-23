@@ -1,3 +1,4 @@
+/* The state of the picture for a frame, the screen mode, and the time that was played. */
 #include "main_sub.h"
 #include "camera.h"
 #include "eekernel.h"

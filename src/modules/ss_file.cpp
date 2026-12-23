@@ -1,3 +1,4 @@
+/* The screen with the files. */
 #include "fade_white.h"
 #include "cockpit.h"
 #include "debug.h"

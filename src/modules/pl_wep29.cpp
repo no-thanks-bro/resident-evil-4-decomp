@@ -1,3 +1,4 @@
+/* The TMP in the hand of Hunk or Wesker. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

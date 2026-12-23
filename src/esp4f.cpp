@@ -1,3 +1,4 @@
+/* An effect that disappears in an area of the room. */
 #include "esp4f.h"
 #include "coord.h"
 #include "eff_sys.h"

@@ -1,3 +1,4 @@
+/* An effect that calls a sound of the room. */
 #include "esp44.h"
 #include "eff_sys.h"
 #include "esp_call.h"

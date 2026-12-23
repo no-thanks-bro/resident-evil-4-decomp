@@ -1,3 +1,4 @@
+/* The Broken Butterfly as an object. */
 #include "weapon.h"
 #include "global.h"
 #include "est.h"

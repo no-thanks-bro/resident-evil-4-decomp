@@ -1,3 +1,4 @@
+/* The P.R.L. 412 as an object. */
 #include "new.h"
 #include "obj_laser.h"
 #include "atari.h"

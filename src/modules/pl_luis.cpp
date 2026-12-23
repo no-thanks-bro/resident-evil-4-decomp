@@ -1,3 +1,4 @@
+/* Luis, who fights at the player's side in room 11c. */
 #include "pl_luis.h"
 #include "EtcModel.h"
 #include "at_check.h"

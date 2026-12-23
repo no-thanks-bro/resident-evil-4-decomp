@@ -1,3 +1,4 @@
+/* A colour that covers the whole picture and turns into another one. */
 #include "fade_white.h"
 #include "gx.h"
 #include "libc.h"

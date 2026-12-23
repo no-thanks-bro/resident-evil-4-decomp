@@ -1,3 +1,4 @@
+/* The ladder: the player climbs it, pushes it over and puts it up again. */
 #include "obj13.h"
 #include "EtcModel.h"
 #include "act_btn.h"

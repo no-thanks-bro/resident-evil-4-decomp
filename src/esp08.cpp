@@ -1,3 +1,4 @@
+/* A square whose picture is repeated and moves. */
 #include "esp08.h"
 #include "camera.h"
 #include "coord.h"

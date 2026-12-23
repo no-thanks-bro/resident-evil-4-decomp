@@ -1,3 +1,4 @@
+/* Shows an item in the middle of the screen, where it can be turned. */
 #include "examine.h"
 #include "eff_sys.h"
 #include "est.h"

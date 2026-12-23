@@ -1,3 +1,4 @@
+/* Controls that several models share: their manager and the empty base class. */
 #include "ctrl.h"
 #include "ctrl11.h"
 #include "ctrl12.h"

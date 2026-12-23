@@ -1,3 +1,4 @@
+/* The black bars above and below the picture in a scene. */
 #include "cinesco.h"
 #include "global.h"
 #include "gx.h"

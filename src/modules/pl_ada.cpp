@@ -1,3 +1,4 @@
+/* Ada as the player (module pl02). */
 #include "pl_ada.h"
 #include "eff_sys.h"
 #include "em_cloth.h"

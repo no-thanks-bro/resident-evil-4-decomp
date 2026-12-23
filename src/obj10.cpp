@@ -1,3 +1,4 @@
+/* What a weapon throws off: grenades, magazines, cartridges. */
 #include "obj10.h"
 #include "at_check.h"
 #include "atari.h"

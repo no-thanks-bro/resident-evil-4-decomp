@@ -1,3 +1,4 @@
+/* The barrel that explodes; one of them rolls down the way in room 227. */
 #include "new.h"
 #include "em_barrel.h"
 #include "EtcModel.h"

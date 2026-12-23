@@ -1,3 +1,4 @@
+/* The cultists of em11: kinds 7, 8, 9 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 

@@ -1,3 +1,4 @@
+/* The Handgun in Leon's hand; the module also holds the Red9 and its stock. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

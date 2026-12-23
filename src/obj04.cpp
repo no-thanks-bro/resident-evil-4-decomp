@@ -1,3 +1,4 @@
+/* A model as an effect. */
 #include "obj04.h"
 #include "atari.h"
 #include "eff_sys.h"

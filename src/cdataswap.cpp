@@ -1,3 +1,4 @@
+/* A class for moving data out of memory and back; its functions are empty in this version. */
 #include "cdataswap.h"
 
 cDataSwap::cDataSwap()

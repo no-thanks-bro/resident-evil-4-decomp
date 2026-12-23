@@ -1,3 +1,5 @@
+/* Something that turns to the player, runs at him and strikes with its hands and feet; which creature it is, is not
+   clear. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

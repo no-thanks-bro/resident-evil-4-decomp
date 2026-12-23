@@ -1,3 +1,4 @@
+/* The villagers of em16: kinds 3, 4, 11, 12 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 

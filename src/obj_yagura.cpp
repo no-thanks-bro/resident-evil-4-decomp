@@ -1,3 +1,4 @@
+/* The tower of wood that shakes when something hits it. */
 #include "obj_yagura.h"
 #include "motion.h"
 

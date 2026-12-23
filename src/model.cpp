@@ -1,3 +1,4 @@
+/* The class of everything that has a model with parts. */
 #include "model.h"
 #include "light_area.h"
 #include "eeregs.h"

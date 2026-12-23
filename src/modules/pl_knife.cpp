@@ -1,3 +1,4 @@
+/* What the player does with the knife in the hand. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

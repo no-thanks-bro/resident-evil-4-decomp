@@ -1,3 +1,4 @@
+/* The menu itself: opens, changes between its screens, closes. */
 #include "fade_white.h"
 #include "new.h"
 #include "camera.h"

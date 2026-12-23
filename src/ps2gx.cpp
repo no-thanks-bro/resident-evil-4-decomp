@@ -1,3 +1,4 @@
+/* The functions of the GameCube's graphics library that the game still calls. */
 #include "ps2gx.h"
 #include "filter0c.h"
 #include "global.h"

@@ -1,3 +1,4 @@
+/* A stone pillar that a giant enemy breaks, or throws at the player. */
 #include "obj_pillar.h"
 #include "act_btn.h"
 #include "atari.h"

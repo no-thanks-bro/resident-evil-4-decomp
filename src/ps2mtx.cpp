@@ -1,3 +1,4 @@
+/* The functions of the GameCube's matrix and vector library, for the vector unit. */
 #include "ps2mtx.h"
 #include "libc.h"
 #include "math.h"

@@ -1,3 +1,4 @@
+/* Effects that the game calls by their purpose: steps, water, sounds of the room, the line of the laser. */
 #include "esp_call.h"
 #include "TexRender.h"
 #include "area.h"

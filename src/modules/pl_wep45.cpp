@@ -1,3 +1,4 @@
+/* A grenade of Wesker's own; the table puts it at the number of the Blacktail. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

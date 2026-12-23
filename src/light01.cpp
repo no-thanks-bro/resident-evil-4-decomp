@@ -1,3 +1,4 @@
+/* A light that flickers. */
 #include "light01.h"
 #include "rnd.h"
 

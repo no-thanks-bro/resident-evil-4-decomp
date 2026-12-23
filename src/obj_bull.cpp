@@ -1,3 +1,4 @@
+/* The bulldozer that Ashley drives in rooms 30f and 334. */
 #include "obj_bull.h"
 #include "atari.h"
 #include "cam_ctrl.h"

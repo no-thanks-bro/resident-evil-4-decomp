@@ -1,3 +1,4 @@
+/* A model that grows when it appears and shrinks and fades when it vanishes; it may follow another model. */
 #include "new.h"
 #include "obj26.h"
 #include "math.h"

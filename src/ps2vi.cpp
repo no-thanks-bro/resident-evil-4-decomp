@@ -1,3 +1,4 @@
+/* The functions of the GameCube's video library that the game still calls. */
 #include "ps2vi.h"
 #include "eekernel.h"
 #include "global.h"

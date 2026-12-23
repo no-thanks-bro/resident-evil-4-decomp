@@ -1,3 +1,4 @@
+/* An effect that does nothing and cannot be made. */
 #include "esp42.h"
 #include "new.h"
 

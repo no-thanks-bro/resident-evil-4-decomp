@@ -1,3 +1,4 @@
+/* Shakes, like the air around a flame. */
 #include "esp0b.h"
 #include "camera.h"
 #include "coord.h"

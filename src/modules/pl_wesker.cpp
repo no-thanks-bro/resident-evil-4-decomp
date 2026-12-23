@@ -1,3 +1,4 @@
+/* Wesker as the player (module pl0d); room 400 text "Albert Wesker has returned". */
 #include "pl_wesker.h"
 #include "eff_sys.h"
 #include "em_cloth.h"

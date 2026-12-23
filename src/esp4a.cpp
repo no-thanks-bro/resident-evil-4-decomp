@@ -1,3 +1,4 @@
+/* An effect that shakes the camera. */
 #include "esp4a.h"
 #include "esp_sub.h"
 #include "global.h"

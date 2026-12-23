@@ -1,3 +1,4 @@
+/* The villagers and cultists of em41: kinds 0, 1, 3, 4, 7, 8, 9 of cEm10, with their models, weapons and sounds. */
 #include "angle.h"
 #include "em10.h"
 #include "global.h"

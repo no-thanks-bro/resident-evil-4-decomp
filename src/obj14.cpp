@@ -1,3 +1,4 @@
+/* The bell that swings on its frame when it is hit. */
 #include "new.h"
 #include "obj14.h"
 #include "at_check.h"

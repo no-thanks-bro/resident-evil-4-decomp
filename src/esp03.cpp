@@ -1,3 +1,4 @@
+/* A line along the way the effect has gone. */
 #include "esp03.h"
 #include "atari.h"
 #include "camera.h"

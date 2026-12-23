@@ -1,3 +1,4 @@
+/* A light that swells and fades like a wave. */
 #include "light02.h"
 #include "light.h"
 #include "ps2mtx.h"

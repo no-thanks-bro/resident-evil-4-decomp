@@ -1,3 +1,4 @@
+/* The memory of the sound processor: its pages and the banks in them. */
 #include "emlMemMap.h"
 #include "cselib.h"
 #include "eflSpuMap.h"

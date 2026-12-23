@@ -1,3 +1,4 @@
+/* The merchant: what he sells and buys, and what tuning a weapon costs. */
 #include "merchant.h"
 #include "global.h"
 #include "item.h"

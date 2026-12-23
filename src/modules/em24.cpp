@@ -1,3 +1,4 @@
+/* The snake: lies in wait, jumps at the player, leaves an egg behind. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

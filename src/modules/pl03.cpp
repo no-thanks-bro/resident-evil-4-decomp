@@ -1,3 +1,4 @@
+/* Somebody who runs after the player; who it is, is not clear. No other part of the game asks for it by name. */
 #include "at_check.h"
 #include "atari.h"
 #include "em.h"

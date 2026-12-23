@@ -1,3 +1,4 @@
+/* A cupboard or a shelf: it can be pushed, knocked over and broken. */
 #include "new.h"
 #include "em_rack.h"
 #include "EtcModel.h"

@@ -1,3 +1,4 @@
+/* The merchant: opens his coat, sells, and dies when he is shot. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

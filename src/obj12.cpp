@@ -1,3 +1,4 @@
+/* What an enemy holds in its hand; it is thrown or falls when the enemy dies. */
 #include "obj12.h"
 #include "atari.h"
 #include "em.h"

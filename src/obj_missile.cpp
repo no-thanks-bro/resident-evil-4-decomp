@@ -1,3 +1,4 @@
+/* The missile of a helicopter or robot. */
 #include "obj_missile.h"
 #include "at_check.h"
 #include "atari.h"

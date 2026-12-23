@@ -1,3 +1,4 @@
+/* A model whose parts go round along a path, one behind the other, like a chain. */
 #include "obj03.h"
 #include "path.h"
 

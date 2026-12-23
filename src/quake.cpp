@@ -1,3 +1,4 @@
+/* Shakes the camera. */
 #include "quake.h"
 #include "camera.h"
 #include "global.h"

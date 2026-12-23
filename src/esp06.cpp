@@ -1,3 +1,4 @@
+/* An effect that moves along a path. */
 #include "esp06.h"
 #include "coord.h"
 #include "eff_sys.h"

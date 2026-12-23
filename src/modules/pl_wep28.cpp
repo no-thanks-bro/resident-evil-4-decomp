@@ -1,3 +1,4 @@
+/* Krauser's Bow. */
 #include "new.h"
 #include "light.h"
 #include "atari.h"

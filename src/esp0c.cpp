@@ -1,3 +1,4 @@
+/* An effect that starts another effect on the ground, or on the water. */
 #include "esp0c.h"
 #include "atari.h"
 #include "coord.h"

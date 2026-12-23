@@ -1,3 +1,4 @@
+/* Lays an older picture of the screen over the new one. */
 #include "filter09.h"
 #include "main_sub.h"
 #include "ps2otw.h"

@@ -1,3 +1,4 @@
+/* The requests to the I/O processor and the thread that sends them. */
 #include "eflSifRpc.h"
 #include "cselib.h"
 #include "libc.h"

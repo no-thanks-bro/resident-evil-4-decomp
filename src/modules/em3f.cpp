@@ -1,3 +1,5 @@
+/* The boss of room 51d in Ada's story, with a long arm and a parasite; the code calls it Saddler, no text ties the
+   name to the number. */
 #include "new.h"
 #include "flag.h"
 #include "global.h"

@@ -1,3 +1,4 @@
+/* The tasks of the game: threads that take their turn once a frame. */
 #include "ps2scheduler.h"
 #include "eekernel.h"
 #include "global.h"

@@ -1,3 +1,4 @@
+/* A strip along the way of something that was thrown. */
 #include "esp01.h"
 #include "camera.h"
 #include "coord.h"

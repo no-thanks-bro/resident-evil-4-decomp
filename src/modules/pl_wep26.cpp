@@ -1,3 +1,4 @@
+/* A second knife; the table of the weapon files does not use it. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

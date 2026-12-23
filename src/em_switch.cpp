@@ -1,3 +1,4 @@
+/* A lever that opens and closes a door of bars. */
 #include "em_switch.h"
 #include "EtcModel.h"
 #include "at_check.h"

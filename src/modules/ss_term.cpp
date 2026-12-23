@@ -1,3 +1,4 @@
+/* The screen of a talk by radio. */
 #include "fade_white.h"
 #include "noname.h"
 #include "light.h"

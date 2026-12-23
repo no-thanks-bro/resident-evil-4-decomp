@@ -1,3 +1,5 @@
+/* The class of the villagers, cultists and soldiers, which the game calls Ganado. The modules em10-em17, em19-em20
+   and em40-em4f are built from it, each with its own emNN_set.cpp. */
 #include "vu0vec.h"
 #include "eff_sys.h"
 #include "debug.h"

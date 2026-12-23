@@ -1,3 +1,4 @@
+/* The Punisher in Ada's hand; the class of the weapon is that of the Handgun. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

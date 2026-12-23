@@ -1,3 +1,4 @@
+/* A picture that covers the screen. */
 #include "esp04.h"
 #include "eff_sys.h"
 #include "esp_sub.h"

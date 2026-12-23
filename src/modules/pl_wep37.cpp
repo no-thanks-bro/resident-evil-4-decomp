@@ -1,3 +1,4 @@
+/* Wesker without a weapon: his empty hand. */
 #include "weapon.h"
 #include "obj_wep.h"
 #include "pl_class.h"

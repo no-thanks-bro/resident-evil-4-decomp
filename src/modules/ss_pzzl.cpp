@@ -1,3 +1,4 @@
+/* The screen with the case, in which the items are laid out. */
 #include "cockpit.h"
 #include "dvd.h"
 #include "em.h"

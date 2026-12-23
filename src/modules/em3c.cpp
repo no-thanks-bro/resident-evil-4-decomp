@@ -1,3 +1,4 @@
+/* The living armour, a parasite in it: some stand at the wall and strike when the player goes past. */
 #include "global.h"
 #include "vu0math.h"
 #include "em3c.h"

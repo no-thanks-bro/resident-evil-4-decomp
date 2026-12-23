@@ -1,3 +1,4 @@
+/* The boss of room 31b, who fights with long arms and a tail. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

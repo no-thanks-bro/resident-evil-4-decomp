@@ -1,3 +1,4 @@
+/* The models of the map screen. */
 #include "map_obj.h"
 
 cMapMgr MapMgr;

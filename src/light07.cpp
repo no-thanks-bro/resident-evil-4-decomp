@@ -1,3 +1,4 @@
+/* A far light whose direction turns. */
 #include "light07.h"
 #include "light.h"
 #include "ps2mtx.h"

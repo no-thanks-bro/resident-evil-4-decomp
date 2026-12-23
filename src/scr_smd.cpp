@@ -1,3 +1,4 @@
+/* The objects of a room from its file, and what lets them move. */
 #include "scr_smd.h"
 #include "global.h"
 #include "libc.h"

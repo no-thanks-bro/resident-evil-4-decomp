@@ -1,3 +1,4 @@
+/* Leon as a companion who fights by himself (module pl1a). */
 #include "pl_subleon.h"
 #include "atari.h"
 #include "dmg.h"

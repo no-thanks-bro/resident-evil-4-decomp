@@ -1,3 +1,4 @@
+/* An effect that floats, like dust. */
 #include "esp05.h"
 #include "esp_sub.h"
 #include "light.h"

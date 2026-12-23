@@ -1,3 +1,4 @@
+/* The packets for the graphics synthesizer's own path. */
 #include "ps2gif.h"
 #include "new.h"
 

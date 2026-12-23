@@ -1,3 +1,4 @@
+/* The jet-ski and who sits on it (room 333). */
 #include "pl0e.h"
 #include "atari.h"
 #include "cam_ctrl.h"

@@ -1,3 +1,4 @@
+/* The sound library as the game calls it. */
 #include "CseApi.h"
 #include "CseBase.h"
 #include "emlSe.h"

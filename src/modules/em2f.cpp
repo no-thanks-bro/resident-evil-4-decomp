@@ -1,3 +1,4 @@
+/* The monster of the lake, "Del Lago" in the texts. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

@@ -1,3 +1,4 @@
+/* A chain between two parts of an enemy. */
 #include "obj1d.h"
 #include "em.h"
 #include "math.h"

@@ -1,3 +1,5 @@
+/* A large farm animal: it stands about and kicks when it is hurt; things can stand on its back. A cow fits, but no
+   text names it. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

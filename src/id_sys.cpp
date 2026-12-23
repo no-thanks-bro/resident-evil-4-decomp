@@ -1,3 +1,4 @@
+/* The pictures of the menus and the screen: units with position, size, colour, animation and a parent. */
 #include "id_sys.h"
 #include "TexSys.h"
 #include "camera.h"

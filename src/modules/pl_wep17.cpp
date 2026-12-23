@@ -1,3 +1,4 @@
+/* The Matilda in Leon's hand: how he aims, shoots and reloads it. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

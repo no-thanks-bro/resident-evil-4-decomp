@@ -1,3 +1,4 @@
+/* What the player does with a rifle in the hand, with the view through the scope. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

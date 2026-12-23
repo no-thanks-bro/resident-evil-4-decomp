@@ -1,3 +1,4 @@
+/* A light that fades in or out. */
 #include "light06.h"
 #include "light.h"
 

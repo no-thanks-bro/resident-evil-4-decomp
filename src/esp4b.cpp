@@ -1,3 +1,4 @@
+/* An effect that begins with a given picture, or with any. */
 #include "esp4b.h"
 #include "TexSys.h"
 #include "eff_sys.h"

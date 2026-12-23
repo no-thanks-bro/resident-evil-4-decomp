@@ -1,3 +1,4 @@
+/* The water around the player or the camera, with waves. */
 #include "espgen45.h"
 #include "esp_sub.h"
 #include "espgen.h"

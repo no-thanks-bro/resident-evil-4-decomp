@@ -1,3 +1,4 @@
+/* Mendez, the chief of the village: first the whole man, then his upper half on the beams of the barn. */
 #include "global.h"
 #include "vu0math.h"
 #include "em35.h"

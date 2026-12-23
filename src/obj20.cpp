@@ -1,3 +1,4 @@
+/* A model that only an enemy's collision needs. */
 #include "obj20.h"
 #include "em.h"
 #include "global.h"

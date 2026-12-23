@@ -1,3 +1,4 @@
+/* What Leon does with the P.R.L. 412: charges it and shoots. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

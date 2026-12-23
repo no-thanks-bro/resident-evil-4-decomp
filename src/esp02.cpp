@@ -1,3 +1,4 @@
+/* A flat sprite with a direction of its own. */
 #include "esp02.h"
 #include "camera.h"
 #include "coord.h"

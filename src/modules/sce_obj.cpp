@@ -1,3 +1,4 @@
+/* Objects of a room that move along a way: lifts, gates, a train, falling things. */
 #include "angle.h"
 #include "ps2mtx.h"
 #include "rnd.h"

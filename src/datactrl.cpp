@@ -1,3 +1,4 @@
+/* The files that move between the disc, main memory and the memory of the sound processor. */
 #include "datactrl.h"
 #include "debug.h"
 #include "dvd.h"

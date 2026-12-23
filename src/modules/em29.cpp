@@ -1,3 +1,4 @@
+/* The bats: many at once, hang under the ceiling, fly around the player and bite. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

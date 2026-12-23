@@ -1,3 +1,4 @@
+/* The glare filter. */
 #include "new.h"
 #include "filter.h"
 #include "esp46.h"

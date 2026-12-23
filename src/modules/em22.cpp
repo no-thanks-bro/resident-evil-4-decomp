@@ -1,3 +1,4 @@
+/* The wolf: jumps at the player, tentacles come out of its back. */
 #include "global.h"
 #include "vu0math.h"
 #include "em22.h"

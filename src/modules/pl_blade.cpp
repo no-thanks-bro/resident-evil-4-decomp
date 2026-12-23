@@ -1,3 +1,4 @@
+/* What Krauser does with the blade of his arm. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

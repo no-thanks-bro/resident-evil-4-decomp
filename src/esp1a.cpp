@@ -1,3 +1,4 @@
+/* An effect that comes out of the line between two parts of a model. */
 #include "esp1a.h"
 #include "camera.h"
 #include "coord.h"

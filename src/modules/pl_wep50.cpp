@@ -1,3 +1,4 @@
+/* Ada's Bowgun: the bow, the arrow, and how she aims and shoots. */
 #include "new.h"
 #include "light.h"
 #include "atari.h"

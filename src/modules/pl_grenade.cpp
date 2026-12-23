@@ -1,3 +1,4 @@
+/* What the player does with a grenade or an egg in the hand: lifts the arm, throws. */
 #include "new.h"
 #include "weapon.h"
 #include "atari.h"

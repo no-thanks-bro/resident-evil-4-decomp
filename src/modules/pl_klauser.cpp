@@ -1,3 +1,4 @@
+/* Krauser as the player, whose left arm turns into a blade for a while (module pl0a). */
 #include "new.h"
 #include "weapon.h"
 #include "dmg.h"

@@ -1,3 +1,4 @@
+/* The Regenerator: grows again, five parasites in its body that only the infrared scope shows. */
 #include "new.h"
 #include "light.h"
 #include "flag.h"

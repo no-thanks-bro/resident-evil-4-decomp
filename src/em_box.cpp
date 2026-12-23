@@ -1,3 +1,4 @@
+/* A box or a vase that breaks, with an item in it. */
 #include "new.h"
 #include "em_box.h"
 #include "EtcModel.h"

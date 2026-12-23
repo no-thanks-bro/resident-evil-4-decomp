@@ -1,3 +1,4 @@
+/* The parasite that sits on the neck of an enemy or walks on its own. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

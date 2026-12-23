@@ -1,3 +1,4 @@
+/* The filters over the whole picture: what they have in common, and their list. */
 #include "filter.h"
 #include "filter00.h"
 #include "filter01.h"

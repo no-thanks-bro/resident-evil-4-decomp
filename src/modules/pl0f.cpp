@@ -1,3 +1,4 @@
+/* The boat and who sits in it (rooms 10b, 10d, 10e, 11b). */
 #include "pl0f.h"
 #include "act_btn.h"
 #include "atari.h"

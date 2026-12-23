@@ -1,3 +1,4 @@
+/* The bear trap and the mine with a wire. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

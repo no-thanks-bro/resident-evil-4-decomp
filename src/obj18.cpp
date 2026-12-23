@@ -1,3 +1,4 @@
+/* A model of an event: a person or a thing in a hand. */
 #include "noname.h"
 #include "obj18.h"
 #include "em.h"

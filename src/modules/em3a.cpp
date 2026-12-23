@@ -1,3 +1,4 @@
+/* The robots: two kinds fly and shoot, one walks on legs and explodes near the player. */
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"

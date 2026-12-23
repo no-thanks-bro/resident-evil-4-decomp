@@ -1,3 +1,4 @@
+/* Hunk as the player (module pl06). */
 #include "pl_hunk.h"
 #include "eff_sys.h"
 #include "foot_shadow.h"

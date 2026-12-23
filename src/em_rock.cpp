@@ -1,3 +1,4 @@
+/* A rock: it is thrown, falls down, or rolls after the player. */
 #include "new.h"
 #include "em_rock.h"
 #include "act_btn.h"

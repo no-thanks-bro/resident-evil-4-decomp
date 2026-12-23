@@ -1,3 +1,4 @@
+/* What an enemy throws or lets fall. */
 #include "obj01.h"
 #include "atari.h"
 #include "dmg.h"

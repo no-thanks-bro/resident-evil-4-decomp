@@ -1,3 +1,4 @@
+/* The rooms of stage 4, the Mercenaries and Ada's mission for the five samples: two functions for each room. */
 #include "cockpit.h"
 #include "debug.h"
 #include "game.h"

@@ -1,3 +1,4 @@
+/* Something bright that leaves a trace. */
 #include "esp09.h"
 #include "atari.h"
 #include "camera.h"

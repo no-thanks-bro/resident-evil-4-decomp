@@ -1,3 +1,4 @@
+/* The P.R.L. 412 in Leon's hand. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

@@ -1,3 +1,4 @@
+/* Something that an enemy throws or shoots. */
 #include "obj08.h"
 #include "at_check.h"
 #include "atari.h"

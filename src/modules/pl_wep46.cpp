@@ -1,3 +1,4 @@
+/* A Rocket Launcher as pl_wep13; no table of the weapon files uses it. */
 #include "new.h"
 #include "light.h"
 #include "weapon.h"

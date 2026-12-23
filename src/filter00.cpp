@@ -1,3 +1,4 @@
+/* Blurs the picture with the one before, spreads it from a point, or changes its contrast. */
 #include "filter00.h"
 #include "global.h"
 #include "main_sub.h"

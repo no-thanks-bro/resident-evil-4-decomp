@@ -1,3 +1,4 @@
+/* The queue of requests that wait for the I/O processor. */
 #include "emlRpcQueue.h"
 #include "cselib.h"
 #include "eflSifRpc.h"
