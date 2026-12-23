@@ -1,4 +1,5 @@
 #include "weapon.h"
+#include "global.h"
 #include "est.h"
 #include "event.h"
 #include "item.h"

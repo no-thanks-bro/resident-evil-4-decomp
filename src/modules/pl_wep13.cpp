@@ -1,5 +1,6 @@
 #include "new.h"
 #include "light.h"
+#include "flag.h"
 #include "weapon.h"
 #include "eff_sys.h"
 #include "obj_wep.h"

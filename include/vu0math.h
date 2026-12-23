@@ -6,6 +6,21 @@
 #include "vec.h"
 #include "vu0vec.h"
 
+/* Sets the position of a matrix. */
+inline void TransMatrix(Mtx m, const Vec &pos)
+{
+    asm("lqc2 vf28, 0(%1)\n"
+        "vmove.w vf28, vf0\n"
+        "sqc2 vf28, 0x30(%0)"
+        : : "r"(m), "r"(&pos) : "memory");
+}
+
+inline f32 ABSF(register f32 x)
+{
+    asm("abs.s %0, %1" : "=&f"(x) : "f"(x) : "memory");
+    return x;
+}
+
 /* The angle that is the same direction, from -pi to pi. */
 inline f32 LIMIT_ANGLE(register f32 ang)
 {
@@ -28,12 +43,6 @@ inline f32 LIMIT_ANGLE(register f32 ang)
         "sub.s %0, %1, $f8"
         : "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f4", "$f6", "$f7", "$f8");
     return ret;
-}
-
-inline f32 ABSF(register f32 x)
-{
-    asm("abs.s %0, %1" : "=&f"(x) : "f"(x) : "memory");
-    return x;
 }
 
 /* sqrt without the test for a negative number that the compiler adds */

@@ -5,7 +5,7 @@
 #include "id_sys.h"
 #include "cdataswap.h"
 #include "game.h"
-#include "global.h"
+#include "global_data.h"
 #include "item.h"
 #include "main_mem.h"
 #include "merchant.h"

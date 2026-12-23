@@ -132,13 +132,4 @@ inline f32 PSVECDistance(const Vec *a, const Vec *b)
 
 }
 
-/* Sets the position of a matrix. */
-inline void TransMatrix(Mtx m, const Vec &pos)
-{
-    asm("lqc2 vf28, 0(%1)\n"
-        "vmove.w vf28, vf0\n"
-        "sqc2 vf28, 0x30(%0)"
-        : : "r"(m), "r"(&pos) : "memory");
-}
-
 #endif

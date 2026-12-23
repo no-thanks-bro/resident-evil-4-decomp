@@ -4,7 +4,7 @@
 #include "types.h"
 #include "area.h"
 #include "gx.h"
-#include "global.h"
+#include "global_data.h"
 #include "vec.h"
 
 struct tagPATH_HEADER;

@@ -5,9 +5,9 @@
 #include "atari.h"
 
 /* Files compiled without optimisation keep these in .rodata. Their meaning is not known, the names are ours. */
-const u8 EST_CONST_0[18] = {
-    0xFF, 0x00, 0x10, 0x20, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x30, 0x31, 0x31,
-};
+const u8 EST_NO_0 = 0xFF, EST_NO_1 = 0x00, EST_NO_2 = 0x10, EST_NO_3 = 0x20, EST_NO_4 = 0x22, EST_NO_5 = 0x23;
+const u8 EST_NO_6 = 0x24, EST_NO_7 = 0x25, EST_NO_8 = 0x26, EST_NO_9 = 0x27, EST_NO_10 = 0x28, EST_NO_11 = 0x29;
+const u8 EST_NO_12 = 0x2A, EST_NO_13 = 0x2B, EST_NO_14 = 0x2C, EST_NO_15 = 0x30, EST_NO_16 = 0x31, EST_NO_17 = 0x31;
 const int EST_CONST_1 = 11;
 const float EST_CONST_2 = 0.3f;
 const int EST_CONST_3 = 8;

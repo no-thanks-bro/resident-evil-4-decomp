@@ -1,5 +1,6 @@
 #include "angle.h"
 #include "em10.h"
+#include "global.h"
 
 void Em43Init(cEm* em);
 void Em43Set(cEm* em);

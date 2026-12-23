@@ -2,7 +2,7 @@
 #define PL_LEON_H
 
 #include "types.h"
-#include "global.h"
+#include "global_data.h"
 #include "pl_class.h"
 #include "pl_sub.h"
 #include "player.h"

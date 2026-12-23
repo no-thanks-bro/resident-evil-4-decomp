@@ -2,7 +2,8 @@
 #define ROOMDATA_H
 
 #include "types.h"
-#include "global.h"
+#include "flag.h"
+#include "global_data.h"
 
 struct OSModuleHeader;
 

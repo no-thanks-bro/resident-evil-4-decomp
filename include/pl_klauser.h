@@ -1,7 +1,7 @@
 #ifndef PL_KLAUSER_H
 #define PL_KLAUSER_H
 
-#include "global.h"
+#include "global_data.h"
 #include "model.h"
 #include "motion.h"
 #include "player.h"

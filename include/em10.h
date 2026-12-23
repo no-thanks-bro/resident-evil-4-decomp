@@ -7,7 +7,7 @@
 #include "camera.h"
 #include "em.h"
 #include "em_cloth.h"
-#include "global.h"
+#include "global_data.h"
 #include "motion.h"
 
 class cCtrl;

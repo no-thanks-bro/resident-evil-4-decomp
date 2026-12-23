@@ -4,7 +4,8 @@
 
 #include "atari.h"
 #include "em_wrap.h"
-#include "global.h"
+#include "flag.h"
+#include "global_data.h"
 #include "mes.h"
 #include "model.h"
 

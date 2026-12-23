@@ -2,7 +2,7 @@
 #define COCKPIT_H
 
 #include "types.h"
-#include "global.h"
+#include "global_data.h"
 #include "id_sys.h"
 #include "mercenaries.h"
 

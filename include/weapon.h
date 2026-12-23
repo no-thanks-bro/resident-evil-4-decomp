@@ -3,7 +3,7 @@
 #define WEAPON_H
 
 #include "types.h"
-#include "global.h"
+#include "global_data.h"
 
 class cObj;
 class cPlayer;

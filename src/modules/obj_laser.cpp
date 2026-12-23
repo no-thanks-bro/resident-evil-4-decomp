@@ -12,6 +12,7 @@
 #include "ps2snd.h"
 #include "vu0math.h"
 #include "weapon.h"
+#include "global.h"
 
 static void Laser_beam(Vec from, Vec to, u8 r, u8 g, u8 b, u8 a, float len, u32 no);
 

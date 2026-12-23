@@ -1,7 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
-#include "global.h"
+#include "global_data.h"
 #include "types.h"
 
 enum ITEM_CHAR_TYPE { ITEM_CHAR_TYPE_0 };

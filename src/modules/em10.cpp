@@ -1,17 +1,27 @@
-#include "include_asm.h"
-#include "flag.h"
-#include "global.h"
+#include "vu0vec.h"
+#include "eff_sys.h"
+#include "debug.h"
+#include "unit.h"
 #include "vu0math.h"
+#include "atari_info.h"
+#include "model.h"
+#include "dmg.h"
 #include "em10.h"
+#include "global.h"
+#include "cam_ctrl.h"
+#include "roomdata.h"
+#include "est.h"
+#include "light_const.h"
+#include "light_rate.h"
+#include "em_const.h"
+#include "light.h"
+#include "em10_const.h"
+#include "flag.h"
 #include "act_btn.h"
 #include "atari.h"
 #include "ctrl11.h"
 #include "ctrl12.h"
 #include "ctrl14.h"
-#include "dmg.h"
-#include "debug.h"
-#include "cam_ctrl.h"
-#include "eff_sys.h"
 #include "EtcModel.h"
 #include "em25.h"
 #include "em3b.h"
@@ -29,15 +39,14 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "espgen42.h"
-#include "est.h"
 #include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
 #include "item.h"
-#include "light.h"
 #include "math.h"
 #include "mercenaries.h"
 #include "motion.h"
+#include "new.h"
 #include "obj.h"
 #include "pad.h"
 #include "pen_cloth.h"
@@ -59,368 +68,368 @@
 #include "ps2mtx.h"
 #include "quake.h"
 #include "rnd.h"
-#include "roomdata.h"
 #include "route.h"
 #include "sscrn.h"
 #include "sce_at.h"
 #include "sub.h"
 
 /* The states: r_no[0] and r_no[1] of the enemy. */
-void Em10_R0_Init(cEm10* em);
-void Em10_R0_Move(cEm10* em);
-void Em10_R1_ck_none(cEm10* em);
-void Em10_R1_ck_00(cEm10* em);
-void Em10_R1_00(cEm10* em);
-void Em10_R1_01(cEm10* em);
-void Em10_R1_02(cEm10* em);
-void Em10_R1_03(cEm10* em);
-void Em10_R1_04(cEm10* em);
-void Em10_R1_4A(cEm10* em);
-void Em10_R1_4B(cEm10* em);
-void Em10_R1_51(cEm10* em);
-void Em10_R1_52(cEm10* em);
-void Em10_R1_53(cEm10* em);
-void Em10_R1_54(cEm10* em);
-void Em10_R1_55(cEm10* em);
-void Em10_R1_61(cEm10* em);
-void Em10_R1_62(cEm10* em);
-void Em10_R1_63(cEm10* em);
-void Em10_R1_56(cEm10* em);
-void Em10_R1_57(cEm10* em);
-void Em10_R1_58(cEm10* em);
-void Em10_R1_59(cEm10* em);
-void Em10_R1_5A(cEm10* em);
-void Em10_R1_5B(cEm10* em);
-void Em10_R1_5C(cEm10* em);
-void Em10_R1_5F(cEm10* em);
-void Em10_R1_5E(cEm10* em);
-void Em10_R1_5D(cEm10* em);
-void Em10_R1_4C(cEm10* em);
-void Em10_R1_4D(cEm10* em);
-void Em10_R1_4E(cEm10* em);
-void Em10_R1_4F(cEm10* em);
-void Em10_R1_05(cEm10* em);
-void Em10_R1_06(cEm10* em);
-void Em10_R1_07(cEm10* em);
-void Em10_R1_08(cEm10* em);
-void Em10_R1_64(cEm10* em);
-void Em10_R1_65(cEm10* em);
-void Em10_R1_66(cEm10* em);
-void Em10_R1_67(cEm10* em);
-void Em10_R1_68(cEm10* em);
-void Em10_R1_6B(cEm10* em);
-void Em10_R1_69(cEm10* em);
-void Em10_R1_6E(cEm10* em);
-void Em10_R1_09(cEm10* em);
-void Em10_R1_ck_0A(cEm10* em);
-void Em10_R1_0A(cEm10* em);
-void Em10_R1_ck_0B(cEm10* em);
-void Em10_R1_0B(cEm10* em);
-void Em10_R1_0C(cEm10* em);
-void Em10_R1_0D(cEm10* em);
-void Em10_R1_0E(cEm10* em);
-void Em10_R1_0F(cEm10* em);
-void Em10_R1_ck_10(cEm10* em);
-void Em10_R1_10(cEm10* em);
-void Em10_R1_ck_11(cEm10* em);
-void Em10_R1_11(cEm10* em);
-void Em10_R1_ck_12(cEm10* em);
-void Em10_R1_12(cEm10* em);
-void Em10_R1_ck_13(cEm10* em);
-void Em10_R1_13(cEm10* em);
-void Em10_R1_14(cEm10* em);
-void Em10_R1_15(cEm10* em);
-void Em10_R1_16(cEm10* em);
-void Em10_R1_17(cEm10* em);
-void Em10_R1_18(cEm10* em);
-void Em10_R1_19(cEm10* em);
-void Em10_R1_1A(cEm10* em);
-void Em10_R1_1B(cEm10* em);
-void Em10_R1_1C(cEm10* em);
-void Em10_R1_1D(cEm10* em);
-void Em10_R1_1E(cEm10* em);
-void Em10_R1_1F(cEm10* em);
-void Em10_R1_3B(cEm10* em);
-void Em10_R1_3C(cEm10* em);
-void Em10_R1_3D(cEm10* em);
-void Em10_R1_3E(cEm10* em);
-void Em10_R1_3F(cEm10* em);
-void Em10_R1_40(cEm10* em);
-void Em10_R1_41(cEm10* em);
-void Em10_R1_42(cEm10* em);
-void Em10_R1_43(cEm10* em);
-void Em10_R1_44(cEm10* em);
-void Em10_R1_45(cEm10* em);
-void Em10_R1_46(cEm10* em);
-void Em10_R1_47(cEm10* em);
-void Em10_R1_48(cEm10* em);
-void Em10_R1_49(cEm10* em);
-void Em10_R1_20(cEm10* em);
-void Em10_R1_21(cEm10* em);
-void Em10_R1_22(cEm10* em);
-void Em10_R1_23(cEm10* em);
-void Em10_R1_24(cEm10* em);
-void Em10_R1_25(cEm10* em);
-void Em10_R1_50(cEm10* em);
-void Em10_R1_6A(cEm10* em);
-void Em10_R1_6C(cEm10* em);
-void Em10_R1_60(cEm10* em);
-void Em10_R1_26(cEm10* em);
-void Em10_R1_27(cEm10* em);
-void Em10_R1_28(cEm10* em);
-void Em10_R1_29(cEm10* em);
-void Em10_R1_2A(cEm10* em);
-void Em10_R1_2B(cEm10* em);
-void Em10_R1_ck_6D(cEm10* em);
-void Em10_R1_6D(cEm10* em);
-void Em10_R1_2C(cEm10* em);
-void Em10_R1_ck_2D(cEm10* em);
-void Em10_R1_2D(cEm10* em);
-void Em10_R1_2E(cEm10* em);
-void Em10_R1_ck_2F(cEm10* em);
-void Em10_R1_2F(cEm10* em);
-void Em10_R1_30(cEm10* em);
-void Em10_R1_ck_31(cEm10* em);
-void Em10_R1_31(cEm10* em);
-void Em10_R1_32(cEm10* em);
-void Em10_R1_ck_33(cEm10* em);
-void Em10_R1_33(cEm10* em);
-void Em10_R1_34(cEm10* em);
-void Em10_R1_35(cEm10* em);
-void Em10_R1_36(cEm10* em);
-void Em10_R1_37(cEm10* em);
-void Em10_R1_38(cEm10* em);
-void Em10_R1_ck_39(cEm10* em);
-void Em10_R1_39(cEm10* em);
-void Em10_R1_3A(cEm10* em);
-void Em10_R0_Damage(cEm10* em);
-void Em10_R1_Dm_00(cEm10* em);
-void Em10_R1_Dm_01(cEm10* em);
-void Em10_R1_Dm_0D(cEm10* em);
-void Em10_R1_Dm_0E(cEm10* em);
-void Em10_R1_Dm_0F(cEm10* em);
-void Em10_R1_Dm_11(cEm10* em);
-void Em10_R1_Dm_10(cEm10* em);
-void Em10_R1_Dm_14(cEm10* em);
-void Em10_R1_Dm_15(cEm10* em);
-void Em10_R1_Dm_12(cEm10* em);
-void Em10_R1_Dm_13(cEm10* em);
-void Em10_R1_Dm_02(cEm10* em);
-void Em10_R1_Dm_03(cEm10* em);
-void Em10_R1_Dm_04(cEm10* em);
-void Em10_R1_Dm_05(cEm10* em);
-void Em10_R1_Dm_06(cEm10* em);
-void Em10_R1_Dm_07(cEm10* em);
-void Em10_R1_Dm_08(cEm10* em);
-void Em10_R1_Dm_09(cEm10* em);
-void Em10_R1_Dm_0A(cEm10* em);
-void Em10_R1_Dm_0B(cEm10* em);
-void Em10_R1_Dm_0C(cEm10* em);
-void Em10_R0_Die(cEm10* em);
-void Em10_R1_Die_00(cEm10* em);
-void Em10_R1_Die_03(cEm10* em);
-void Em10_R1_Die_01(cEm10* em);
-void Em10_R1_Die_02(cEm10* em);
-void Em10_R1_Die_04(cEm10* em);
-void Em10_R1_Die_05(cEm10* em);
+static void Em10_R0_Init(cEm10* em);
+static void Em10_R0_Move(cEm10* em);
+static void Em10_R1_ck_none(cEm10* em);
+static void Em10_R1_ck_00(cEm10* em);
+static void Em10_R1_00(cEm10* em);
+static void Em10_R1_01(cEm10* em);
+static void Em10_R1_02(cEm10* em);
+static void Em10_R1_03(cEm10* em);
+static void Em10_R1_04(cEm10* em);
+static void Em10_R1_4A(cEm10* em);
+static void Em10_R1_4B(cEm10* em);
+static void Em10_R1_51(cEm10* em);
+static void Em10_R1_52(cEm10* em);
+static void Em10_R1_53(cEm10* em);
+static void Em10_R1_54(cEm10* em);
+static void Em10_R1_55(cEm10* em);
+static void Em10_R1_61(cEm10* em);
+static void Em10_R1_62(cEm10* em);
+static void Em10_R1_63(cEm10* em);
+static void Em10_R1_56(cEm10* em);
+static void Em10_R1_57(cEm10* em);
+static void Em10_R1_58(cEm10* em);
+static void Em10_R1_59(cEm10* em);
+static void Em10_R1_5A(cEm10* em);
+static void Em10_R1_5B(cEm10* em);
+static void Em10_R1_5C(cEm10* em);
+static void Em10_R1_5F(cEm10* em);
+static void Em10_R1_5E(cEm10* em);
+static void Em10_R1_5D(cEm10* em);
+static void Em10_R1_4C(cEm10* em);
+static void Em10_R1_4D(cEm10* em);
+static void Em10_R1_4E(cEm10* em);
+static void Em10_R1_4F(cEm10* em);
+static void Em10_R1_05(cEm10* em);
+static void Em10_R1_06(cEm10* em);
+static void Em10_R1_07(cEm10* em);
+static void Em10_R1_08(cEm10* em);
+static void Em10_R1_64(cEm10* em);
+static void Em10_R1_65(cEm10* em);
+static void Em10_R1_66(cEm10* em);
+static void Em10_R1_67(cEm10* em);
+static void Em10_R1_68(cEm10* em);
+static void Em10_R1_6B(cEm10* em);
+static void Em10_R1_69(cEm10* em);
+static void Em10_R1_6E(cEm10* em);
+static void Em10_R1_09(cEm10* em);
+static void Em10_R1_ck_0A(cEm10* em);
+static void Em10_R1_0A(cEm10* em);
+static void Em10_R1_ck_0B(cEm10* em);
+static void Em10_R1_0B(cEm10* em);
+static void Em10_R1_0C(cEm10* em);
+static void Em10_R1_0D(cEm10* em);
+static void Em10_R1_0E(cEm10* em);
+static void Em10_R1_0F(cEm10* em);
+static void Em10_R1_ck_10(cEm10* em);
+static void Em10_R1_10(cEm10* em);
+static void Em10_R1_ck_11(cEm10* em);
+static void Em10_R1_11(cEm10* em);
+static void Em10_R1_ck_12(cEm10* em);
+static void Em10_R1_12(cEm10* em);
+static void Em10_R1_ck_13(cEm10* em);
+static void Em10_R1_13(cEm10* em);
+static void Em10_R1_14(cEm10* em);
+static void Em10_R1_15(cEm10* em);
+static void Em10_R1_16(cEm10* em);
+static void Em10_R1_17(cEm10* em);
+static void Em10_R1_18(cEm10* em);
+static void Em10_R1_19(cEm10* em);
+static void Em10_R1_1A(cEm10* em);
+static void Em10_R1_1B(cEm10* em);
+static void Em10_R1_1C(cEm10* em);
+static void Em10_R1_1D(cEm10* em);
+static void Em10_R1_1E(cEm10* em);
+static void Em10_R1_1F(cEm10* em);
+static void Em10_R1_3B(cEm10* em);
+static void Em10_R1_3C(cEm10* em);
+static void Em10_R1_3D(cEm10* em);
+static void Em10_R1_3E(cEm10* em);
+static void Em10_R1_3F(cEm10* em);
+static void Em10_R1_40(cEm10* em);
+static void Em10_R1_41(cEm10* em);
+static void Em10_R1_42(cEm10* em);
+static void Em10_R1_43(cEm10* em);
+static void Em10_R1_44(cEm10* em);
+static void Em10_R1_45(cEm10* em);
+static void Em10_R1_46(cEm10* em);
+static void Em10_R1_47(cEm10* em);
+static void Em10_R1_48(cEm10* em);
+static void Em10_R1_49(cEm10* em);
+static void Em10_R1_20(cEm10* em);
+static void Em10_R1_21(cEm10* em);
+static void Em10_R1_22(cEm10* em);
+static void Em10_R1_23(cEm10* em);
+static void Em10_R1_24(cEm10* em);
+static void Em10_R1_25(cEm10* em);
+static void Em10_R1_50(cEm10* em);
+static void Em10_R1_6A(cEm10* em);
+static void Em10_R1_6C(cEm10* em);
+static void Em10_R1_60(cEm10* em);
+static void Em10_R1_26(cEm10* em);
+static void Em10_R1_27(cEm10* em);
+static void Em10_R1_28(cEm10* em);
+static void Em10_R1_29(cEm10* em);
+static void Em10_R1_2A(cEm10* em);
+static void Em10_R1_2B(cEm10* em);
+static void Em10_R1_ck_6D(cEm10* em);
+static void Em10_R1_6D(cEm10* em);
+static void Em10_R1_2C(cEm10* em);
+static void Em10_R1_ck_2D(cEm10* em);
+static void Em10_R1_2D(cEm10* em);
+static void Em10_R1_2E(cEm10* em);
+static void Em10_R1_ck_2F(cEm10* em);
+static void Em10_R1_2F(cEm10* em);
+static void Em10_R1_30(cEm10* em);
+static void Em10_R1_ck_31(cEm10* em);
+static void Em10_R1_31(cEm10* em);
+static void Em10_R1_32(cEm10* em);
+static void Em10_R1_ck_33(cEm10* em);
+static void Em10_R1_33(cEm10* em);
+static void Em10_R1_34(cEm10* em);
+static void Em10_R1_35(cEm10* em);
+static void Em10_R1_36(cEm10* em);
+static void Em10_R1_37(cEm10* em);
+static void Em10_R1_38(cEm10* em);
+static void Em10_R1_ck_39(cEm10* em);
+static void Em10_R1_39(cEm10* em);
+static void Em10_R1_3A(cEm10* em);
+static void Em10_R0_Damage(cEm10* em);
+static void Em10_R1_Dm_00(cEm10* em);
+static void Em10_R1_Dm_01(cEm10* em);
+static void Em10_R1_Dm_0D(cEm10* em);
+static void Em10_R1_Dm_0E(cEm10* em);
+static void Em10_R1_Dm_0F(cEm10* em);
+static void Em10_R1_Dm_11(cEm10* em);
+static void Em10_R1_Dm_10(cEm10* em);
+static void Em10_R1_Dm_14(cEm10* em);
+static void Em10_R1_Dm_15(cEm10* em);
+static void Em10_R1_Dm_12(cEm10* em);
+static void Em10_R1_Dm_13(cEm10* em);
+static void Em10_R1_Dm_02(cEm10* em);
+static void Em10_R1_Dm_03(cEm10* em);
+static void Em10_R1_Dm_04(cEm10* em);
+static void Em10_R1_Dm_05(cEm10* em);
+static void Em10_R1_Dm_06(cEm10* em);
+static void Em10_R1_Dm_07(cEm10* em);
+static void Em10_R1_Dm_08(cEm10* em);
+static void Em10_R1_Dm_09(cEm10* em);
+static void Em10_R1_Dm_0A(cEm10* em);
+static void Em10_R1_Dm_0B(cEm10* em);
+static void Em10_R1_Dm_0C(cEm10* em);
+static void Em10_R0_Die(cEm10* em);
+static void Em10_R1_Die_00(cEm10* em);
+static void Em10_R1_Die_03(cEm10* em);
+static void Em10_R1_Die_01(cEm10* em);
+static void Em10_R1_Die_02(cEm10* em);
+static void Em10_R1_Die_04(cEm10* em);
+static void Em10_R1_Die_05(cEm10* em);
 
 /* The functions the states share. */
-void Em10DamageCk(cEm10* em);
-void Em10DmgSet_00(cEm10* em);
-void Em10DmgSet_01(cEm10* em);
-void Em10DmgSet_02(cEm10* em);
-void Em10DmgSet_03(cEm10* em);
-void Em10DmgSet_04(cEm10* em);
-void Em10DmgSet_05(cEm10* em);
-void Em10BloodSet(cEm10* em, u32 type);
-void Em10BloodSet2(cEm10* em, u32 type);
-void Em10HitEffSet(cEm10* em);
-void Em10SetInit(cEm10* em);
-void Em10PlCatch_00(cPlayer* pl);
-void Em10PlCatch_01(cPlayer* pl);
-void Em10PlCatch_02(cPlayer* pl);
-void Em10PlCatch_03(cPlayer* pl);
-void Em10SubCatch_00();
-void Em10PlCatch_04(cPlayer* pl);
-void Em10PlCatch_05(cPlayer* pl);
-void Em10PlCatch_06(cPlayer* pl);
-void Em10SubCarry();
-void Em10SubCarryCamera(cEm10* em);
-void Em10RouteCk(cEm10* em);
-u32 Em10GetActiveNum(cEm10* em);
-bool Em10ActiveCk(cEm10* em);
-int Em10GetRndPoint(cEm10* em);
-int Em10GetNextPoint(cEm10* em);
-void Em10GetPointPos(cEm10* em, Vec* pos);
-int Em10NextPointCk(cEm10* em, int no);
-bool Em10PointMove(cEm10* em);
-bool Em10AttackCk(cEm10* em, u32 mode);
-bool Em10ReadyCk(cEm10* em);
-bool Em10FireThrowCk(cEm10* em);
-bool Em10CatchPLCk(cEm10* em);
-bool Em10CatchSubCk(cEm10* em);
-bool Em10RushHitCk(cEm10* em);
-bool Em10EyeEffCk(cEm10* em);
-bool Em10HeadBreak(cEm10* em, u32 type, u32 eff);
-void Em10SetVoice(cEm10* em, u8 no);
-void Em10CallVoice(cEm10* em, u8 no, u16 prio);
-void Em10SetVoiceRnd(cEm10* em);
-void Em10CallVoiceRnd(cEm10* em);
-bool Em10ModelInit(cEm10* em);
-void Em10WeaponInit(cEm10* em);
-void Em10PartsInit(cEm10* em);
-cEmWep* Em10CreateWeapon(cEm10* em, u8 type);
-void Em10WeaponParent(cEm10* em);
-void Em10Weapon2Init(cEm10* em);
-void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type);
-void Em10ShieldInit(cEm10* em);
-void Em10SetHandModel(cEm10* em, u32 type);
-void Em10SetFaceModel(cEm10* em, u32 type);
-void Em10SetBodyModel(cEm10* em, u32 type);
-void Em10DispSubModel(cEm10* em, u32 disp);
-void Em10HeadModelInit(cEm10* em);
-u32 Em10GetFenceType(cEm10* em);
-bool Em10FenceCk(cEm10* em);
-u32 Em10GetWindowType(cEm10* em);
-bool Em10WindowCk(cEm10* em);
-bool Em10DoorCk(cEm10* em, u32 mode);
-bool Em10DoorAtkCk(cEm10* em);
-int Em10DoorHitCk(cEm10* em, u32 power);
-bool Em10RackCk(cEm10* em);
-bool Em10RackAtkCk(cEm10* em);
-void Em10RackHitCk(cEm10* em, u32 power);
-bool Em10LadderClimbCk(cEm10* em);
-bool Em10LadderCk(cEm10* em);
-bool Em10LadderResetCk(cEm10* em);
-u32 Em10GetDropType(cEm10* em);
-bool Em10DropCk(cEm10* em);
-bool Em10JumpCk(cEm10* em);
-bool Em10BullCk(cEm10* em);
-void Em10HidePointCk(cEm10* em);
-bool Em10ParasiteAtkCk(cEm10* em);
-bool Em10BowgunAtkCk(cEm10* em);
-bool Em10RocketAtkCk(cEm10* em);
-bool Em10GatlingAtkCk(cEm10* em);
-bool Em10ThrowAtkCk(cEm10* em);
-bool Em10BombAtkCk(cEm10* em);
-bool Em10WepAtkCk_00(cEm10* em);
-bool Em10WepAtkCk_01(cEm10* em);
-bool Em10WepAtkCk_02(cEm10* em);
-bool Em10WepAtkCk_03(cEm10* em);
-bool Em10ChainsawAtkCk(cEm10* em);
-bool Em10ChainsawAtkCk2(cEm10* em);
-bool Em10TorchAtkCk(cEm10* em);
-bool Em10TurnCk(cEm10* em);
-bool Em10FrontCk(cEm10* em);
-bool Em10AimedCk(cEm10* em);
-void Em10NeckMove(cEm10* em);
-void Em10WaistMove(cEm10* em);
-void Em10ScaleMove(cEm10* em);
-bool Em10FindCk(cEm10* em, u32 mode);
-bool Em10BattleCk(cEm10* em);
-bool Em10OtherWalkCk(cEm10* em);
-bool Em10TeleportCk(cEm10* em);
-bool Em10OtherFindCk(cEm10* em);
-bool Em10NearCk(cEm10* em);
-void Em10FindCall(cEm10* em);
-void Em10NextAct(cEm10* em);
-bool Em10LostCk(cEm10* em);
-bool Em10WaitCk(cEm10* em);
-void Em10SlopeMove(cEm10* em);
-void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1);
-void Em10WaterCamera(cEm10* em);
-void Em10HoldCamera(cEm10* em);
-void Em10DieCamera(cEm10* em, u32 no0, u32 no1);
-void Em10DieCamera2(cEm10* em, u32 no);
-void Em10ParasiteInit(cEm10* em);
-void Em10SetStandMotion(cEm10* em, u32 hokan);
-void Em10SetWalkMotion(cEm10* em, u32 hokan);
-void Em10SetRunMotion(cEm10* em);
-bool Em10RunCk(cEm10* em);
-bool Em10DashCk(cEm10* em);
-bool Em10OtherDashCk(cEm10* em);
-void Em10FuseMove(cEm10* em);
-bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag);
-bool Em10GatlingShoot(cEm10* em);
-void Em10BellHitCk(cEm10* em, Vec* pos, u32 type);
-bool Em10PushPLCk(cEm10* em);
-bool Em10RushPLCk(cEm10* em);
-void Em10DownPLCk(cEm10* em);
-void Em10PlDamage_00(cPlayer* pl);
-void Em10PlDamage_01(cPlayer* pl);
-void Em10SubDamage();
-void Em10PlDamage_02(cPlayer* pl);
-void Em10PlDamage_03(cPlayer* pl);
-void Em10FindAct(cEm10* em);
-void Em10ActBtnCk(cEm10* em);
-void Em10ActKick(cEm* em);
-void Em10ActSuplex(cEm* em);
-void Em10PlKick(cPlayer* pl);
-void Em10PlRoundKick(cPlayer* pl);
-void Em10ActBtnCk2(cEm10* em);
-void Em10ActKnife(cEm* em);
-void Em10PlAct_00(cPlayer* pl);
-void Em10PlAct_01(cPlayer* pl);
-void Em10PlAct_02(cPlayer* pl);
-void Em10PlActCamera(cEm10* em, u8 type);
-void Em10PlAct_03(cPlayer* pl);
-void Em10ActBtnCk3(cEm10* em);
-void Em10ActShop(cEm* em);
-void Em10PlDamageCamera(cPlayer* pl, u32 type);
-void Em10DmgAreaSet(cEm10* em, float r);
-bool Em10LadderDownCk(cEm10* em);
-void Em10HandAngReset(cEm10* em);
-bool Em10DownWallCk(cEm10* em, float ang, u32 attr);
-bool Em10DownAngSet(cEm10* em);
-void Em10FootSe(cEm10* em);
-bool Em10OtherWaitCk(cEm10* em);
-bool Em10LineCk(cEm10* em);
-void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag);
-bool Em10AimAngSet(cEm10* em);
-bool Em10TurnSet(cEm10* em);
-bool Em10BackCk(cEm10* em, u8 type);
-void Em10ArrowDisp(cEm10* em);
-void Em10BattleVoice(cEm10* em);
-int Em10GetDamage(cEm10* em);
-bool Em10RobotCk(cEm10* em);
-bool Em10ParasiteEmCk(cEm10* em);
-void Em10ParasiteEmFree(cEm10* em);
-void Em10DamageVoice(cEm10* em, u8 no, u8 die_no);
-bool Em10HeadBreakCk(cEm10* em);
-void Em10DownEffSet(cEm10* em, u32 no);
-void Em10RouteAngSet(cEm10* em);
-void Em10JumpPointCk(cEm10* em);
-bool Em10HidePointSet(cEm10* em);
-bool Em10AreaOutCk(cEm10* em);
-void Em10WaterEffSet(cEm10* em);
-bool Em10ReturnCk(cEm10* em);
-void Em10BreathMove(cEm10* em);
-bool Em10DispCk(cEm10* em);
-bool Em10ShotLineCk(cEm10* em);
-bool Em10ThrowLineCk(cEm10* em);
-void Em10AtkWaitSet(cEm10* em, u32 flag);
-bool Em10BombAct(cEm10* em);
-bool Em10ChainsawAct(cEm10* em);
-bool Em10ChainsawWaitCk(cEm10* em);
-void Em10PlHeadBreak();
-void Em10BombThrow(cEm10* em);
-cObjGondola* Em10GetGondola(cEm10* em);
-void Em10ChainInit(cEm10* em);
-void Em10ChainInit2(cEm10* em);
-void Em10ChainMove(cEm10* em);
-bool Em10HeadShotCk(cEm10* em, u32 no);
-void Em10ParasiteLost(cEm10* em, u32 type, u32 flag);
-void Em10ParasiteFree(cEm10* em);
-void Em10LandEffSet(cEm10* em);
-float Em10GetDamageRate(cEm10* em);
-void Em10SawMove(cEm10* em);
-void Em10MercPointSet(cEm10* em);
+static void Em10DamageCk(cEm10* em);
+static void Em10DmgSet_00(cEm10* em);
+static void Em10DmgSet_01(cEm10* em);
+static void Em10DmgSet_02(cEm10* em);
+static void Em10DmgSet_03(cEm10* em);
+static void Em10DmgSet_04(cEm10* em);
+static void Em10DmgSet_05(cEm10* em);
+static void Em10BloodSet(cEm10* em, u32 type);
+static void Em10BloodSet2(cEm10* em, u32 type);
+static void Em10HitEffSet(cEm10* em);
+static void Em10SetInit(cEm10* em);
+static void Em10PlCatch_00(cPlayer* pl);
+static void Em10PlCatch_01(cPlayer* pl);
+static void Em10PlCatch_02(cPlayer* pl);
+static void Em10PlCatch_03(cPlayer* pl);
+static void Em10SubCatch_00();
+static void Em10PlCatch_04(cPlayer* pl);
+static void Em10PlCatch_05(cPlayer* pl);
+static void Em10PlCatch_06(cPlayer* pl);
+static void Em10SubCarry();
+static void Em10SubCarryCamera(cEm10* em);
+static void Em10RouteCk(cEm10* em);
+static u32 Em10GetActiveNum(cEm10* em);
+static bool Em10ActiveCk(cEm10* em);
+static int Em10GetRndPoint(cEm10* em);
+static int Em10GetNextPoint(cEm10* em);
+static void Em10GetPointPos(cEm10* em, Vec* pos);
+static int Em10NextPointCk(cEm10* em, int no);
+static bool Em10PointMove(cEm10* em);
+static bool Em10AttackCk(cEm10* em, u32 mode);
+static bool Em10ReadyCk(cEm10* em);
+static bool Em10FireThrowCk(cEm10* em);
+static bool Em10CatchPLCk(cEm10* em);
+static bool Em10CatchSubCk(cEm10* em);
+static bool Em10RushHitCk(cEm10* em);
+static bool Em10EyeEffCk(cEm10* em);
+static bool Em10HeadBreak(cEm10* em, u32 type, u32 eff);
+static void Em10SetVoice(cEm10* em, u8 no);
+static void Em10CallVoice(cEm10* em, u8 no, u16 prio);
+static void Em10SetVoiceRnd(cEm10* em);
+static void Em10CallVoiceRnd(cEm10* em);
+static bool Em10ModelInit(cEm10* em);
+static void Em10WeaponInit(cEm10* em);
+static void Em10PartsInit(cEm10* em);
+static cEmWep* Em10CreateWeapon(cEm10* em, u8 type);
+static void Em10WeaponParent(cEm10* em);
+static void Em10Weapon2Init(cEm10* em);
+static void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type);
+static void Em10ShieldInit(cEm10* em);
+static void Em10SetHandModel(cEm10* em, u32 type);
+static void Em10SetFaceModel(cEm10* em, u32 type);
+static void Em10SetBodyModel(cEm10* em, u32 type);
+static void Em10DispSubModel(cEm10* em, u32 disp);
+static void Em10HeadModelInit(cEm10* em);
+static u32 Em10GetFenceType(cEm10* em);
+static bool Em10FenceCk(cEm10* em);
+static u32 Em10GetWindowType(cEm10* em);
+static bool Em10WindowCk(cEm10* em);
+static bool Em10DoorCk(cEm10* em, u32 mode);
+static bool Em10DoorAtkCk(cEm10* em);
+static int Em10DoorHitCk(cEm10* em, u32 power);
+static bool Em10RackCk(cEm10* em);
+static bool Em10RackAtkCk(cEm10* em);
+static void Em10RackHitCk(cEm10* em, u32 power);
+static bool Em10LadderClimbCk(cEm10* em);
+static bool Em10LadderCk(cEm10* em);
+static bool Em10LadderResetCk(cEm10* em);
+static u32 Em10GetDropType(cEm10* em);
+static bool Em10DropCk(cEm10* em);
+static bool Em10JumpCk(cEm10* em);
+static bool Em10BullCk(cEm10* em);
+static void Em10HidePointCk(cEm10* em);
+static bool Em10ParasiteAtkCk(cEm10* em);
+static bool Em10BowgunAtkCk(cEm10* em);
+static bool Em10RocketAtkCk(cEm10* em);
+static bool Em10GatlingAtkCk(cEm10* em);
+static bool Em10ThrowAtkCk(cEm10* em);
+static bool Em10BombAtkCk(cEm10* em);
+static bool Em10WepAtkCk_00(cEm10* em);
+static bool Em10WepAtkCk_01(cEm10* em);
+static bool Em10WepAtkCk_02(cEm10* em);
+static bool Em10WepAtkCk_03(cEm10* em);
+static bool Em10ChainsawAtkCk(cEm10* em);
+static bool Em10ChainsawAtkCk2(cEm10* em);
+static bool Em10TorchAtkCk(cEm10* em);
+static bool Em10TurnCk(cEm10* em);
+static bool Em10FrontCk(cEm10* em);
+static bool Em10AimedCk(cEm10* em);
+static void Em10NeckMove(cEm10* em);
+static void Em10WaistMove(cEm10* em);
+static void Em10ScaleMove(cEm10* em);
+static bool Em10FindCk(cEm10* em, u32 mode);
+static bool Em10BattleCk(cEm10* em);
+static bool Em10OtherWalkCk(cEm10* em);
+static bool Em10TeleportCk(cEm10* em);
+static bool Em10OtherFindCk(cEm10* em);
+static bool Em10NearCk(cEm10* em);
+static void Em10FindCall(cEm10* em);
+static void Em10NextAct(cEm10* em);
+static bool Em10LostCk(cEm10* em);
+static bool Em10WaitCk(cEm10* em);
+static void Em10SlopeMove(cEm10* em);
+static void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1);
+static void Em10WaterCamera(cEm10* em);
+static void Em10HoldCamera(cEm10* em);
+static void Em10DieCamera(cEm10* em, u32 no0, u32 no1);
+static void Em10DieCamera2(cEm10* em, u32 no);
+static void Em10ParasiteInit(cEm10* em);
+static void Em10SetStandMotion(cEm10* em, u32 hokan);
+static void Em10SetWalkMotion(cEm10* em, u32 hokan);
+static void Em10SetRunMotion(cEm10* em);
+static bool Em10RunCk(cEm10* em);
+static bool Em10DashCk(cEm10* em);
+static bool Em10OtherDashCk(cEm10* em);
+static void Em10FuseMove(cEm10* em);
+static bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag);
+static bool Em10GatlingShoot(cEm10* em);
+static void Em10BellHitCk(cEm10* em, Vec* pos, u32 type);
+static bool Em10PushPLCk(cEm10* em);
+static bool Em10RushPLCk(cEm10* em);
+static void Em10DownPLCk(cEm10* em);
+static void Em10PlDamage_00(cPlayer* pl);
+static void Em10PlDamage_01(cPlayer* pl);
+static void Em10SubDamage();
+static void Em10PlDamage_02(cPlayer* pl);
+static void Em10PlDamage_03(cPlayer* pl);
+static void Em10FindAct(cEm10* em);
+static void Em10ActBtnCk(cEm10* em);
+static void Em10ActKick(cEm* em);
+static void Em10ActSuplex(cEm* em);
+static void Em10PlKick(cPlayer* pl);
+static void Em10PlRoundKick(cPlayer* pl);
+static void Em10ActBtnCk2(cEm10* em);
+static void Em10ActKnife(cEm* em);
+static void Em10PlAct_00(cPlayer* pl);
+static void Em10PlAct_01(cPlayer* pl);
+static void Em10PlAct_02(cPlayer* pl);
+static void Em10PlActCamera(cEm10* em, u8 type);
+static void Em10PlAct_03(cPlayer* pl);
+static void Em10ActBtnCk3(cEm10* em);
+static void Em10ActShop(cEm* em);
+static void Em10PlDamageCamera(cPlayer* pl, u32 type);
+static void Em10DmgAreaSet(cEm10* em, float r);
+static bool Em10LadderDownCk(cEm10* em);
+static void Em10HandAngReset(cEm10* em);
+static bool Em10DownWallCk(cEm10* em, float ang, u32 attr);
+static bool Em10DownAngSet(cEm10* em);
+static void Em10FootSe(cEm10* em);
+static bool Em10OtherWaitCk(cEm10* em);
+static bool Em10LineCk(cEm10* em);
+static void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag);
+static bool Em10AimAngSet(cEm10* em);
+static bool Em10TurnSet(cEm10* em);
+static bool Em10BackCk(cEm10* em, u8 type);
+static void Em10ArrowDisp(cEm10* em);
+static void Em10BattleVoice(cEm10* em);
+static int Em10GetDamage(cEm10* em);
+static bool Em10RobotCk(cEm10* em);
+static bool Em10ParasiteEmCk(cEm10* em);
+static void Em10ParasiteEmFree(cEm10* em);
+static void Em10DamageVoice(cEm10* em, u8 no, u8 die_no);
+static bool Em10HeadBreakCk(cEm10* em);
+static void Em10DownEffSet(cEm10* em, u32 no);
+static void Em10RouteAngSet(cEm10* em);
+static void Em10JumpPointCk(cEm10* em);
+static bool Em10HidePointSet(cEm10* em);
+static bool Em10AreaOutCk(cEm10* em);
+static void Em10WaterEffSet(cEm10* em);
+static bool Em10ReturnCk(cEm10* em);
+static void Em10BreathMove(cEm10* em);
+static bool Em10DispCk(cEm10* em);
+static bool Em10ShotLineCk(cEm10* em);
+static bool Em10ThrowLineCk(cEm10* em);
+static void Em10AtkWaitSet(cEm10* em, u32 flag);
+static bool Em10BombAct(cEm10* em);
+static bool Em10ChainsawAct(cEm10* em);
+static bool Em10ChainsawWaitCk(cEm10* em);
+static void Em10PlHeadBreak();
+static void Em10BombThrow(cEm10* em);
+static cObjGondola* Em10GetGondola(cEm10* em);
+static void Em10ChainInit(cEm10* em);
+static void Em10ChainInit2(cEm10* em);
+static void Em10ChainMove(cEm10* em);
+static bool Em10HeadShotCk(cEm10* em, u32 no);
+static void Em10ParasiteLost(cEm10* em, u32 type, u32 flag);
+static void Em10ParasiteFree(cEm10* em);
+static void Em10LandEffSet(cEm10* em);
+static float Em10GetDamageRate(cEm10* em);
+static void Em10SawMove(cEm10* em);
+static void Em10MercPointSet(cEm10* em);
 
 typedef void (*Em10Func)(cEm10* em);
 
-INCLUDE_DATA
+extern CLOTH_AT em10ChainAt[];
+extern CLOTH_AT em1fClothAt[];
 
-void (*Em10_set_func)(cEm*);
+void (*Em10_set_func)(cEm*) = NULL;
 
 /* By r_no[0]. */
 static Em10Func Em10_R0_tbl[] = {
@@ -584,12 +593,8 @@ static u16 Em10_parts_tbl[] = {
     0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,
 };
 
-/* What a thrown weapon does: an axe or a knife, a scythe; what is shot: an arrow, a rocket. */
-static ATK_INFO Em10_throw_atk = { 250.0f, 8, 380, 0, 10 };
-static ATK_INFO Em10_scythe_atk = { 750.0f, 8, 700, 0, 10 };
-static ATK_INFO Em10_shot_atk = { 250.0f, 8, 400, 0, 10 };
-
-/* The blows, by their number (Em10AtkHitCk). */
+/* What a blow does, by its number (Em10AtkHitCk); 5 = a thrown axe or knife, 6 = a thrown scythe, 7 = an arrow or a
+   rocket, 0x0C = running at the player with the weapon. */
 static ATK_INFO Em10_atk[] = {
     /* 00 */ { 250.0f, 8, 380, 0, 10 },
     /* 01 */ { 250.0f, 8, 380, 0, 10 },
@@ -783,7 +788,7 @@ void cEm10::setNoSuspend(int flag)
 }
 
 /* Looks for damage that has reached it, and begins the state for it. */
-void Em10DamageCk(cEm10* em)
+static void Em10DamageCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -1120,7 +1125,7 @@ void Em10DamageCk(cEm10* em)
     em->dmg_info.flag = 0;
 }
 
-void Em10DmgSet_00(cEm10* em)
+static void Em10DmgSet_00(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -1256,7 +1261,7 @@ void Em10DmgSet_00(cEm10* em)
     em->r_no[3] = 1;
 }
 
-void Em10DmgSet_01(cEm10* em)
+static void Em10DmgSet_01(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -1646,7 +1651,7 @@ void Em10DmgSet_01(cEm10* em)
     return;
 }
 
-void Em10DmgSet_02(cEm10* em)
+static void Em10DmgSet_02(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -1915,7 +1920,7 @@ void Em10DmgSet_02(cEm10* em)
     return;
 }
 
-void Em10DmgSet_03(cEm10* em)
+static void Em10DmgSet_03(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -2192,7 +2197,7 @@ void Em10DmgSet_03(cEm10* em)
     em->r_no[3] = 0;
 }
 
-void Em10DmgSet_04(cEm10* em)
+static void Em10DmgSet_04(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -2363,7 +2368,7 @@ void Em10DmgSet_04(cEm10* em)
     return;
 }
 
-void Em10DmgSet_05(cEm10* em)
+static void Em10DmgSet_05(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -2540,7 +2545,7 @@ void Em10DmgSet_05(cEm10* em)
 }
 
 /* Blood where a shot has hit, by the kind of the weapon. type 1 = from near. */
-void Em10BloodSet(cEm10* em, u32 type)
+static void Em10BloodSet(cEm10* em, u32 type)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -2765,7 +2770,7 @@ void Em10BloodSet(cEm10* em, u32 type)
 }
 
 /* The same for the ones with armour. */
-void Em10BloodSet2(cEm10* em, u32 type)
+static void Em10BloodSet2(cEm10* em, u32 type)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -2970,7 +2975,7 @@ void Em10BloodSet2(cEm10* em, u32 type)
 }
 
 /* Sparks where a hit does no damage. */
-void Em10HitEffSet(cEm10* em)
+static void Em10HitEffSet(cEm10* em)
 {
     cParts* parts = em->getPartsPtr(4);
     Vec ang;
@@ -3345,7 +3350,7 @@ void cEm10::move()
 }
 
 /* Sets everything of its own work, and the first state by its number in the list. */
-void Em10SetInit(cEm10* em)
+static void Em10SetInit(cEm10* em)
 {
     if (em->field_0x11d != 6) {
         em->field_0x4c7 = 1;
@@ -4032,7 +4037,7 @@ void Em10SetInit(cEm10* em)
     }
 }
 
-void Em10_R0_Init(cEm10* em)
+static void Em10_R0_Init(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float scale;
@@ -4248,21 +4253,21 @@ void Em10_R0_Init(cEm10* em)
     Em10_R0_Move(em);
 }
 
-void Em10_R0_Move(cEm10* em)
+static void Em10_R0_Move(cEm10* em)
 {
     Em10_R1_tbl[em->r_no[1] * 2](em);
     Em10_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em10_R1_ck_none(cEm10* em)
+static void Em10_R1_ck_none(cEm10* em)
 {
 }
 
-void Em10_R1_ck_00(cEm10* em)
+static void Em10_R1_ck_00(cEm10* em)
 {
 }
 
-void Em10_R1_00(cEm10* em)
+static void Em10_R1_00(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -4327,7 +4332,7 @@ void Em10_R1_00(cEm10* em)
     Em10ActBtnCk3(em);
 }
 
-void Em10_R1_01(cEm10* em)
+static void Em10_R1_01(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -4448,7 +4453,7 @@ void Em10_R1_01(cEm10* em)
     Em10ActBtnCk3(em);
 }
 
-void Em10_R1_02(cEm10* em)
+static void Em10_R1_02(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -4499,7 +4504,7 @@ void Em10_R1_02(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_03(cEm10* em)
+static void Em10_R1_03(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float floor;
@@ -4554,7 +4559,7 @@ void Em10_R1_03(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_04(cEm10* em)
+static void Em10_R1_04(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -4631,7 +4636,7 @@ void Em10_R1_04(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4A(cEm10* em)
+static void Em10_R1_4A(cEm10* em)
 {
     em->dmg_info.time = 2;
     switch (em->r_no[2]) {
@@ -4665,7 +4670,7 @@ void Em10_R1_4A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4B(cEm10* em)
+static void Em10_R1_4B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -4714,7 +4719,7 @@ void Em10_R1_4B(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_51(cEm10* em)
+static void Em10_R1_51(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -4744,7 +4749,7 @@ void Em10_R1_51(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_52(cEm10* em)
+static void Em10_R1_52(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -4921,7 +4926,7 @@ void Em10_R1_52(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_53(cEm10* em)
+static void Em10_R1_53(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -5104,7 +5109,7 @@ void Em10_R1_53(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_54(cEm10* em)
+static void Em10_R1_54(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -5236,7 +5241,7 @@ void Em10_R1_54(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_55(cEm10* em)
+static void Em10_R1_55(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5278,7 +5283,7 @@ void Em10_R1_55(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_61(cEm10* em)
+static void Em10_R1_61(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5303,7 +5308,7 @@ void Em10_R1_61(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_62(cEm10* em)
+static void Em10_R1_62(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5343,7 +5348,7 @@ void Em10_R1_62(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_63(cEm10* em)
+static void Em10_R1_63(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -5384,7 +5389,7 @@ void Em10_R1_63(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_56(cEm10* em)
+static void Em10_R1_56(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObjGondola* gondola;
@@ -5527,7 +5532,7 @@ void Em10_R1_56(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_57(cEm10* em)
+static void Em10_R1_57(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec tower = { 26400.0f, 10279.0f, -32116.0f };
@@ -5663,7 +5668,7 @@ void Em10_R1_57(cEm10* em)
             PSMTXMultVecSR(mat, &speed, &speed);
             switch (wk->wep_type) {
             default:
-                wk->wep->setThrow(&speed, &Em10_throw_atk, up);
+                wk->wep->setThrow(&speed, &Em10_atk[5], up);
                 break;
             case 6: {
                 Vec to = pPL->pos;
@@ -5680,7 +5685,7 @@ void Em10_R1_57(cEm10* em)
                     PSVECNormalize(&speed, &speed);
                 }
                 PSVECScale(&speed, &speed, 250.0f);
-                wk->wep->setThrowScythe(&speed, &Em10_scythe_atk);
+                wk->wep->setThrowScythe(&speed, &Em10_atk[6]);
                 break;
             }
             }
@@ -5721,7 +5726,7 @@ void Em10_R1_57(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_58(cEm10* em)
+static void Em10_R1_58(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5746,7 +5751,7 @@ void Em10_R1_58(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_59(cEm10* em)
+static void Em10_R1_59(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5839,7 +5844,7 @@ void Em10_R1_59(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5A(cEm10* em)
+static void Em10_R1_5A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5888,7 +5893,7 @@ void Em10_R1_5A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5B(cEm10* em)
+static void Em10_R1_5B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -5930,7 +5935,7 @@ void Em10_R1_5B(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5C(cEm10* em)
+static void Em10_R1_5C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -6007,7 +6012,7 @@ void Em10_R1_5C(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5F(cEm10* em)
+static void Em10_R1_5F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObjGatling* obj = wk->gatling;
@@ -6128,7 +6133,7 @@ void Em10_R1_5F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5E(cEm10* em)
+static void Em10_R1_5E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6198,7 +6203,7 @@ void Em10_R1_5E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_5D(cEm10* em)
+static void Em10_R1_5D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6229,7 +6234,7 @@ void Em10_R1_5D(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4C(cEm10* em)
+static void Em10_R1_4C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6274,7 +6279,7 @@ void Em10_R1_4C(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4D(cEm10* em)
+static void Em10_R1_4D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -6324,7 +6329,7 @@ void Em10_R1_4D(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4E(cEm10* em)
+static void Em10_R1_4E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6365,7 +6370,7 @@ void Em10_R1_4E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_4F(cEm10* em)
+static void Em10_R1_4F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -6492,7 +6497,7 @@ void Em10_R1_4F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_05(cEm10* em)
+static void Em10_R1_05(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -6552,7 +6557,7 @@ void Em10_R1_05(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_06(cEm10* em)
+static void Em10_R1_06(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -6637,7 +6642,7 @@ void Em10_R1_06(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_07(cEm10* em)
+static void Em10_R1_07(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     static Vec put_pos[] = {
@@ -6757,7 +6762,7 @@ void Em10_R1_07(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_08(cEm10* em)
+static void Em10_R1_08(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6807,7 +6812,7 @@ void Em10_R1_08(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_64(cEm10* em)
+static void Em10_R1_64(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6829,7 +6834,7 @@ void Em10_R1_64(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_65(cEm10* em)
+static void Em10_R1_65(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6870,7 +6875,7 @@ void Em10_R1_65(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_66(cEm10* em)
+static void Em10_R1_66(cEm10* em)
 {
     switch (em->r_no[2]) {
     case 0:
@@ -6883,7 +6888,7 @@ void Em10_R1_66(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_67(cEm10* em)
+static void Em10_R1_67(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -6939,7 +6944,7 @@ void Em10_R1_67(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_68(cEm10* em)
+static void Em10_R1_68(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -6990,7 +6995,7 @@ void Em10_R1_68(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_6B(cEm10* em)
+static void Em10_R1_6B(cEm10* em)
 {
     em->r_no[0] = 3;
     em->r_no[1] = 0;
@@ -6998,7 +7003,7 @@ void Em10_R1_6B(cEm10* em)
     em->r_no[3] = 0;
 }
 
-void Em10_R1_69(cEm10* em)
+static void Em10_R1_69(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7034,7 +7039,7 @@ void Em10_R1_69(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_6E(cEm10* em)
+static void Em10_R1_6E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7073,7 +7078,7 @@ void Em10_R1_6E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_09(cEm10* em)
+static void Em10_R1_09(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     static Vec route[] = {
@@ -7136,7 +7141,7 @@ void Em10_R1_09(cEm10* em)
     }
 }
 
-void Em10_R1_ck_0A(cEm10* em)
+static void Em10_R1_ck_0A(cEm10* em)
 {
     if (Em10DoorCk(em, 0)) {
         return;
@@ -7167,7 +7172,7 @@ void Em10_R1_ck_0A(cEm10* em)
     }
 }
 
-void Em10_R1_0A(cEm10* em)
+static void Em10_R1_0A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7234,7 +7239,7 @@ void Em10_R1_0A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_ck_0B(cEm10* em)
+static void Em10_R1_ck_0B(cEm10* em)
 {
     if (Em10DoorCk(em, 0)) {
         return;
@@ -7265,7 +7270,7 @@ void Em10_R1_ck_0B(cEm10* em)
     }
 }
 
-void Em10_R1_0B(cEm10* em)
+static void Em10_R1_0B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7306,7 +7311,7 @@ void Em10_R1_0B(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_0C(cEm10* em)
+static void Em10_R1_0C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 flag;
@@ -7380,7 +7385,7 @@ void Em10_R1_0C(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_0D(cEm10* em)
+static void Em10_R1_0D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -7437,7 +7442,7 @@ void Em10_R1_0D(cEm10* em)
     }
 }
 
-void Em10_R1_0E(cEm10* em)
+static void Em10_R1_0E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7491,7 +7496,7 @@ void Em10_R1_0E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_0F(cEm10* em)
+static void Em10_R1_0F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec vec;
@@ -7534,7 +7539,7 @@ void Em10_R1_0F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_ck_10(cEm10* em)
+static void Em10_R1_ck_10(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7611,7 +7616,7 @@ void Em10_R1_ck_10(cEm10* em)
     }
 }
 
-void Em10_R1_10(cEm10* em)
+static void Em10_R1_10(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -7757,7 +7762,7 @@ void Em10_R1_10(cEm10* em)
     }
 }
 
-void Em10_R1_ck_11(cEm10* em)
+static void Em10_R1_ck_11(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -7823,7 +7828,7 @@ void Em10_R1_ck_11(cEm10* em)
     }
 }
 
-void Em10_R1_11(cEm10* em)
+static void Em10_R1_11(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -7971,7 +7976,7 @@ void Em10_R1_11(cEm10* em)
     }
 }
 
-void Em10_R1_ck_12(cEm10* em)
+static void Em10_R1_ck_12(cEm10* em)
 {
     if (em->hp <= 0) {
         return;
@@ -7981,7 +7986,7 @@ void Em10_R1_ck_12(cEm10* em)
     }
 }
 
-void Em10_R1_12(cEm10* em)
+static void Em10_R1_12(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 end;
@@ -8087,7 +8092,7 @@ void Em10_R1_12(cEm10* em)
     Em10BattleVoice(em);
 }
 
-void Em10_R1_ck_13(cEm10* em)
+static void Em10_R1_ck_13(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dist;
@@ -8134,7 +8139,7 @@ void Em10_R1_ck_13(cEm10* em)
     }
 }
 
-void Em10_R1_13(cEm10* em)
+static void Em10_R1_13(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -8677,7 +8682,7 @@ void Em10_R1_13(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_14(cEm10* em)
+static void Em10_R1_14(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 end;
@@ -8754,7 +8759,7 @@ void Em10_R1_14(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_15(cEm10* em)
+static void Em10_R1_15(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -8905,7 +8910,7 @@ void Em10_R1_15(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_16(cEm10* em)
+static void Em10_R1_16(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -8942,7 +8947,7 @@ void Em10_R1_16(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_17(cEm10* em)
+static void Em10_R1_17(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -8991,7 +8996,7 @@ void Em10_R1_17(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_18(cEm10* em)
+static void Em10_R1_18(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -9039,7 +9044,7 @@ void Em10_R1_18(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_19(cEm10* em)
+static void Em10_R1_19(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -9072,7 +9077,7 @@ void Em10_R1_19(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_1A(cEm10* em)
+static void Em10_R1_1A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -9166,7 +9171,7 @@ void Em10_R1_1A(cEm10* em)
     }
 }
 
-void Em10_R1_1B(cEm10* em)
+static void Em10_R1_1B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -9312,7 +9317,7 @@ void Em10_R1_1B(cEm10* em)
     Em10CallVoiceRnd(em);
 }
 
-void Em10_R1_1C(cEm10* em)
+static void Em10_R1_1C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -9364,7 +9369,7 @@ void Em10_R1_1C(cEm10* em)
     }
 }
 
-void Em10_R1_1D(cEm10* em)
+static void Em10_R1_1D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 type;
@@ -9466,7 +9471,7 @@ void Em10_R1_1D(cEm10* em)
     }
 }
 
-void Em10_R1_1E(cEm10* em)
+static void Em10_R1_1E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -9514,7 +9519,7 @@ void Em10_R1_1E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_1F(cEm10* em)
+static void Em10_R1_1F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -9572,7 +9577,7 @@ void Em10_R1_1F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_3B(cEm10* em)
+static void Em10_R1_3B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -9610,7 +9615,7 @@ void Em10_R1_3B(cEm10* em)
     Em10DmgAreaSet(em, 500.0f);
 }
 
-void Em10_R1_3C(cEm10* em)
+static void Em10_R1_3C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx m;
@@ -9646,7 +9651,7 @@ void Em10_R1_3C(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_3D(cEm10* em)
+static void Em10_R1_3D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot0;
@@ -9745,7 +9750,7 @@ void Em10_R1_3D(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_3E(cEm10* em)
+static void Em10_R1_3E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot0;
@@ -9811,7 +9816,7 @@ void Em10_R1_3E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_3F(cEm10* em)
+static void Em10_R1_3F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot0;
@@ -9914,7 +9919,7 @@ void Em10_R1_3F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_40(cEm10* em)
+static void Em10_R1_40(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -10089,7 +10094,7 @@ void Em10_R1_40(cEm10* em)
     }
 }
 
-void Em10_R1_41(cEm10* em)
+static void Em10_R1_41(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -10233,7 +10238,7 @@ void Em10_R1_41(cEm10* em)
     }
 }
 
-void Em10_R1_42(cEm10* em)
+static void Em10_R1_42(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -10299,7 +10304,7 @@ void Em10_R1_42(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_43(cEm10* em)
+static void Em10_R1_43(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float floor;
@@ -10429,7 +10434,7 @@ void Em10_R1_43(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_44(cEm10* em)
+static void Em10_R1_44(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx m;
@@ -10581,7 +10586,7 @@ void Em10_R1_44(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_45(cEm10* em)
+static void Em10_R1_45(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx m;
@@ -10643,7 +10648,7 @@ void Em10_R1_45(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_46(cEm10* em)
+static void Em10_R1_46(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -10698,7 +10703,7 @@ void Em10_R1_46(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_47(cEm10* em)
+static void Em10_R1_47(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -10765,7 +10770,7 @@ void Em10_R1_47(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_48(cEm10* em)
+static void Em10_R1_48(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 frame;
@@ -10802,7 +10807,7 @@ void Em10_R1_48(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_49(cEm10* em)
+static void Em10_R1_49(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -10849,7 +10854,7 @@ void Em10_R1_49(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_20(cEm10* em)
+static void Em10_R1_20(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 frame;
@@ -10926,7 +10931,7 @@ void Em10_R1_20(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_21(cEm10* em)
+static void Em10_R1_21(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -11122,7 +11127,7 @@ void Em10_R1_21(cEm10* em)
                     speed.z = (fRand1_1() * 50.0f) + 1000.0f;
                     wep->be_flag |= 0x4000;
                     PSMTXMultVecSR(wk->wep->field_0x10, &speed, &speed);
-                    wep->setShot(&speed, &Em10_shot_atk);
+                    wep->setShot(&speed, &Em10_atk[7]);
                     wep->setSeDamage(8, 0x3F, em->id);
                     wep->setSeHit(8, 0x81, em->id);
                     wep->setSeHitWall(8, 0x82, em->id);
@@ -11242,7 +11247,7 @@ void Em10_R1_21(cEm10* em)
     }
 }
 
-void Em10_R1_22(cEm10* em)
+static void Em10_R1_22(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -11387,7 +11392,7 @@ void Em10_R1_22(cEm10* em)
             speed.z = 0.0f;
             wep->be_flag |= 0x4000;
             PSMTXMultVecSR(wk->wep->field_0x10, &speed, &speed);
-            wep->setRocket(em, &speed, &Em10_shot_atk);
+            wep->setRocket(em, &speed, &Em10_atk[7]);
             wep->setSeDamage(8, 0x3F, em->id);
             wep->setSeHit(8, 0x81, em->id);
             wep->setSeHitWall(8, 0x82, em->id);
@@ -11449,7 +11454,7 @@ void Em10_R1_22(cEm10* em)
 }
 
 /* Aims at the player with the gatling gun and shoots. */
-void Em10_R1_23(cEm10* em)
+static void Em10_R1_23(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -11658,7 +11663,7 @@ void Em10_R1_23(cEm10* em)
 }
 
 /* Throws the weapon in the hand. */
-void Em10_R1_24(cEm10* em)
+static void Em10_R1_24(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -11737,7 +11742,7 @@ void Em10_R1_24(cEm10* em)
             PSMTXMultVecSR(em->field_0x10, &speed, &speed);
             switch (wk->wep_type) {
             default:
-                wk->wep->setThrow(&speed, &Em10_throw_atk, 15.0f);
+                wk->wep->setThrow(&speed, &Em10_atk[5], 15.0f);
                 break;
             case 6: {
                 Vec to = pPL->pos;
@@ -11754,7 +11759,7 @@ void Em10_R1_24(cEm10* em)
                     PSVECNormalize(&speed, &speed);
                 }
                 PSVECScale(&speed, &speed, 250.0f);
-                wk->wep->setThrowScythe(&speed, &Em10_scythe_atk);
+                wk->wep->setThrowScythe(&speed, &Em10_atk[6]);
                 break;
             }
             }
@@ -11788,7 +11793,7 @@ void Em10_R1_24(cEm10* em)
 }
 
 /* Throws the dynamite in the hand. */
-void Em10_R1_25(cEm10* em)
+static void Em10_R1_25(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -11829,7 +11834,7 @@ void Em10_R1_25(cEm10* em)
 }
 
 /* Lights a stick of dynamite and throws it, again and again, from its place. */
-void Em10_R1_50(cEm10* em)
+static void Em10_R1_50(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -12064,7 +12069,7 @@ void Em10_R1_50(cEm10* em)
 }
 
 /* Throws dynamite in a fixed direction when it is told to. */
-void Em10_R1_6A(cEm10* em)
+static void Em10_R1_6A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -12167,7 +12172,7 @@ void Em10_R1_6A(cEm10* em)
 }
 
 /* Lights a stick of dynamite after a while and throws it at the player. */
-void Em10_R1_6C(cEm10* em)
+static void Em10_R1_6C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -12277,7 +12282,7 @@ void Em10_R1_6C(cEm10* em)
 }
 
 /* Stands and looks at the player until it is told to attack. */
-void Em10_R1_60(cEm10* em)
+static void Em10_R1_60(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -12310,7 +12315,7 @@ void Em10_R1_60(cEm10* em)
 }
 
 /* Strikes with the weapon in the hand, or with the arms. */
-void Em10_R1_26(cEm10* em)
+static void Em10_R1_26(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -12515,7 +12520,7 @@ void Em10_R1_26(cEm10* em)
 }
 
 /* Strikes with both hands. */
-void Em10_R1_27(cEm10* em)
+static void Em10_R1_27(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -12597,7 +12602,7 @@ void Em10_R1_27(cEm10* em)
 }
 
 /* Pushes with the weapon: a stun rod or a fork. */
-void Em10_R1_28(cEm10* em)
+static void Em10_R1_28(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -12660,7 +12665,7 @@ void Em10_R1_28(cEm10* em)
 }
 
 /* Thrusts with the long weapon, higher or lower after the place of the player. */
-void Em10_R1_29(cEm10* em)
+static void Em10_R1_29(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -12783,7 +12788,7 @@ void Em10_R1_29(cEm10* em)
 }
 
 /* Strikes with the scythe, higher or lower after the height of the player. */
-void Em10_R1_2A(cEm10* em)
+static void Em10_R1_2A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -12893,7 +12898,7 @@ void Em10_R1_2A(cEm10* em)
 }
 
 /* Swings the chainsaw at the place of the player. */
-void Em10_R1_2B(cEm10* em)
+static void Em10_R1_2B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -13055,7 +13060,7 @@ void Em10_R1_2B(cEm10* em)
 }
 
 /* What ends the attack while running. */
-void Em10_R1_ck_6D(cEm10* em)
+static void Em10_R1_ck_6D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -13133,7 +13138,7 @@ void Em10_R1_ck_6D(cEm10* em)
 }
 
 /* Strikes while it runs on. */
-void Em10_R1_6D(cEm10* em)
+static void Em10_R1_6D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -13270,7 +13275,7 @@ void Em10_R1_6D(cEm10* em)
 }
 
 /* Runs to the player and swings the chainsaw again and again. */
-void Em10_R1_2C(cEm10* em)
+static void Em10_R1_2C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -13424,7 +13429,7 @@ void Em10_R1_2C(cEm10* em)
 }
 
 /* Cuts the head of the player off when the chainsaw hits him for the last time. */
-void Em10_R1_ck_2D(cEm10* em)
+static void Em10_R1_ck_2D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -13479,7 +13484,7 @@ void Em10_R1_ck_2D(cEm10* em)
 }
 
 /* Runs through the player with the running chainsaw and gets it stuck in a wall. */
-void Em10_R1_2D(cEm10* em)
+static void Em10_R1_2D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -13697,7 +13702,7 @@ void Em10_R1_2D(cEm10* em)
 }
 
 /* Cuts the head of the player off with the chainsaw. */
-void Em10_R1_2E(cEm10* em)
+static void Em10_R1_2E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -13732,7 +13737,7 @@ void Em10_R1_2E(cEm10* em)
 }
 
 /* The player while his head is cut off. */
-void Em10PlCatch_00(cPlayer* pl)
+static void Em10PlCatch_00(cPlayer* pl)
 {
     int end;
 
@@ -13762,7 +13767,7 @@ void Em10PlCatch_00(cPlayer* pl)
 }
 
 /* Goes on to hold the player as soon as the weapon touches him. */
-void Em10_R1_ck_2F(cEm10* em)
+static void Em10_R1_ck_2F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -13778,7 +13783,7 @@ void Em10_R1_ck_2F(cEm10* em)
 }
 
 /* Rushes with the drill to the place where the player was. */
-void Em10_R1_2F(cEm10* em)
+static void Em10_R1_2F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -13826,7 +13831,7 @@ void Em10_R1_2F(cEm10* em)
 }
 
 /* Has the player on the drill. */
-void Em10_R1_30(cEm10* em)
+static void Em10_R1_30(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -13966,7 +13971,7 @@ void Em10_R1_30(cEm10* em)
 }
 
 /* The player on the drill. */
-void Em10PlCatch_01(cPlayer* pl)
+static void Em10PlCatch_01(cPlayer* pl)
 {
     int flag;
     int end;
@@ -14050,7 +14055,7 @@ void Em10PlCatch_01(cPlayer* pl)
 }
 
 /* Goes on to hold or to pierce the player, after the difference in height. */
-void Em10_R1_ck_31(cEm10* em)
+static void Em10_R1_ck_31(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -14072,7 +14077,7 @@ void Em10_R1_ck_31(cEm10* em)
 }
 
 /* Thrusts at the player with the drill. */
-void Em10_R1_31(cEm10* em)
+static void Em10_R1_31(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int flag;
@@ -14115,7 +14120,7 @@ void Em10_R1_31(cEm10* em)
 }
 
 /* Pierces the player with the drill. */
-void Em10_R1_32(cEm10* em)
+static void Em10_R1_32(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -14184,7 +14189,7 @@ void Em10_R1_32(cEm10* em)
 }
 
 /* The player while the drill goes through him. */
-void Em10PlCatch_02(cPlayer* pl)
+static void Em10PlCatch_02(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -14229,7 +14234,7 @@ void Em10PlCatch_02(cPlayer* pl)
 }
 
 /* Chooses how to hold the player or his partner when the hands reach one of them. */
-void Em10_R1_ck_33(cEm10* em)
+static void Em10_R1_ck_33(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -14263,7 +14268,7 @@ void Em10_R1_ck_33(cEm10* em)
 }
 
 /* Grabs at the player or his partner, turning to him first. */
-void Em10_R1_33(cEm10* em)
+static void Em10_R1_33(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -14352,7 +14357,7 @@ void Em10_R1_33(cEm10* em)
 }
 
 /* Holds the player by the neck, until he comes free or is thrown down. */
-void Em10_R1_34(cEm10* em)
+static void Em10_R1_34(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -14564,7 +14569,7 @@ void Em10_R1_34(cEm10* em)
 }
 
 /* The player while he is held by the neck. */
-void Em10PlCatch_03(cPlayer* pl)
+static void Em10PlCatch_03(cPlayer* pl)
 {
     int end;
     int damage;
@@ -14702,7 +14707,7 @@ void Em10PlCatch_03(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10_R1_35(cEm10* em)
+static void Em10_R1_35(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -14777,7 +14782,7 @@ void Em10_R1_35(cEm10* em)
     }
 }
 
-void Em10SubCatch_00()
+static void Em10SubCatch_00()
 {
     cSubChar* sub = (cSubChar*)pSUB;
 
@@ -14825,7 +14830,7 @@ void Em10SubCatch_00()
     sub->field_0x480 = sub->field_0x484;
 }
 
-void Em10_R1_36(cEm10* em)
+static void Em10_R1_36(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -14951,7 +14956,7 @@ void Em10_R1_36(cEm10* em)
     }
 }
 
-void Em10PlCatch_04(cPlayer* pl)
+static void Em10PlCatch_04(cPlayer* pl)
 {
     int end;
 
@@ -15021,7 +15026,7 @@ void Em10PlCatch_04(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10_R1_37(cEm10* em)
+static void Em10_R1_37(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -15174,7 +15179,7 @@ void Em10_R1_37(cEm10* em)
     }
 }
 
-void Em10PlCatch_05(cPlayer* pl)
+static void Em10PlCatch_05(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     STA_ON(STATUS_FLAG_32);
@@ -15213,7 +15218,7 @@ void Em10PlCatch_05(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10_R1_38(cEm10* em)
+static void Em10_R1_38(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam;
@@ -15361,7 +15366,7 @@ void Em10_R1_38(cEm10* em)
     }
 }
 
-void Em10PlCatch_06(cPlayer* pl)
+static void Em10PlCatch_06(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -15412,7 +15417,7 @@ void Em10PlCatch_06(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10_R1_ck_39(cEm10* em)
+static void Em10_R1_ck_39(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -15436,7 +15441,7 @@ void Em10_R1_ck_39(cEm10* em)
     }
 }
 
-void Em10_R1_39(cEm10* em)
+static void Em10_R1_39(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -15474,7 +15479,7 @@ void Em10_R1_39(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_3A(cEm10* em)
+static void Em10_R1_3A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -15761,7 +15766,7 @@ void Em10_R1_3A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10SubCarry()
+static void Em10SubCarry()
 {
     cSubChar* sub = (cSubChar*)pSUB;
     Vec v;
@@ -16047,7 +16052,7 @@ void Em10SubCarry()
     sub->field_0x480 = sub->field_0x484;
 }
 
-void Em10SubCarryCamera(cEm10* em)
+static void Em10SubCarryCamera(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -16073,7 +16078,7 @@ void Em10SubCarryCamera(cEm10* em)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10_R0_Damage(cEm10* em)
+static void Em10_R0_Damage(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -16081,7 +16086,7 @@ void Em10_R0_Damage(cEm10* em)
     Em10_R1_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em10_R1_Dm_00(cEm10* em)
+static void Em10_R1_Dm_00(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -16770,7 +16775,7 @@ void Em10_R1_Dm_00(cEm10* em)
     }
 }
 
-void Em10_R1_Dm_01(cEm10* em)
+static void Em10_R1_Dm_01(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -16892,7 +16897,7 @@ void Em10_R1_Dm_01(cEm10* em)
     Em10ActBtnCk(em);
 }
 
-void Em10_R1_Dm_0D(cEm10* em)
+static void Em10_R1_Dm_0D(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -16983,7 +16988,7 @@ void Em10_R1_Dm_0D(cEm10* em)
     Em10ActBtnCk(em);
 }
 
-void Em10_R1_Dm_0E(cEm10* em)
+static void Em10_R1_Dm_0E(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -17028,7 +17033,7 @@ void Em10_R1_Dm_0E(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_0F(cEm10* em)
+static void Em10_R1_Dm_0F(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float add;
@@ -17075,7 +17080,7 @@ void Em10_R1_Dm_0F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_11(cEm10* em)
+static void Em10_R1_Dm_11(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -17115,7 +17120,7 @@ void Em10_R1_Dm_11(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_10(cEm10* em)
+static void Em10_R1_Dm_10(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -17231,7 +17236,7 @@ void Em10_R1_Dm_10(cEm10* em)
     Em10DmgAreaSet(em, 1200.0f);
 }
 
-void Em10_R1_Dm_14(cEm10* em)
+static void Em10_R1_Dm_14(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -17325,7 +17330,7 @@ void Em10_R1_Dm_14(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_15(cEm10* em)
+static void Em10_R1_Dm_15(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int end;
@@ -17395,7 +17400,7 @@ void Em10_R1_Dm_15(cEm10* em)
     Em10DmgAreaSet(em, 1500.0f);
 }
 
-void Em10_R1_Dm_12(cEm10* em)
+static void Em10_R1_Dm_12(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec v;
@@ -17540,7 +17545,7 @@ void Em10_R1_Dm_12(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_13(cEm10* em)
+static void Em10_R1_Dm_13(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -17607,7 +17612,7 @@ void Em10_R1_Dm_13(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_02(cEm10* em)
+static void Em10_R1_Dm_02(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -17652,7 +17657,7 @@ void Em10_R1_Dm_02(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_03(cEm10* em)
+static void Em10_R1_Dm_03(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -17722,7 +17727,7 @@ void Em10_R1_Dm_03(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_04(cEm10* em)
+static void Em10_R1_Dm_04(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -18073,7 +18078,7 @@ void Em10_R1_Dm_04(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_05(cEm10* em)
+static void Em10_R1_Dm_05(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -18147,7 +18152,7 @@ void Em10_R1_Dm_05(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_06(cEm10* em)
+static void Em10_R1_Dm_06(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -18294,7 +18299,7 @@ void Em10_R1_Dm_06(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_07(cEm10* em)
+static void Em10_R1_Dm_07(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -18543,7 +18548,7 @@ void Em10_R1_Dm_07(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-void Em10_R1_Dm_08(cEm10* em)
+static void Em10_R1_Dm_08(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -18630,7 +18635,7 @@ void Em10_R1_Dm_08(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_09(cEm10* em)
+static void Em10_R1_Dm_09(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -18709,7 +18714,7 @@ void Em10_R1_Dm_09(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_0A(cEm10* em)
+static void Em10_R1_Dm_0A(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -18759,7 +18764,7 @@ void Em10_R1_Dm_0A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_0B(cEm10* em)
+static void Em10_R1_Dm_0B(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 flag;
@@ -18853,7 +18858,7 @@ void Em10_R1_Dm_0B(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Dm_0C(cEm10* em)
+static void Em10_R1_Dm_0C(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -18899,7 +18904,7 @@ void Em10_R1_Dm_0C(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R0_Die(cEm10* em)
+static void Em10_R0_Die(cEm10* em)
 {
     em->field_0x4c7 = 0;
     EM10_WORK* wk = &em->wk;
@@ -18908,7 +18913,7 @@ void Em10_R0_Die(cEm10* em)
     Em10_R1_Die_tbl[em->r_no[1]](em);
 }
 
-void Em10_R1_Die_00(cEm10* em)
+static void Em10_R1_Die_00(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     s32 lost;
@@ -19022,7 +19027,7 @@ void Em10_R1_Die_00(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Die_03(cEm10* em)
+static void Em10_R1_Die_03(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -19125,7 +19130,7 @@ void Em10_R1_Die_03(cEm10* em)
     }
 }
 
-void Em10_R1_Die_01(cEm10* em)
+static void Em10_R1_Die_01(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -19169,7 +19174,7 @@ void Em10_R1_Die_01(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Die_02(cEm10* em)
+static void Em10_R1_Die_02(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec ang;
@@ -19244,7 +19249,7 @@ void Em10_R1_Die_02(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Die_04(cEm10* em)
+static void Em10_R1_Die_04(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -19289,7 +19294,7 @@ void Em10_R1_Die_04(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-void Em10_R1_Die_05(cEm10* em)
+static void Em10_R1_Die_05(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -19402,7 +19407,7 @@ void Em10_R1_Die_05(cEm10* em)
     }
 }
 
-void Em10RouteCk(cEm10* em)
+static void Em10RouteCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -19793,7 +19798,7 @@ void Em10RouteCk(cEm10* em)
     }
 }
 
-u32 Em10GetActiveNum(cEm10* em)
+static u32 Em10GetActiveNum(cEm10* em)
 {
     EM10_WORK* wk;
     cEm* e;
@@ -19827,7 +19832,7 @@ u32 Em10GetActiveNum(cEm10* em)
     return num;
 }
 
-bool Em10ActiveCk(cEm10* em)
+static bool Em10ActiveCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -19903,7 +19908,7 @@ bool Em10ActiveCk(cEm10* em)
     return false;
 }
 
-int Em10GetRndPoint(cEm10* em)
+static int Em10GetRndPoint(cEm10* em)
 {
     s32 no;
     s32 num;
@@ -19945,7 +19950,7 @@ int Em10GetRndPoint(cEm10* em)
     return -1;
 }
 
-int Em10GetNextPoint(cEm10* em)
+static int Em10GetNextPoint(cEm10* em)
 {
     s32 num;
     s32 no;
@@ -19965,7 +19970,7 @@ int Em10GetNextPoint(cEm10* em)
     return no;
 }
 
-void Em10GetPointPos(cEm10* em, Vec* pos)
+static void Em10GetPointPos(cEm10* em, Vec* pos)
 {
     EM10_WORK* wk = &em->wk;
     EMI_POINT* p;
@@ -19980,7 +19985,7 @@ void Em10GetPointPos(cEm10* em, Vec* pos)
     RouteCkGetPoint(wk->field_0x36c, pos);
 }
 
-int Em10NextPointCk(cEm10* em, int no)
+static int Em10NextPointCk(cEm10* em, int no)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -20000,7 +20005,7 @@ int Em10NextPointCk(cEm10* em, int no)
     return no;
 }
 
-bool Em10PointMove(cEm10* em)
+static bool Em10PointMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -20017,7 +20022,7 @@ bool Em10PointMove(cEm10* em)
     return true;
 }
 
-bool Em10AttackCk(cEm10* em, u32 mode)
+static bool Em10AttackCk(cEm10* em, u32 mode)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -20100,7 +20105,7 @@ bool Em10AttackCk(cEm10* em, u32 mode)
     return false;
 }
 
-bool Em10ReadyCk(cEm10* em)
+static bool Em10ReadyCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dy;
@@ -20195,7 +20200,7 @@ bool Em10ReadyCk(cEm10* em)
     return true;
 }
 
-bool Em10FireThrowCk(cEm10* em)
+static bool Em10FireThrowCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dy;
@@ -20272,7 +20277,7 @@ bool Em10FireThrowCk(cEm10* em)
     return true;
 }
 
-bool Em10CatchPLCk(cEm10* em)
+static bool Em10CatchPLCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx inv;
@@ -20363,7 +20368,7 @@ bool Em10CatchPLCk(cEm10* em)
     return true;
 }
 
-bool Em10CatchSubCk(cEm10* em)
+static bool Em10CatchSubCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx inv;
@@ -20478,10 +20483,7 @@ bool Em10CatchSubCk(cEm10* em)
     return true;
 }
 
-/* The blow of one that runs at the player with its weapon. */
-static ATK_INFO Em10_rush_atk = { 500.0f, 8, 9999, 8, 10 };
-
-bool Em10RushHitCk(cEm10* em)
+static bool Em10RushHitCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     ATK_INFO atk;
@@ -20495,7 +20497,7 @@ bool Em10RushHitCk(cEm10* em)
     if (wk->wep == NULL) {
         return false;
     }
-    atk = Em10_rush_atk;
+    atk = Em10_atk[12];
     pos0.x = 0.0f;
     pos0.y = 0.0f;
     pos0.z = 500.0f;
@@ -20560,7 +20562,7 @@ bool Em10RushHitCk(cEm10* em)
     return false;
 }
 
-bool Em10EyeEffCk(cEm10* em)
+static bool Em10EyeEffCk(cEm10* em)
 {
     if (!isEffJpn()) {
         return true;
@@ -20592,7 +20594,7 @@ bool Em10EyeEffCk(cEm10* em)
     return true;
 }
 
-bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
+static bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
 {
     EM10_WORK* wk = &em->wk;
     s32 no_break;
@@ -20777,7 +20779,7 @@ bool Em10HeadBreak(cEm10* em, u32 type, u32 eff)
     return true;
 }
 
-void Em10SetVoice(cEm10* em, u8 no)
+static void Em10SetVoice(cEm10* em, u8 no)
 {
     EM10_WORK* wk = &em->wk;
     s32 voice;
@@ -20866,7 +20868,7 @@ void Em10SetVoice(cEm10* em, u8 no)
     wk->field_0x3c2 = Rnd() % 120 + 120;
 }
 
-void Em10CallVoice(cEm10* em, u8 no, u16 prio)
+static void Em10CallVoice(cEm10* em, u8 no, u16 prio)
 {
     EM10_WORK* wk = &em->wk;
     SndStop(wk->field_0x318, 0);
@@ -20878,7 +20880,7 @@ void Em10CallVoice(cEm10* em, u8 no, u16 prio)
     wk->field_0x3c2 = Rnd() % 120 + 120;
 }
 
-void Em10SetVoiceRnd(cEm10* em)
+static void Em10SetVoiceRnd(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     if (wk->field_0x3c2 != 0) {
@@ -20892,7 +20894,7 @@ void Em10SetVoiceRnd(cEm10* em)
     wk->field_0x31c = Ctrl11SetSe(wk->ctrl11, em, Rnd() % 20 + 20, wk->field_0x403, 6);
 }
 
-void Em10CallVoiceRnd(cEm10* em)
+static void Em10CallVoiceRnd(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     if (!(wk->flag & 0x80000000)) {
@@ -20920,7 +20922,7 @@ void Em10CallVoiceRnd(cEm10* em)
     }
 }
 
-bool Em10ModelInit(cEm10* em)
+static bool Em10ModelInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -21051,7 +21053,7 @@ void Em10SetSeTbl(cEm* em, u32 no)
     }
 }
 
-void Em10WeaponInit(cEm10* em)
+static void Em10WeaponInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     wk->wep_type = 0;
@@ -21139,7 +21141,7 @@ void Em10WeaponInit(cEm10* em)
     Em10Weapon2Init(em);
 }
 
-void Em10PartsInit(cEm10* em)
+static void Em10PartsInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -21437,7 +21439,7 @@ void Em10PartsInit(cEm10* em)
     }
 }
 
-cEmWep* Em10CreateWeapon(cEm10* em, u8 type)
+static cEmWep* Em10CreateWeapon(cEm10* em, u8 type)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -21555,7 +21557,7 @@ cEmWep* Em10CreateWeapon(cEm10* em, u8 type)
     return wep;
 }
 
-void Em10WeaponParent(cEm10* em)
+static void Em10WeaponParent(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -21696,7 +21698,7 @@ void Em10WeaponParent(cEm10* em)
     }
 }
 
-void Em10Weapon2Init(cEm10* em)
+static void Em10Weapon2Init(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -21759,7 +21761,7 @@ void Em10Weapon2Init(cEm10* em)
     wk->wep2->setParent(em, 0x11, 0);
 }
 
-void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type)
+static void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type)
 {
     if (wep == NULL) {
         return;
@@ -21828,7 +21830,7 @@ void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type)
     }
 }
 
-void Em10ShieldInit(cEm10* em)
+static void Em10ShieldInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -21887,7 +21889,7 @@ void Em10ShieldInit(cEm10* em)
     wk->shield = shield;
 }
 
-void Em10SetHandModel(cEm10* em, u32 type)
+static void Em10SetHandModel(cEm10* em, u32 type)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -22051,7 +22053,7 @@ void cEm10::setHand(u32 hand, u32 type)
     }
 }
 
-void Em10SetFaceModel(cEm10* em, u32 type)
+static void Em10SetFaceModel(cEm10* em, u32 type)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -22100,7 +22102,7 @@ void Em10SetFaceModel(cEm10* em, u32 type)
     }
 }
 
-void Em10SetBodyModel(cEm10* em, u32 type)
+static void Em10SetBodyModel(cEm10* em, u32 type)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -22129,7 +22131,7 @@ void Em10SetBodyModel(cEm10* em, u32 type)
     }
 }
 
-void Em10DispSubModel(cEm10* em, u32 disp)
+static void Em10DispSubModel(cEm10* em, u32 disp)
 {
     EM10_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -22153,7 +22155,7 @@ void Em10DispSubModel(cEm10* em, u32 disp)
     }
 }
 
-void Em10HeadModelInit(cEm10* em)
+static void Em10HeadModelInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -22183,7 +22185,7 @@ void Em10HeadModelInit(cEm10* em)
     }
 }
 
-u32 Em10GetFenceType(cEm10* em)
+static u32 Em10GetFenceType(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -22272,7 +22274,7 @@ u32 Em10GetFenceType(cEm10* em)
     return 1;
 }
 
-bool Em10FenceCk(cEm10* em)
+static bool Em10FenceCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -22299,7 +22301,7 @@ bool Em10FenceCk(cEm10* em)
     return false;
 }
 
-u32 Em10GetWindowType(cEm10* em)
+static u32 Em10GetWindowType(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -22377,7 +22379,7 @@ u32 Em10GetWindowType(cEm10* em)
     return 0;
 }
 
-bool Em10WindowCk(cEm10* em)
+static bool Em10WindowCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -22416,7 +22418,7 @@ bool Em10WindowCk(cEm10* em)
     return false;
 }
 
-bool Em10DoorCk(cEm10* em, u32 mode)
+static bool Em10DoorCk(cEm10* em, u32 mode)
 {
     EM10_WORK* wk = &em->wk;
     EM_DOOR_WORK* dw;
@@ -22520,7 +22522,7 @@ bool Em10DoorCk(cEm10* em, u32 mode)
     return false;
 }
 
-bool Em10DoorAtkCk(cEm10* em)
+static bool Em10DoorAtkCk(cEm10* em)
 {
     EM_DOOR_WORK* dw;
     cEmDoor* door;
@@ -22589,7 +22591,7 @@ bool Em10DoorAtkCk(cEm10* em)
     return false;
 }
 
-int Em10DoorHitCk(cEm10* em, u32 power)
+static int Em10DoorHitCk(cEm10* em, u32 power)
 {
     EM_DOOR_WORK* dw;
     cEmDoor* door;
@@ -22714,7 +22716,7 @@ int Em10DoorHitCk(cEm10* em, u32 power)
     return ret;
 }
 
-bool Em10RackCk(cEm10* em)
+static bool Em10RackCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cEmRack* rack;
@@ -22797,7 +22799,7 @@ bool Em10RackCk(cEm10* em)
     return false;
 }
 
-bool Em10RackAtkCk(cEm10* em)
+static bool Em10RackAtkCk(cEm10* em)
 {
     cEmRack* rack;
 
@@ -22851,7 +22853,7 @@ bool Em10RackAtkCk(cEm10* em)
     return false;
 }
 
-void Em10RackHitCk(cEm10* em, u32 power)
+static void Em10RackHitCk(cEm10* em, u32 power)
 {
     cEmRack* rack;
 
@@ -22914,7 +22916,7 @@ void Em10RackHitCk(cEm10* em, u32 power)
     }
 }
 
-bool Em10LadderClimbCk(cEm10* em)
+static bool Em10LadderClimbCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObjLadder* ladder;
@@ -22978,7 +22980,7 @@ bool Em10LadderClimbCk(cEm10* em)
     return false;
 }
 
-bool Em10LadderCk(cEm10* em)
+static bool Em10LadderCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23098,7 +23100,7 @@ bool Em10LadderCk(cEm10* em)
     return true;
 }
 
-bool Em10LadderResetCk(cEm10* em)
+static bool Em10LadderResetCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObjLadder* ladder;
@@ -23141,7 +23143,7 @@ bool Em10LadderResetCk(cEm10* em)
     return false;
 }
 
-u32 Em10GetDropType(cEm10* em)
+static u32 Em10GetDropType(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec norm;
@@ -23219,7 +23221,7 @@ u32 Em10GetDropType(cEm10* em)
     return 0;
 }
 
-bool Em10DropCk(cEm10* em)
+static bool Em10DropCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23261,7 +23263,7 @@ bool Em10DropCk(cEm10* em)
     return false;
 }
 
-bool Em10JumpCk(cEm10* em)
+static bool Em10JumpCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23380,7 +23382,7 @@ bool Em10JumpCk(cEm10* em)
     return true;
 }
 
-bool Em10BullCk(cEm10* em)
+static bool Em10BullCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObjBull* bull;
@@ -23435,7 +23437,7 @@ bool Em10BullCk(cEm10* em)
     return false;
 }
 
-void Em10HidePointCk(cEm10* em)
+static void Em10HidePointCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23447,7 +23449,7 @@ void Em10HidePointCk(cEm10* em)
     }
 }
 
-bool Em10ParasiteAtkCk(cEm10* em)
+static bool Em10ParasiteAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -23548,7 +23550,7 @@ bool Em10ParasiteAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10BowgunAtkCk(cEm10* em)
+static bool Em10BowgunAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23597,7 +23599,7 @@ bool Em10BowgunAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10RocketAtkCk(cEm10* em)
+static bool Em10RocketAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -23642,7 +23644,7 @@ bool Em10RocketAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10GatlingAtkCk(cEm10* em)
+static bool Em10GatlingAtkCk(cEm10* em)
 {
     cParts* parts;
     Vec pos;
@@ -23682,7 +23684,7 @@ bool Em10GatlingAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10ThrowAtkCk(cEm10* em)
+static bool Em10ThrowAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -23785,7 +23787,7 @@ bool Em10ThrowAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10BombAtkCk(cEm10* em)
+static bool Em10BombAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -23867,7 +23869,7 @@ bool Em10BombAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10WepAtkCk_00(cEm10* em)
+static bool Em10WepAtkCk_00(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24004,7 +24006,7 @@ bool Em10WepAtkCk_00(cEm10* em)
     return true;
 }
 
-bool Em10WepAtkCk_01(cEm10* em)
+static bool Em10WepAtkCk_01(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24115,7 +24117,7 @@ bool Em10WepAtkCk_01(cEm10* em)
     return true;
 }
 
-bool Em10WepAtkCk_02(cEm10* em)
+static bool Em10WepAtkCk_02(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24198,7 +24200,7 @@ bool Em10WepAtkCk_02(cEm10* em)
     return true;
 }
 
-bool Em10WepAtkCk_03(cEm10* em)
+static bool Em10WepAtkCk_03(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24281,7 +24283,7 @@ bool Em10WepAtkCk_03(cEm10* em)
     return true;
 }
 
-bool Em10ChainsawAtkCk(cEm10* em)
+static bool Em10ChainsawAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24348,7 +24350,7 @@ bool Em10ChainsawAtkCk(cEm10* em)
     return true;
 }
 
-bool Em10ChainsawAtkCk2(cEm10* em)
+static bool Em10ChainsawAtkCk2(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24420,7 +24422,7 @@ bool Em10ChainsawAtkCk2(cEm10* em)
     return true;
 }
 
-bool Em10TorchAtkCk(cEm10* em)
+static bool Em10TorchAtkCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float height;
@@ -24527,7 +24529,7 @@ bool Em10TorchAtkCk(cEm10* em)
     }
 }
 
-bool Em10TurnCk(cEm10* em)
+static bool Em10TurnCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -24580,7 +24582,7 @@ bool Em10TurnCk(cEm10* em)
     return true;
 }
 
-bool Em10FrontCk(cEm10* em)
+static bool Em10FrontCk(cEm10* em)
 {
     Mtx mat;
     Vec pos;
@@ -24610,7 +24612,7 @@ bool Em10FrontCk(cEm10* em)
     return true;
 }
 
-bool Em10AimedCk(cEm10* em)
+static bool Em10AimedCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -24696,7 +24698,7 @@ bool Em10AimedCk(cEm10* em)
     return true;
 }
 
-void Em10NeckMove(cEm10* em)
+static void Em10NeckMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -24763,7 +24765,7 @@ void Em10NeckMove(cEm10* em)
     PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
 }
 
-void Em10WaistMove(cEm10* em)
+static void Em10WaistMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -24802,7 +24804,7 @@ void Em10WaistMove(cEm10* em)
     parts->field_0x1b0.z = 0.0f;
 }
 
-void Em10ScaleMove(cEm10* em)
+static void Em10ScaleMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -24828,7 +24830,7 @@ void Em10ScaleMove(cEm10* em)
     }
 }
 
-bool Em10FindCk(cEm10* em, u32 mode)
+static bool Em10FindCk(cEm10* em, u32 mode)
 {
     EM10_WORK* wk = &em->wk;
     int find = 0;
@@ -24926,7 +24928,7 @@ bool Em10FindCk(cEm10* em, u32 mode)
     return false;
 }
 
-bool Em10BattleCk(cEm10* em)
+static bool Em10BattleCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -24972,7 +24974,7 @@ bool Em10BattleCk(cEm10* em)
     return false;
 }
 
-bool Em10OtherWalkCk(cEm10* em)
+static bool Em10OtherWalkCk(cEm10* em)
 {
     cEm* e;
 
@@ -25000,7 +25002,7 @@ bool Em10OtherWalkCk(cEm10* em)
     return true;
 }
 
-bool Em10TeleportCk(cEm10* em)
+static bool Em10TeleportCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -25048,7 +25050,7 @@ bool Em10TeleportCk(cEm10* em)
     return true;
 }
 
-bool Em10OtherFindCk(cEm10* em)
+static bool Em10OtherFindCk(cEm10* em)
 {
     cEm* e;
 
@@ -25096,7 +25098,7 @@ bool Em10OtherFindCk(cEm10* em)
     return false;
 }
 
-bool Em10NearCk(cEm10* em)
+static bool Em10NearCk(cEm10* em)
 {
     cEm* e;
 
@@ -25125,7 +25127,7 @@ bool Em10NearCk(cEm10* em)
     return false;
 }
 
-void Em10FindCall(cEm10* em)
+static void Em10FindCall(cEm10* em)
 {
     EM10_WORK* wk;
     cEm* e;
@@ -25162,7 +25164,7 @@ void Em10FindCall(cEm10* em)
     }
 }
 
-void Em10NextAct(cEm10* em)
+static void Em10NextAct(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -25327,7 +25329,7 @@ void Em10NextAct(cEm10* em)
     }
 }
 
-bool Em10LostCk(cEm10* em)
+static bool Em10LostCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -25348,7 +25350,7 @@ bool Em10LostCk(cEm10* em)
     return false;
 }
 
-bool Em10WaitCk(cEm10* em)
+static bool Em10WaitCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int wait = 0;
@@ -25399,7 +25401,7 @@ bool Em10WaitCk(cEm10* em)
     return true;
 }
 
-void Em10SlopeMove(cEm10* em)
+static void Em10SlopeMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec front;
@@ -25504,7 +25506,7 @@ void Em10SlopeMove(cEm10* em)
     TransMatrix(em->field_0x10, em->pos);
 }
 
-void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
+static void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
 {
     static float dist_max = 3000.0f;
     EM10_WORK* wk = &em->wk;
@@ -25577,7 +25579,7 @@ void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10WaterCamera(cEm10* em)
+static void Em10WaterCamera(cEm10* em)
 {
     static Vec right = { 1300.0f, 500.0f, 0.0f };
     static Vec left = { -1300.0f, 500.0f, 0.0f };
@@ -25618,7 +25620,7 @@ void Em10WaterCamera(cEm10* em)
     CameraSetOrientationUp(&wk->camera);
 }
 
-void Em10HoldCamera(cEm10* em)
+static void Em10HoldCamera(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -25663,7 +25665,7 @@ void Em10HoldCamera(cEm10* em)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10DieCamera(cEm10* em, u32 no0, u32 no1)
+static void Em10DieCamera(cEm10* em, u32 no0, u32 no1)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -25772,7 +25774,7 @@ void Em10DieCamera(cEm10* em, u32 no0, u32 no1)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10DieCamera2(cEm10* em, u32 no)
+static void Em10DieCamera2(cEm10* em, u32 no)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -25841,7 +25843,7 @@ void Em10DieCamera2(cEm10* em, u32 no)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10ParasiteInit(cEm10* em)
+static void Em10ParasiteInit(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cObj16* obj;
@@ -25960,7 +25962,7 @@ void Em10ParasiteInit(cEm10* em)
     wk->field_0x3c0 = 45;
 }
 
-void Em10SetStandMotion(cEm10* em, u32 hokan)
+static void Em10SetStandMotion(cEm10* em, u32 hokan)
 {
     EM10_WORK* wk = &em->wk;
     u32 flag;
@@ -26019,7 +26021,7 @@ void Em10SetStandMotion(cEm10* em, u32 hokan)
     MotionSetCore(em, &em->motion, mot, NULL, hokan, flag, frame);
 }
 
-void Em10SetWalkMotion(cEm10* em, u32 hokan)
+static void Em10SetWalkMotion(cEm10* em, u32 hokan)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -26260,7 +26262,7 @@ void Em10SetWalkMotion(cEm10* em, u32 hokan)
     MotionSetCore(em, &em->motion, mot, seq, hokan, flag, frame);
 }
 
-void Em10SetRunMotion(cEm10* em)
+static void Em10SetRunMotion(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     void* mot;
@@ -26395,7 +26397,7 @@ void Em10SetRunMotion(cEm10* em)
     MotionSetCore(em, &em->motion, mot, seq, 5, flag, frame);
 }
 
-bool Em10RunCk(cEm10* em)
+static bool Em10RunCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -26523,7 +26525,7 @@ bool Em10RunCk(cEm10* em)
     return true;
 }
 
-bool Em10DashCk(cEm10* em)
+static bool Em10DashCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     EM10_WORK* e_wk;
@@ -26662,7 +26664,7 @@ bool Em10DashCk(cEm10* em)
     return true;
 }
 
-bool Em10OtherDashCk(cEm10* em)
+static bool Em10OtherDashCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     EM10_WORK* e_wk;
@@ -26731,7 +26733,7 @@ bool Em10OtherDashCk(cEm10* em)
     return true;
 }
 
-void Em10FuseMove(cEm10* em)
+static void Em10FuseMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -26750,7 +26752,7 @@ void Em10FuseMove(cEm10* em)
     }
 }
 
-bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag)
+static bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag)
 {
     EM10_WORK* wk = &em->wk;
     ATK_INFO atk;
@@ -27128,7 +27130,7 @@ bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag)
     return false;
 }
 
-bool Em10GatlingShoot(cEm10* em)
+static bool Em10GatlingShoot(cEm10* em)
 {
     cParts* parts;
     Vec pos0;
@@ -27185,7 +27187,7 @@ bool Em10GatlingShoot(cEm10* em)
     return false;
 }
 
-void Em10BellHitCk(cEm10* em, Vec* pos, u32 type)
+static void Em10BellHitCk(cEm10* em, Vec* pos, u32 type)
 {
     ATK_INFO atk;
     cObjBell* obj;
@@ -27222,7 +27224,7 @@ void Em10BellHitCk(cEm10* em, Vec* pos, u32 type)
     }
 }
 
-bool Em10PushPLCk(cEm10* em)
+static bool Em10PushPLCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx inv;
@@ -27265,7 +27267,7 @@ bool Em10PushPLCk(cEm10* em)
     return true;
 }
 
-bool Em10RushPLCk(cEm10* em)
+static bool Em10RushPLCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx inv;
@@ -27324,7 +27326,7 @@ bool Em10RushPLCk(cEm10* em)
     return true;
 }
 
-void Em10DownPLCk(cEm10* em)
+static void Em10DownPLCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cEm* e;
@@ -27376,7 +27378,7 @@ void Em10DownPLCk(cEm10* em)
     }
 }
 
-void Em10PlDamage_00(cPlayer* pl)
+static void Em10PlDamage_00(cPlayer* pl)
 {
     int end;
     int damage;
@@ -27421,7 +27423,7 @@ void Em10PlDamage_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10PlDamage_01(cPlayer* pl)
+static void Em10PlDamage_01(cPlayer* pl)
 {
     EM10_WORK* wk = &((cEm10*)pPL->field_0x490)->wk;
 
@@ -27446,7 +27448,7 @@ void Em10PlDamage_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10SubDamage()
+static void Em10SubDamage()
 {
     cPlayer* sub = pSUB;
 
@@ -27483,7 +27485,7 @@ void Em10SubDamage()
     }
 }
 
-void Em10PlDamage_02(cPlayer* pl)
+static void Em10PlDamage_02(cPlayer* pl)
 {
     u32 flag;
 
@@ -27517,7 +27519,7 @@ void Em10PlDamage_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10PlDamage_03(cPlayer* pl)
+static void Em10PlDamage_03(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 2);
@@ -27542,7 +27544,7 @@ void Em10PlDamage_03(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10FindAct(cEm10* em)
+static void Em10FindAct(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -27837,7 +27839,7 @@ void cEm10::setSwitch(cEmSwitch* sw)
     wk->goto_switch = sw;
 }
 
-void Em10ActBtnCk(cEm10* em)
+static void Em10ActBtnCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -27959,7 +27961,7 @@ void Em10ActBtnCk(cEm10* em)
     }
 }
 
-void Em10ActKick(cEm* em)
+static void Em10ActKick(cEm* em)
 {
     cEm10* target = (cEm10*)em;
 
@@ -27988,7 +27990,7 @@ void Em10ActKick(cEm* em)
     }
 }
 
-void Em10ActSuplex(cEm* em)
+static void Em10ActSuplex(cEm* em)
 {
     cEm10* target = (cEm10*)em;
 
@@ -28015,7 +28017,7 @@ void Em10ActSuplex(cEm* em)
     }
 }
 
-void Em10PlKick(cPlayer* pl)
+static void Em10PlKick(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -28112,7 +28114,7 @@ void Em10PlKick(cPlayer* pl)
 }
 
 /* The player's kick that hits all around. */
-void Em10PlRoundKick(cPlayer* pl)
+static void Em10PlRoundKick(cPlayer* pl)
 {
     Vec pos;
 
@@ -28195,7 +28197,7 @@ void Em10PlRoundKick(cPlayer* pl)
 }
 
 /* Offers the knife when the player stands in front of one who is on his knees. */
-void Em10ActBtnCk2(cEm10* em)
+static void Em10ActBtnCk2(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -28259,7 +28261,7 @@ void Em10ActBtnCk2(cEm10* em)
 }
 
 /* What the button of Em10ActBtnCk2 does. */
-void Em10ActKnife(cEm* p)
+static void Em10ActKnife(cEm* p)
 {
     cEm10* em = (cEm10*)p;
 
@@ -28291,7 +28293,7 @@ void Em10ActKnife(cEm* p)
     }
 }
 
-void Em10PlAct_00(cPlayer* pl)
+static void Em10PlAct_00(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -28325,7 +28327,7 @@ void Em10PlAct_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10PlAct_01(cPlayer* pl)
+static void Em10PlAct_01(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -28359,7 +28361,7 @@ void Em10PlAct_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em10PlAct_02(cPlayer* pl)
+static void Em10PlAct_02(cPlayer* pl)
 {
     int end;
 
@@ -28411,7 +28413,7 @@ void Em10PlAct_02(cPlayer* pl)
 }
 
 /* The camera for these moves: over one shoulder or over the other. */
-void Em10PlActCamera(cEm10* em, u8 type)
+static void Em10PlActCamera(cEm10* em, u8 type)
 {
     EM10_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -28446,7 +28448,7 @@ void Em10PlActCamera(cEm10* em, u8 type)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em10PlAct_03(cPlayer* pl)
+static void Em10PlAct_03(cPlayer* pl)
 {
     cParts* parts;
 
@@ -28513,7 +28515,7 @@ void Em10PlAct_03(cPlayer* pl)
 }
 
 /* Offers the merchant's shop when the player stands in front of him and no enemy is near. */
-void Em10ActBtnCk3(cEm10* em)
+static void Em10ActBtnCk3(cEm10* em)
 {
     Mtx inv;
     Vec pos;
@@ -28601,7 +28603,7 @@ void Em10ActBtnCk3(cEm10* em)
 }
 
 /* Opens the shop; the first time the merchant greets the player instead. */
-void Em10ActShop(cEm* p)
+static void Em10ActShop(cEm* p)
 {
     cEm10* em = (cEm10*)p;
     EM10_WORK* wk = &em->wk;
@@ -28638,9 +28640,9 @@ void Em10ActShop(cEm* p)
 }
 
 /* A camera beside the player, not in use. */
-void Em10PlDamageCamera(cPlayer* pl, u32 type)
+static void Em10PlDamageCamera(cPlayer* pl, u32 type)
 {
-    static CAMERA camera;
+    static CAMERA camera = { 0 };
     CAMERA* cam = &pG->camera;
     Vec pos;
     Vec target;
@@ -28687,7 +28689,7 @@ void Em10PlDamageCamera(cPlayer* pl, u32 type)
     CamCtrl.SetExtraCamera(&camera);
 }
 
-void Em10DmgAreaSet(cEm10* em, float r)
+static void Em10DmgAreaSet(cEm10* em, float r)
 {
     if (em->motion.field_0xcc & 0x10) {
         DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, r);
@@ -28695,7 +28697,7 @@ void Em10DmgAreaSet(cEm10* em, float r)
 }
 
 /* Whether something has hit the ladder or the shield so that he falls. */
-bool Em10LadderDownCk(cEm10* em)
+static bool Em10LadderDownCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec pos;
@@ -28796,7 +28798,7 @@ bool Em10LadderDownCk(cEm10* em)
 }
 
 /* Neck and arms back to where the motion has them. */
-void Em10HandAngReset(cEm10* em)
+static void Em10HandAngReset(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -28838,7 +28840,7 @@ void Em10HandAngReset(cEm10* em)
 }
 
 /* Whether a wall with these attributes stands in the direction ang, over the whole width of a man. */
-bool Em10DownWallCk(cEm10* em, float ang, u32 attr)
+static bool Em10DownWallCk(cEm10* em, float ang, u32 attr)
 {
     Mtx mat;
     Vec from;
@@ -28887,7 +28889,7 @@ bool Em10DownWallCk(cEm10* em, float ang, u32 attr)
 }
 
 /* Falls against a wall that is near: turns him so that it fits. */
-bool Em10DownAngSet(cEm10* em)
+static bool Em10DownAngSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Vec from;
@@ -29064,7 +29066,7 @@ bool Em10DownAngSet(cEm10* em)
 }
 
 /* The sound of a step that the motion asks for, and the splash in water. */
-void Em10FootSe(cEm10* em)
+static void Em10FootSe(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 no;
@@ -29190,7 +29192,7 @@ void Em10FootSe(cEm10* em)
 }
 
 /* False while another one near him is in the states 3D or 3F. */
-bool Em10OtherWaitCk(cEm10* em)
+static bool Em10OtherWaitCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cEm* e;
@@ -29229,7 +29231,7 @@ bool Em10OtherWaitCk(cEm10* em)
 }
 
 /* Whether another one stands between him and the player. */
-bool Em10LineCk(cEm10* em)
+static bool Em10LineCk(cEm10* em)
 {
     cEm* e;
     Mtx mat;
@@ -29531,7 +29533,7 @@ void cEm10::setLost()
 }
 
 /* Aims to the side: mixes the motion mot with mot_l or mot_r. */
-void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
+static void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
 {
     EM10_WORK* wk = &em->wk;
     float ratio = ABSF(wk->field_0x39c);
@@ -29559,7 +29561,7 @@ void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq,
 }
 
 /* Looks for a corner of the room from which he can aim at the player. */
-bool Em10AimAngSet(cEm10* em)
+static bool Em10AimAngSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     Mtx mat;
@@ -29674,7 +29676,7 @@ bool Em10AimAngSet(cEm10* em)
 }
 
 /* The same for a corner he already stands at. */
-bool Em10TurnSet(cEm10* em)
+static bool Em10TurnSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -29761,7 +29763,7 @@ bool Em10TurnSet(cEm10* em)
 }
 
 /* Steps back when the player is near and nothing is in the way. */
-bool Em10BackCk(cEm10* em, u8 type)
+static bool Em10BackCk(cEm10* em, u8 type)
 {
     Vec pos;
     Vec pl_pos;
@@ -29804,7 +29806,7 @@ bool Em10BackCk(cEm10* em, u8 type)
 }
 
 /* Shows as many arrows on the crossbow as are left. */
-void Em10ArrowDisp(cEm10* em)
+static void Em10ArrowDisp(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -29851,7 +29853,7 @@ void Em10ArrowDisp(cEm10* em)
 }
 
 /* Calls out when he stands behind the player. */
-void Em10BattleVoice(cEm10* em)
+static void Em10BattleVoice(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float ang;
@@ -29885,7 +29887,7 @@ void Em10BattleVoice(cEm10* em)
 }
 
 /* How much life a hit takes: by the weapon, the place and who he is. */
-int Em10GetDamage(cEm10* em)
+static int Em10GetDamage(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -30031,7 +30033,7 @@ int Em10GetDamage(cEm10* em)
 }
 
 /* Looks for the walking statue and joins it. */
-bool Em10RobotCk(cEm10* em)
+static bool Em10RobotCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cEm* e;
@@ -30053,7 +30055,7 @@ bool Em10RobotCk(cEm10* em)
 }
 
 /* Takes a free parasite from the list of enemies for his head. */
-bool Em10ParasiteEmCk(cEm10* em)
+static bool Em10ParasiteEmCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cEm25* e;
@@ -30080,7 +30082,7 @@ bool Em10ParasiteEmCk(cEm10* em)
     return false;
 }
 
-void Em10ParasiteEmFree(cEm10* em)
+static void Em10ParasiteEmFree(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -30097,7 +30099,7 @@ void Em10ParasiteEmFree(cEm10* em)
 }
 
 /* The voice for a hit: no, or die_no when it was the last one. */
-void Em10DamageVoice(cEm10* em, u8 no, u8 die_no)
+static void Em10DamageVoice(cEm10* em, u8 no, u8 die_no)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -30125,7 +30127,7 @@ void Em10DamageVoice(cEm10* em, u8 no, u8 die_no)
 }
 
 /* Whether his head bursts when he dies. */
-bool Em10HeadBreakCk(cEm10* em)
+static bool Em10HeadBreakCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 num;
@@ -30156,7 +30158,7 @@ bool Em10HeadBreakCk(cEm10* em)
 }
 
 /* The splash when he falls into water. */
-void Em10DownEffSet(cEm10* em, u32 no)
+static void Em10DownEffSet(cEm10* em, u32 no)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -30183,7 +30185,7 @@ void Em10DownEffSet(cEm10* em, u32 no)
 }
 
 /* Finds the way out of the room that is most on the player's side. */
-void Em10RouteAngSet(cEm10* em)
+static void Em10RouteAngSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     SCE_AT_DATA* at;
@@ -30306,7 +30308,7 @@ void Em10RouteAngSet(cEm10* em)
 }
 
 /* Near the lower end of a way: the target is its upper end. */
-void Em10JumpPointCk(cEm10* em)
+static void Em10JumpPointCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dy;
@@ -30353,7 +30355,7 @@ void Em10JumpPointCk(cEm10* em)
 }
 
 /* Goes to a place to hide when one is near. */
-bool Em10HidePointSet(cEm10* em)
+static bool Em10HidePointSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -30392,7 +30394,7 @@ bool Em10HidePointSet(cEm10* em)
 }
 
 /* The player has left the area and enough of them are here: he goes after him. */
-bool Em10AreaOutCk(cEm10* em)
+static bool Em10AreaOutCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 i;
@@ -30488,7 +30490,7 @@ bool Em10AreaOutCk(cEm10* em)
 }
 
 /* The rings and the spray where he stands and walks in water. */
-void Em10WaterEffSet(cEm10* em)
+static void Em10WaterEffSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -30520,7 +30522,7 @@ void Em10WaterEffSet(cEm10* em)
 }
 
 /* Too far away from his place: goes back to it. */
-bool Em10ReturnCk(cEm10* em)
+static bool Em10ReturnCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -30565,7 +30567,7 @@ bool Em10ReturnCk(cEm10* em)
 }
 
 /* Without a head: the neck hangs down and swings, more when he moves fast. */
-void Em10BreathMove(cEm10* em)
+static void Em10BreathMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -30613,7 +30615,7 @@ void Em10BreathMove(cEm10* em)
 }
 
 /* Whether he can be seen on the screen, his feet or his head. */
-bool Em10DispCk(cEm10* em)
+static bool Em10DispCk(cEm10* em)
 {
     Vec scr;
     cParts* parts;
@@ -30640,7 +30642,7 @@ bool Em10DispCk(cEm10* em)
 }
 
 /* Whether nothing stands between him and the player, for 5 m at most. */
-bool Em10ShotLineCk(cEm10* em)
+static bool Em10ShotLineCk(cEm10* em)
 {
     Vec from;
     Vec to;
@@ -30672,7 +30674,7 @@ bool Em10ShotLineCk(cEm10* em)
 }
 
 /* Whether the way is free for 5 m in front of him, at both shoulders. */
-bool Em10ThrowLineCk(cEm10* em)
+static bool Em10ThrowLineCk(cEm10* em)
 {
     Vec from;
     Vec to;
@@ -30704,7 +30706,7 @@ bool Em10ThrowLineCk(cEm10* em)
 }
 
 /* The time until the next attack, longer when the game goes easy on the player. */
-void Em10AtkWaitSet(cEm10* em, u32 flag)
+static void Em10AtkWaitSet(cEm10* em, u32 flag)
 {
     EM10_WORK* wk = &em->wk;
     int time = 30;
@@ -30723,7 +30725,7 @@ void Em10AtkWaitSet(cEm10* em, u32 flag)
 }
 
 /* Lights or throws the dynamite in his hand. */
-bool Em10BombAct(cEm10* em)
+static bool Em10BombAct(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -30761,7 +30763,7 @@ bool Em10BombAct(cEm10* em)
 }
 
 /* What the ones with a chainsaw do next. */
-bool Em10ChainsawAct(cEm10* em)
+static bool Em10ChainsawAct(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     float dis;
@@ -30810,7 +30812,7 @@ bool Em10ChainsawAct(cEm10* em)
     return true;
 }
 
-bool Em10ChainsawWaitCk(cEm10* em)
+static bool Em10ChainsawWaitCk(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -30838,7 +30840,7 @@ bool Em10ChainsawWaitCk(cEm10* em)
 }
 
 /* The player loses his head: it flies away as an object of its own. */
-void Em10PlHeadBreak()
+static void Em10PlHeadBreak()
 {
     Vec pos;
     Vec speed;
@@ -30883,7 +30885,7 @@ void Em10PlHeadBreak()
 }
 
 /* Throws the bomb in his hand as far as the player is away. */
-void Em10BombThrow(cEm10* em)
+static void Em10BombThrow(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     u32 time;
@@ -30928,7 +30930,7 @@ void Em10BombThrow(cEm10* em)
 }
 
 /* A gondola that he can get on. */
-cObjGondola* Em10GetGondola(cEm10* em)
+static cObjGondola* Em10GetGondola(cEm10* em)
 {
     cObjGondola* obj;
 
@@ -30944,13 +30946,8 @@ cObjGondola* Em10GetGondola(cEm10* em)
     return NULL;
 }
 
-CLOTH_AT em10ChainAt[] = {
-    { 0, 1, 1, 1.0f, 200.0f }, { 0, 1, 2, 0.5f, 200.0f }, { 0, 2, 2, 1.0f, 200.0f },
-    { 0, 2, 3, 0.5f, 170.0f }, { 0, 3, 3, 1.0f, 150.0f },
-};
-
 /* The chain at the arm of the ones with a chainsaw. */
-void Em10ChainInit(cEm10* em)
+static void Em10ChainInit(cEm10* em)
 {
     static u8 parts_no[] = { 1, 2, 3, 4 };
     static u8 prev[] = { 0xFF, 1, 2, 3 };
@@ -31007,8 +31004,13 @@ void Em10ChainInit(cEm10* em)
     wk->chain2->setParent(em, 0x25, &pos, 1);
 }
 
+CLOTH_AT em10ChainAt[] = {
+    { 0, 1, 1, 1.0f, 200.0f }, { 0, 1, 2, 0.5f, 200.0f }, { 0, 2, 2, 1.0f, 200.0f },
+    { 0, 2, 3, 0.5f, 170.0f }, { 0, 3, 3, 1.0f, 150.0f },
+};
+
 /* The chain of the one with the large saw. */
-void Em10ChainInit2(cEm10* em)
+static void Em10ChainInit2(cEm10* em)
 {
     static u8 parts_no[] = { 2, 3, 4, 5, 6, 7, 8, 9 };
     static u8 prev[] = { 0xFF, 2, 3, 4, 5, 6, 7, 8 };
@@ -31066,7 +31068,7 @@ void Em10ChainInit2(cEm10* em)
 }
 
 /* Moves the two halves of the mask apart and together again: 1 = open, 3 = close, for each side. */
-void Em10ChainMove(cEm10* em)
+static void Em10ChainMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts_l;
@@ -31228,7 +31230,7 @@ void Em10ChainMove(cEm10* em)
 }
 
 /* Whether the place no that was hit is one where it hurts him less. */
-bool Em10HeadShotCk(cEm10* em, u32 no)
+static bool Em10HeadShotCk(cEm10* em, u32 no)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -31273,7 +31275,7 @@ bool Em10HeadShotCk(cEm10* em, u32 no)
 }
 
 /* Takes the parasite away: type 0 = it bursts, else at once. */
-void Em10ParasiteLost(cEm10* em, u32 type, u32 flag)
+static void Em10ParasiteLost(cEm10* em, u32 type, u32 flag)
 {
     EM10_WORK* wk = &em->wk;
     u32 i;
@@ -31320,7 +31322,7 @@ void Em10ParasiteLost(cEm10* em, u32 type, u32 flag)
     }
 }
 
-void Em10ParasiteFree(cEm10* em)
+static void Em10ParasiteFree(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
 
@@ -31402,7 +31404,7 @@ int cEm10::ckR305BomberEnable()
 }
 
 /* The splash when he falls through the surface of water. */
-void Em10LandEffSet(cEm10* em)
+static void Em10LandEffSet(cEm10* em)
 {
     Vec hit;
     int attr;
@@ -31425,7 +31427,7 @@ void Em10LandEffSet(cEm10* em)
     }
 }
 
-float Em10GetDamageRate(cEm10* em)
+static float Em10GetDamageRate(cEm10* em)
 {
     float rate = 1.0f;
 
@@ -31492,7 +31494,7 @@ float Em10GetDamageRate(cEm10* em)
 }
 
 /* The large saw: turns and sounds as long as field_0x3e0 is set anew. */
-void Em10SawMove(cEm10* em)
+static void Em10SawMove(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     cParts* parts;
@@ -31513,10 +31515,6 @@ void Em10SawMove(cEm10* em)
     }
     wk->field_0x3e0 = 0;
 }
-
-CLOTH_AT em1fClothAt[] = {
-    { 0, 1, 1, 1.0f, 250.0f, { 0.0f, 0.0f, 100.0f } },
-};
 
 void Em1fClothSet(cEm* em, CLOTH_INFO* cloth)
 {
@@ -31552,6 +31550,10 @@ void Em1fClothSet(cEm* em, CLOTH_INFO* cloth)
     PenClothSet(em, cloth, 100.0f);
 }
 
+CLOTH_AT em1fClothAt[] = {
+    { 0, 1, 1, 1.0f, 250.0f, { 0.0f, 0.0f, 100.0f } },
+};
+
 void Em1fClothMove(cEm* em, CLOTH_INFO* cloth)
 {
     PenClothMove(em, cloth);
@@ -31560,7 +31562,7 @@ void Em1fClothMove(cEm* em, CLOTH_INFO* cloth)
 }
 
 /* Counts his points in the mode "The Mercenaries", once. */
-void Em10MercPointSet(cEm10* em)
+static void Em10MercPointSet(cEm10* em)
 {
     EM10_WORK* wk = &em->wk;
     int type;

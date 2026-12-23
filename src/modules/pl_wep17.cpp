@@ -1,6 +1,7 @@
 #include "new.h"
 #include "light.h"
 #include "weapon.h"
+#include "global.h"
 #include "atari.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"

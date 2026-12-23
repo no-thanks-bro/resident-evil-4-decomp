@@ -1,4 +1,5 @@
 #include "weapon.h"
+#include "global.h"
 #include "atari.h"
 #include "cam_ctrl.h"
 #include "em_atck.h"

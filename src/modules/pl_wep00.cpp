@@ -1,4 +1,5 @@
 #include "weapon.h"
+#include "global.h"
 #include "obj_wep.h"
 #include "pl_class.h"
 #include "pl_wep.h"

@@ -1,6 +1,7 @@
 #include "new.h"
 #include "light.h"
 #include "weapon.h"
+#include "global.h"
 #include "debug.h"
 #include "eff_sys.h"
 #include "est.h"
