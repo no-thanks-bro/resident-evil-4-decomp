@@ -3,187 +3,143 @@
 
 #include "types.h"
 
-struct PRICE_INFO;
-struct MERCHANT_INFO;
-struct MERCHANT_DATA;
-struct LEVEL_PRICE;
-class MerchantCharacter;
 struct cItem;
 
-struct LEVEL_INFO {
-    u16 field_0x00;                  /* 0x00 ? */
-    u8 field_0x02[6];                /* 0x02 ? */
-    u16 field_0x08;                  /* 0x08 ? */
-    u8 field_0x0a[0x2];              /* 0x0A */
-    /* size 0xC or more */
+/* What a merchant is like. */
+struct MERCHANT_INFO {
+    s8 field_0x00[4];                /* 0x00 */
+    s8 field_0x04[3];                /* 0x04 */
+    s8 buyup_favor;                  /* 0x07: added to the favor when the player sells him something */
+    s32 big_sell;                    /* 0x08: from here on it was much money */
+    s8 big_sell_favor;               /* 0x0C: added to the favor when the player buys something */
+    s8 sell_favor;                   /* 0x0D: the same for less money */
+    s8 field_0x0e[10];               /* 0x0E */
 };
 
-struct LEVEL_PRICE {
+/* What one thing costs; a list ends with id 0xFFFF. */
+struct PRICE_INFO {
+    u16 id;                          /* 0x00 */
+    u16 price;                       /* 0x02: in tens */
+    u8 unit;                         /* 0x04: how many are sold at once */
 };
+
+/* What it costs to tune a weapon up, from level 2 on, in tens. */
+struct LEVEL_PRICE {
+    u16 id;                          /* 0x00 */
+    s16 power[7];                    /* 0x02 */
+    s16 speed[3];                    /* 0x10 */
+    s16 reload[3];                   /* 0x16 */
+    s16 charge[7];                   /* 0x1C */
+};
+
+/* What the merchant has. */
+struct STOCK_INFO {
+    u16 id;                          /* 0x00 */
+    s16 num;                         /* 0x02 */
+    s8 is_new;                       /* 0x04 */
+    u8 field_0x05[3];                /* 0x05 */
+};
+
+/* How far the merchant can tune a weapon up. */
+struct LEVEL_INFO {
+    u16 id;                          /* 0x00 */
+    u8 level[4];                     /* 0x02: power, speed, reload, charge */
+    u8 is_new;                       /* 0x06 */
+};
+
+#define STOCK_NUM 64
+#define LEVEL_NUM 32
 
 struct MERCHANT_DATA {
-    u16 field_0x00;                  /* 0x00 */
-    s16 field_0x02;                  /* 0x02 ? */
-    u8 field_0x04;                   /* 0x04 ? */
-    u8 field_0x05[0x3];              /* 0x05 */
-    u16 field_0x08;                  /* 0x08 */
-    u8 field_0x0a[0x2];              /* 0x0A */
-    u8 field_0x0c;                   /* 0x0C ? */
-    u8 field_0x0d[0x3];              /* 0x0D */
-    long field_0x10;                 /* 0x10 ? */
-    long field_0x18;                 /* 0x18 ? */
-    long field_0x20;                 /* 0x20 ? */
-    long field_0x28;                 /* 0x28 ? */
-    long field_0x30;                 /* 0x30 ? */
-    u8 field_0x38[14][0x20];         /* 0x38 ?: long first in each */
-    u8 field_0x1f8[0x8];             /* 0x1F8 */
-    u16 field_0x200;                 /* 0x200 */
-    u8 field_0x202[4];               /* 0x202 ? */
-    u8 field_0x206;                  /* 0x206 ? */
-    u8 field_0x207[0x1];             /* 0x207 */
-    u16 field_0x208;                 /* 0x208 */
-    u8 field_0x20a[0x4];             /* 0x20A */
-    u8 field_0x20e;                  /* 0x20E ? */
-    u8 field_0x20f[0x1];             /* 0x20F */
-    long field_0x210;                /* 0x210 ? */
-    long field_0x218;                /* 0x218 ? */
-    long field_0x220;                /* 0x220 ? */
-    long field_0x228;                /* 0x228 ? */
-    long field_0x230;                /* 0x230 ? */
-    u8 field_0x238[6][0x20];         /* 0x238 ?: long first in each */
-    u8 field_0x2f8[0x8];             /* 0x2F8 */
-    u8 field_0x300;                  /* 0x300 */
-    u8 field_0x301;                  /* 0x301 */
-    u8 field_0x302;                  /* 0x302 */
-    u8 field_0x303;                  /* 0x303 */
-    u8 field_0x304[0x4];             /* 0x304 */
-    /* size 0x308 or more */
-};
-
-struct MERCHANT_INFO {
-};
-
-struct PRICE_INFO {
-};
-
-struct STOCK_INFO {
+    STOCK_INFO stock[STOCK_NUM];     /* 0x000 */
+    LEVEL_INFO level[LEVEL_NUM];     /* 0x200 */
+    s8 favor;                        /* 0x300 */
+    s8 field_0x301;                  /* 0x301 */
+    s8 discount;                     /* 0x302: in percent */
+    s8 field_0x303;                  /* 0x303 */
 };
 
 class MerchantCharacter {
 public:
-    MERCHANT_INFO* field_0x00;       /* 0x00 ? */
-    MERCHANT_DATA* field_0x04;       /* 0x04 */
-    PRICE_INFO* field_0x08;          /* 0x08 ? */
-    PRICE_INFO* field_0x0c;          /* 0x0C ? */
-    LEVEL_PRICE* field_0x10;         /* 0x10 ? */
-    /* size 0x14 or more */
+    MERCHANT_INFO* info;             /* 0x00 */
+    MERCHANT_DATA* data;             /* 0x04 */
+    PRICE_INFO* sell_price;          /* 0x08 */
+    PRICE_INFO* buyup_price;         /* 0x0C */
+    LEVEL_PRICE* level_price;        /* 0x10 */
 
+    MerchantCharacter() {}
+    ~MerchantCharacter() {}
     void setChar(MERCHANT_INFO*, MERCHANT_DATA*, PRICE_INFO*, PRICE_INFO*, LEVEL_PRICE*);
 };
 
+#define MERCHANT_LIST_NUM 255
+
+/* The shop while it is open. "exercise" are the things of the player that the merchant buys. */
 class Merchant {
 public:
-    void* field_0x00;                /* 0x00 */
-    void* field_0x04;                /* 0x04 */
-    void* field_0x08;                /* 0x08 */
-    void* field_0x0c;                /* 0x0C */
-    u16 field_0x10;                  /* 0x10 */
-    u8 field_0x12[0x2];              /* 0x12 */
-    s8 field_0x14;                   /* 0x14 ? */
-    u8 field_0x15[0x3];              /* 0x15 */
-    u16 field_0x18;                  /* 0x18 */
-    u8 field_0x1a[0x2];              /* 0x1A */
-    s8 field_0x1c;                   /* 0x1C ? */
-    u8 field_0x1d[0x3];              /* 0x1D */
-    s32 field_0x20;                  /* 0x20 ? */
-    u8 field_0x24[0x4];              /* 0x24 */
-    s32 field_0x28;                  /* 0x28 ? */
-    u8 field_0x2c[0x4];              /* 0x2C */
-    s32 field_0x30;                  /* 0x30 ? */
-    u8 field_0x34[0x4];              /* 0x34 */
-    s32 field_0x38;                  /* 0x38 ? */
-    u8 field_0x3c[0x4];              /* 0x3C */
-    s32 field_0x40;                  /* 0x40 ? */
-    u8 field_0x44[0x4];              /* 0x44 */
-    u8 field_0x48[14][0x20];         /* 0x48 ?: int first in each */
-    u8 field_0x208[0x8];             /* 0x208 */
-    u16 field_0x210;                 /* 0x210 */
-    u8 field_0x212[0x4];             /* 0x212 */
-    u8 field_0x216;                  /* 0x216 ? */
-    u8 field_0x217[0x1];             /* 0x217 */
-    u16 field_0x218;                 /* 0x218 */
-    u8 field_0x21a[0x4];             /* 0x21A */
-    u8 field_0x21e;                  /* 0x21E ? */
-    u8 field_0x21f[0x1];             /* 0x21F */
-    s32 field_0x220;                 /* 0x220 ? */
-    u8 field_0x224[0x4];             /* 0x224 */
-    s32 field_0x228;                 /* 0x228 ? */
-    u8 field_0x22c[0x4];             /* 0x22C */
-    s32 field_0x230;                 /* 0x230 ? */
-    u8 field_0x234[0x4];             /* 0x234 */
-    s32 field_0x238;                 /* 0x238 ? */
-    u8 field_0x23c[0x4];             /* 0x23C */
-    s32 field_0x240;                 /* 0x240 ? */
-    u8 field_0x244[0x4];             /* 0x244 */
-    u8 field_0x248[6][0x20];         /* 0x248 ?: int first in each */
-    u8 field_0x308[0x8];             /* 0x308 */
-    u8 field_0x310;                  /* 0x310 ? */
-    u8 field_0x311;                  /* 0x311 */
-    u8 field_0x312;                  /* 0x312 ? */
-    u8 field_0x313;                  /* 0x313 */
-    u8 field_0x314;                  /* 0x314 */
-    u8 field_0x315;                  /* 0x315 */
-    u8 field_0x316;                  /* 0x316 */
-    u8 field_0x317[0x1];             /* 0x317 */
-    u16 field_0x318[255];            /* 0x318 */
-    u16 field_0x516[255];            /* 0x516 */
-    u16 field_0x714;                 /* 0x714 */
-    u8 field_0x716[0x1fe];           /* 0x716 */
+    MERCHANT_INFO* info;             /* 0x000 */
+    PRICE_INFO* sell_price;          /* 0x004 */
+    PRICE_INFO* buyup_price;         /* 0x008 */
+    LEVEL_PRICE* level_price;        /* 0x00C */
+    STOCK_INFO stock[STOCK_NUM];     /* 0x010 */
+    LEVEL_INFO level[LEVEL_NUM];     /* 0x210 */
+    s8 favor;                        /* 0x310: 0 to 100 */
+    s8 field_0x311;                  /* 0x311 */
+    s8 discount;                     /* 0x312: in percent, for one sale */
+    s8 field_0x313;                  /* 0x313 */
+    u8 exercise_num;                 /* 0x314 */
+    u8 selling_num;                  /* 0x315 */
+    u8 levelup_num;                  /* 0x316 */
+    u16 exercise_list[MERCHANT_LIST_NUM]; /* 0x318: places in ItemMgr */
+    u16 selling_list[MERCHANT_LIST_NUM];  /* 0x516: places in sell_price */
+    u16 levelup_list[MERCHANT_LIST_NUM];  /* 0x714: places in ItemMgr, or 0x8000 | id */
     /* size 0x914 */
 
     Merchant(MerchantCharacter*);
 
     void save(MERCHANT_DATA*);
     void load(MERCHANT_DATA*);
-    int stockPtr(u16);
+    STOCK_INFO* stockPtr(u16);
     void stockAdd(u16, int);
     void stockSub(u16, int);
     int stockNum(u16);
-    int stockNew(u16);
-    int stockNew();
-    int levelPtr(u16);
-    int levelNew(u16);
-    int levelNew();
+    bool stockNew(u16);
+    bool stockNew();
+    LEVEL_INFO* levelPtr(u16);
+    bool levelNew(u16);
+    bool levelNew();
     int levelMax(u16, int);
-    int stockSpecial(u16);
-    int specialTunable(cItem*);
-    int specialTuned(cItem*);
-    int tunable(cItem*);
+    bool stockSpecial(u16);
+    bool specialTunable(cItem*);
+    bool specialTuned(cItem*);
+    bool tunable(cItem*);
     void makeList();
     int makeSellingList();
     int sellingItemNum();
-    int sellingItemNo(int);
-    int sellingItemId(u16);
+    PRICE_INFO* sellingItemNo(int);
+    PRICE_INFO* sellingItemId(u16);
     int makeExerciseList();
     int exerciseItemNum();
     cItem* exerciseItemPtr(int);
-    int exerciseItemNo(int);
-    int exerciseItemId(u16);
+    PRICE_INFO* exerciseItemNo(int);
+    PRICE_INFO* exerciseItemId(u16);
     int buyupPrice(u16, int);
     int buyupPrice(cItem*, int);
-    int buyup(cItem*, int, int*);
+    bool buyup(cItem*, int, int*);
     int sellPrice(u16, int);
     int sellUnit(u16);
-    int sell(u16, int, int*);
+    bool sell(u16, int, int*);
     int makeLevelUpList();
     int levelupItemNum();
     cItem* levelupItemPtr(int);
-    int levelupItemNo(int);
-    int levelupItemId(u16);
-    int levelupItemPrice(u16);
+    LEVEL_INFO* levelupItemNo(int);
+    LEVEL_INFO* levelupItemId(u16);
+    LEVEL_PRICE* levelupItemPrice(u16);
     int levelupPrice(u16, int, int);
     int levelupPrice(cItem*, int, int);
 };
+
+#define MERCHANT_NUM 1
 
 void MerchantGameInit();
 void MerchantRoomInit();
@@ -195,7 +151,8 @@ void stockDataAdd(MERCHANT_DATA*, STOCK_INFO*, u32);
 void levelDataInit(MERCHANT_DATA*);
 void levelDataAdd(MERCHANT_DATA*, LEVEL_INFO*, u32);
 
-extern MERCHANT_DATA merchantData;
+extern MerchantCharacter merchantChar;
+extern MERCHANT_DATA merchantData[MERCHANT_NUM];
 extern STOCK_INFO stock_1st_mission[];
 
 #endif

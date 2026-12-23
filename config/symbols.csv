@@ -67,6 +67,12 @@ main,0x442018,AlignList
 main,0x326d94,interruptTask
 main,0x105f90,__static_initialization_and_destruction_0$cam_ctrl
 main,0x121d58,__static_initialization_and_destruction_0$map_obj
+main,0x128030,adaRoomInit__Fv
+main,0x128e50,addNum__FP10STOCK_INFOs
+main,0x129718,bulletBoxNum__Fv
+main,0x129f78,isMapRoom__FUs
+main,0x12a058,isSelling__FUs
+main,0x12a2f0,isExercise__FUs
 main,0x12b218,__static_initialization_and_destruction_0$merchant
 main,0x12e5e0,__static_initialization_and_destruction_0$mes
 main,0x1653a8,__static_initialization_and_destruction_0$pl_npc

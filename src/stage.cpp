@@ -272,7 +272,7 @@ static void checkSubMission1()
         if (num == 10) {
             SCF_ON(SCENARIO_FLAG_0D);
             dispTime = 600;
-            stockDataAdd(&merchantData, stock_1st_mission, 1);
+            stockDataAdd(merchantData, stock_1st_mission, 1);
             STA_OFF(STATUS_FLAG_4D);
         }
         if (num == 15) {
