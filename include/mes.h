@@ -159,6 +159,8 @@ public:
     s8 getHeight() { return height; }
     void setLineSpace(short space) { line_space = space; }
     s8 getLineSpace() { return line_space; }
+    s8 getSelect() { return result; }
+    s8 getCursor() { return sel_no + 1; }
     void putSelCursol();
     void putNextCursol(bool);
     void trans();
@@ -221,7 +223,9 @@ public:
     }
     void setQueue(int no, MES_CHAR* queue) { mes[no].setQueue(queue); }
     void setNumber(int no, u32 num, u16 digit, u32 which) { mes[no].setNumber(num, digit, which); }
-    int getSelect(int no) { return mes[no].result; }
+    int getSelect(int no) { return getMes(no)->getSelect(); }
+    /* The choice the cursor stands on, counted from 1 like getSelect() */
+    int getCursor(int no) { return getMes(no)->getCursor(); }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
     int getFontHeight(int no) { return getMes(no)->getHeight(); }
     void setSpeaker(int no, s8 speaker) { getMes(no)->speaker = speaker; }
