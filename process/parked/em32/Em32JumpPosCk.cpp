@@ -1,6 +1,7 @@
 /* Em32JumpPosCk, 89.61%: only the constant 1 (of `p->kind == 1` and `r_no[0] = 1`) sits in $s6 for the whole loop; the game loads
    it at both places, which also makes the frame 0x10 smaller. Tried: declarations inside the loop, break instead of
-   return, else, other orders of from.y / to.y. Next idea: something that makes the loop longer for the loop pass. */
+   return, else, other orders of from.y / to.y, `!hitCheck` around the block, switch for the kind, a pointer to r_no.
+   Next idea: something that makes the loop longer, or lets the loop pass see the last block as outside the loop. */
 bool Em32JumpPosCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
