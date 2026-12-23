@@ -1,0 +1,49 @@
+# N1: names for the members
+
+## The tool
+
+`tools/dk.sh python3 tools/members.py ...`
+- `--top`: classes by uses of members without a name. `CLASS`: one line per member (uses; W written, C compared, A argument, & address, R read; functions; what it meets).
+  `CLASS.field_0x10 CLASS.field_0x14 ... -n 12`: every use as its statement with the member as `_`, equal ones joined. Ask for 10 to 20 members in one call.
+- `--rename -f LIST`: lines `CLASS OLD NEW   # what it is`. The text goes into the header behind the offset. `--dry` first: it refuses a name that the class, a base or a derived class has,
+  or that is a macro. Where a parameter has the new name it writes `this->`. `LOOK` lines are for the eye: comments that name a member, code that is not compiled.
+- How it knows the class: each use gets a name of its own in a copy of the source and the compiler complains with the class. So it is as sure as the compiler, also in macros, templates and parked functions
+  (compiled in the place of their `INCLUDE_ASM`). Not covered: the files in C (`src/eml*.c`), code behind an `#if` that no build takes, `scratch/`.
+- The index is kept (`build/members.pkl`, and `/cache/members.pkl` for all lanes): only changed functions are compiled again. From nothing 1 to 4 minutes, else about 15 s.
+
+## How a part goes
+
+1. `CLASS`, then the evidence of its members, the most used first. Write the list. A name needs one of: the name of a game function that sets, gets or passes it (`getGuard_r`, `setCharacter`), of a table or a
+   constant of the game that goes into it (`pl_fs_tbl`, `gxCsScale[..]`), a computation that has one meaning (`x * x + z * z` of a difference), or a member with a name that it is copied to or from.
+   Not enough: a local variable's name alone (we made it up), or a single use.
+2. `--rename --dry`, look, `--rename`, correct what `LOOK` names, `tools/verify.sh` (all objects are compiled again when a shared header changes: 2 to 4 minutes), land.
+3. The landing refuses with a conflict when another lane has touched one of the same lines. Do not resolve by hand: `process/after_rename.sh`.
+4. Lines of shared classes go into `process/member_names.txt` (the script for the other lanes reads it). Classes that only one source file uses need no line there, unless a lane works in that file.
+
+Cost, measured: 185 members with about 21,000 uses in three landings; per member one screen of evidence (0.5 to 1 thousand tokens) and nothing else, the landing costs the same for 5 names or 100.
+So take as many as are clear in one landing, one landing per class or two. Style: lower case with `_`, short, the game's own words (`no`, `ck`, `hokan`, `yarare`, `r_no`), as in `include/model.h`.
+
+## Done, and left out on purpose
+
+`cCoord`, `cModel`, `cEm`, `EM_LIST`, `MOTION_INFO`, `YARARE_INFO`, `cAtariInfo`, `cParts`, `cPlWep`, `cPlayer`, `cSubChar`, `GLOBAL_WORK`, `SYSTEM_SAVE`, `ID_UNIT`, `cEffectCore`, `cEsp`, `cObjWep`: the members used most.
+- `cPlayer` 0x4D0 to 0x500 and `cSubChar` 0x67C to 0x688 are work space whose meaning changes with the action: `work0` ... `work7`, `work_f`, `work_vec`.
+- `cModel::field_0x15c_b` is four members: [0] how far the foot shadow is faded out, [1] 0 = the texture is lit, [2] and [3] kind and number of a texture that is mixed in, `field_0x160` how strongly.
+  They must be split first (then `cModel::field_0x15c_b[2]` is no array any more); not done here.
+- Not clear: `cModel` 0x11F, 0x154, 0x3B4 (1 = no correction for a scale that differs by axis), `cEm` 0x4C2, `cAtariInfo` 0x2A, 0x30, 0x60, `YARARE_INFO` 0x34 (a square of a distance, only `GetWepTargetList`), `cSubChar` 0x754.
+
+## Sharing out the rest
+
+One lane per row, so that no two rename in one class. The numbers are uses of members without a name.
+| part | classes | uses, members |
+| --- | --- | --- |
+| N2 | `EM10_WORK`, members 0x000 to about 0x2FF (`tools/members.py EM10_WORK -n 255` shows the offsets) | half of 9,648, 255 |
+| N3 | `EM10_WORK`, the rest: begins when N2 has landed its last list, or takes only offsets above 0x300 and lands in turn with N2 | the other half |
+| N4 | `EM39_WORK`, `EM32_WORK`, `EM38_WORK`, `EM31_WORK` | 2,080, 205 |
+| N5 | `EM2C_WORK`, `EM2D_WORK`, `EM2B_WORK` | 1,796, 176 |
+| N6 | `EM35_WORK`, `EM36_WORK`, `EM3C_WORK`, `EM3F_WORK`, `EM_SHIELD_WORK`, the other `cEm..` and `EM.._WORK` | 1,100, about 180 |
+| N7 | `SUB_SCREEN`, `ID_UNIT` (rest), `IDSystem`, `ID_DATA_1`, `ID_DATA_2`, `OptionScreen`, `Message`, the `ss_...` classes | 1,900, about 200 |
+| N8 | `GLOBAL_WORK`, `SYSTEM_SAVE`, `SAVE_ITEM`, `RESET_KEEP`, `EMI_POINT`, `cSceSys`, `SCE_AT_...` | 1,000, about 110 |
+| N9 | `cModel` (split 0x15C first), `cModelInfo`, `cModelData`, `cPlayer`, `cSubChar`, `cPl...`, `cObjWep`, `cLight...`, `AtEffInfo`, `TEX...`, cameras, effects | 2,200, about 350 |
+
+After these about 1,650 members are looked at; expect a third to stay `field_0x..` (padding, one use, no meaning to be seen). The `EM.._WORK` classes are easier than they look: siblings use the same words
+(`target_dist`, `sub_route`, `neck_ang`, `motion2`), so read the header of a sibling that has names (`include/em30.h`, `include/em34.h`) first.

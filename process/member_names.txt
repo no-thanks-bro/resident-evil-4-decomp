@@ -5,11 +5,6 @@ cCoord field_0x50 local_mat    # the same, as the parent sees it
 cCoord field_0xa0 old_world    # world, one frame before
 cCoord field_0xb0 older_world  # two frames before
 cCoord field_0xf0 world_sca    # the scale with that of the parents
-cCoord field_0x10 mat          # its pose in the world
-cCoord field_0x50 local_mat    # the same, as the parent sees it
-cCoord field_0xa0 old_world    # world, one frame before
-cCoord field_0xb0 older_world  # two frames before
-cCoord field_0xf0 world_sca    # the scale with that of the parents
 cModel field_0x114 serial_no       # of the manager; tells a new model in the same place from the old one
 cModel field_0x11d type            # which one of its kind
 cModel field_0x120 move_speed      # of an effect that flies (cObj04)

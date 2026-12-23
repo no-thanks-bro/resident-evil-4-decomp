@@ -45,6 +45,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `similar.py FUNC` / `--clusters` / `--order` | nearest finished functions; sibling groups; work order |
 | `refs.py SYM` | who calls or reads it, strings, unit evidence |
 | `inventory.py em10` | a module's functions with the first copy of each |
+| `members.py CLASS.MEMBER` | every use of a member in the source, by the class; `--rename` names it everywhere (`process/notes/N1_names.md`) |
 | `classes.py NAME` / `--top` / `--tree` | a class from the code: bases, size, virtual table, methods, members (`!` sure, `?` guess); `--at 0x1a0` who uses a member, `--fields` lines for a header |
 | `demangle.py --classes` | classes with their members and virtual tables |
 | `modunits.py em10`, `--unit U` | the source files of a module, the functions of one file |

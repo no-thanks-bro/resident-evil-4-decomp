@@ -697,7 +697,7 @@ def find(types, cls):
 def rename(texts, types, uses, lost, jobs, say, done, dry):
     """jobs: [(class, old, new)], say: {(class, new): what it is}. Changes the files; the index goes with them."""
     todo, bad, tells = {}, [], {}
-    for cls, old, new in jobs:
+    for cls, old, new in dict.fromkeys(jobs):
         k = find(types, cls)
         if old not in types.decls[k]:
             if (k, old) in types.renamed:

@@ -454,3 +454,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `volatile`), `cLightMgr::setModel2`, `EventMgr::construct` (also matches as `event->no = i = -1;`), `cDataUnit::setClear`, `cCard::initialize`, `Event::ExeFunc`, `SceMesSet`,
   `SceElevator`, `light_square`, `Battery_Shot`, `SceAtCheckSystemItemSet`, `C_MTXPerspective`, `build_model_trans_packet`. `cCard::MainLoop` matches with an inline
   `trans(int on) { if (active == on) screenTrans(); }`, `WidthCk` with `isJapanese()` on top of `isLanguage(int no)`; that second one is wrong in `global.h` (other modules break).
+- **Names of members**: `tools/members.py CLASS.field_0x10` shows every use of a member of that one class, `--rename` gives it a name everywhere (`process/notes/N1_names.md`). The members that have a name now:
+  `process/member_names.txt`. When a landing stops with a conflict because of them, or the compiler says "no member named `field_0x..`": `git show main:process/after_rename.sh > scratch/ar.sh; bash scratch/ar.sh .lanes/N`
+  gives your files the new names and puts your work on main (about a minute); then land again. Files in `scratch/` keep the old names: change them by hand.

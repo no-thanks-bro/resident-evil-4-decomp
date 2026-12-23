@@ -14,7 +14,7 @@
    compared by its value (REG_EQUAL), so another way to write it (`&cMes.mes[0]`, `cMes.mes + no`, a getter with a test, macro or inline, 80 mixtures)
    changes nothing. Left: both pointers are used outside the loop as well, or each is set twice in a row. More insns in the loop change nothing.
    The new compiler rule (constants of two widths) changes nothing either.
-   Fourth session, no effect: each message at another loop depth (all 15 choices), `switch` or index `pG->field_0x7eea` for the last one;
+   Fourth session, no effect: each message at another loop depth (all 15 choices), `switch` or index `pG->pl_type` for the last one;
    the third or fourth message in both arms of an `if` is not joined again. */
 int MercSysMoveStart(MercSysWork* work)
 {
