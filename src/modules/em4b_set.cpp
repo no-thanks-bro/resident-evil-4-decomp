@@ -256,7 +256,7 @@ void Em4bSet(cEm* em)
         Em10SetSeTbl(em, 1);
         break;
     }
-    wk->field_0x3fb = 0;
+    wk->em_kind = 0;
     Em4bWeaponSet(em);
 }
 

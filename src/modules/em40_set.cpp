@@ -30,7 +30,7 @@ void Em40Set(cEm* em)
 {
     EM10_WORK* wk = &((cEm10*)em)->wk;
 
-    wk->field_0x3fb = 1;
+    wk->em_kind = 1;
     switch (em->type) {
     default:
     case 0:
@@ -76,7 +76,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = 0;
         wk->parts7_tpl = 0;
         wk->parts7_tpl2 = 0;
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
         Em10SetSeTbl(em, 0);
         break;
     case 1:
@@ -121,7 +121,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = 0;
         wk->parts7_tpl = 0;
         wk->parts7_tpl2 = 0;
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
         Em10SetSeTbl(em, 1);
         break;
     case 3:
@@ -166,7 +166,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = 0;
         wk->parts7_tpl = 0;
         wk->parts7_tpl2 = 0;
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
         Em10SetSeTbl(em, 2);
         break;
     case 4:
@@ -211,7 +211,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = 0;
         wk->parts7_tpl = 0;
         wk->parts7_tpl2 = 0;
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
         Em10SetSeTbl(em, 3);
         break;
     case 7:
@@ -258,7 +258,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = DataAdr(em->motion_data, 535);
         wk->parts7_tpl = DataAdr(em->motion_data, 536);
         wk->parts7_tpl2 = DataAdr(em->motion_data, 537);
-        wk->field_0x3fb = 1;
+        wk->em_kind = 1;
         if (em->list_no & 1) {
             Em10SetSeTbl(em, 0);
         } else {
@@ -309,7 +309,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = DataAdr(em->motion_data, 535);
         wk->parts7_tpl = DataAdr(em->motion_data, 536);
         wk->parts7_tpl2 = DataAdr(em->motion_data, 537);
-        wk->field_0x3fb = 1;
+        wk->em_kind = 1;
         Em10SetSeTbl(em, 3);
         break;
     case 9:
@@ -355,7 +355,7 @@ void Em40Set(cEm* em)
         wk->parts7_bin = DataAdr(em->motion_data, 535);
         wk->parts7_tpl = DataAdr(em->motion_data, 536);
         wk->parts7_tpl2 = DataAdr(em->motion_data, 537);
-        wk->field_0x3fb = 1;
+        wk->em_kind = 1;
         if (em->list_no & 1) {
             Em10SetSeTbl(em, 0);
         } else {

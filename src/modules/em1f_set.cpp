@@ -212,7 +212,7 @@ void Em1fSet(cEm* em)
         Em10SetSeTbl(em, 2);
         break;
     }
-    wk->field_0x3fb = 2;
+    wk->em_kind = 2;
     Em1fWeaponSet(em);
     EspDataLoad(DataAdr(em->motion_data, 632), 0xD1, ESP_DATALOAD_FLG_0);
 }

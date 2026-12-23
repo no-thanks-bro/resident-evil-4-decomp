@@ -315,3 +315,121 @@ EM10_WORK field_0x2cc guard_pl_dist      # how long the way from guard_pos to th
 EM10_WORK field_0x2d0 guard_dist         # and to itself
 EM10_WORK field_0x2d8 robot              # Em10RobotCk(): the one it rides on
 EM10_WORK field_0x2e0 drill              # setDrill()
+EM10_WORK field_0x318 voice_id           # the sound of its voice
+EM10_WORK field_0x31c voice_id2          # the same, of voice_rnd
+EM10_WORK field_0x320 push_se_id         # the sound of r_no[1] = 0x28
+EM10_WORK field_0x324 wep_se_id          # the sound of its weapon: wep_type 4 or the drill
+EM10_WORK field_0x328 neck_ang_x         # Em10NeckMove(): looks at the player
+EM10_WORK field_0x32c neck_ang_y
+EM10_WORK field_0x330 arm_ang            # the arm that points at the player, against neck_ang_x
+EM10_WORK field_0x334 waist_ang          # Em10WaistMove()
+EM10_WORK field_0x338 die_sca_y          # Em10ScaleMove(): sinks together when it dies
+EM10_WORK field_0x33c dest_ang           # the direction it turns to: at a wall, on a ladder
+EM10_WORK field_0x340 goto_type          # of setGoto(), 0 = goes nowhere
+EM10_WORK field_0x344 evt_mot0
+EM10_WORK field_0x348 evt_mot1
+EM10_WORK field_0x34c evt_mot2
+EM10_WORK field_0x350 evt_mot3
+EM10_WORK field_0x354 evt_seq0
+EM10_WORK field_0x364 stuck_time         # frames in which it did not get on
+EM10_WORK field_0x368 lost_time          # frames since it has seen the player
+EM10_WORK field_0x36c point_no           # the point of the room it goes to while it searches
+EM10_WORK field_0x370 bomb_time          # until the dynamite in its hand goes off, 9999 = it does not count yet, 0 = not lit
+EM10_WORK field_0x374 breath_ang         # Em10BreathMove()
+EM10_WORK field_0x378 route_height       # of RouteCkToPos()
+EM10_WORK field_0x37c parasite_wait      # until the parasite comes out of the neck
+EM10_WORK field_0x380 catch_wait         # until it may grab from behind again, r_no[1] = 0x39
+EM10_WORK field_0x384 slide_speed        # down a slope
+EM10_WORK field_0x388 run_wait           # until it may run again, shorter with a high rank
+EM10_WORK field_0x38c wep_se_id2         # the sound of wep_type 4 that comes again and again
+EM10_WORK field_0x390 area_dmg_wait      # until a place of DmgMgr can hurt it again
+EM10_WORK field_0x398 saw_se_id          # Em10SawMove()
+EM10_WORK field_0x39c aim_side           # Em10AimMotionSet(): how far to the side it aims, by its sign to the left or to the right
+EM10_WORK field_0x3a0 aim_hokan
+EM10_WORK field_0x3a4 aim_frame
+EM10_WORK field_0x3a8 esc_time           # so long it runs away from the player to shoot
+EM10_WORK field_0x3aa chainsaw_atk_wait  # Em10ChainsawAtkCk2()
+EM10_WORK field_0x3ac poison_wait        # until parasite_em may spit again
+EM10_WORK field_0x3ae chainsaw_wait      # Em10ChainsawWaitCk(): without a noise it gives up when this is over
+EM10_WORK field_0x3b0 point_time         # so long it goes from point to point
+EM10_WORK field_0x3b2 wep_se_far_wait    # Em10CallVoiceRnd(): far from the player
+EM10_WORK field_0x3b4 wep_se_near_wait   # and near him
+EM10_WORK field_0x3b6 round_wait         # until it goes round the player again, 300 after a hit
+EM10_WORK field_0x3b8 slide_time         # so long it slides down a slope after it has fallen
+EM10_WORK field_0x3ba throw_time         # not 0 = it aims or throws, checkThrow()
+EM10_WORK field_0x3be down_time          # so long it lies on the ground
+EM10_WORK field_0x3c0 atk_wait           # until it may attack again
+EM10_WORK field_0x3c2 voice_wait         # until voice_rnd
+EM10_WORK field_0x3c4 round_time         # so long it has gone round to where the player does not look
+EM10_WORK field_0x3c6 push_time          # a hit in this time gives it its own shock, r_no[1] = 0x28
+EM10_WORK field_0x3c8 wep_se_wait        # until wep_se_id2 comes again
+EM10_WORK field_0x3cc reset_set_no       # set_no for setReset()
+EM10_WORK field_0x3cd gatling_mode       # setGatlingMode()
+EM10_WORK field_0x3ce parasite_eff_wait
+EM10_WORK field_0x3d0 atk_enable         # 1 = may attack although the others have just done it
+EM10_WORK field_0x3d1 atk_hit            # 1 = this attack has hit
+EM10_WORK field_0x3d2 sub_atk_hit        # the same for pSUB, Em10RushPLCk()
+EM10_WORK field_0x3d4 walk_type          # Em10SetWalkMotion()
+EM10_WORK field_0x3d6 wep_eff_kind       # the numbers under which its effects are deleted: of wep_type 4
+EM10_WORK field_0x3d7 eye_eff_kind
+EM10_WORK field_0x3d8 act_eff_kind       # of what it does: r_no[1] = 7, 8, 0x28
+EM10_WORK field_0x3d9 bowgun_eff_kind
+EM10_WORK field_0x3da parasite_eff_kind
+EM10_WORK field_0x3db water_eff_wait
+EM10_WORK field_0x3dc water_eff_wait2    # while it walks
+EM10_WORK field_0x3dd down_eff_wait      # Em10DownEffSet()
+EM10_WORK field_0x3de bomb_se_cnt        # the burning dynamite sounds every 6 frames
+EM10_WORK field_0x3df see_cnt            # looks for the player past its left and its right side in turn
+EM10_WORK field_0x3e0 saw_on             # 1 = the saw turns in this frame
+EM10_WORK field_0x3e1 route_type         # to which side of the player it goes
+EM10_WORK field_0x3e2 hand_type          # of setHand()
+EM10_WORK field_0x3e3 parasite_cnt       # 1 = counted in CTRL12_ID_CNT_4
+EM10_WORK field_0x3e4 dest_on            # 1 = goes to dest_pos and not to the player
+EM10_WORK field_0x3e5 shop_greet         # 1 = the merchant has greeted
+EM10_WORK field_0x3e6 voice_no           # the voice for this hit
+EM10_WORK field_0x3e9 head_obj_type      # which kind head_obj is
+EM10_WORK field_0x3ea arrow_num          # arrows on the bowgun
+EM10_WORK field_0x3eb appear_wait        # 1 = is not there until em_flag & 1
+EM10_WORK field_0x3ec reset_enable       # ckResetEnable(): 1 = is gone
+EM10_WORK field_0x3ed guard_off          # 1 = has found the player, guard_r holds it no more
+EM10_WORK field_0x3ee dest_fix1          # 1 = goes to a fixed place first, set_no 0x1D
+EM10_WORK field_0x3ef dest_fix2          # another one, set_no 0x21
+EM10_WORK field_0x3f0 endure_cnt         # so many hits it takes without a reaction
+EM10_WORK field_0x3f1 atari_flag4_time   # until flag 4 of atari_info is taken off
+EM10_WORK field_0x3f2 landed             # 1 = has come down on the floor after it was thrown over
+EM10_WORK field_0x3f3 chain_step0        # Em10ChainMove(), part 0x23: 1, 2 = out, 3, 4 = in
+EM10_WORK field_0x3f4 chain_step1        # the same for part 0x22
+EM10_WORK field_0x3f5 foot_se_wait       # until the second sound of a step
+EM10_WORK field_0x3f6 die_wait           # it still walks without its head, then falls
+EM10_WORK field_0x3f7 bowgun_fire        # ckBowgunFire(): 1 = shoots in this frame
+EM10_WORK field_0x3f8 gatling_dmg_wait   # until a hit shows again at the gatling gun
+EM10_WORK field_0x3fa turn_wait          # until it turns round again, r_no[1] = 0x15
+EM10_WORK field_0x3fb em_kind            # 0, 1 or 2 by the enemy: weapons, strength and parasite go by it
+EM10_WORK field_0x3fc voice_die          # the voices, Em10SetSeTbl()
+EM10_WORK field_0x3fd voice_damage2      # with a longer motion
+EM10_WORK field_0x3fe voice_damage3      # a hit on the head, or it is knocked over
+EM10_WORK field_0x3ff voice_damage4      # another one, seldom
+EM10_WORK field_0x400 voice_find         # has found the player
+EM10_WORK field_0x401 voice_catch        # grabs at him
+EM10_WORK field_0x403 voice_rnd          # now and then
+EM10_WORK field_0x404 voice_damage
+EM10_WORK field_0x406 voice_down         # falls and stays on the ground
+EM10_WORK field_0x407 voice_getup
+EM10_WORK field_0x408 voice_atk
+EM10_WORK field_0x409 voice_catch_end    # throws the player down
+EM10_WORK field_0x40a voice_fall         # from a height
+EM10_WORK field_0x40b voice_walk         # on the way to the player
+EM10_WORK field_0x40c voice_battle       # Em10BattleVoice()
+EM10_WORK field_0x40d voice_jump2        # up a ladder
+EM10_WORK field_0x40e voice_jump
+EM10_WORK field_0x40f jump_room_mot      # 1 = jumps with the motion of the room
+EM10_WORK field_0x410 yarare_body        # part 2
+EM10_WORK field_0x450 yarare_leg0        # part 0x14
+EM10_WORK field_0x490 yarare_leg1        # part 0x18
+EM10_WORK field_0x4d0 yarare_arm0        # part 9, the arm of the hand that is part 10
+EM10_WORK field_0x510 yarare_arm1        # part 0xF
+EM10_WORK field_0x550 yarare_leg0_up     # part 0x13
+EM10_WORK field_0x590 yarare_leg1_up     # part 0x17
+EM10_WORK field_0x5d0 yarare_arm0_up     # part 8
+EM10_WORK field_0x610 yarare_arm1_up     # part 0xE
+EM10_WORK field_0x650 yarare_parasite    # where the parasite is

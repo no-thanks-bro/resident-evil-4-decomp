@@ -257,9 +257,9 @@ void Em1eSet(cEm* em)
         break;
     }
     if (em->type == 6) {
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
     } else {
-        wk->field_0x3fb = 2;
+        wk->em_kind = 2;
     }
     Em1eWeaponSet(em);
     EspDataLoad(DataAdr(em->motion_data, 632), 0xD1, ESP_DATALOAD_FLG_0);

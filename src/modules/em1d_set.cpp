@@ -280,7 +280,7 @@ void Em1dSet(cEm* em)
         Em10SetSeTbl(em, 1);
         break;
     }
-    wk->field_0x3fb = 2;
+    wk->em_kind = 2;
     Em1dWeaponSet(em);
     EspDataLoad(DataAdr(em->motion_data, 420), 0xD0, ESP_DATALOAD_FLG_0);
     EspDataLoad(DataAdr(em->motion_data, 632), 0xD1, ESP_DATALOAD_FLG_0);

@@ -219,9 +219,9 @@ void Em14Set(cEm* em)
         break;
     }
     if (em->type == 6) {
-        wk->field_0x3fb = 0;
+        wk->em_kind = 0;
     } else {
-        wk->field_0x3fb = 1;
+        wk->em_kind = 1;
     }
     Em14WeaponSet(em);
 }

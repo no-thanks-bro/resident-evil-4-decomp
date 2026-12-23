@@ -78,7 +78,7 @@ void Em43Set(cEm* em)
         Em10SetSeTbl(em, 0);
         break;
     }
-    wk->field_0x3fb = 2;
+    wk->em_kind = 2;
     Em43WeaponSet(em);
 }
 

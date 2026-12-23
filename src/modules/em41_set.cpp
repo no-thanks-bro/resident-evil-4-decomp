@@ -355,7 +355,7 @@ void Em41Set(cEm* em)
         }
         break;
     }
-    wk->field_0x3fb = 1;
+    wk->em_kind = 1;
     Em41WeaponSet(em);
 }
 

@@ -170,7 +170,7 @@ void Em1bSet(cEm* em)
         Em10SetSeTbl(em, 1);
         break;
     }
-    wk->field_0x3fb = 1;
+    wk->em_kind = 1;
     Em1bWeaponSet(em);
 }
 

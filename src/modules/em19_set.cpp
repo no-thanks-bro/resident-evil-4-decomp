@@ -174,7 +174,7 @@ void Em19Set(cEm* em)
         }
         break;
     }
-    wk->field_0x3fb = 1;
+    wk->em_kind = 1;
     Em19WeaponSet(em);
 }
 

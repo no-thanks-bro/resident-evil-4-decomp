@@ -660,7 +660,7 @@ static void Trolley_EmDie(cObjTrolley* obj)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
         if (em->isAlive() && IsGanado(em->id) && em->hp > 0) {
-            ((cEm10*)em)->wk.field_0x33c = em->ang.y;
+            ((cEm10*)em)->wk.dest_ang = em->ang.y;
             em->hp = 0;
             em->be_flag |= 0x10000;
             em->setRno(2, 7, 0, 1);

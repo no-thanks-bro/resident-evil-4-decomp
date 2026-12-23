@@ -180,143 +180,143 @@ struct EM10_WORK {
     cObjChain* chain2;                /* 0x30C */
     cCtrl* ctrl12;                    /* 0x310: waiting times that all enemies share */
     cCtrl* ctrl11;                    /* 0x314: voices */
-    s32 field_0x318;                  /* 0x318 */
-    s32 field_0x31c;                  /* 0x31C */
-    s32 field_0x320;                  /* 0x320 */
-    s32 field_0x324;                  /* 0x324 */
-    float field_0x328;                /* 0x328 */
-    float field_0x32c;                /* 0x32C */
-    float field_0x330;                /* 0x330 */
-    float field_0x334;                /* 0x334 */
-    float field_0x338;                /* 0x338 */
-    float field_0x33c;                /* 0x33C */
-    u32 field_0x340;                  /* 0x340 */
+    s32 voice_id;                     /* 0x318: the sound of its voice */
+    s32 voice_id2;                    /* 0x31C: the same, of voice_rnd */
+    s32 push_se_id;                   /* 0x320: the sound of r_no[1] = 0x28 */
+    s32 wep_se_id;                    /* 0x324: the sound of its weapon: wep_type 4 or the drill */
+    float neck_ang_x;                 /* 0x328: Em10NeckMove(): looks at the player */
+    float neck_ang_y;                 /* 0x32C */
+    float arm_ang;                    /* 0x330: the arm that points at the player, against neck_ang_x */
+    float waist_ang;                  /* 0x334: Em10WaistMove() */
+    float die_sca_y;                  /* 0x338: Em10ScaleMove(): sinks together when it dies */
+    float dest_ang;                   /* 0x33C: the direction it turns to: at a wall, on a ladder */
+    u32 goto_type;                    /* 0x340: of setGoto(), 0 = goes nowhere */
     union {
         s32 evt_mot[4];               /* 0x344: motions that an event has given */
         struct {
-            s32 field_0x344;          /* 0x344 */
-            s32 field_0x348;          /* 0x348 */
-            s32 field_0x34c;          /* 0x34C */
-            s32 field_0x350;          /* 0x350 */
+            s32 evt_mot0;             /* 0x344 */
+            s32 evt_mot1;             /* 0x348 */
+            s32 evt_mot2;             /* 0x34C */
+            s32 evt_mot3;             /* 0x350 */
         };
     };
     union {
         s32 evt_seq[4];               /* 0x354: and what belongs to them */
-        s32 field_0x354;              /* 0x354 */
+        s32 evt_seq0;                 /* 0x354 */
     };
-    u32 field_0x364;                  /* 0x364 */
-    s32 field_0x368;                  /* 0x368 */
-    s32 field_0x36c;                  /* 0x36C */
-    s32 field_0x370;                  /* 0x370 */
-    float field_0x374;                /* 0x374 */
-    float field_0x378;                /* 0x378 */
-    s32 field_0x37c;                  /* 0x37C */
-    s32 field_0x380;                  /* 0x380 */
-    float field_0x384;                /* 0x384 */
-    s32 field_0x388;                  /* 0x388 */
-    s32 field_0x38c;                  /* 0x38C */
-    s32 field_0x390;                  /* 0x390 */
+    u32 stuck_time;                   /* 0x364: frames in which it did not get on */
+    s32 lost_time;                    /* 0x368: frames since it has seen the player */
+    s32 point_no;                     /* 0x36C: the point of the room it goes to while it searches */
+    s32 bomb_time;                    /* 0x370: until the dynamite in its hand goes off, 9999 = it does not count yet, 0 = not lit */
+    float breath_ang;                 /* 0x374: Em10BreathMove() */
+    float route_height;               /* 0x378: of RouteCkToPos() */
+    s32 parasite_wait;                /* 0x37C: until the parasite comes out of the neck */
+    s32 catch_wait;                   /* 0x380: until it may grab from behind again, r_no[1] = 0x39 */
+    float slide_speed;                /* 0x384: down a slope */
+    s32 run_wait;                     /* 0x388: until it may run again, shorter with a high rank */
+    s32 wep_se_id2;                   /* 0x38C: the sound of wep_type 4 that comes again and again */
+    s32 area_dmg_wait;                /* 0x390: until a place of DmgMgr can hurt it again */
     u8 field_0x394[0x4];              /* 0x394 */
-    s32 field_0x398;                  /* 0x398 */
-    float field_0x39c;                /* 0x39C */
-    s32 field_0x3a0;                  /* 0x3A0 ? */
-    u32 field_0x3a4;                  /* 0x3A4 */
-    s16 field_0x3a8;                  /* 0x3A8 ? */
-    s16 field_0x3aa;                  /* 0x3AA ? */
-    s16 field_0x3ac;                  /* 0x3AC ? */
-    s16 field_0x3ae;                  /* 0x3AE ? */
-    s16 field_0x3b0;                  /* 0x3B0 ? */
-    s16 field_0x3b2;                  /* 0x3B2 ? */
-    s16 field_0x3b4;                  /* 0x3B4 ? */
-    s16 field_0x3b6;                  /* 0x3B6 ? */
-    s16 field_0x3b8;                  /* 0x3B8 ? */
-    s16 field_0x3ba;                  /* 0x3BA ? */
+    s32 saw_se_id;                    /* 0x398: Em10SawMove() */
+    float aim_side;                   /* 0x39C: Em10AimMotionSet(): how far to the side it aims, by its sign to the left or to the right */
+    s32 aim_hokan;                    /* 0x3A0 ? */
+    u32 aim_frame;                    /* 0x3A4 */
+    s16 esc_time;                     /* 0x3A8: so long it runs away from the player to shoot */
+    s16 chainsaw_atk_wait;            /* 0x3AA: Em10ChainsawAtkCk2() */
+    s16 poison_wait;                  /* 0x3AC: until parasite_em may spit again */
+    s16 chainsaw_wait;                /* 0x3AE: Em10ChainsawWaitCk(): without a noise it gives up when this is over */
+    s16 point_time;                   /* 0x3B0: so long it goes from point to point */
+    s16 wep_se_far_wait;              /* 0x3B2: Em10CallVoiceRnd(): far from the player */
+    s16 wep_se_near_wait;             /* 0x3B4: and near him */
+    s16 round_wait;                   /* 0x3B6: until it goes round the player again, 300 after a hit */
+    s16 slide_time;                   /* 0x3B8: so long it slides down a slope after it has fallen */
+    s16 throw_time;                   /* 0x3BA: not 0 = it aims or throws, checkThrow() */
     u8 field_0x3bc[0x2];              /* 0x3BC */
-    s16 field_0x3be;                  /* 0x3BE ? */
-    s16 field_0x3c0;                  /* 0x3C0 */
-    s16 field_0x3c2;                  /* 0x3C2 ? */
-    s16 field_0x3c4;                  /* 0x3C4 ? */
-    s16 field_0x3c6;                  /* 0x3C6 ? */
-    s16 field_0x3c8;                  /* 0x3C8 ? */
+    s16 down_time;                    /* 0x3BE: so long it lies on the ground */
+    s16 atk_wait;                     /* 0x3C0: until it may attack again */
+    s16 voice_wait;                   /* 0x3C2: until voice_rnd */
+    s16 round_time;                   /* 0x3C4: so long it has gone round to where the player does not look */
+    s16 push_time;                    /* 0x3C6: a hit in this time gives it its own shock, r_no[1] = 0x28 */
+    s16 wep_se_wait;                  /* 0x3C8: until wep_se_id2 comes again */
     s16 field_0x3ca;                  /* 0x3CA ? */
-    u8 field_0x3cc;                   /* 0x3CC */
-    u8 field_0x3cd;                   /* 0x3CD */
-    u8 field_0x3ce;                   /* 0x3CE */
+    u8 reset_set_no;                  /* 0x3CC: set_no for setReset() */
+    u8 gatling_mode;                  /* 0x3CD: setGatlingMode() */
+    u8 parasite_eff_wait;             /* 0x3CE */
     u8 field_0x3cf[0x1];              /* 0x3CF */
-    s8 field_0x3d0;                   /* 0x3D0 ? */
-    u8 field_0x3d1;                   /* 0x3D1 */
-    u8 field_0x3d2;                   /* 0x3D2 */
+    s8 atk_enable;                    /* 0x3D0: 1 = may attack although the others have just done it */
+    u8 atk_hit;                       /* 0x3D1: 1 = this attack has hit */
+    u8 sub_atk_hit;                   /* 0x3D2: the same for pSUB, Em10RushPLCk() */
     u8 field_0x3d3[0x1];              /* 0x3D3 */
-    u8 field_0x3d4;                   /* 0x3D4 */
+    u8 walk_type;                     /* 0x3D4: Em10SetWalkMotion() */
     u8 field_0x3d5;                   /* 0x3D5 ? */
-    u8 field_0x3d6;                   /* 0x3D6 */
-    u8 field_0x3d7;                   /* 0x3D7 */
-    u8 field_0x3d8;                   /* 0x3D8 */
-    u8 field_0x3d9;                   /* 0x3D9 */
-    u8 field_0x3da;                   /* 0x3DA */
-    s8 field_0x3db;                   /* 0x3DB ? */
-    s8 field_0x3dc;                   /* 0x3DC ? */
-    s8 field_0x3dd;                   /* 0x3DD ? */
-    u8 field_0x3de;                   /* 0x3DE */
-    u8 field_0x3df;                   /* 0x3DF */
-    u8 field_0x3e0;                   /* 0x3E0 */
-    u8 field_0x3e1;                   /* 0x3E1 */
-    u8 field_0x3e2;                   /* 0x3E2 */
-    u8 field_0x3e3;                   /* 0x3E3 */
-    u8 field_0x3e4;                   /* 0x3E4 ? */
-    u8 field_0x3e5;                   /* 0x3E5 */
-    u8 field_0x3e6;                   /* 0x3E6 */
+    u8 wep_eff_kind;                  /* 0x3D6: the numbers under which its effects are deleted: of wep_type 4 */
+    u8 eye_eff_kind;                  /* 0x3D7 */
+    u8 act_eff_kind;                  /* 0x3D8: of what it does: r_no[1] = 7, 8, 0x28 */
+    u8 bowgun_eff_kind;               /* 0x3D9 */
+    u8 parasite_eff_kind;             /* 0x3DA */
+    s8 water_eff_wait;                /* 0x3DB ? */
+    s8 water_eff_wait2;               /* 0x3DC: while it walks */
+    s8 down_eff_wait;                 /* 0x3DD: Em10DownEffSet() */
+    u8 bomb_se_cnt;                   /* 0x3DE: the burning dynamite sounds every 6 frames */
+    u8 see_cnt;                       /* 0x3DF: looks for the player past its left and its right side in turn */
+    u8 saw_on;                        /* 0x3E0: 1 = the saw turns in this frame */
+    u8 route_type;                    /* 0x3E1: to which side of the player it goes */
+    u8 hand_type;                     /* 0x3E2: of setHand() */
+    u8 parasite_cnt;                  /* 0x3E3: 1 = counted in CTRL12_ID_CNT_4 */
+    u8 dest_on;                       /* 0x3E4: 1 = goes to dest_pos and not to the player */
+    u8 shop_greet;                    /* 0x3E5: 1 = the merchant has greeted */
+    u8 voice_no;                      /* 0x3E6: the voice for this hit */
     u8 wep_type;                      /* 0x3E7: kind of the weapon in the hand */
     u8 wep2_type;                     /* 0x3E8 */
-    u8 field_0x3e9;                   /* 0x3E9 */
-    u8 field_0x3ea;                   /* 0x3EA */
-    u8 field_0x3eb;                   /* 0x3EB ? */
-    u8 field_0x3ec;                   /* 0x3EC */
-    u8 field_0x3ed;                   /* 0x3ED ? */
-    u8 field_0x3ee;                   /* 0x3EE */
-    u8 field_0x3ef;                   /* 0x3EF */
-    s8 field_0x3f0;                   /* 0x3F0 ? */
-    s8 field_0x3f1;                   /* 0x3F1 ? */
-    u8 field_0x3f2;                   /* 0x3F2 */
-    u8 field_0x3f3;                   /* 0x3F3 */
-    u8 field_0x3f4;                   /* 0x3F4 */
-    u8 field_0x3f5;                   /* 0x3F5 */
-    u8 field_0x3f6;                   /* 0x3F6 */
-    u8 field_0x3f7;                   /* 0x3F7 */
-    u8 field_0x3f8;                   /* 0x3F8 */
+    u8 head_obj_type;                 /* 0x3E9: which kind head_obj is */
+    u8 arrow_num;                     /* 0x3EA: arrows on the bowgun */
+    u8 appear_wait;                   /* 0x3EB: 1 = is not there until em_flag & 1 */
+    u8 reset_enable;                  /* 0x3EC: ckResetEnable(): 1 = is gone */
+    u8 guard_off;                     /* 0x3ED: 1 = has found the player, guard_r holds it no more */
+    u8 dest_fix1;                     /* 0x3EE: 1 = goes to a fixed place first, set_no 0x1D */
+    u8 dest_fix2;                     /* 0x3EF: another one, set_no 0x21 */
+    s8 endure_cnt;                    /* 0x3F0: so many hits it takes without a reaction */
+    s8 atari_flag4_time;              /* 0x3F1: until flag 4 of atari_info is taken off */
+    u8 landed;                        /* 0x3F2: 1 = has come down on the floor after it was thrown over */
+    u8 chain_step0;                   /* 0x3F3: Em10ChainMove(), part 0x23: 1, 2 = out, 3, 4 = in */
+    u8 chain_step1;                   /* 0x3F4: the same for part 0x22 */
+    u8 foot_se_wait;                  /* 0x3F5: until the second sound of a step */
+    u8 die_wait;                      /* 0x3F6: it still walks without its head, then falls */
+    u8 bowgun_fire;                   /* 0x3F7: ckBowgunFire(): 1 = shoots in this frame */
+    u8 gatling_dmg_wait;              /* 0x3F8: until a hit shows again at the gatling gun */
     u8 point_set;                     /* 0x3F9: 1 = its points are counted */
-    s8 field_0x3fa;                   /* 0x3FA ? */
-    u8 field_0x3fb;                   /* 0x3FB */
-    u8 field_0x3fc;                   /* 0x3FC */
-    u8 field_0x3fd;                   /* 0x3FD */
-    u8 field_0x3fe;                   /* 0x3FE */
-    u8 field_0x3ff;                   /* 0x3FF */
-    u8 field_0x400;                   /* 0x400 */
-    u8 field_0x401;                   /* 0x401 */
+    s8 turn_wait;                     /* 0x3FA: until it turns round again, r_no[1] = 0x15 */
+    u8 em_kind;                       /* 0x3FB: 0, 1 or 2 by the enemy: weapons, strength and parasite go by it */
+    u8 voice_die;                     /* 0x3FC: the voices, Em10SetSeTbl() */
+    u8 voice_damage2;                 /* 0x3FD: with a longer motion */
+    u8 voice_damage3;                 /* 0x3FE: a hit on the head, or it is knocked over */
+    u8 voice_damage4;                 /* 0x3FF: another one, seldom */
+    u8 voice_find;                    /* 0x400: has found the player */
+    u8 voice_catch;                   /* 0x401: grabs at him */
     u8 field_0x402;                   /* 0x402 ? */
-    u8 field_0x403;                   /* 0x403 */
-    u8 field_0x404;                   /* 0x404 */
+    u8 voice_rnd;                     /* 0x403: now and then */
+    u8 voice_damage;                  /* 0x404 */
     u8 field_0x405;                   /* 0x405 ? */
-    u8 field_0x406;                   /* 0x406 */
-    u8 field_0x407;                   /* 0x407 */
-    u8 field_0x408;                   /* 0x408 */
-    u8 field_0x409;                   /* 0x409 */
-    u8 field_0x40a;                   /* 0x40A */
-    u8 field_0x40b;                   /* 0x40B */
-    u8 field_0x40c;                   /* 0x40C */
-    u8 field_0x40d;                   /* 0x40D */
-    u8 field_0x40e;                   /* 0x40E */
-    u8 field_0x40f;                   /* 0x40F */
-    YARARE_INFO field_0x410;          /* 0x410 */
-    YARARE_INFO field_0x450;          /* 0x450 */
-    YARARE_INFO field_0x490;          /* 0x490 */
-    YARARE_INFO field_0x4d0;          /* 0x4D0 */
-    YARARE_INFO field_0x510;          /* 0x510 */
-    YARARE_INFO field_0x550;          /* 0x550 */
-    YARARE_INFO field_0x590;          /* 0x590 */
-    YARARE_INFO field_0x5d0;          /* 0x5D0 */
-    YARARE_INFO field_0x610;          /* 0x610 */
-    YARARE_INFO field_0x650;          /* 0x650 */
+    u8 voice_down;                    /* 0x406: falls and stays on the ground */
+    u8 voice_getup;                   /* 0x407 */
+    u8 voice_atk;                     /* 0x408 */
+    u8 voice_catch_end;               /* 0x409: throws the player down */
+    u8 voice_fall;                    /* 0x40A: from a height */
+    u8 voice_walk;                    /* 0x40B: on the way to the player */
+    u8 voice_battle;                  /* 0x40C: Em10BattleVoice() */
+    u8 voice_jump2;                   /* 0x40D: up a ladder */
+    u8 voice_jump;                    /* 0x40E */
+    u8 jump_room_mot;                 /* 0x40F: 1 = jumps with the motion of the room */
+    YARARE_INFO yarare_body;          /* 0x410: part 2 */
+    YARARE_INFO yarare_leg0;          /* 0x450: part 0x14 */
+    YARARE_INFO yarare_leg1;          /* 0x490: part 0x18 */
+    YARARE_INFO yarare_arm0;          /* 0x4D0: part 9, the arm of the hand that is part 10 */
+    YARARE_INFO yarare_arm1;          /* 0x510: part 0xF */
+    YARARE_INFO yarare_leg0_up;       /* 0x550: part 0x13 */
+    YARARE_INFO yarare_leg1_up;       /* 0x590: part 0x17 */
+    YARARE_INFO yarare_arm0_up;       /* 0x5D0: part 8 */
+    YARARE_INFO yarare_arm1_up;       /* 0x610: part 0xE */
+    YARARE_INFO yarare_parasite;      /* 0x650: where the parasite is */
     CAMERA camera;                    /* 0x690 */
     CLOTH_INFO cloth;                 /* 0x7D0 */
     MOTION_INFO motion2;              /* 0x830 */

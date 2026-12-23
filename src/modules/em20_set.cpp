@@ -281,7 +281,7 @@ void Em20Set(cEm* em)
         Em10SetSeTbl(em, 1);
         break;
     }
-    wk->field_0x3fb = 2;
+    wk->em_kind = 2;
     Em20WeaponSet(em);
     EspDataLoad(DataAdr(em->motion_data, 632), 0xD1, ESP_DATALOAD_FLG_0);
 }
