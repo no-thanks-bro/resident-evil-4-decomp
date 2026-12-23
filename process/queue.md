@@ -126,7 +126,7 @@ relatives; the next agent goes on where the last one stopped.
 | G21 | done | screens: `ss_pzzl` `ss_term` `ss_model` |
 | G15 | done | screens: `ss_main` `ss_item` `ss_file` `ss_cap` `ss_lib` |
 | G16 | done | rooms of the village, all but the four of G27 |
-| G27 | lane 3 | the big rooms of the village: `r101`, `r100`, `r11c`, `r10c`, in this order |
+| G27 | done | the big rooms of the village |
 | G17 | open, 4th session (lane 13 has ended) | rooms of the castle, first half, what is left: `r20d` (15 KB), `r208` (24 KB), `r209` (30 KB); then the parked ones: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%) |
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
 | G28 | lane 12 | the big rooms of the castle, second half: `r221`, `r226`, `r22c`, in this order |
