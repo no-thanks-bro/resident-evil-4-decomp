@@ -486,3 +486,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `tvModeWide` and `MercSysMoveStart` do not share a message helper: the latter needed nothing in `mes.h`. Its missing instructions were a narrow counter that nobody reads (`u8 cnt = 0; if (a) { cnt++; } if (b) { cnt++; }`).
   Try the same in the first loop of `tvModeWide` (on `select`, `cursor`, `time`), in place of `if (wk)`: not tried there yet.
 - `tvModeWide` (tv_mode): with the `getMes()` that checks its number all instructions are right, `$s7` / `$fp` swapped; the call of choice 2 stands twice behind a test that is not known, see the parked text.
+  `getCursor` (`sel_no + 1` belongs inside the inner one). Each leaves shifts that combine removes, so the loop pass counts about 10 more.
+  Not the cause in `MercSysMoveStart`: the same getters for `getLineSpace` and `getHeight`, 81 forms, change nothing there.

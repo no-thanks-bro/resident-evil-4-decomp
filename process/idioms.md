@@ -386,3 +386,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 10 to 20 instructions more that leave no code -> a result that nobody reads: `u8 cnt = 0; if (a) { cnt++; } if (b) { cnt++; }`.
   It counts in the loop pass (6 to 12 for each `if`) and vanishes with the loads of its conditions. Not the same: a plain dead variable (`int x = a;`, `ok = false;`) goes too early, a dead loop leaves a `bnez`. An `int` gave
   `$v1` for `$v0`, `u8` `s8` `s16` match. Sign for it: a call fills a structure that the function never reads (MercSysMoveStart, FAKE: what was counted is not known).
+  the manager, `int M::getX(int no) { return getE(no)->getX(); }` with `s8 E::getX()`: the shifts of the narrow type vanish later. Try all pairs of `s8` `s16` `int` in one `--variants` run (tvModeWide: 625 forms, 114 matched).
