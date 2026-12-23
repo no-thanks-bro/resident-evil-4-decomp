@@ -70,7 +70,7 @@ parked and the unit goes on.
 | --- | --- | --- |
 | C1 | done | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
 | C2 | done (6 functions open or parked, data of `esp45`) | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
-| C3 | lane 10, 2nd session (left: `espgen00` `espgen01` `espgen02`, 7 parked, one leftover of a removed function each in 42, 43, 44; first: why the game reads `gen->id` twice) | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
+| C3 | done (for the tail: one leftover of a removed function each in `espgen42` `43` `44`) | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
 | C4 | done | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | done (left: `obj_wep`, data of `obj18`, `cObj05` move; with D4) | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
@@ -136,5 +136,6 @@ relatives; the next agent goes on where the last one stopped.
 | G16 | lane 4, 2nd session (13 rooms complete; `process/notes/G16_rooms.md`, drafts from `tools/draft_room.py`) | `sce_obj` 13 first (other rooms use it), `st1`, then `r100` `r101` `r103` to `r106` `r108` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
 | G17 | lane 13 | rooms of the castle, first half: `r200` to `r215`, small ones first |
 | G22 | lane 16 | rooms of the castle, second half: `r216` to `r22c`, small ones first |
-| G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
+| G18 | lane 10 | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
+| G23 | open | rooms of the island, second half: `r319` to `r333`, small ones first |
 | G19 | open | rooms `r400` to `r40f`, `r500` to `r532` |
