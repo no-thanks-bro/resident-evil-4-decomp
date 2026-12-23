@@ -1,58 +1,762 @@
 #include "eye_of_ada.h"
-#include "include_asm.h"
+#include "cockpit.h"
+#include "dvd.h"
+#include "fade.h"
+#include "global.h"
+#include "id_sys.h"
+#include "id_tex.h"
+#include "libc.h"
+#include "main_mem.h"
+#include "main_sub.h"
+#include "mes.h"
+#include "movie_browser.h"
+#include "option.h"
+#include "pad.h"
+#include "ps2snd.h"
+#include "ps2sofdec.h"
 
-INCLUDE_ASM(func_00117CC8);
+#define SOURCE_FILE "D:/ps2/Bio4/Prog/eye_of_ada.cpp"
 
-INCLUDE_ASM(init__15IDAdaMissionEndPUi);
+enum {
+    ID_ADA_RESULT = 0x28,
+    ID_ADA_REPORT = 0x2C
+};
 
-INCLUDE_ASM(move__15IDAdaMissionEnd);
+/* The keys that end a screen. */
+#define KEY_SKIP 0xC0010000
 
-INCLUDE_ASM(quit__15IDAdaMissionEnd);
+#define REPORT_NUM 5
+#define LANGUAGE_NUM 6
+#define COUNT_MAX 999
 
-INCLUDE_ASM(skip__15IDAdaMissionEndUi);
+static int percent_ptn = 10;
+static u32 result_time = 255;
+static u32 omake_time = 300;
+/* Nothing that is left reads these three. */
+static int unused_0 = 15;
+static int unused_1 = 0x7461;
+static int unused_2 = 0x20000;
 
-INCLUDE_ASM(init__11IDAdaResultPUi);
+/* The pages of each report by language, and its first message. */
+static int page_num_tbl[REPORT_NUM][LANGUAGE_NUM] = {
+    { 5, 5, 5, 5, 5, 5 },
+    { 5, 5, 5, 5, 5, 5 },
+    { 5, 5, 5, 5, 5, 5 },
+    { 5, 5, 5, 5, 5, 5 },
+    { 5, 5, 5, 5, 5, 5 },
+};
+static u32 mes_no_tbl[REPORT_NUM] = { 0, 5, 10, 15, 20 };
 
-INCLUDE_ASM(move__11IDAdaResult);
+static int select_ok;
+static ID_UNIT* mes_unit;
+static int mes_x;
+static int mes_y;
+static u32 mes_attr;
+static int page;
 
-INCLUDE_ASM(quit__11IDAdaResult);
+static int moveSelect(AdasReport* report);
+static int moveMovie(AdasReport* report);
+static int moveText(AdasReport* report);
 
-INCLUDE_ASM(omake_init__11IDAdaResultPUib);
+/* Shows a number, one unit for each digit. */
+static void setNumber(int num, int digits, bool zero_off, u8 no, ID_CLASS id, bool minus)
+{
+    s8 digit[10];
 
-INCLUDE_ASM(omake_move__11IDAdaResult);
+    for (int i = 0; i < digits; i++) {
+        digit[i] = num % 10;
+        num /= 10;
+    }
+    bool on = zero_off != true;
+    for (int i = digits - 1; i >= 0; i--) {
+        ID_UNIT* unit;
+        if (!minus) {
+            unit = IdSys.unitPtr(no + i, id);
+        } else {
+            unit = IdSys.unitPtr(no - i, id);
+        }
+        if (!on && digit[i] == 0 && i != 0) {
+            unit->field_0x00 &= ~8;
+        } else {
+            on = true;
+            unit->field_0x00 |= 8;
+            unit->field_0xb3 |= 2;
+            unit->field_0xa2 = digit[i];
+        }
+    }
+}
 
-INCLUDE_ASM(read__10AdasReport);
+void IDAdaMissionEnd::init(u32* _data)
+{
+    data = _data;
+    IdTexRelease((TEX_OWNER)4);
+    IdSys.roomInit();
+    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
+}
 
-INCLUDE_ASM(room_init__10AdasReportUi);
+int IDAdaMissionEnd::move()
+{
+    int rate;
+    ID_UNIT* unit;
 
-INCLUDE_ASM(init__10AdasReport);
+    if (pG->shot_cnt) {
+        rate = (int)(pG->hit_cnt * 100.0f / pG->shot_cnt + 0.5f);
+    } else {
+        rate = 0;
+    }
+    setNumber(rate, 4, true, 0x01, (ID_CLASS)ID_ADA_RESULT, false);
+    unit = IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_RESULT);
+    unit->field_0xb3 |= 2;
+    unit->field_0xa2 = percent_ptn;
+    if (pG->shot_cnt_all) {
+        rate = (int)(pG->hit_cnt_all * 100.0f / pG->shot_cnt_all + 0.5f);
+    } else {
+        rate = 0;
+    }
+    setNumber(rate, 4, true, 0x11, (ID_CLASS)ID_ADA_RESULT, false);
+    unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_RESULT);
+    unit->field_0xb3 |= 2;
+    unit->field_0xa2 = percent_ptn;
+    setNumber(pG->kill_cnt, 4, true, 0x21, (ID_CLASS)ID_ADA_RESULT, false);
+    setNumber(pG->kill_cnt_all, 4, true, 0x31, (ID_CLASS)ID_ADA_RESULT, false);
+    int cnt = pG->continue_cnt;
+    if (cnt >= COUNT_MAX) {
+        cnt = COUNT_MAX;
+    }
+    setNumber(cnt, 4, true, 0x41, (ID_CLASS)ID_ADA_RESULT, false);
+    cnt = pG->continue_cnt_all;
+    if (cnt >= COUNT_MAX) {
+        cnt = COUNT_MAX;
+    }
+    setNumber(cnt, 4, true, 0x51, (ID_CLASS)ID_ADA_RESULT, false);
+    return 0;
+}
 
-INCLUDE_ASM(move__10AdasReport);
+void IDAdaMissionEnd::quit()
+{
+    Cckpt.roomInit();
+    Cckpt.move();
+}
 
-INCLUDE_ASM(quit__10AdasReport);
+void IDAdaMissionEnd::skip(u32 time)
+{
+    IdSys.setTime(NULL, time);
+}
 
-INCLUDE_ASM(dump__10AdasReport);
+void IDAdaResult::init(u32* _data)
+{
+    data = _data;
+    IdTexRelease((TEX_OWNER)4);
+    IdSys.roomInit();
+    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
+    timer = 0;
+}
 
-INCLUDE_ASM(setReportNo__10AdasReporti);
+int IDAdaResult::move()
+{
+    u32 hour;
+    u32 min;
+    u32 sec;
+    int rate;
 
-INCLUDE_ASM(func_00118970);
+    if (pG->shot_cnt_all) {
+        rate = (int)(pG->hit_cnt_all * 100.0f / pG->shot_cnt_all + 0.5f);
+    } else {
+        rate = 0;
+    }
+    setNumber(rate, 4, true, 0x01, (ID_CLASS)ID_ADA_RESULT, false);
+    ID_UNIT* unit = IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_RESULT);
+    unit->field_0xb3 |= 2;
+    unit->field_0xa2 = 10;
+    setNumber(pG->kill_cnt_all, 4, true, 0x21, (ID_CLASS)ID_ADA_RESULT, false);
+    int cnt = pG->continue_cnt_all;
+    if (cnt >= COUNT_MAX) {
+        cnt = COUNT_MAX;
+    }
+    setNumber(cnt, 4, true, 0x31, (ID_CLASS)ID_ADA_RESULT, false);
+    SecToTime(pG->game_time, &hour, &min, &sec);
+    setNumber(hour, 2, false, 0x15, (ID_CLASS)ID_ADA_RESULT, false);
+    setNumber(min, 2, false, 0x13, (ID_CLASS)ID_ADA_RESULT, false);
+    setNumber(sec, 2, false, 0x11, (ID_CLASS)ID_ADA_RESULT, false);
+    timer++;
+    if (timer > result_time) {
+        timer = result_time;
+        return 1;
+    }
+    if (Key.trg & 0x10000) {
+        timer = result_time;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(func_00118B80);
+void IDAdaResult::quit()
+{
+    Cckpt.roomInit();
+    Cckpt.move();
+}
 
-INCLUDE_ASM(func_00118FC0);
+void IDAdaResult::omake_init(u32* _data, bool sw)
+{
+    data = _data;
+    IdTexRelease((TEX_OWNER)4);
+    IdSys.roomInit();
+    IdTexRelease((TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
+    if (sw == true) {
+        IdSys.unitPtr(0x20, (ID_CLASS)ID_ADA_RESULT)->field_0x00 &= ~8;
+    }
+    timer = 0;
+}
 
-INCLUDE_ASM(func_00119308);
+int IDAdaResult::omake_move()
+{
+    timer++;
+    if (timer > omake_time) {
+        timer = omake_time;
+        return 1;
+    }
+    if (Key.trg & KEY_SKIP) {
+        timer = omake_time;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(func_001193E8);
+void AdasReport::read()
+{
+    static char name[] = "SS/___/ada_rep.dat";
+    u32 addr;
 
-INCLUDE_ASM(func_001195F0);
+    setLangExt3(name + 3);
+    int id = DvdReadN(name, 0, 0, 0, 0, 5, SOURCE_FILE, 744);
+    Dvd.ReadCheck(id, NULL, NULL, &addr);
+    data = (u32*)addr;
+}
 
-INCLUDE_ASM(read__15AdaMissionStart);
+void AdasReport::room_init(u32 _mode)
+{
+    mode = _mode;
+    switch (mode) {
+    case 0:
+        r_no[0] = 0;
+        r_no[1] = 4;
+        r_no[2] = 0;
+        r_no[3] = 0;
+        break;
+    case 1:
+        r_no[0] = 1;
+        r_no[1] = 0;
+        r_no[2] = 0;
+        r_no[3] = 0;
+        break;
+    }
+    report_no = 0;
+    select_id = (_ID_FILE_HEADER*)DataAdr(data, 7);
+    movie_id = (_ID_FILE_HEADER*)DataAdr(data, 8);
+    text_id = (_ID_FILE_HEADER*)DataAdr(data, 9);
+    start_id = (_ID_FILE_HEADER*)DataAdr(data, 10);
+    font = DataAdr(data, 4);
+    mes = DataAdr(data, 5);
+    first = 1;
+    timer = 0;
+    init();
+}
 
-INCLUDE_ASM(dump__15AdaMissionStart);
+void AdasReport::init()
+{
+    IdTexRoomInit();
+    IdSys.roomInit();
+    IdTexDataLoad(DataAdr(data, 6), (TEX_OWNER)7);
+    IDSystem::m_wrap_mode = 1;
+}
 
-INCLUDE_ASM(init__15AdaMissionStart10CHAPTER_NO);
+int AdasReport::move()
+{
+    int ret = 1;
 
-INCLUDE_ASM(move__15AdaMissionStart);
+    switch (r_no[0]) {
+    case 0:
+        switch (moveSelect(this)) {
+        case 1:
+            r_no[0] = 1;
+            r_no[1] = 0;
+            break;
+        case 2:
+            FadeOut(0, 10);
+            r_no[0] = 3;
+            r_no[1] = 0;
+            break;
+        }
+        break;
+    case 1:
+        if (moveMovie(this) == 1) {
+            r_no[0] = 2;
+            r_no[1] = 0;
+        }
+        break;
+    case 2:
+        if (moveText(this) == 1) {
+            r_no[0] = 0;
+            r_no[1] = 0;
+        }
+        break;
+    case 3:
+        if (!FadeCheck(0)) {
+            ret = 0;
+        }
+        break;
+    }
+    timer++;
+    return ret;
+}
 
-INCLUDE_ASM(quit__15AdaMissionStart);
+void AdasReport::quit()
+{
+    IdSys.roomInit();
+    IDSystem::m_wrap_mode = 0;
+}
+
+void AdasReport::dump()
+{
+    quit();
+    Mem_free(data);
+}
+
+void AdasReport::setReportNo(int no)
+{
+    SYSTEM_SAVE* save = &SystemSave;
+
+    report_no = no;
+    if (report_no > save->field_0x0d[0]) {
+        save->field_0x0d[0] = no;
+    }
+}
+
+/* Puts the cursor on the report; those that are not found yet are dark. */
+static void moveCursor(AdasReport* report, bool restart)
+{
+    static s16 scroll_time[2] = { 300, 500 };
+    SYSTEM_SAVE* save = &SystemSave;
+    ID_UNIT* unit;
+
+    for (int i = 0; i < REPORT_NUM + 1; i++) {
+        unit = IdSys.unitPtr(i + 1, (ID_CLASS)ID_ADA_REPORT);
+        if (Flg_ck(pSys->field_0x04, 3) || i <= save->field_0x0d[0]) {
+            unit->field_0x00 &= ~8;
+        } else {
+            unit->field_0x00 |= 8;
+        }
+        if (i == report->report_no) {
+            ID_UNIT* cursor = IdSys.unitPtr(0, (ID_CLASS)ID_ADA_REPORT);
+            cursor->field_0xc0 = unit->field_0xc0;
+            if (restart) {
+                IdSys.setTime(cursor, 0);
+            }
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        unit = IdSys.unitPtr(i - 3, (ID_CLASS)ID_ADA_REPORT);
+        int dir = i == 0 ? -1 : 1;
+        unit->field_0x178 = dir * ((float)(report->timer % scroll_time[i]) / scroll_time[i]);
+        unit->field_0x17c = unit->field_0x178 + 1.0f;
+    }
+}
+
+/* The choice. 1 = a report was chosen, 2 = leave. */
+static int moveSelect(AdasReport* report)
+{
+    static int cnt = 0;
+    SYSTEM_SAVE* save = &SystemSave;
+    int ret = 0;
+
+    switch (report->r_no[1]) {
+    case 0:
+        if (FadeCheck(0)) {
+            break;
+        }
+        FadeIn(0, 10);
+        if (report->first) {
+            report->r_no[1] = 4;
+            break;
+        }
+        report->r_no[1]++;
+    case 1:
+        report->init();
+        IdSys.set(report->select_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        if (report->first == 0) {
+            IdSys.setTime(IdSys.unitPtr(0xF9, (ID_CLASS)ID_ADA_REPORT), 45);
+            IdSys.setTime(IdSys.unitPtr(0xFA, (ID_CLASS)ID_ADA_REPORT), 45);
+            IdSys.setTime(IdSys.unitPtr(0xFB, (ID_CLASS)ID_ADA_REPORT), 45);
+            IdSys.setTime(IdSys.unitPtr(0xFC, (ID_CLASS)ID_ADA_REPORT), 45);
+            report->first = 0;
+        } else {
+            SndCall(0, 0x1B, NULL, 0, 0, NULL);
+            report->first = 0;
+        }
+        IdSys.unitPtr(0x07, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        report->r_no[1]++;
+    case 2: {
+        int old = report->report_no;
+        if (Key.trg & 0x40000000) {
+            if (old == REPORT_NUM) {
+                report->r_no[1] = 3;
+                select_ok = 0;
+                SndCall(0, 3, NULL, 0, 0, NULL);
+                break;
+            }
+            report->report_no = REPORT_NUM;
+        } else if (Key.trg & 0x80000000) {
+            if (report->report_no == REPORT_NUM) {
+                report->r_no[1] = 3;
+                select_ok = 0;
+                SndCall(0, 3, NULL, 0, 0, NULL);
+                break;
+            }
+            report->r_no[1] = 3;
+            select_ok = 1;
+            SndCall(0, 4, NULL, 0, 0, NULL);
+            report->wait = 0;
+            ID_UNIT* unit = IdSys.unitPtr(0x07, (ID_CLASS)ID_ADA_REPORT);
+            unit->field_0x00 |= 8;
+            IdSys.setTime(unit, 0);
+        } else if (Key.rep & 0x1000000) {
+            if (report->report_no == REPORT_NUM) {
+                report->report_no = save->field_0x0d[0];
+            } else if (report->report_no > 0) {
+                report->report_no--;
+            }
+        } else if (Key.rep & 0x2000000) {
+            if (report->report_no == save->field_0x0d[0]) {
+                report->report_no = REPORT_NUM;
+            } else if (report->report_no < REPORT_NUM) {
+                report->report_no++;
+            }
+        }
+        moveCursor(report, old != report->report_no);
+        if (old != report->report_no) {
+            SndCall(0, 6, NULL, 0, 0, NULL);
+        }
+        break;
+    }
+    case 3:
+        if (select_ok == 0) {
+            ret = 2;
+        } else {
+            ret = 1;
+        }
+        break;
+    case 4:
+        report->init();
+        IdSys.set(report->start_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        report->r_no[1]++;
+        cnt = 0;
+        SndCall(0, 2, NULL, 0, 0, NULL);
+    case 5:
+        cnt++;
+        if (cnt >= 30) {
+            report->r_no[1] = 1;
+        }
+        break;
+    }
+    return ret;
+}
+
+/* The film of the report. 1 = it is over. */
+static int moveMovie(AdasReport* report)
+{
+    static int cnt = 0;
+    int ret = 0;
+    ID_UNIT* unit;
+
+    switch (report->r_no[1]) {
+    case 0:
+        if (report->first) {
+            if (FadeCheck(0)) {
+                break;
+            }
+            FadeIn(0, 10);
+            report->r_no[1] = 6;
+            break;
+        }
+        report->wait++;
+        if (report->wait <= 16) {
+            break;
+        }
+        report->r_no[1]++;
+    case 1:
+        report->init();
+        IdSys.set(report->movie_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        report->r_no[1]++;
+    case 2:
+        if (FadeCheck(0)) {
+            break;
+        }
+        report->r_no[1]++;
+        cnt = 0;
+    case 3:
+        cnt++;
+        if (cnt < 2) {
+            break;
+        }
+        report->r_no[1]++;
+    case 4:
+        IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        MovieBrowserExec(GetMovieBrowserListNo(6, report->report_no));
+        report->r_no[1]++;
+    case 5:
+        if (Sofdec.flag & 1) {
+            break;
+        }
+        FadeKill((FADE_NO)2);
+        ret = 1;
+        break;
+    case 6:
+        report->init();
+        IdSys.set(report->start_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        report->r_no[1]++;
+        cnt = 0;
+        SndCall(0, 2, NULL, 0, 0, NULL);
+    case 7:
+        cnt++;
+        if (cnt < 30) {
+            break;
+        }
+        report->r_no[1] = 8;
+        break;
+    case 8:
+        report->init();
+        IdSys.set(report->select_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        unit = IdSys.unitPtr(0xF8, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0x00 &= ~8;
+        unit = IdSys.unitPtr(0xF9, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0x00 &= ~8;
+        unit = IdSys.unitPtr(0xFA, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0x00 &= ~8;
+        unit = IdSys.unitPtr(0xFB, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0x00 &= ~8;
+        unit = IdSys.unitPtr(0xFC, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0x00 &= ~8;
+        report->first = 0;
+        report->wait = 0;
+        report->r_no[1] = 0;
+        break;
+    }
+    return ret;
+}
+
+/* How many pages a report has. */
+static int pageNum(int no)
+{
+    switch (pSys->field_0x08) {
+    case 0:
+        return page_num_tbl[no][0];
+    case 1:
+        return page_num_tbl[no][1];
+    case 2:
+        return page_num_tbl[no][1];
+    case 3:
+        return page_num_tbl[no][2];
+    case 4:
+        return page_num_tbl[no][3];
+    case 5:
+        return page_num_tbl[no][4];
+    case 6:
+        return page_num_tbl[no][5];
+    }
+    return 0;
+}
+
+/* The number of the page and the arrows. */
+static void dispPage(AdasReport* report, int no)
+{
+    int now_digit[2];
+    int num_digit[2];
+    int num = pageNum(report->report_no);
+    ID_UNIT* unit;
+
+    int n = no + 1;
+    for (int i = 0; i < 2; i++) {
+        now_digit[i] = n % 10;
+        n /= 10;
+    }
+    n = num;
+    for (int i = 0; i < 2; i++) {
+        num_digit[i] = n % 10;
+        n /= 10;
+    }
+    if (num < 10) {
+        IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x13, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0xb3 |= 2;
+        unit->field_0xa2 = now_digit[0];
+        unit = IdSys.unitPtr(0x12, (ID_CLASS)ID_ADA_REPORT);
+        unit->field_0xb3 |= 2;
+        unit->field_0xa2 = num_digit[0];
+    }
+    unit = IdSys.unitPtr(0x01, (ID_CLASS)ID_ADA_REPORT);
+    if (no == 0) {
+        unit->field_0x00 &= ~8;
+    } else {
+        unit->field_0x00 |= 8;
+    }
+    ID_UNIT* next = IdSys.unitPtr(0x02, (ID_CLASS)ID_ADA_REPORT);
+    ID_UNIT* end = IdSys.unitPtr(0x03, (ID_CLASS)ID_ADA_REPORT);
+    if (no == num - 1) {
+        next->field_0x00 &= ~8;
+        end->field_0x00 |= 8;
+    } else {
+        next->field_0x00 |= 8;
+        end->field_0x00 &= ~8;
+    }
+}
+
+/* The text of the report, page by page. 1 = it is over. */
+static int moveText(AdasReport* report)
+{
+    int ret = 0;
+
+    switch (report->r_no[1]) {
+    case 0:
+        FadeIn(0, 10);
+        report->r_no[1]++;
+    case 1:
+        report->init();
+        IdSys.set(report->text_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+        mes_unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
+        mes_x = (int)((mes_unit->field_0xc0.x + 320.0f) * 0.8f);
+        mes_y = (int)((240.0f - mes_unit->field_0xc0.y) * 0.8f);
+        if (isJapanese()) {
+            cMes.setupFont(28, 28, (u8*)report->font, 3);
+        }
+        MesData.adr[2] = report->mes;
+        MesData.field_0x18[2] = 0;
+        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)7);
+        mes_attr = 0x1030054;
+        page = -1;
+        report->r_no[1]++;
+    case 2: {
+        if (Key.trg & 0x40000000) {
+            cMes.Delete(1);
+            report->r_no[1]++;
+            break;
+        }
+        int old = page;
+        if ((Key.trg & 0x80000000) || ((Key.trg & 0x4000000) && page != pageNum(report->report_no) - 1)) {
+            page++;
+        } else if (Key.trg & 0x8000000) {
+            page--;
+        }
+        page = page < 0 ? 0 : (page > pageNum(report->report_no) - 1 ? pageNum(report->report_no) - 1 : page);
+        if (old != page) {
+            cMes.MesSet(mes_no_tbl[report->report_no] + page, mes_x, mes_y, mes_attr, 1, 0, 3);
+            SndCall(0, 0x22, NULL, 0, 0, NULL);
+        }
+        dispPage(report, page);
+        break;
+    }
+    case 3:
+        FadeOut(0, 10);
+        ret = 1;
+        break;
+    }
+    return ret;
+}
+
+void AdaMissionStart::read()
+{
+    static char name[] = "SS/___/ada_sub.dat";
+    u32 addr;
+
+    setLangExt3(name + 3);
+    int id = DvdReadN(name, 0, 0, 0, 0, 5, SOURCE_FILE, 1436);
+    Dvd.ReadCheck(id, NULL, NULL, &addr);
+    data = (u32*)addr;
+}
+
+void AdaMissionStart::dump()
+{
+    Mem_free(data);
+}
+
+void AdaMissionStart::init(CHAPTER_NO chapter)
+{
+    ID_UNIT* unit;
+
+    IdSys.roomInit();
+    IdTexRoomInit();
+    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)6);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
+    u8 name_no[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
+    u8 picture_no[] = { 0x11, 0x12, 0x13, 0x14, 0x15 };
+    int no = chapter - 20;
+    int num = sizeof(name_no);
+    for (int i = 1; i < num; i++) {
+        ID_UNIT* name = IdSys.unitPtr(name_no[i], (ID_CLASS)ID_ADA_REPORT);
+        ID_UNIT* picture = IdSys.unitPtr(picture_no[i], (ID_CLASS)ID_ADA_REPORT);
+        if (i == no) {
+            name->field_0x00 |= 8;
+            picture->field_0x00 |= 8;
+        } else {
+            name->field_0x00 &= ~8;
+            picture->field_0x00 &= ~8;
+        }
+    }
+    unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
+    unit->field_0x00 &= ~8;
+    unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_ADA_REPORT);
+    unit->field_0x00 &= ~8;
+    unit->field_0xb2 |= 0xF;
+    timer = 0;
+    r_no = 0;
+    str_id = SndStrReq(0, 80, 0x80000003, 0, 0, 0.0f);
+}
+
+int AdaMissionStart::move()
+{
+    u8 name_no[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
+    ID_UNIT* unit;
+
+    timer++;
+    switch (r_no) {
+    case 0:
+        if (timer < 162) {
+            if (!(Key.trg & KEY_SKIP)) {
+                break;
+            }
+            unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_ADA_REPORT);
+            unit->field_0x00 |= 8;
+            unit->field_0xb2 &= ~0xF;
+            for (u32 i = 1; i < sizeof(name_no); i++) {
+                IdSys.setTime(IdSys.unitPtr(name_no[i], (ID_CLASS)ID_ADA_REPORT), 162);
+            }
+            unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_REPORT);
+            unit->field_0x00 &= ~8;
+        }
+        r_no = 1;
+        break;
+    case 1:
+        if (Key.trg & KEY_SKIP) {
+            unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
+            unit->field_0x00 |= 8;
+            IdSys.setTime(unit, 0);
+            timer = 0;
+            r_no = 2;
+            SndStrReq(str_id, 4, 400, 0);
+        }
+        break;
+    case 2:
+        if (timer >= 45) {
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
+
+void AdaMissionStart::quit()
+{
+    Cckpt.roomInit();
+}

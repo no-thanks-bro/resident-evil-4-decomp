@@ -1,4 +1,11 @@
 image,addr,name
+main,0x117cc8,setNumber__FiibUc8ID_CLASST2
+main,0x118970,moveCursor__FP10AdasReportb
+main,0x118b80,moveSelect__FP10AdasReport
+main,0x118fc0,moveMovie__FP10AdasReport
+main,0x119308,pageNum__Fi
+main,0x1193e8,dispPage__FP10AdasReporti
+main,0x1195f0,moveText__FP10AdasReport
 main,0x1672b0,moveNormal__FP7cPlayer
 main,0x1672f8,moveStand__FP7cPlayer
 main,0x167470,moveWalk__FP7cPlayer
