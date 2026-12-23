@@ -1860,7 +1860,27 @@ void EspMTXInverse(float ((*src)[4])[4], float ((*inv)[4])[4])
 }
 
 /* Cuts a polygon at the edges of the screen: the number of its corners, which stand in cut_buf then. */
-INCLUDE_ASM(EspCalcVertexScissor__FP6tagVecT0PA3_A3_fi);
+int EspCalcVertexScissor(tagVec* poly, tagVec* st, Mtx* mat, int num)
+{
+    Vec view;
+    Vec clip;
+    int i;
+    int cut = 0;
+
+    LoadClipMatrices(*mat, ps2gl.clip);
+    for (i = 0; i < num; i++, cut++) {
+        ClipPoint(&poly[i], &view, &clip);
+        cut_buf2[cut].clip = clip;
+        cut_buf2[cut].view = view;
+        cut_buf2[cut].st = st[i];
+        if (i == 0) {
+            cut_buf2[num].clip = clip;
+            cut_buf2[num].view = view;
+            cut_buf2[num].st = st[0];
+        }
+    }
+    return EspCutPolygon(num);
+}
 
 /* At the near side, the left, the right, the lower and the upper one; 0 when nothing is left. */
 int EspCutPolygon(int num)

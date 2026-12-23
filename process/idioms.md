@@ -338,3 +338,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   removes does not count, an operand that stands twice in an asm does (DrawTexture, FAKE: only the 0 needs 7 uses for 4).
 - [flow] An endless loop that ours turns round at `if (!p->isActive()) break;` and only `goto` seems to help -> the result goes into a variable first, `bool active = p->isActive(); if (!active) { break; }`,
   or the exit stands in the last `else`; a loop with a short body wants `do { } while (1)` in place of `for (;;)`. Try every pair when two loops follow each other (ashleyTask of r206; `while (1)` in bridge2End of r209).
+- [order] The addresses of a loop are set up in one order and stepped in another (or two steps at the end of a loop are the wrong way round, `-O2`): the loop pass uses one order for both, but one group for each
+  counter. So the two addresses belong to two counters that run side by side: `for (i = 0; i < num; i++, cut++)`, the second one vanishes (EspCalcVertexScissor, after 23,000 forms with one counter).
