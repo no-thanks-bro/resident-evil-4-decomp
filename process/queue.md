@@ -45,12 +45,6 @@ are there now? List and fix them all (a line in `symbols.csv` each). Then let `v
 (3) The units that still have `INCLUDE_DATA` (`grep -rl INCLUDE_DATA src`): make their data C++. Common causes: the white fade of `fade.h`, an unknown header with `""`,
 leftovers of `light.h` / `filter.h` (`process/leads.md`). A shared header lands at once and alone.
 
-### Part S3 (lane 16): a test, nothing of it goes into the build
-"One constant, two widths" in `process/leads.md`: a separate copy of the compiler without the join of a QImode with an SImode constant (`combine_movables`, loop.c).
-Made like `tools/late_loads.py`, in `scratch/` only, never the default. Measure: do the waiting functions match from plain source (`em2b` 5, `em10` 3, `Em39WarpCk`,
-`Em3fSeMove`), and does every function that matches now still match? Try first whether an ordinary source form explains them. Result in `process/notes/S3_widths.md`:
-numbers, the exact bytes changed, for the question to the user. `src/` and `tools/` stay as they are, except functions that match with the present compiler.
-
 ### Parts E1 to E9: the stretches of `em10`
 `em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. All stretches are worked through. The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
 both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
@@ -141,6 +135,6 @@ relatives; the next agent goes on where the last one stopped.
 | G15 | lane 2 | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
 | G16 | lane 4 | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
 | G17 | lane 13 | rooms of the castle, first half: `r200` to `r215`, small ones first |
-| G22 | open | rooms of the castle, second half: `r216` to `r22c`, small ones first |
+| G22 | lane 16 | rooms of the castle, second half: `r216` to `r22c`, small ones first |
 | G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
 | G19 | open | rooms `r400` to `r40f`, `r500` to `r532` |
