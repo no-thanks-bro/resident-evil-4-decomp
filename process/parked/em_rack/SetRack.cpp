@@ -1,7 +1,9 @@
 /* SetRack (em_rack), parked at 97.9%, class order.
    Left: the two constants of be_flag (the game: 0x1000000 first, but in v1, then 0x10 in v0), and `mov.s f17, f16` in the slot of
    atari_info.init. `wk->glass = 0.0f` written as it is gives one register f20 for all zeros (87.9%); the game has `sw $zero`,
-   so that zero is not the constant 0.0f of the others. Tried: order of the statements, locals for the arguments of init. */
+   so that zero is not the constant 0.0f of the others. Tried: order of the statements, locals for the arguments of init,
+   both flags in one statement or through a variable, inline methods for them, a loop or a chain for `eat` (all worse or the same).
+   Next: both left places are in the block from setStatus to init; look for something there that is optimized away. */
 cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
 {
     cEmRack* em = (cEmRack*)EmMgr.create(0x55);
