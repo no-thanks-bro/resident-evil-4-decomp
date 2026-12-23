@@ -151,8 +151,8 @@ public:
     void weaponLoad(u32, u32);
     void weaponInit();
 
-    static float SPEED_WALK_TURN;
-    // static variable: SPEED_RUN_TURN
+    static const float SPEED_WALK_TURN;
+    static const float SPEED_RUN_TURN;
 };
 
 extern void (*WeaponMoveFunc)(cPlayer*);
