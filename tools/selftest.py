@@ -1134,8 +1134,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
-        # the fifteen helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: fifteen ordinary helpers, two in two forms", len(R.ORDINARY) == 17, sorted(R.ORDINARY))
+        # the sixteen helpers with ordinary instructions: as they stand in the headers, and changed in any way
+        check("check_rules.py: sixteen ordinary helpers, two in two forms", len(R.ORDINARY) == 18, sorted(R.ORDINARY))
         for name, (rel, stmt) in sorted(R.ORDINARY.items()):
             made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
             text = made % (name, stmt)
@@ -1175,6 +1175,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                            ("PutMatrix", '"$11", ', ""), ("PutMatrix", "0x30(%0)", "0x40(%0)"), ("PutMatrix", "%0, 64", "%0, 80"),
                            ("SavePoseM", '"m"(p->pos)', '"m"(p->ang)'), ("SavePoseM", '"$10")', '"$10", "memory")'),
                            ("ClearPose", '"=m"(p->sca)', '"=m"(p->pos)'), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\""),
+                           ("ReadKeys", "lwr $8, 0(%0)", "lwr $8, 4(%0)"), ("ReadKeys", "sw $9, 4(%2)", "sw $10, 4(%2)"),
+                           ("ReadKeys", '"$11", "memory"', '"$11"'), ("ReadKeys", '"r"(a), "r"(b)', '"r"(b), "r"(a)'),
                            ("SetLength2", "sw $8, %0", "sw $8, 4(%0)"), ("SetLength2", "=m", "=&m"), ("ScreenPoints", "0x3F", "0x3E"),
                            ("ScreenPoints", "bnez $10, 0b", "bnez $10, 1b"), ("ScreenPointsST", '"$10", "memory"', '"$10"'),
                            ("ScreenPointsST", "sqc2 vf29, 0(%2)", "sqc2 vf29, 0(%3)")):

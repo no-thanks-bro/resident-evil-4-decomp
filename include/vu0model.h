@@ -307,6 +307,24 @@ inline void AddPose(cParts* p)
         : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca) : "m"(p->field_0x220), "m"(p->field_0x210), "m"(p->field_0x230));
 }
 
+/* The numbers of two keys: value and second tangent of the first, value and first tangent of the second. They lie on any address. */
+inline void ReadKeys(const u8* a, const u8* b, f32* value, f32* tangent)
+{
+    asm("lwr $8, 0(%0)\n"
+        "lwl $8, 3(%0)\n"
+        "lwr $10, 8(%0)\n"
+        "lwl $10, 11(%0)\n"
+        "lwr $9, 0(%1)\n"
+        "lwl $9, 3(%1)\n"
+        "lwr $11, 4(%1)\n"
+        "lwl $11, 7(%1)\n"
+        "sw $8, 0(%2)\n"
+        "sw $9, 4(%2)\n"
+        "sw $10, 0(%3)\n"
+        "sw $11, 4(%3)"
+        : : "r"(a), "r"(b), "r"(value), "r"(tangent) : "$8", "$9", "$10", "$11", "memory");
+}
+
 /* Adds view * world * base, times rate, to a matrix. */
 inline void AddWeightMatrix(const Mtx view, const Mtx world, const Mtx base, f32 rate, Mtx out)
 {

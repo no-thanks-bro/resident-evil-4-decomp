@@ -108,6 +108,10 @@ ORDINARY = {
         ': "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10")'),
     "ClearPose": ("include/vu0model.h",
         'asm("sq $0, %0\\n" "sq $0, %1\\n" "sq $0, %2" : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca))'),
+    "ReadKeys": ("include/vu0model.h",
+        'asm("lwr $8, 0(%0)\\n" "lwl $8, 3(%0)\\n" "lwr $10, 8(%0)\\n" "lwl $10, 11(%0)\\n" "lwr $9, 0(%1)\\n" "lwl $9, 3(%1)\\n" '
+        '"lwr $11, 4(%1)\\n" "lwl $11, 7(%1)\\n" "sw $8, 0(%2)\\n" "sw $9, 4(%2)\\n" "sw $10, 0(%3)\\n" "sw $11, 4(%3)" '
+        ': : "r"(a), "r"(b), "r"(value), "r"(tangent) : "$8", "$9", "$10", "$11", "memory")'),
     "SetLength2": ("include/vu0esp.h",
         'asm("pextlw $8, %2, %1\\n" "qmtc2.ni $8, vf20\\n" "vmul.xy vf21, vf20, vf20\\n" "vaddy.x vf21, vf21, vf21y\\n" '
         '"vsqrt Q, vf21x\\n" "qmtc2.ni %3, vf20\\n" "vwaitq\\n" "vmulq.x vf22, vf20, Q\\n" "qmfc2.ni $8, vf22\\n" '

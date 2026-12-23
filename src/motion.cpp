@@ -1164,7 +1164,7 @@ int MotionGetState(cModel* model)
 
 typedef void (*GET_KEY_FUNC)(u32 key, int from, int to, f32* value, f32* tangent);
 
-void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent);
+static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent);
@@ -1306,7 +1306,13 @@ union KEY_FLOAT {
 #define READ_SHORT(to, p) ((to) = (s16)((p)[0] | (p)[1] << 8) * 0.0001f)
 #define READ_CHAR(to, p) ((to) = *(s8*)(p) * 0.0001f)
 
-INCLUDE_ASM(getKeyFF__FUiiiPfT3);
+static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent)
+{
+    u8* a = (u8*)(from * 12 + key);
+    u8* b = (u8*)(to * 12 + key);
+
+    ReadKeys(a, b, value, tangent);
+}
 
 static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent)
 {
