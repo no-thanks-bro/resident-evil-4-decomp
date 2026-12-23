@@ -35,7 +35,7 @@ public:
     u8 field_0x4f4[0xc];             /* 0x4F4 */
     Vec field_0x500;                 /* 0x500 */
     Vec field_0x510;                 /* 0x510 */
-    s32 field_0x520;                 /* 0x520 ? */
+    u32 field_0x520;                 /* 0x520 */
     u32 field_0x524;                 /* 0x524 */
     u32* field_0x528;                /* 0x528: the motions, 95 of them */
     s32 field_0x52c;                 /* 0x52C */

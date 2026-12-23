@@ -22,7 +22,7 @@ public:
     cModelInfo* left_hand;           /* 0x20 */
     cModelInfo* field_0x24;          /* 0x24 */
     cModelInfo* field_0x28;          /* 0x28 */
-    cModelInfo* field_0x2c;          /* 0x2C */
+    cModelInfo* knife;               /* 0x2C: the knife at his shoulder */
     u32 left_hand_no;                /* 0x30: argument of setLeftHand */
     u32 left_hand_no_old;            /* 0x34 */
     cModel* field_0x38;              /* 0x38 */

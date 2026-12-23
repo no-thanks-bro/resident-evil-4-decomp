@@ -65,9 +65,9 @@ void cPlLeon::setModel()
 
     info = ModInfoMgr.create(PlData(13), PlData(5));
     addModel(info);
-    body->field_0x2c = info;
-    if (IsValidAdr(body->field_0x2c)) {
-        body->field_0x2c->be_flag &= ~8;
+    body->knife = info;
+    if (IsValidAdr(body->knife)) {
+        body->knife->be_flag &= ~8;
     }
 
     info = ModInfoMgr.create(PlData(8), PlData(7));

@@ -149,7 +149,7 @@ static void Rocket_ready02(cPlayer* pl)
 static void Rocket_ready03(cPlayer* pl)
 {
     if (MotionCheckCrossFrame(&pl->motion, 5.0f)) {
-        cModelInfo* info = pl->body->field_0x2c;
+        cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
@@ -161,7 +161,7 @@ static void Rocket_ready03(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     if (!joyKamae()) {
-        cModelInfo* info = pl->body->field_0x2c;
+        cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
@@ -397,7 +397,7 @@ static void Rocket_down03(cPlayer* pl)
         }
     }
     if (MotionCheckCrossFrame(&pl->motion, 13.0f)) {
-        cModelInfo* info = pl->body->field_0x2c;
+        cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
             info->be_flag |= 8;
         }
@@ -405,7 +405,7 @@ static void Rocket_down03(cPlayer* pl)
     if (!joyLKamae()) {
         getLauncher(pl)->grip(false);
 
-        cModelInfo* info = pl->body->field_0x2c;
+        cModelInfo* info = pl->body->knife;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
