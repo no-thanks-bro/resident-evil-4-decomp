@@ -18,11 +18,18 @@ tools/cc.py calls it as the last step of a compile.
 3. The global pointer. The assembler takes gp as 0x4000 behind the start of the object's small data (.reginfo) and
    writes its gp-relative fields for that. They are written again for gp = 0: then a field holds the
    plain offset, as in the other kinds of relocations.
+
+The assembler reads its source file with an overlapped read, which wibo 1.2.0 gives to a thread of its own.
+wibo stores the result of such a read without the lock that the waiting side holds. Now and then, mostly
+when the PC is busy, the end of the read is therefore missed and the assembler waits forever, or it sees the end
+before the size and says "Could not read file". When wibo cannot open what its threads need, it reads the
+file directly, and nothing can be missed: run() allows only as many open files as the assembler itself needs.
 """
 import csv
 import functools
 import os
 import re
+import resource
 import struct
 import subprocess
 import sys
@@ -32,6 +39,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 MIN = 6                                                   # instructions of the shortest loop
 OP = {"beq": 4, "bne": 5, "beql": 20, "bnel": 21, "blez": 6, "bgtz": 7, "blezl": 22, "bgtzl": 23}
 RI = {"bltz": 0, "bgez": 1, "bltzl": 2, "bgezl": 3}
+FILES = 4                                                 # stdin, stdout, stderr and one file at a time
 C1 = {"bc1f": 0, "bc1t": 1, "bc1fl": 2, "bc1tl": 3}
 C0 = {"bc0f": 0, "bc0t": 1, "bc0fl": 2, "bc0tl": 3}
 BRANCH = re.compile(r"^\s*(b|beqz|bnez|beqzl|bnezl|%s)\s+(\S.*?)\s*(#.*)?$" % "|".join([*OP, *RI, *C1, *C0]))
@@ -163,9 +171,13 @@ def shorten(lines, todo, same):
     return out
 
 
+def few_files():
+    resource.setrlimit(resource.RLIMIT_NOFILE, (FILES, resource.getrlimit(resource.RLIMIT_NOFILE)[1]))
+
+
 def run(exe, opts, src, dst):
     p = subprocess.run(["wibo", exe, *opts, "-o", dst, src], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                       stderr=subprocess.STDOUT)
+                       stderr=subprocess.STDOUT, preexec_fn=few_files)
     log = "\n".join(x for x in p.stdout.decode("latin-1").split("\n")
                     if x.strip() and not re.match(r"ps2eeas version|First pass|Second pass", x))
     if p.returncode or not os.path.exists(dst):

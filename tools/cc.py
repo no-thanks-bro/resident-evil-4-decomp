@@ -62,7 +62,7 @@ CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.j
 CACHE = os.environ.get("CC_CACHE") or os.path.join(ROOT, "build", "cache")
 VERSION = "2"       # part of every key: raise it when the meaning of a key changes
 TIMEOUT = 300
-WAITS = (60, 120, TIMEOUT)     # a Windows program hangs now and then without using any time: start it again
+WAITS = (60, 120, TIMEOUT)     # a step that does not end is stopped and started again
 Result = collections.namedtuple("Result", "obj key cached pre deps log profile")
 MARK = re.compile(r'^#(?:line)?[ \t]+\d+[ \t]+"((?:[^"\\]|\\.)*)"[^\n]*$', re.M)
 INCL = re.compile(r'\.inc(?:lude|bin)\s+\\?"([^"\\]+)\\?"')
@@ -202,7 +202,7 @@ def run_step(step, prof, fl, src, dst):
     if step["run"] == "wibo":
         cmd.insert(0, "wibo")
     try:
-        p = run_limited(cmd, WAITS if step["run"] == "wibo" else (TIMEOUT,))
+        p = run_limited(cmd, WAITS)
     except OSError as e:
         raise CompileError("%s: cannot run %s (%s)" % (step["name"], cmd[0], e.strerror))
     except subprocess.TimeoutExpired:

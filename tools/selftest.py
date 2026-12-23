@@ -127,6 +127,7 @@ def main():
     keys()
     sharing()
     compiler_copy()
+    assembler_threads()
     saving()
     splitting()
     build()
@@ -439,6 +440,22 @@ def compiler_copy():
     check("late_loads.py: the C++ files use it", any(L.COPY in s["cmd"] for s in REAL["profiles"][REAL["default"]]["steps"]), REAL["default"])
 
 
+def assembler_threads():
+    """The assembler reads its source without wibo's threads, where the end of a read can be missed (tools/ps2as.py)."""
+    import ps2as
+    prof = REAL["profiles"][REAL["default"]]
+    exe = next(x for s in prof["steps"] for x in s["cmd"] if x.endswith("Ps2EeAs.exe")).replace(
+        "{dir}", os.path.join(ROOT, "tools", "compilers", prof["path"]))
+    src, dst = os.path.join(WORK, "threads.s"), os.path.join(WORK, "threads.o")
+    with open(src, "w") as f:
+        f.write("\t.text\n\tnop\n")
+    p = subprocess.run(["wibo", exe, "-o", dst, src], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       env=dict(os.environ, WIBO_DEBUG="1"), preexec_fn=ps2as.few_files, timeout=60)
+    log = p.stdout.decode("latin-1")
+    check("ps2as.py: the source is read without a thread", p.returncode == 0 and os.path.exists(dst) and
+          "using no-op backend" in log and "backend initialized" not in log, log[-600:])
+
+
 def build():
     """The real build: what a change makes it do again (ninja -n), and that a damaged file is found."""
     import late_loads
@@ -466,8 +483,8 @@ def build():
         os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
         check("build: a change of %s is seen" % n, got >= least, "%d steps, expected %d" % (got, least))
     check("build: as before", "no work to do" in sh("ninja", "-n")[1])
-    e, o = sh("python3", "tools/cc.py", "src/modules/em10.cpp", "--image", "em10", "--same", "em11 em40", "-o", "build/x.o")
-    check("build: one object for two modules with other settings is refused", e == 1 and not os.path.exists(os.path.join(root, "build/x.o")), o)
+    e, o = sh("python3", "tools/cc.py", "src/modules/em10.cpp", "--image", "em10", "--same", "em11 em40", "-o", "build/selftest/refused.o")
+    check("build: one object for two modules with other settings is refused", e == 1 and not os.path.exists(os.path.join(root, "build/selftest/refused.o")), o)
     for n in ("build/out/modules/em10.rel", "build/out/SLUS_211.34"):
         p = os.path.join(root, n)
         with open(p, "r+b") as f:
