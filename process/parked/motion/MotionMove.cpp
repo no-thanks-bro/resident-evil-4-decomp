@@ -1,5 +1,5 @@
 /* MotionMove: 40% as printed (one row out of step early), 726 of 719 instructions; frame and stack match, the flow does too.
-   It needs two asm helpers that are not allowed: SavePoseM (`lq` x3 into $8-$10, `sq` x3) and ClearPose (`sq $0` x3),
+   It needs two asm helpers, now in include/vu0model.h: SavePoseM (`lq` x3 into $8-$10, `sq` x3) and ClearPose (`sq $0` x3),
    both for the angle, place and size of a part, in this order. The compiler takes v0, not $8, and `por` for a zero vector.
    AddPose is vector code and may stand in vu0model.h.
    To do: model is in s4 and info in s3 in the game, ours the other way round (one use of info too many, or a declaration

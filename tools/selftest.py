@@ -1039,8 +1039,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
-        # the nine helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: nine ordinary helpers, one in two forms", len(R.ORDINARY) == 10, sorted(R.ORDINARY))
+        # the twelve helpers with ordinary instructions: as they stand in the headers, and changed in any way
+        check("check_rules.py: twelve ordinary helpers, one in two forms", len(R.ORDINARY) == 13, sorted(R.ORDINARY))
         for name, (rel, stmt) in sorted(R.ORDINARY.items()):
             made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
             text = made % (name, stmt)
@@ -1056,7 +1056,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                      ("one changed operand", rel, re.sub(r'(%\d|\$\d+), ', "$2, ", text, count=1), "another text"),
                      ("one more instruction", rel, text.replace('" :', '\\naddu $2, $3, $4" :', 1), "another text"),
                      ("other constraints", rel, text.replace(' : "', ' : "m"(q), "', 1), "another text"),
-                     ("another name", rel, text.replace(name, "Tenth"), ""),
+                     ("another name", rel, text.replace(name, "Another"), ""),
                      ("another header", other, text, ""),
                      ("a source file", "src/u.cpp", text, "")]
             if name != "MAKE_ABS":
@@ -1072,7 +1072,10 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         # texts that look right and give other code: a register that is not named, a barrier too much or too little
         for name, a, b in (("LIMIT_ANGLE", '"$f4", ', ""), ("ABSF", ' : "memory"', ""), ("ABSF", "asm(", "asm volatile("),
                            ("AddST", '"$8", "$9", "memory"', '"memory"'), ("AddST", "4(%0)", "12(%0)"),
-                           ("AppendST", "4(%0)", "12(%0)"), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\"")):
+                           ("AppendST", "4(%0)", "12(%0)"), ("AddST", '"r"(reg)', '"r"(p)'),
+                           ("PutMatrix", '"$11", ', ""), ("PutMatrix", "0x30(%0)", "0x40(%0)"), ("PutMatrix", "%0, 64", "%0, 80"),
+                           ("SavePoseM", '"m"(p->pos)', '"m"(p->ang)'), ("SavePoseM", '"$10")', '"$10", "memory")'),
+                           ("ClearPose", '"=m"(p->sca)', '"=m"(p->pos)'), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\"")):
             rel, stmt = R.ORDINARY[name]
             text = "inline void %s(int p)\n{\n    %s;\n}\n" % (name, stmt.replace(a, b, 1))
             got = list(R.check_asm(rel, text, listed))
@@ -1081,7 +1084,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         got = list(R.check_asm("include/vu0math.h", old, listed))
         check("check_rules.py: the former text of ABSF", len(got) == 1 and "another text" in got[0], got)
         got = list(R.check_asm("include/vu0math.h", "#define NEG(x) asm(\"neg.s %0, %0\" : \"=f\"(x) : \"0\"(x))\n", listed))
-        check("check_rules.py: a tenth, as a macro", len(got) == 1 and "outside" in got[0], got)
+        check("check_rules.py: another, as a macro", len(got) == 1 and "outside" in got[0], got)
         both = "#define M(x) y(x)\n" + inl % good
         got = list(R.check_asm("include/vu0x.h", both, listed)) + list(R.check_asm("include/vu0x.h", both.replace("inline ", ""), listed))
         check("check_rules.py: a macro in front of a helper", len(got) == 1 and "asm in F, which is not" in got[0], got)

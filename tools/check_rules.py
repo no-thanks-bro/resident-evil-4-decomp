@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the nine helpers of ORDINARY below (one of them in two forms), which hold ordinary instructions because the game's programmers
+      in the twelve helpers of ORDINARY below (one of them in two forms), which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -74,10 +74,20 @@ ORDINARY = {
         ': "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory")'),
     "AddST": ("include/vu0packet.h",
         'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
-        ': "=&r"(p) : "0"(p), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+        ': "=&r"(p) : "0"(p), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
     "AppendST": ("include/vu0packet.h",      # AddST with the pointer of the OTW itself as its operand
         'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
-        ': "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+        ': "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+    "PutMatrix": ("include/vu0packet.h",
+        'asm("lq $8, 0x00(%1)\\n" "lq $9, 0x10(%1)\\n" "lq $10, 0x20(%1)\\n" "lq $11, 0x30(%1)\\n" '
+        '"sq $8, 0x00(%0)\\n" "sq $9, 0x10(%0)\\n" "sq $10, 0x20(%0)\\n" "sq $11, 0x30(%0)\\n" "addiu %0, %0, 64" '
+        ': "=&r"(p) : "r"(m), "0"(p) : "$8", "$9", "$10", "$11", "memory")'),
+    "SavePoseM": ("include/vu0model.h",
+        'asm("lq $8, %3\\n" "lq $9, %4\\n" "lq $10, %5\\n" "sq $8, %0\\n" "sq $9, %1\\n" "sq $10, %2" '
+        ': "=m"(p->field_0x220), "=m"(p->field_0x210), "=m"(p->field_0x230) '
+        ': "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10")'),
+    "ClearPose": ("include/vu0model.h",
+        'asm("sq $0, %0\\n" "sq $0, %1\\n" "sq $0, %2" : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca))'),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
@@ -179,7 +189,7 @@ def asm_bad(text, code, m, loop):
             continue
         step = STEP.match(line)
         if step and int(step.group(2)) % 16 == 0:
-            real += "sq " in lines
+            real += "sq " in lines and not re.search(r"\blq\b", lines)     # a copy with lq and sq alone is on the list of ORDINARY
             continue
         op, _, rest = line.partition(" ")
         ok = VECTOR.match(op)

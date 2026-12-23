@@ -1,5 +1,6 @@
 #include "item_model.h"
 #include "main_mem.h"
+#include "new.h"
 
 /* The file: three offsets from its start. The two address tables hold offsets from their own start. */
 struct ITEM_MODEL_FILE {

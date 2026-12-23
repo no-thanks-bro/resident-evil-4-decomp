@@ -3,6 +3,7 @@
 #define VU0MODEL_H
 
 #include "types.h"
+#include "model.h"
 #include "vec.h"
 
 /* older = old; old = now */
@@ -204,6 +205,27 @@ inline void StorePartsMatrix(Mtx m, Vec &world, Vec &scale)
         "sqc2 vf16, 0(%1)\n"
         "sqc2 vf14, 0(%2)"
         : : "r"(m), "r"(&world), "r"(&scale) : "memory");
+}
+
+/* Keeps angle, place and size of a part. */
+inline void SavePoseM(cParts* p)
+{
+    asm("lq $8, %3\n"
+        "lq $9, %4\n"
+        "lq $10, %5\n"
+        "sq $8, %0\n"
+        "sq $9, %1\n"
+        "sq $10, %2"
+        : "=m"(p->field_0x220), "=m"(p->field_0x210), "=m"(p->field_0x230) : "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10");
+}
+
+/* Sets angle, place and size of a part to zero, to be added up again. */
+inline void ClearPose(cParts* p)
+{
+    asm("sq $0, %0\n"
+        "sq $0, %1\n"
+        "sq $0, %2"
+        : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca));
 }
 
 #endif

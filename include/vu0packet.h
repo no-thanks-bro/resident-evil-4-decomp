@@ -4,6 +4,7 @@
 #define VU0PACKET_H
 
 #include "types.h"
+#include "vec.h"
 #include "libdma.h"
 #include "libgraph.h"
 #include "ps2otw.h"
@@ -76,10 +77,10 @@ inline void AddWords(u64*& p, u32 x, u32 y, u32 z, u32 w)
         : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory");
 }
 
-/* Texture coordinates and their register number: two words, copied from where the numbers lie, and a doubleword.
+/* Texture coordinates and the number of their register: two words, copied from where the numbers lie, and a doubleword.
    T is f32, or a reference for numbers that have their place already. */
 template <class T>
-inline void AddST(u128*& p, T s, T t)
+inline void AddST(u128*& p, T s, T t, u64 reg = SCE_GS_ST)
 {
     asm("lw $8, 0(%3)\n"
         "lw $9, 0(%4)\n"
@@ -87,7 +88,7 @@ inline void AddST(u128*& p, T s, T t)
         "sw $9, 4(%0)\n"
         "sd %2, 8(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(p) : "0"(p), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory");
+        : "=&r"(p) : "0"(p), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory");
 }
 
 /* Four words. */
@@ -116,7 +117,7 @@ inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
 }
 
 /* AddST at the end of the packet: here the pointer of the OTW itself is the operand. */
-inline void AppendST(OTW* otw, f32 s, f32 t)
+inline void AppendST(OTW* otw, f32 s, f32 t, u64 reg = SCE_GS_ST)
 {
     asm("lw $8, 0(%3)\n"
         "lw $9, 0(%4)\n"
@@ -124,13 +125,36 @@ inline void AppendST(OTW* otw, f32 s, f32 t)
         "sw $9, 4(%0)\n"
         "sd %2, 8(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory");
+        : "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(reg), "r"(&s), "r"(&t) : "$8", "$9", "memory");
 }
 
 inline void AppendQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)
 {
     u128* p = otw->vif1_ptr;
     PutQuad(p, x, y, z, w);
+    otw->vif1_ptr = p;
+}
+
+/* A matrix. */
+inline void PutMatrix(u128 *&p, const Mtx m)
+{
+    asm("lq $8, 0x00(%1)\n"
+        "lq $9, 0x10(%1)\n"
+        "lq $10, 0x20(%1)\n"
+        "lq $11, 0x30(%1)\n"
+        "sq $8, 0x00(%0)\n"
+        "sq $9, 0x10(%0)\n"
+        "sq $10, 0x20(%0)\n"
+        "sq $11, 0x30(%0)\n"
+        "addiu %0, %0, 64"
+        : "=&r"(p) : "r"(m), "0"(p) : "$8", "$9", "$10", "$11", "memory");
+}
+
+/* With the pointer in a variable of its own while the matrix is written. */
+inline void AppendMatrix(OTW* otw, const Mtx m)
+{
+    u128* p = otw->vif1_ptr;
+    PutMatrix(p, m);
     otw->vif1_ptr = p;
 }
 

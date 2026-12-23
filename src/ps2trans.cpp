@@ -64,9 +64,44 @@ extern f32 pos_scale;       /* the size of one step in the numbers of a shape */
 extern f32 nrm_scale;
 extern f32 uv_scale;
 
-INCLUDE_ASM(Trans_before__Fv);
+/* The matrices of the camera, and the registers that stay the same for all models. */
+void Trans_before()
+{
+    ps2gl.clip_matrix(ZNEAR, ZFAR);
+    CameraCurrentProjection();
+    if (SYS_CK(SYSTEM_FLAG_14)) {
+        pG->status_flag[3] |= 0x10000000;
+        SetScissorState();
+    }
+    OTW otw;
+    otw.Open();
+    AppendQuad(&otw, DMA_CNT(18), 0x01000404, 0x6C080000);
+    AppendMatrix(&otw, ps2gl.proj);
+    AppendMatrix(&otw, ps2gl.clip);
+    AppendQuad(&otw, 0, 0, 0x01000404, 0x6C04034E);
+    AppendMatrix(&otw, ps2gl.screen);
+    AppendQuad(&otw, 0, 0, VIF_FLUSHE, VIF_DIRECT(4));
+    AppendQuad(&otw, SCE_GIF_SET_TAG(3, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&otw, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_1);
+    AppendQuad(&otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+    AppendQuad(&otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_2);
+    otw.Close();
+}
 
-INCLUDE_ASM(UpdateMtx__Fv);
+/* The matrices of the camera again, after they changed in the middle of the picture. */
+void UpdateMtx()
+{
+    ps2gl.clip_matrix(ZNEAR, ZFAR);
+    CameraCurrentProjection();
+    OTW otw;
+    otw.Open();
+    u64 nop = 0;
+    AppendQuad(&otw, DMA_CNT(9), nop);
+    AppendQuad(&otw, 0, 0x10000000, 0x01000404, 0x6C080000);
+    AppendMatrix(&otw, ps2gl.proj);
+    AppendMatrix(&otw, ps2gl.clip);
+    otw.Close();
+}
 
 /* Puts a model into the list for drawing that its kind asks for. */
 void AppendModelOt(cModel* model)
