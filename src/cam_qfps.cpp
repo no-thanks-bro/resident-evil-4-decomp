@@ -143,34 +143,6 @@ static f32 side_smooth = 0.6f;  /* how much of the last place stays, from frame 
     }
 #define GetTrans(m, v) GetAxis(m, 3, v)
 
-/* A vector of length 0 stays one */
-#define NORMALIZE(v)                                 \
-    if ((v).x == 0.0f && (v).y == 0.0f && (v).z == 0.0f) { \
-        (v).x = (v).y = (v).z = 0.0f;                \
-    } else {                                         \
-        PSVECNormalize(&(v), &(v));                  \
-    }
-
-inline void SetMatrix(Mtx m, Vec& x, Vec& y, Vec& z, Vec& pos)
-{
-    m[0][0] = x.x;
-    m[0][1] = x.y;
-    m[0][2] = x.z;
-    m[0][3] = 0.0f;
-    m[1][0] = y.x;
-    m[1][1] = y.y;
-    m[1][2] = y.z;
-    m[1][3] = 0.0f;
-    m[2][0] = z.x;
-    m[2][1] = z.y;
-    m[2][2] = z.z;
-    m[2][3] = 0.0f;
-    m[3][0] = pos.x;
-    m[3][1] = pos.y;
-    m[3][2] = pos.z;
-    m[3][3] = 1.0f;
-}
-
 void CameraQuasiFPS::LRinfo(void* info)
 {
     field_0x1a4 = (s32)info;

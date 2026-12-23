@@ -78,4 +78,33 @@ float COSF(float);
     MtxNormalizeXYZ(m, x, y, z)      \
 }
 
+/* A vector of length 0 stays one */
+#define NORMALIZE(v)                                 \
+    if ((v).x == 0.0f && (v).y == 0.0f && (v).z == 0.0f) { \
+        (v).x = (v).y = (v).z = 0.0f;                \
+    } else {                                         \
+        PSVECNormalize(&(v), &(v));                  \
+    }
+
+/* A matrix from its axes and the position. */
+inline void SetMatrix(Mtx m, const Vec& x, const Vec& y, const Vec& z, const Vec& pos)
+{
+    m[0][0] = x.x;
+    m[0][1] = x.y;
+    m[0][2] = x.z;
+    m[0][3] = 0.0f;
+    m[1][0] = y.x;
+    m[1][1] = y.y;
+    m[1][2] = y.z;
+    m[1][3] = 0.0f;
+    m[2][0] = z.x;
+    m[2][1] = z.y;
+    m[2][2] = z.z;
+    m[2][3] = 0.0f;
+    m[3][0] = pos.x;
+    m[3][1] = pos.y;
+    m[3][2] = pos.z;
+    m[3][3] = 1.0f;
+}
+
 #endif

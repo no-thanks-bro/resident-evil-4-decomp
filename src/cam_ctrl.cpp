@@ -22,6 +22,11 @@
 #include "vu0math.h"
 
 extern Vec aim_ofs;
+extern Vec rail_pos;
+extern Vec rail_target;
+extern int center_target; /* the camera turns around the point that divides the line of sight like this */
+extern int center_pos;
+extern f32 rail_end_rate;
 extern Vec free_pos;     /* the camera behind the player, and what it looks at */
 extern Vec free_target;
 extern const f32 smooth_tbl[9];
@@ -40,6 +45,8 @@ static int keepOffHead(Mtx m, Vec* pos);
     while ((ang) < -PI) {    \
         (ang) += PI_X_2;     \
     }
+
+#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
 CameraControl::CameraControl()
 {
@@ -1035,14 +1042,291 @@ void CameraControl::r0_UpCut()
 {
 }
 
-INCLUDE_ASM(r0_RailBehind__13CameraControl);
+/* The point that divides the line from a to b in the ratio m : n */
+static inline void VecInternalDivision(const Vec& a, const Vec& b, f32 m, f32 n, Vec& out)
+{
+    f32 rate = 1.0f / (n + m);
+
+    VecLinearCombination(a, n * rate, b, m * rate, out);
+}
+
+/* The camera goes along the rail behind the player; the right stick turns it a little. */
+void CameraControl::r0_RailBehind()
+{
+    static CAMERA end_cam;
+    static f32 back;               /* how far the player has walked against the camera */
+    static Vec old_pos;
+    static int from_end;           /* the player has not left the end of the rail yet */
+    static int at_end;
+    static int key_cnt;
+    static int key_dir;
+    static Vec turn_ang;
+    _CAMERA_DATA* data = cut->data;
+    _CAM_B_SPLINE* spline = &CamBSpline;
+    CAMERA* now = &camera;
+    CAMERA cam;
+    Mtx m;
+    Mtx inv;
+    Vec x_axis = { 1.0f, 0.0f, 0.0f };
+    Vec y_axis = { 0.0f, 1.0f, 0.0f };
+    Vec z_axis = { 0.0f, 0.0f, 1.0f };
+    Vec dir;
+    Vec v;
+    Vec move;
+    Vec rail;
+    Vec rail0;
+    Vec rail1;
+    Vec pos;
+    Vec target;
+    Vec hit;
+    Vec center;
+    Vec ang;
+    int start = 0;
+    int moved;
+    int end;
+    f32 t;
+    JOY* joy = &Joy[0];
+
+    switch (step) {
+    case 0:
+        Parametrize(data, spline);
+        if (data->field_0x03 & 1) {
+            pos_ofs.x = data->field_0x04;
+            pos_ofs.y = data->field_0x08;
+            pos_ofs.z = data->field_0x0c;
+            target_ofs.x = data->field_0x14;
+            target_ofs.y = data->field_0x18;
+            target_ofs.z = data->field_0x1c;
+        } else {
+            pos_ofs = rail_pos;
+            target_ofs = rail_target;
+        }
+        old_pos = pPL->pos;
+        memset(&end_cam, 0, sizeof(end_cam));
+        sub_step = 0;
+        step++;
+        from_end = 1;
+        at_end = 0;
+        start = 1;
+        turn_ang.x = turn_ang.y = turn_ang.z = 0.0f;
+        key_dir = 0xFF;
+        key_cnt = 0;
+    case 1:
+        if (key_cnt == 0) {
+            if (joy->trg & 0xF00000) {
+                if (joy->trg & 0x800000) {
+                    if (key_dir == 2) {
+                        key_dir = 0;
+                    } else {
+                        key_dir = 1;
+                    }
+                }
+                if (joy->trg & 0x400000) {
+                    if (key_dir == 1) {
+                        key_dir = 0;
+                    } else {
+                        key_dir = 2;
+                    }
+                }
+                if (joy->trg & 0x100000) {
+                    if (key_dir == 4) {
+                        key_dir = 0;
+                    } else {
+                        key_dir = 3;
+                    }
+                }
+                if (joy->trg & 0x200000) {
+                    if (key_dir == 3) {
+                        key_dir = 0;
+                    } else {
+                        key_dir = 4;
+                    }
+                }
+                key_cnt++;
+            }
+            if (joy->trg & 0x200) {
+                turn_ang.x = turn_ang.y = turn_ang.z = 0.0f;
+                key_dir = 0;
+            }
+        } else if (joy->on & 0xF00000) {
+            turn_ang.y -= joy->substick_x * stick_rate;
+            turn_ang.x -= joy->substick_y * stick_rate;
+            turn_ang.y = CLAMP(turn_ang.y, -turn_max, turn_max);
+            turn_ang.x = CLAMP(turn_ang.x, -pitch_max, pitch_max);
+            key_cnt++;
+        } else {
+            if (key_cnt < field_0x8d4) {
+                turn_ang.x = 0.0f;
+                turn_ang.y = 0.0f;
+                switch (key_dir) {
+                case 0:
+                    break;
+                case 1:
+                    turn_ang.x = -pitch_max;
+                    break;
+                case 2:
+                    turn_ang.x = pitch_max;
+                    break;
+                case 3:
+                    turn_ang.y = turn_max;
+                    break;
+                case 4:
+                    turn_ang.y = -turn_max;
+                    break;
+                }
+            }
+            key_cnt = 0;
+        }
+        moved = 0;
+        if (PSVECDistance(&old_pos, &pPL->pos) > 50.0f) {
+            moved = 1;
+        }
+        searchRail(spline, data, &aim, 0);
+        end = 0;
+        if (data->field_0x03 & 4) {
+            if (spline->t == 0.0f || data->num - 1 == spline->t) {
+                cam = end_cam;
+                end = 1;
+            }
+        }
+        if (at_end) {
+            if (end == 0) {
+                at_end = 0;
+            }
+        } else {
+            if (end == 1) {
+                at_end = 1;
+            }
+            if (data->field_0x03 & 8) {
+                if (from_end == 1) {
+                    at_end = 0;
+                    if (end == 0) {
+                        from_end = 0;
+                    }
+                }
+            }
+        }
+        t = spline->t;
+        calcSpline(spline, &cam, 0);
+        rail = cam.target;
+        spline->t = t - 0.1f;
+        if (spline->t < 0.0f) {
+            spline->t = 0.0f;
+        }
+        calcSpline(spline, &cam, 0);
+        rail0 = cam.target;
+        spline->t = t + 0.1f;
+        if (spline->t > data->num - 1) {
+            spline->t = data->num - 1;
+        }
+        calcSpline(spline, &cam, 0);
+        rail1 = cam.target;
+        PSVECSubtract(&rail0, &rail1, &dir);
+        dir.y = 0.0f;
+        switch (sub_step) {
+        case 0:
+            if (from_end == 1 && at_end == 1) {
+                PSVECSubtract(&pPL->pos, &rail, &v);
+                if (PSVECDotProduct(&v, &dir) < 0.0f) {
+                    PSVECScale(&dir, &dir, -1.0f);
+                }
+            } else {
+                PSMTXRotRad(m, 'y', pPL->ang.y);
+                PSMTXMultVecSR(m, &z_axis, &v);
+                if (PSVECDotProduct(&v, &dir) < 0.0f) {
+                    PSVECScale(&dir, &dir, -1.0f);
+                }
+                start = 1;
+            }
+            sub_step++;
+            break;
+        case 1:
+            PSVECSubtract(&pPL->pos, &now->pos, &v);
+            if (PSVECDotProduct(&v, &dir) < 0.0f) {
+                PSVECScale(&dir, &dir, -1.0f);
+            }
+            break;
+        }
+        NORMALIZE(dir);
+        PSVECCrossProduct(&y_axis, &dir, &x_axis);
+        SetMatrix(m, x_axis, y_axis, dir, rail);
+        if (at_end) {
+            center = rail;
+            center.y = EatMgr.getFloor(&center, NULL, 600.0f, 100000.0f, 0);
+        } else {
+            center = pPL->pos;
+        }
+        PSMTXMultVecSR(m, &pos_ofs, &cam.pos);
+        PSVECAdd(&cam.pos, &center, &cam.pos);
+        PSMTXMultVecSR(m, &target_ofs, &cam.target);
+        PSVECAdd(&cam.target, &center, &cam.target);
+        if (!(data->field_0x03 & 1)) {
+            cam.roll = 0.0f;
+            cam.fovy = field_0x8c0;
+        } else {
+            cam.roll = 0.0f;
+        }
+        PSMTXInverse(m, inv);
+        PSMTXMultVec(inv, &cam.pos, &pos);
+        if (moved) {
+            PSMTXMultVec(inv, &cam.target, &target);
+            target.x = pos.x;
+            PSMTXMultVec(m, &target, &cam.target);
+        }
+        if (pSys->field_0x00 & 0x80000000) {
+            PSVECScale(&turn_ang, &ang, -1.0f);
+        } else {
+            ang = turn_ang;
+        }
+        VecInternalDivision(cam.target, cam.pos, center_target, center_pos, center);
+        PSVECSubtract(&cam.target, &cam.pos, &dir);
+        dir.y = 0.0f;
+        PSVECCrossProduct(&y_axis, &dir, &x_axis);
+        MtxRotAxisPosRad(m, x_axis, center, ang.x);
+        PSMTXMultVec(m, &cam.target, &cam.target);
+        PSMTXMultVec(m, &cam.pos, &cam.pos);
+        MtxRotAxisPosRad(m, y_axis, center, ang.y);
+        PSMTXMultVec(m, &cam.target, &cam.target);
+        PSMTXMultVec(m, &cam.pos, &cam.pos);
+        PSMTXRotRad(m, 'y', pPL->ang.y);
+        PSMTXMultVecSR(m, &z_axis, &v);
+        if (PSVECDotProduct(&v, &dir) < 0.0f) {
+            PSVECSubtract(&old_pos, &pPL->pos, &move);
+            old_pos = pPL->pos;
+            PSMTXMultVecSR(inv, &move, &move);
+            back += move.z;
+            if (back > field_0x8c8 || back < -field_0x8c8) {
+                if (at_end == 0) {
+                    sub_step = 0;
+                }
+            }
+        } else {
+            back = 0.0f;
+        }
+        if (SatMgr.hitCheck(cam.target, cam.pos, &hit, NULL, 0x8000, 0)) {
+            cam.pos = hit;
+        }
+        if (at_end) {
+            CamSmth.rate = rail_end_rate;
+            cam.target = pPL->pos;
+            cam.target.y += 1550.0f;
+        } else {
+            CamSmth.rate = smooth_rate;
+        }
+        point = cam.point;
+        CamSmth.flag |= 1;
+        if (start == 1) {
+            CamSmth.start(smooth_rate);
+        }
+        break;
+    }
+    old_pos = pPL->pos;
+}
 
 #define BLEND(to, from, rate)                     \
     PSVECScale(&(to), &(to), rate);               \
     PSVECScale(&(from), &v, 1.0f - (rate));       \
     PSVECAdd(&(to), &v, &(to));
-
-#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
 
 /* The right stick turns the camera around the player; a button brings it behind him. */
 void CameraControl::r0_Free()

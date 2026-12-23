@@ -199,26 +199,6 @@ void cModel::partsMatCalc()
     }
 }
 
-inline void SetMatrix(Mtx m, const Vec &x, const Vec &y, const Vec &z, const Vec &trans)
-{
-    m[0][0] = x.x;
-    m[0][1] = x.y;
-    m[0][2] = x.z;
-    m[0][3] = 0.0f;
-    m[1][0] = y.x;
-    m[1][1] = y.y;
-    m[1][2] = y.z;
-    m[1][3] = 0.0f;
-    m[2][0] = z.x;
-    m[2][1] = z.y;
-    m[2][2] = z.z;
-    m[2][3] = 0.0f;
-    m[3][0] = trans.x;
-    m[3][1] = trans.y;
-    m[3][2] = trans.z;
-    m[3][3] = 1.0f;
-}
-
 void cModel::matBlend(float ratio, u32 marked)
 {
     for (cParts* p = parts; p; p = p->next_parts) {
