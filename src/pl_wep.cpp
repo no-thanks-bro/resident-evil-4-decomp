@@ -144,7 +144,28 @@ void cPlayer::weaponLoad(u32 no, u32 level)
     ReadWepData(no, level);
 }
 
-INCLUDE_ASM(weaponInit__7cPlayer);
+void cPlayer::weaponInit()
+{
+    for (u32 i = 0; i < 95; i++) {
+        field_0x528[i] = 0;
+    }
+    if (WeaponInitFunc) {
+        WeaponInitFunc(this);
+    }
+    if (!STA_CK(STATUS_FLAG_2A)) {
+        if (r_no[0] != 0 || r_no[1] != 17) {
+            setRno(0, 0, 0, 1);
+            field_0x621 = 0;
+            field_0x620 = 0;
+            Flg_off(&field_0x524, 25);
+        } else if (r_no[2] == 20) {
+            setRno(0, 0, 0, 1);
+            field_0x621 = 0;
+            field_0x620 = 0;
+            Flg_off(&field_0x524, 25);
+        }
+    }
+}
 
 /* Hits what stands in the box of eight points; returns how many. */
 int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
