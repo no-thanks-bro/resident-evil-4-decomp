@@ -290,11 +290,18 @@ static ATK_INFO Em39_atk[] = {
 /* The knife in the player's hand while the two fight. */
 static cObjWep* Em39_pl_wep = NULL;
 
-INCLUDE_ASM(_prolog);
+extern "C" void _prolog()
+{
+    EmInitFunc = Em39Init;
+}
 
-INCLUDE_ASM(_epilog);
+extern "C" void _epilog()
+{
+}
 
-INCLUDE_ASM(_unresolved);
+extern "C" void _unresolved()
+{
+}
 
 void Em39Init(cEm* em)
 {
@@ -346,9 +353,417 @@ void cEm39::setNoSuspend(int flag)
     }
 }
 
-INCLUDE_ASM(Em39DamageCk__FP5cEm39);
+void Em39DamageCk(cEm39* em)
+{
+    EM39_WORK* wk = &em->wk;
 
-INCLUDE_ASM(move__5cEm39);
+    if (em->hp > 0 && !em->dmg_info.isDamage()) {
+        switch (DmgMgr.hitCheck(&em->pos, NULL)) {
+        case 1:
+        case 4:
+        case 5:
+        case 7:
+            if (wk->field_0xa6c == 0) {
+                if (wk->flag & 0x100) {
+                    return;
+                }
+                wk->field_0xa6c = 120;
+                if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+                    LifeDownSet2(em, 200, 0, 1);
+                    wk->field_0x7de += 200;
+                    wk->field_0x7f8 += 200;
+                    wk->field_0x7fc += 200;
+                } else {
+                    LifeDownSet2(em, 100, 0, 0);
+                    wk->field_0x7de += 100;
+                    wk->field_0x7f8 += 100;
+                    wk->field_0x7fc += 100;
+                }
+                if (em->hp <= 0) {
+                    EmSetDie(em);
+                    EmSetDieCnt(em);
+                    if (pG->room_no != 0x31C) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 1;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if (wk->flag & 8) {
+                    return;
+                }
+                if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+                    if (wk->flag & 0x1000) {
+                        wk->field_0x7f8 = 0;
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 1;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                        return;
+                    }
+                    wk->field_0x7f8 = 0;
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 4;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                em->r_no[0] = 2;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+            break;
+        }
+    }
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    em->dmg_info.time = 1;
+    if (em->dmg_info.kind == 0x10) {
+        em->dmg_info.time = 17;
+    }
+    YARARE_INFO* yarare = em->dmg_info.yarare;
+    if (Em39HeadHitCk(em)) {
+        if (em->dmg_info.kind != 0x19 && em->dmg_info.kind != 0x1F && em->dmg_info.kind != 0x20) {
+            EmDmBloodSet2(em, 0x2F, 0x2D, 0, 0, 0);
+            SndCall(8, 0x4C, &em->pos, em->id, 0, em);
+        }
+        return;
+    }
+    int damage = Em39GetDamage(em);
+    if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+        LifeDownSet2(em, damage, 0, 1);
+    } else {
+        LifeDownSet2(em, damage, 0, 0);
+    }
+    wk->field_0x7de += damage;
+    Em39BloodSet(em);
+    switch (em->dmg_info.kind) {
+    default:
+        SndCall(8, 0xD, &em->pos, em->id, 0, em);
+        break;
+    case 0x19:
+    case 0x1F:
+    case 0x20:
+        break;
+    }
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmSetDieCnt(em);
+        if (pG->room_no != 0x31C) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x100) {
+        return;
+    }
+    wk->field_0x7f8 += damage;
+    wk->field_0x7fc += damage;
+    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+        if (yarare->field_0x2e == 5) {
+            wk->field_0x7f8 = 0;
+            if (wk->flag & 0x10000) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 5;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                em->r_no[0] = 2;
+                em->r_no[1] = 3;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+            return;
+        }
+        if (wk->flag & 0x1000) {
+            return;
+        }
+        if (wk->field_0x7f8 > 200) {
+            wk->field_0x7f8 = 0;
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        return;
+    }
+    if (wk->flag & 8) {
+        return;
+    }
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+    case 17:
+    case 20:
+    case 21:
+    case 27:
+    case 29:
+    case 38:
+    case 39:
+    case 43:
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (wk->field_0x7f8 > 200) {
+            wk->field_0x7f8 = 0;
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        break;
+    case 9:
+    case 10:
+    case 40:
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 16:
+    case 26:
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (wk->field_0x7f8 > 200) {
+            wk->field_0x7f8 = 0;
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        break;
+    case 5:
+    case 6:
+    case 15:
+    case 19:
+    case 41:
+    case 44:
+    case 45:
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    default:
+        em->r_no[0] = 2;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 23:
+    case 42:
+        em->r_no[0] = 2;
+        em->r_no[1] = 1;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 14:
+        break;
+    }
+}
+
+void cEm39::move()
+{
+    cEm39* em = this;
+    EM39_WORK* wk = &em->wk;
+    float old_dist;
+    float dist;
+
+    if (em->r_no[0] != 0) {
+        Em39DamageCk(em);
+    }
+    Em39PlPosCk(em);
+    wk->flag &= 0xFE6AEA20;
+    if (wk->field_0x7e0) {
+        wk->field_0x7e0--;
+    }
+    if (wk->field_0x7e4) {
+        wk->field_0x7e4--;
+    }
+    if (wk->field_0x7e8) {
+        wk->field_0x7e8--;
+    }
+    if (wk->field_0x7f4) {
+        wk->field_0x7f4--;
+    }
+    if (wk->field_0xa64) {
+        wk->field_0xa64--;
+    }
+    if (wk->field_0xa6c) {
+        wk->field_0xa6c--;
+    }
+    if (wk->field_0x800) {
+        wk->field_0x800--;
+    }
+    if (wk->flag & 0x800) {
+        if (wk->field_0xa68) {
+            wk->field_0xa68--;
+        }
+    }
+    if (wk->field_0x804) {
+        wk->field_0x804--;
+        if (wk->field_0x804 == 0) {
+            em->atari_info.flag &= ~0x4;
+            em->atari_info.set(500.0f, 400.0f, 10);
+        }
+    }
+    em->be_flag &= ~0x10000000;
+    em->clearStatus(EM_STATUS_3);
+    Em39RouteCk(em);
+    Em39_R0_tbl[em->r_no[0]](em);
+    if (em->r_no[0] == 0xFF) {
+        EmMgr.destroy(em);
+        return;
+    }
+    if (em->r_no[0] != 0) {
+        Em39ArmMove(em);
+    }
+    Em39NeckMove(em);
+    Em39WaistMove(em);
+    em->partsWorldCalc();
+    old_dist = SQRTF(SQ_DIST_XZ(&em->old_pos, &em->pos));
+    if (em->motion.field_0xcc & 0x40) {
+        em->atari_info.flag |= 0x8;
+    } else {
+        em->atari_info.flag &= ~0x8;
+    }
+    EmAtCheck(em);
+    em->atari_info.move();
+    if (!(em->motion.field_0xcc & 0x40)) {
+        SatMgr.check(em, 0);
+    }
+    dist = SQRTF(SQ_DIST_XZ(&em->pos, &em->old_pos));
+    if (dist < old_dist * 0.5f) {
+        wk->field_0xa60++;
+    } else {
+        wk->field_0xa60 = 0;
+    }
+    if (wk->flag & 0x400) {
+        em->field_0x188 = 0.0f;
+    } else {
+        em->field_0x188 += 0.1f;
+        if (em->field_0x188 > 1.0f) {
+            em->field_0x188 = 1.0f;
+        }
+    }
+    if (em->motion.field_0xcc & 0x40) {
+        if (em->field_0x15c_b[0] < 0xF7) {
+            em->field_0x15c_b[0] += 8;
+        } else {
+            em->field_0x15c_b[0] = 0xFF;
+        }
+    } else {
+        if (em->field_0x15c_b[0] > 8) {
+            em->field_0x15c_b[0] -= 8;
+        } else {
+            em->field_0x15c_b[0] = 0;
+        }
+    }
+    Em39LaserSight(em);
+    Em39MotionVoice(em);
+    Em39VoiceMove(em);
+    if (em->be_flag & 2) {
+        if (STA_CK(STATUS_FLAG_08)) {
+            wk->field_0xa70 = 0;
+        } else {
+            wk->field_0xa70++;
+        }
+    } else {
+        wk->field_0xa70 = 0;
+    }
+    Em39FootSe(em);
+    Em39StepSe(em);
+    if (pG->room_no != 0x31C) {
+        EM_LIST* list = &pG->em_list[em->list_no];
+        list->hp = em->hp;
+    }
+    CAMERA* cam = &pG->camera;
+    int fade = 0;
+    if (em->field_0x150) {
+        if (em->field_0x150->y < 0.8f) {
+            fade = 1;
+        }
+    } else {
+        fade = 1;
+    }
+    if (cam->pos.y < em->pos.y) {
+        fade = 1;
+    }
+    if ((wk->flag & 0x1000000) || fade) {
+        if (em->field_0x15c_b[0] < 0xF7) {
+            em->field_0x15c_b[0] += 8;
+        } else {
+            em->field_0x15c_b[0] = 0xFF;
+        }
+    } else {
+        if (em->field_0x15c_b[0] > 8) {
+            em->field_0x15c_b[0] -= 8;
+        } else {
+            em->field_0x15c_b[0] = 0;
+        }
+    }
+    if (wk->field_0x7d4) {
+        if (STA_CK(STATUS_FLAG_25)) {
+            wk->field_0x7d4->field_0x156 = 0;
+        } else {
+            wk->field_0x7d4->field_0x156 = 1;
+        }
+    }
+}
 
 void Em39_R0_Init(cEm39* em)
 {
