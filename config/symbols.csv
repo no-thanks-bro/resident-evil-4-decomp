@@ -643,3 +643,11 @@ main,0x1e6888,r1_throw__FP7cEmTree
 main,0x1e6c78,r1_shoot__FP7cEmTree
 main,0x31e6b8,transFunc
 main,0x1b4c20,transFromRam__FP9cDvdQueue
+main,0x1e1c48,checkDamage__FP9cEmShield
+main,0x1e24d0,r0_init__FP9cEmShield
+main,0x1e24e8,r0_move__FP9cEmShield
+main,0x1e2520,r1_stand__FP9cEmShield
+main,0x1e25a0,r1_ground__FP9cEmShield
+main,0x1e26f8,r1_lost__FP9cEmShield
+main,0x1e27a8,r1_parent__FP9cEmShield
+main,0x1e2b38,r1_fall__FP9cEmShield

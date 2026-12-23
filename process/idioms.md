@@ -133,3 +133,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `beqz x; sw zero, m` (slot)`; b end` where ours has one `bnez` to the end -> `m = 0;` stands in both branches, not in front of the `if` (Em39DamageCk).
 - [code] In a loop, the constants of a `switch` sit in saved registers together with `x = 1;` of the bodies, in the game they are loaded again: loop.c joins a later constant with an earlier one of the same or a wider type (Em39WarpCk, parked, not solved).
 - [flow] `bc1tl; li v1,1` where ours has `bc1t; li; li; movn` for `if (f(a, b) <= r) { ret = 1; }`: put the result into a variable first, `f32 dist = f(a, b); if (dist <= r) { ret = 1; }` (cameraHitCheck).
+- [flow] The same block stands in several cases of a `switch` and the game has it once, in the middle of another case: the last copy in the source is the one that stays, so the case with the kept copy comes last (em_shield checkDamage).
+- [regs] `getPartsPtr()` results in two different saved registers in the branches of one function -> one variable for the whole function, and an own one declared in the blocks with the other register (em_shield checkDamage).
+- [flow] A jump table that starts at 0 though the first case with code is 5: the cases without code of their own are written out in front of `default:` (em_shield checkDamage).

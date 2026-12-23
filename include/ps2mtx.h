@@ -47,4 +47,14 @@ void PSMTX44MultVec(const Mtx m, const Vec* src, Vec* dst);
         PSVECNormalize(src, unit);                                              \
     }
 
+/* The direction of a vector on the ground. */
+inline float GetDirY(tagVec* v)
+{
+    float ret = 0.0f;
+    if (v->x == ret && v->z == ret) {
+        return ret;
+    }
+    return Vu0Atan2f(v->x, v->z);
+}
+
 #endif

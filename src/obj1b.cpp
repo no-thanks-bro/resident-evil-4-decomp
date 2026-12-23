@@ -561,16 +561,6 @@ void cObjSpear::setParent(cEm* em, u32 parts_no, u32 scale)
     r_no[3] = 0;
 }
 
-/* The direction of a vector on the ground. */
-inline float GetDirY(tagVec* v)
-{
-    float ret = 0.0f;
-    if (v->x == ret && v->z == ret) {
-        return ret;
-    }
-    return Vu0Atan2f(v->x, v->z);
-}
-
 void cObjSpear::setFall(u8 type, tagVec* speed)
 {
     OBJ1B_WORK* w = &wk;

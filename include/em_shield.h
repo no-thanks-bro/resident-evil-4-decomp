@@ -5,33 +5,70 @@
 #include "vec.h"
 #include "em.h"
 
-class cModel;
-class cEm;
 struct tagVec;
 
+struct EM_SHIELD_WORK {
+    u32 flag;                        /* 0x00: 0x1 = keeps the size of its parent, 0x2 = not to be seen */
+    s32 timer;                       /* 0x04 */
+    u8 field_0x08[0x14];             /* 0x08 */
+    s32 life;                        /* 0x1C: hits until the next board breaks */
+    s32 break_num;                   /* 0x20: boards that are gone, the shield breaks with the 4th */
+    s32 fall_timer;                  /* 0x24: until it falls from its parent */
+    cEm* parent;                     /* 0x28: who holds it */
+    cEm* old_parent;                 /* 0x2C: who held it before it fell */
+    u32 parent_parts;                /* 0x30 */
+    s32 field_0x34;                  /* 0x34 */
+    s32 field_0x38;                  /* 0x38 */
+    u8 field_0x3c[0x4];              /* 0x3C */
+    Vec est_pos;                     /* 0x40: where its effect comes from */
+    u8 est_parts;                    /* 0x50 */
+    u8 field_0x51;                   /* 0x51 */
+    s16 est_time;                    /* 0x52: from one to the next */
+    s16 est_timer;                   /* 0x54 */
+    u8 field_0x56[0x2];              /* 0x56 */
+    float gravity;                   /* 0x58 */
+    u8 field_0x5c[0x4];              /* 0x5C */
+    Vec speed[3];                    /* 0x60: of its three points when it falls */
+    u8 field_0x90[0x10];             /* 0x90 */
+    u8 field_0xa0;                   /* 0xA0: sounds and effects, 0xFF = none */
+    u8 field_0xa1;                   /* 0xA1 */
+    u8 field_0xa2;                   /* 0xA2 */
+    u8 se_done;                      /* 0xA3 */
+    u8 field_0xa4;                   /* 0xA4 */
+    u8 field_0xa5;                   /* 0xA5 */
+    u8 field_0xa6;                   /* 0xA6 */
+    u8 field_0xa7;                   /* 0xA7 */
+    u8 field_0xa8;                   /* 0xA8 */
+    u8 field_0xa9;                   /* 0xA9 */
+    u8 field_0xaa;                   /* 0xAA */
+    u8 field_0xab;                   /* 0xAB */
+    u8 field_0xac;                   /* 0xAC */
+    u8 field_0xad;                   /* 0xAD */
+    u8 field_0xae;                   /* 0xAE */
+    u8 field_0xaf;                   /* 0xAF */
+    u8 field_0xb0;                   /* 0xB0 */
+    u8 ground_est_id;                /* 0xB1 */
+    u8 ground_est_no;                /* 0xB2 */
+    u8 field_0xb3;                   /* 0xB3 */
+    u8 field_0xb4;                   /* 0xB4 */
+    u8 field_0xb5;                   /* 0xB5 */
+    u8 field_0xb6;                   /* 0xB6 */
+    u8 water_est_id;                 /* 0xB7 */
+    u8 water_est_no;                 /* 0xB8 */
+    u8 est_id;                       /* 0xB9: the effect that comes again and again */
+    u8 est_no;                       /* 0xBA */
+    u8 esp_no;                       /* 0xBB: the effects that end on the ground */
+    u8 in_water;                     /* 0xBC */
+    u8 field_0xbd[0x3];              /* 0xBD */
+    s32 field_0xc0;                  /* 0xC0 */
+    u8 field_0xc4[0xc];              /* 0xC4 */
+    YARARE_INFO yarare[9];           /* 0xD0: its boards */
+};
+
+/* The wooden shield of an enemy: it breaks board by board. */
 class cEmShield : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    u8 field_0x4d4[0x18];            /* 0x4D4 */
-    s32 field_0x4ec;                 /* 0x4EC ? */
-    s32 field_0x4f0;                 /* 0x4F0 ? */
-    s32 field_0x4f4;                 /* 0x4F4 ? */
-    cModel* field_0x4f8;             /* 0x4F8 */
-    cModel* field_0x4fc;             /* 0x4FC ? */
-    s32 field_0x500;                 /* 0x500 */
-    u8 field_0x504[0x1c];            /* 0x504 */
-    u8 field_0x520;                  /* 0x520 ? */
-    u8 field_0x521[0x1];             /* 0x521 */
-    u16 field_0x522;                 /* 0x522 ? */
-    s16 field_0x524;                 /* 0x524 ? */
-    u8 field_0x526[0x2];             /* 0x526 */
-    float field_0x528;               /* 0x528 ? */
-    u8 field_0x52c[0x4];             /* 0x52C */
-    Vec field_0x530[5];              /* 0x530 ? */
-    u8 field_0x580[0x9];             /* 0x580 */
-    u8 field_0x589;                  /* 0x589 ? */
-    u8 field_0x58a;                  /* 0x58A ? */
-    /* size 0x590 or more */
+    EM_SHIELD_WORK wk;               /* 0x4D0 */
 
     virtual void beginEvent(u32);
     virtual void move();
