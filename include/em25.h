@@ -11,39 +11,40 @@ class cObj16;
 struct EM25_WORK {
     u32 flag;                        /* 0x0 */
     s32 timer;                       /* 0x4 */
-    s32 field_0x8;                   /* 0x8 */
-    s32 field_0xc;                   /* 0xC */
+    s32 hokan;                       /* 0x8: so long it still moves to its place in a catch */
+    u32 se;                          /* 0xC */
     YARARE_INFO yarare[3];           /* 0x10: the other parts of its body that can be hit */
     u8 field_0xd0[0x1C0];            /* 0xD0 */
-    float field_0x290;               /* 0x290 */
-    float field_0x294;               /* 0x294 */
+    float route_ang;                 /* 0x290: angle to route_pos */
+    float route_ang_abs;             /* 0x294 */
     u8 field_0x298[0x8];             /* 0x298 */
-    Vec field_0x2a0;                 /* 0x2A0 */
-    Vec field_0x2b0;                 /* 0x2B0 */
+    float target_ang;                /* 0x2A0 */
+    float target_ang_abs;            /* 0x2A4 */
+    float target_dist;               /* 0x2A8 */
+    u8 field_0x2ac[0x4];             /* 0x2AC */
+    Vec route_pos;                   /* 0x2B0: the next point on the way to the player */
     u8 field_0x2c0[0x10];            /* 0x2C0 */
-    Vec field_0x2d0;                 /* 0x2D0 */
-    s32 field_0x2e0;                 /* 0x2E0 */
+    Vec target_pos;                  /* 0x2D0 */
+    cEm* target;                     /* 0x2E0 */
     cEm* parent;                     /* 0x2E4: the enemy it sits on */
     u32 parent_parts;                /* 0x2E8 */
     u8 field_0x2ec[0x164];           /* 0x2EC */
-    s32 field_0x450;                 /* 0x450 */
-    s32 field_0x454;                 /* 0x454 */
-    s32 field_0x458;                 /* 0x458 */
-    s32 field_0x45c;                 /* 0x45C */
-    s32 field_0x460;                 /* 0x460 */
-    float field_0x464;               /* 0x464 */
-    s32 field_0x468;                 /* 0x468 */
-    s32 field_0x46c;                 /* 0x46C */
-    s32 field_0x470;                 /* 0x470 */
-    u8 field_0x474;                  /* 0x474 */
+    cObj16* tentacle[3];             /* 0x450: its long legs */
+    u32 hit_num;                     /* 0x45C */
+    s32 life_time;                   /* 0x460: on its own it dies after so many frames */
+    float scale_y;                   /* 0x464: how flat it is */
+    s32 mode;                        /* 0x468: 1 = it sits on an enemy */
+    s32 atk_wait;                    /* 0x46C */
+    s32 fire_time;                   /* 0x470: so long it does not catch fire again */
+    u8 eff_id;                       /* 0x474: its effects */
     u8 field_0x475[0x3];             /* 0x475 */
-    s32 field_0x478;                 /* 0x478 */
+    s32 se_timer;                    /* 0x478 */
     s32 field_0x47c;                 /* 0x47C */
-    s32 field_0x480;                 /* 0x480 */
-    s8 field_0x484;                  /* 0x484 */
-    u8 field_0x485;                  /* 0x485 */
-    u8 field_0x486;                  /* 0x486 */
-    u8 field_0x487;                  /* 0x487 */
+    s32 eff_timer;                   /* 0x480 */
+    s8 oba_time;                     /* 0x484: so long it can stand inside the player */
+    u8 die;                          /* 0x485 */
+    u8 atk_hit;                      /* 0x486 */
+    u8 atk_enable;                   /* 0x487 */
     u8 field_0x488[0x8];             /* 0x488 */
     /* size 0x490 */
 };
@@ -54,7 +55,6 @@ public:
     EM25_WORK wk;                    /* 0x4D0 */
     /* size 0x960 */
 
-    virtual ~cEm25() {}
     virtual void move();
     virtual int ckParent();
     virtual void setParent(cEm*, u32, tagVec*, tagVec*);
