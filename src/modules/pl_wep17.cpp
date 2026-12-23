@@ -519,7 +519,8 @@ static void Vp70_reload(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        /* The choice by the height of the aim has no effect: the next lines make it again. Its values are not known. */
+        /* FAKE: the game reads the height of the aim here and does nothing with it. A choice that the next lines
+           make again does that; what it chose is not known. */
         switch (pl->field_0x958->field_0x24) {
         case 0:
             data = WepData(36);

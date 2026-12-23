@@ -63,7 +63,44 @@ void cObjShotgun::init(const cModel* model)
     }
 }
 
-INCLUDE_ASM(moveFire__11cObjShotgun);
+void cObjShotgun::moveFire()
+{
+    if (field_0x417 == 0) {
+        u32 mot;
+        u32 eff;
+
+        if (ItemMgr.bulletNum()) {
+            mot = WepData(48);
+        } else {
+            mot = WepData(50);
+        }
+        MotionSetCore(this, &motion, (void*)mot, NULL, 0, 0, 0);
+        SndCall(2, 0, &pos, 0, 0, NULL);
+        VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
+        STA_ON(STATUS_FLAG_08);
+        /* FAKE: the game reads the number of the weapon here and does nothing with it. A choice whose result is not
+           used does that; what it chose is not known. */
+        switch (pG->field_0x7ee2) {
+        case 7:
+            eff = 0x3E;
+            break;
+        case 0x21:
+            eff = 0x3E;
+            break;
+        }
+        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3E, 0, 0, 10, NULL, NULL);
+        field_0x417 = 1;
+    } else {
+        if (MotionCheckCrossFrame(&motion, 20.0f)) {
+            setCartridge();
+            SndCall(2, 2, &getPartsPtr(0)->world, 0, 0, NULL);
+        }
+        if (MotionGetState(this)) {
+            field_0x416 = 0;
+            field_0x417 = 0;
+        }
+    }
+}
 
 void cObjShotgun::moveReload()
 {
