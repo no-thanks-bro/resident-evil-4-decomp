@@ -40,7 +40,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
+| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | done (5 parked) |
 
 ## Gate before the mass work
 
@@ -112,8 +112,8 @@ relatives; the next agent goes on where the last one stopped.
 | G8 | open | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
-| G11 | open | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
-| G12 | open | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
+| G11 | lane 16, after G12 | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G12 | lane 16 | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
 | G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
