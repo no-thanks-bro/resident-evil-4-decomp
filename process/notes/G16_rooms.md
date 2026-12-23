@@ -143,6 +143,14 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `r51e` and `r31c`: the class with the count down (`countStart`, `countEnd`, `setPause`, `setDisp`, `isTimeOut`) is the same text.
 - `if (Rnd() & 1) x++; else x = 1;` that ours makes with `movz`: `if ((Rnd() & 1) == 0) { x = 1; break; } x++; break;` (r51e).
 - `& 4; movz 0` on byte 0x151 of an effect: `((cEsp06*)esp)->isEnd()`.
+- A clamp with `bltz; ...; slti 7; movz` whose maximum is only worked out behind the `bltz` = a macro (`CLAMP` in r51f), not an inline function.
+- `a * b + c` with only two registers swapped: write `c + a * b` (r51f `setCursor`). `list = &tbl[no]` with `addu no, tbl` the other way round: use `tbl[no].x` (r51c `voiceTask`).
+- Two tests of a bool in one `return a && b`, original `li v0, 1` in front of a `li v0, 0`: `if (a && b) { return true; } return false;`.
+- The enemies of a fight: `EmMgr.getArrayNum()` (not `num`) in the loop, or everything after it has other registers (r50a, r203 `bgmTask`).
+- A room with arrays of `Vec` in its functions starts its `.rodata` on 16 bytes too (r532); the zero bytes in front of it are then its own `noname.h`.
+  The first bytes of `.rodata` name the headers: 8 zero bytes = `noname.h`, `ff ff ff ff 0 0 0 0` = `fade_white.h`, `bad_alloc` = `new.h`, `HALT` = `flag_rsf.h`.
+- Still open in G24, nothing written yet but what `tools/draft_room.py` gives: r504, r505, r506, r507, r50e, r50f (81% like r20c), `st5`. r50e: its `bgmTask` is the one of
+  r203, its start the one of r512 (`AdaMissionStart`), the drawers those of r326. (r500, r502, r503, r508, r513, r518, r51e: part G26.)
 
 ## Found with the island
 

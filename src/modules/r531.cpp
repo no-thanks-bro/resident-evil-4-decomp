@@ -1,5 +1,4 @@
 #include "flag_rsf.h"
-#include "noname.h"
 #include "main_mem.h"
 
 struct R531_WORK {
