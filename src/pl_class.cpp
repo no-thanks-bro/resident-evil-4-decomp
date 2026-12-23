@@ -30,8 +30,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-extern Vec PlFancePos;
-extern s32 PlFanceFlag;
 /* The angle he turns in a frame. */
 const float cPlayer::SPEED_WALK_TURN = 2.4f * DEG_TO_RAD;
 const float cPlayer::SPEED_RUN_TURN = 2.4f * DEG_TO_RAD;

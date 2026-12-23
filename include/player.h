@@ -160,9 +160,13 @@ extern void (*WeaponMoveFunc)(cPlayer*);
 /* What moves the player, by r_no[0]; 4: set by SetPlDamage */
 extern void (*Pl_func_tbl[])(cPlayer*);
 
+extern void (*BoatMoveFunc)(cPlayer*);
+
+/* Where he jumps over a fence or through a window, and whether PlFancePos holds that place. */
+extern Vec PlFancePos;
+extern s32 PlFanceFlag;
+
 void PlayerInit();
 void PlayerLifeReset();
-
-extern void (*WeaponMoveFunc)(cPlayer*);
 
 #endif
