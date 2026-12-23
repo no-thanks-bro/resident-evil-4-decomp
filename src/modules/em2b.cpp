@@ -2,6 +2,7 @@
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
+#include "new.h"
 #include "TexRender.h"
 #include "em2b.h"
 #include "act_btn.h"
@@ -49,125 +50,118 @@
 void Em2bInit(cEm* em);
 
 /* The states: r_no[0] and r_no[1] of the enemy. */
-void Em2b_R0_Init(cEm2b* em);
-void Em2b_R0_Move(cEm2b* em);
-void Em2b_R0_Damage(cEm2b* em);
-void Em2b_R0_Die(cEm2b* em);
-void Em2b_R1_00(cEm2b* em);
-void Em2b_R1_01(cEm2b* em);
-void Em2b_R1_02(cEm2b* em);
-void Em2b_R1_03(cEm2b* em);
-void Em2b_R1_04(cEm2b* em);
-void Em2b_R1_05(cEm2b* em);
-void Em2b_R1_06(cEm2b* em);
-void Em2b_R1_07(cEm2b* em);
-void Em2b_R1_08(cEm2b* em);
-void Em2b_R1_09(cEm2b* em);
-void Em2b_R1_0A(cEm2b* em);
-void Em2b_R1_0B(cEm2b* em);
-void Em2b_R1_0C(cEm2b* em);
-void Em2b_R1_0D(cEm2b* em);
-void Em2b_R1_0E(cEm2b* em);
-void Em2b_R1_0F(cEm2b* em);
-void Em2b_R1_10(cEm2b* em);
-void Em2b_R1_11(cEm2b* em);
-void Em2b_R1_12(cEm2b* em);
-void Em2b_R1_13(cEm2b* em);
-void Em2b_R1_14(cEm2b* em);
-void Em2b_R1_15(cEm2b* em);
-void Em2b_R1_16(cEm2b* em);
-void Em2b_R1_17(cEm2b* em);
-void Em2b_R1_Dm_00(cEm2b* em);
-void Em2b_R1_Dm_01(cEm2b* em);
-void Em2b_R1_Dm_02(cEm2b* em);
-void Em2b_R1_Dm_03(cEm2b* em);
-void Em2b_R1_Dm_04(cEm2b* em);
-void Em2b_R1_Dm_05(cEm2b* em);
-void Em2b_R1_Dm_06(cEm2b* em);
-void Em2b_R1_Die_00(cEm2b* em);
-void Em2b_R1_Die_01(cEm2b* em);
-void Em2b_R1_Die_02(cEm2b* em);
-void Em2b_R1_Die_03(cEm2b* em);
+static void Em2b_R0_Init(cEm2b* em);
+static void Em2b_R0_Move(cEm2b* em);
+static void Em2b_R0_Damage(cEm2b* em);
+static void Em2b_R0_Die(cEm2b* em);
+static void Em2b_R1_00(cEm2b* em);
+static void Em2b_R1_01(cEm2b* em);
+static void Em2b_R1_02(cEm2b* em);
+static void Em2b_R1_03(cEm2b* em);
+static void Em2b_R1_04(cEm2b* em);
+static void Em2b_R1_05(cEm2b* em);
+static void Em2b_R1_06(cEm2b* em);
+static void Em2b_R1_07(cEm2b* em);
+static void Em2b_R1_08(cEm2b* em);
+static void Em2b_R1_09(cEm2b* em);
+static void Em2b_R1_0A(cEm2b* em);
+static void Em2b_R1_0B(cEm2b* em);
+static void Em2b_R1_0C(cEm2b* em);
+static void Em2b_R1_0D(cEm2b* em);
+static void Em2b_R1_0E(cEm2b* em);
+static void Em2b_R1_0F(cEm2b* em);
+static void Em2b_R1_10(cEm2b* em);
+static void Em2b_R1_11(cEm2b* em);
+static void Em2b_R1_12(cEm2b* em);
+static void Em2b_R1_13(cEm2b* em);
+static void Em2b_R1_14(cEm2b* em);
+static void Em2b_R1_15(cEm2b* em);
+static void Em2b_R1_16(cEm2b* em);
+static void Em2b_R1_17(cEm2b* em);
+static void Em2b_R1_Dm_00(cEm2b* em);
+static void Em2b_R1_Dm_01(cEm2b* em);
+static void Em2b_R1_Dm_02(cEm2b* em);
+static void Em2b_R1_Dm_03(cEm2b* em);
+static void Em2b_R1_Dm_04(cEm2b* em);
+static void Em2b_R1_Dm_05(cEm2b* em);
+static void Em2b_R1_Dm_06(cEm2b* em);
+static void Em2b_R1_Die_00(cEm2b* em);
+static void Em2b_R1_Die_01(cEm2b* em);
+static void Em2b_R1_Die_02(cEm2b* em);
+static void Em2b_R1_Die_03(cEm2b* em);
 
 /* The functions the states share. */
-void Em2bPlDamageCamera(cEm2b* em);
-void Em2bBreakCk(cEm2b* em, Vec* pos, float r);
-void Em2bClimbCamera(cEm2b* em);
-void Em2bActClimb(cEm* em);
-void Em2bDamageCk(cEm2b* em);
-void Em2bRouteCk(cEm2b* em);
-void Em2bNeckMove(cEm2b* em);
-void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag);
-void Em2bClothSet(cEm2b* em);
-void Em2bClothMove(cEm2b* em);
-int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type);
-void Em2bPlDamage_00(cPlayer* pl);
-void Em2bSubDamage();
-void Em2bPlDamage_01(cPlayer* pl);
-void Em2bPlDamage_02(cPlayer* pl);
-void Em2bActEscape(cEm* em);
-void Em2bPlEscape(cPlayer* pl);
-void Em2bFootSe(cEm2b* em);
-void Em2bFootCk(cEm2b* em);
-void Em2bQuake(Vec* pos);
-void Em2bRopeSet(cEm2b* em);
-void Em2bChainSet(cEm2b* em);
-int Em2bHouseCk(cEm2b* em);
-int Em2bTreeCk(cEm2b* em);
-int Em2bTreeGetCk(cEm2b* em);
-int Em2bRockCk(cEm2b* em);
-int Em2bRockGetCk(cEm2b* em);
-void Em2bHouseBreak(cEm2b* em, Vec* pos, float r);
-void Em2bActEscape2(cEm* em);
-void Em2bPlEscape2(cPlayer* pl);
-void Em2bEscapeCamera(cEm2b* em);
-void Em2bCameraInit(cEm2b* em, float ang);
-void Em2bPlCatch(cPlayer* pl);
-void Em2bPlSqueeze(cPlayer* pl);
-void Em2bYaguraShake(cEm2b* em);
-void Em2bPlYaguraFall(cPlayer* pl);
-void Em2bPlClimb(cPlayer* pl);
-void Em2bPlBlown(cPlayer* pl);
-void Em2bPlHouseBreak(cPlayer* pl);
-void Em2bHouseRush(cEm2b* em);
-void Em2bSubCatch();
-void Em2bSubSqueeze();
-void Em2bSubDrop();
-void Em2bCatchPos(cEm2b* em);
-int Em2bTreeHitPl(cEm2b* em);
-int Em2bTreeHitHouse(cEm2b* em);
-void Em2bPlMotionSet(cPlayer* pl, void* mot, void* mot2, void* seq, void* seq2);
-int Em2bDummyCk(cEm2b* em, Vec* pos);
-int Em2bDogCk(cEm2b* em);
-int Em2bAttackCk(cEm2b* em);
-void Em2bNextAct(cEm2b* em);
-int Em2bScreenCk(cEm2b* em);
-int Em2bFootHitCk(cEm2b* em);
-int Em2bBehindCk(cEm2b* em);
-int Em2bDownHitCk(cEm2b* em);
-int Em2bDownHitCkSub(cEm2b* em);
-void Em2bBloodSet(cEm2b* em, u32 type);
-int Em2bGetDamage(cEm2b* em);
-int Em2bNearCk(cEm2b* em);
-void Em2bPushOther(cEm2b* em);
-void Em2bScaleMove(cEm2b* em);
-int Em2bOtherCk(cEm2b* em);
-void Em2bYaguraCk(cEm2b* em);
-void Em2bTexRenderSet(cEm2b* em);
+static void Em2bPlDamageCamera(cEm2b* em);
+static void Em2bBreakCk(cEm2b* em, Vec* pos, float r);
+static void Em2bClimbCamera(cEm2b* em);
+static void Em2bActClimb(cEm* em);
+static void Em2bDamageCk(cEm2b* em);
+static void Em2bRouteCk(cEm2b* em);
+static void Em2bNeckMove(cEm2b* em);
+static void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag);
+static void Em2bClothSet(cEm2b* em);
+static void Em2bClothMove(cEm2b* em);
+static int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type);
+static void Em2bPlDamage_00(cPlayer* pl);
+static void Em2bSubDamage();
+static void Em2bPlDamage_01(cPlayer* pl);
+static void Em2bPlDamage_02(cPlayer* pl);
+static void Em2bActEscape(cEm* em);
+static void Em2bPlEscape(cPlayer* pl);
+static void Em2bFootSe(cEm2b* em);
+static void Em2bFootCk(cEm2b* em);
+static void Em2bQuake(Vec* pos);
+static void Em2bRopeSet(cEm2b* em);
+static void Em2bChainSet(cEm2b* em);
+static int Em2bHouseCk(cEm2b* em);
+static int Em2bTreeCk(cEm2b* em);
+static int Em2bTreeGetCk(cEm2b* em);
+static int Em2bRockCk(cEm2b* em);
+static int Em2bRockGetCk(cEm2b* em);
+static void Em2bHouseBreak(cEm2b* em, Vec* pos, float r);
+static void Em2bActEscape2(cEm* em);
+static void Em2bPlEscape2(cPlayer* pl);
+static void Em2bEscapeCamera(cEm2b* em);
+static void Em2bCameraInit(cEm2b* em, float ang);
+static void Em2bPlCatch(cPlayer* pl);
+static void Em2bPlSqueeze(cPlayer* pl);
+static void Em2bYaguraShake(cEm2b* em);
+static void Em2bPlYaguraFall(cPlayer* pl);
+static void Em2bPlClimb(cPlayer* pl);
+static void Em2bPlBlown(cPlayer* pl);
+static void Em2bPlHouseBreak(cPlayer* pl);
+static void Em2bHouseRush(cEm2b* em);
+static void Em2bSubCatch();
+static void Em2bSubSqueeze();
+static void Em2bSubDrop();
+static void Em2bCatchPos(cEm2b* em);
+static int Em2bTreeHitPl(cEm2b* em);
+static int Em2bTreeHitHouse(cEm2b* em);
+static void Em2bPlMotionSet(cPlayer* pl, void* mot, void* mot2, void* seq, void* seq2);
+static int Em2bDummyCk(cEm2b* em, Vec* pos);
+static int Em2bDogCk(cEm2b* em);
+static int Em2bAttackCk(cEm2b* em);
+static void Em2bNextAct(cEm2b* em);
+static int Em2bScreenCk(cEm2b* em);
+static int Em2bFootHitCk(cEm2b* em);
+static int Em2bBehindCk(cEm2b* em);
+static int Em2bDownHitCk(cEm2b* em);
+static int Em2bDownHitCkSub(cEm2b* em);
+static void Em2bBloodSet(cEm2b* em, u32 type);
+static int Em2bGetDamage(cEm2b* em);
+static int Em2bNearCk(cEm2b* em);
+static void Em2bPushOther(cEm2b* em);
+static void Em2bScaleMove(cEm2b* em);
+static int Em2bOtherCk(cEm2b* em);
+static void Em2bYaguraCk(cEm2b* em);
+static void Em2bTexRenderSet(cEm2b* em);
 
 typedef void (*Em2bFunc)(cEm2b*);
 
-/* What the rags do not go through: the two balls at its middle. */
-CLOTH_AT em2bClothAt[] = {
-    { 0, 4, 4, 1.0f, 300.0f, { 0.0f, -200.0f, 210.0f } },
-    { 0, 4, 4, 1.0f, 300.0f, { 0.0f, -300.0f, 250.0f } },
-};
-
-/* The middle of room 0x224, where the pit is. */
-Vec R224CenterPos = { -4390.0f, 0.0f, -480.0f };
-
-/* The weapon the player holds while the giant has him. */
-static cObjWep* Em2b_pl_wep = NULL;
+extern CLOTH_AT em2bClothAt[];
+extern CLOTH_AT em2bRopeAt[];
+extern CLOTH_AT em2bChainAt[];
+extern CLOTH_AT em2bChainAt2[];
 
 static Em2bFunc Em2b_R0_tbl[] = {
     Em2b_R0_Init, Em2b_R0_Move, Em2b_R0_Damage, Em2b_R0_Die,
@@ -190,6 +184,34 @@ static Em2bFunc Em2b_R1_Dm_tbl[] = {
 static Em2bFunc Em2b_R1_Die_tbl[] = {
     Em2b_R1_Die_00, Em2b_R1_Die_01, Em2b_R1_Die_02, Em2b_R1_Die_03,
 };
+
+/* The parts, by the numbers that the motions use. */
+static s16 Em2b_parts_tbl[] = {
+    0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 5, 6, 7, 8, 9, 10, 17,
+    22, 23, 24, 25, 18, 19, 20, 21, 26, 37, 38, 39, 40, 41, 42, 43, 44, 45,
+    46, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 47, 48, 50, 49, 51, 52, 54,
+    53, 56, 55, 58, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+};
+
+/* The blows, by their number (Em2bAtkHitCk). */
+static ATK_INFO Em2b_atk[] = {
+    /* 0 */ { 1000.0f, 8, 800, 0, 10 },
+    /* 1 */ { 1100.0f, 8, 800, 0, 10 },
+    /* 2 */ { 1500.0f, 8, 800, 0, 10 },
+    /* 3 */ { 1500.0f, 8, 800, 0, 10 },
+    /* 4 */ { 1000.0f, 8, 400, 0, 10 },
+    /* 5 */ { 2000.0f, 8, 800, 0, 10 },
+};
+
+/* The rock that it throws. */
+static ATK_INFO Em2b_rock_atk = { 1000.0f, 8, 800, 0, 10 };
+
+/* The middle of room 0x224, where the pit is. */
+Vec R224CenterPos = { -4390.0f, 0.0f, -480.0f };
+
+/* The weapon the player holds while the giant has him. */
+static cObjWep* Em2b_pl_wep = NULL;
 
 /* Lets go of the parasite on its back, and of the effects on it. */
 static inline void Em2bParasiteFree(EM2B_WORK* wk)
@@ -322,7 +344,7 @@ void cEm2b::setNoSuspend(int flag)
     }
 }
 
-void Em2bDamageCk(cEm2b* em)
+static void Em2bDamageCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -725,16 +747,7 @@ void cEm2b::move()
 
 extern FOOT_SHADOW_TBL Em2b_fs_tbl;
 
-/* The parts, by the numbers that the motions use. */
-static s16 Em2b_parts_tbl[] = {
-    0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 5, 6, 7, 8, 9, 10, 17,
-    22, 23, 24, 25, 18, 19, 20, 21, 26, 37, 38, 39, 40, 41, 42, 43, 44, 45,
-    46, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 47, 48, 50, 49, 51, 52, 54,
-    53, 56, 55, 58, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
-    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
-};
-
-void Em2b_R0_Init(cEm2b* em)
+static void Em2b_R0_Init(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 i;
@@ -894,12 +907,12 @@ void Em2b_R0_Init(cEm2b* em)
     Em2b_R0_Move(em);
 }
 
-void Em2b_R0_Move(cEm2b* em)
+static void Em2b_R0_Move(cEm2b* em)
 {
     Em2b_R1_tbl[em->r_no[1]](em);
 }
 
-void Em2b_R1_00(cEm2b* em)
+static void Em2b_R1_00(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     void* mot;
@@ -964,7 +977,7 @@ void Em2b_R1_00(cEm2b* em)
     }
 }
 
-void Em2b_R1_01(cEm2b* em)
+static void Em2b_R1_01(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -986,7 +999,7 @@ void Em2b_R1_01(cEm2b* em)
     }
 }
 
-void Em2b_R1_14(cEm2b* em)
+static void Em2b_R1_14(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -1001,7 +1014,7 @@ void Em2b_R1_14(cEm2b* em)
     }
 }
 
-void Em2b_R1_17(cEm2b* em)
+static void Em2b_R1_17(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -1028,7 +1041,7 @@ void Em2b_R1_17(cEm2b* em)
     }
 }
 
-void Em2b_R1_02(cEm2b* em)
+static void Em2b_R1_02(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 speed;
@@ -1209,7 +1222,7 @@ void Em2b_R1_02(cEm2b* em)
     Em2bHouseRush(em);
 }
 
-void Em2b_R1_03(cEm2b* em)
+static void Em2b_R1_03(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -1251,7 +1264,7 @@ void Em2b_R1_03(cEm2b* em)
     }
 }
 
-void Em2b_R1_04(cEm2b* em)
+static void Em2b_R1_04(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -1281,7 +1294,7 @@ void Em2b_R1_04(cEm2b* em)
     }
 }
 
-void Em2b_R1_05(cEm2b* em)
+static void Em2b_R1_05(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -1395,7 +1408,7 @@ void Em2b_R1_05(cEm2b* em)
     }
 }
 
-void Em2b_R1_06(cEm2b* em)
+static void Em2b_R1_06(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -1454,7 +1467,7 @@ void Em2b_R1_06(cEm2b* em)
     }
 }
 
-void Em2b_R1_07(cEm2b* em)
+static void Em2b_R1_07(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -1527,7 +1540,7 @@ void Em2b_R1_07(cEm2b* em)
     }
 }
 
-void Em2b_R1_08(cEm2b* em)
+static void Em2b_R1_08(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -1606,7 +1619,7 @@ void Em2b_R1_08(cEm2b* em)
     }
 }
 
-void Em2b_R1_09(cEm2b* em)
+static void Em2b_R1_09(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -1726,7 +1739,7 @@ void Em2b_R1_09(cEm2b* em)
     }
 }
 
-void Em2b_R1_0A(cEm2b* em)
+static void Em2b_R1_0A(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     Vec pos0;
@@ -1861,7 +1874,7 @@ void Em2b_R1_0A(cEm2b* em)
     }
 }
 
-void Em2b_R1_0B(cEm2b* em)
+static void Em2b_R1_0B(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -2090,7 +2103,7 @@ void Em2b_R1_0B(cEm2b* em)
     }
 }
 
-void Em2b_R1_0C(cEm2b* em)
+static void Em2b_R1_0C(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -2149,7 +2162,7 @@ void Em2b_R1_0C(cEm2b* em)
     }
 }
 
-void Em2b_R1_0D(cEm2b* em)
+static void Em2b_R1_0D(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cEmTree* tree = wk->tree;
@@ -2212,7 +2225,7 @@ void Em2b_R1_0D(cEm2b* em)
     }
 }
 
-void Em2b_R1_0E(cEm2b* em)
+static void Em2b_R1_0E(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cEmTree* tree = wk->tree;
@@ -2283,7 +2296,7 @@ void Em2b_R1_0E(cEm2b* em)
     }
 }
 
-void Em2b_R1_0F(cEm2b* em)
+static void Em2b_R1_0F(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     Vec pos;
@@ -2316,10 +2329,7 @@ void Em2b_R1_0F(cEm2b* em)
     }
 }
 
-/* The rock that it throws. */
-static ATK_INFO Em2b_rock_atk = { 1000.0f, 8, 800, 0, 10 };
-
-void Em2b_R1_10(cEm2b* em)
+static void Em2b_R1_10(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -2371,7 +2381,7 @@ void Em2b_R1_10(cEm2b* em)
     }
 }
 
-void Em2b_R1_11(cEm2b* em)
+static void Em2b_R1_11(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -2468,7 +2478,7 @@ void Em2b_R1_11(cEm2b* em)
     }
 }
 
-void Em2b_R1_12(cEm2b* em)
+static void Em2b_R1_12(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -2589,7 +2599,7 @@ void Em2b_R1_12(cEm2b* em)
 }
 
 /* The player in the hand of the giant. */
-void Em2bPlCatch(cPlayer* pl)
+static void Em2bPlCatch(cPlayer* pl)
 {
     cParts* parts;
     Vec pos;
@@ -2649,7 +2659,7 @@ void Em2bPlCatch(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bPlSqueeze(cPlayer* pl)
+static void Em2bPlSqueeze(cPlayer* pl)
 {
     Vec pos;
 
@@ -2755,7 +2765,7 @@ void Em2bPlSqueeze(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2b_R1_13(cEm2b* em)
+static void Em2b_R1_13(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -2848,7 +2858,7 @@ void Em2b_R1_13(cEm2b* em)
 }
 
 /* The partner in the hand of the giant. */
-void Em2bSubCatch()
+static void Em2bSubCatch()
 {
     cSubChar* sub = (cSubChar*)pSUB;
     cParts* parts;
@@ -2894,7 +2904,7 @@ void Em2bSubCatch()
 }
 
 /* The giant presses the partner. */
-void Em2bSubSqueeze()
+static void Em2bSubSqueeze()
 {
     cSubChar* sub = (cSubChar*)pSUB;
     Vec pos;
@@ -2960,7 +2970,7 @@ void Em2bSubSqueeze()
 }
 
 /* The partner falls out of the hand. */
-void Em2bSubDrop()
+static void Em2bSubDrop()
 {
     cSubChar* sub = (cSubChar*)pSUB;
     Vec pos;
@@ -2999,7 +3009,7 @@ void Em2bSubDrop()
     sub->field_0x480 = sub->field_0x484;
 }
 
-void Em2b_R1_15(cEm2b* em)
+static void Em2b_R1_15(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -3040,7 +3050,7 @@ void Em2b_R1_15(cEm2b* em)
     }
 }
 
-void Em2b_R1_16(cEm2b* em)
+static void Em2b_R1_16(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(0);
@@ -3119,7 +3129,7 @@ void Em2b_R1_16(cEm2b* em)
 }
 
 /* The blow against the tower: who stands on it is thrown down. */
-void Em2bYaguraShake(cEm2b* em)
+static void Em2bYaguraShake(cEm2b* em)
 {
     if (pPL->dmg_info.isDamage()) {
         return;
@@ -3135,7 +3145,7 @@ void Em2bYaguraShake(cEm2b* em)
     SetPlDamage(em, Em2bPlYaguraFall);
 }
 
-void Em2bPlYaguraFall(cPlayer* pl)
+static void Em2bPlYaguraFall(cPlayer* pl)
 {
     float floor;
 
@@ -3193,7 +3203,7 @@ void Em2bPlYaguraFall(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2b_R0_Damage(cEm2b* em)
+static void Em2b_R0_Damage(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -3201,7 +3211,7 @@ void Em2b_R0_Damage(cEm2b* em)
     Em2b_R1_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em2b_R1_Dm_00(cEm2b* em)
+static void Em2b_R1_Dm_00(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     ATK_INFO* atk;
@@ -3323,7 +3333,7 @@ void Em2b_R1_Dm_00(cEm2b* em)
     }
 }
 
-void Em2b_R1_Dm_01(cEm2b* em)
+static void Em2b_R1_Dm_01(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cEmTree* tree = wk->tree;
@@ -3369,7 +3379,7 @@ void Em2b_R1_Dm_01(cEm2b* em)
     }
 }
 
-void Em2bActClimb(cEm* em)
+static void Em2bActClimb(cEm* em)
 {
     em->r_no[0] = 2;
     em->r_no[1] = 2;
@@ -3379,7 +3389,7 @@ void Em2bActClimb(cEm* em)
     pPL->dmg_info.set(0, 30);
 }
 
-void Em2b_R1_Dm_02(cEm2b* em)
+static void Em2b_R1_Dm_02(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 front;
@@ -3574,7 +3584,7 @@ void Em2b_R1_Dm_02(cEm2b* em)
     }
 }
 
-void Em2b_R1_Dm_03(cEm2b* em)
+static void Em2b_R1_Dm_03(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -3613,7 +3623,7 @@ void Em2b_R1_Dm_03(cEm2b* em)
 }
 
 /* The player on its back: he cuts the parasite. */
-void Em2bPlClimb(cPlayer* pl)
+static void Em2bPlClimb(cPlayer* pl)
 {
     EM2B_WORK* wk = &((cEm2b*)pPL->field_0x490)->wk;
     Vec pos;
@@ -3866,7 +3876,7 @@ void Em2bPlClimb(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bClimbCamera(cEm2b* em)
+static void Em2bClimbCamera(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     CAMERA* cam;
@@ -3897,7 +3907,7 @@ void Em2bClimbCamera(cEm2b* em)
     CamCtrl.SetExtraCamera(cam);
 }
 
-void Em2b_R1_Dm_04(cEm2b* em)
+static void Em2b_R1_Dm_04(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -3925,7 +3935,7 @@ void Em2b_R1_Dm_04(cEm2b* em)
     }
 }
 
-void Em2b_R1_Dm_05(cEm2b* em)
+static void Em2b_R1_Dm_05(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -3968,7 +3978,7 @@ void Em2b_R1_Dm_05(cEm2b* em)
     }
 }
 
-void Em2b_R1_Dm_06(cEm2b* em)
+static void Em2b_R1_Dm_06(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     u32 flag;
@@ -4011,7 +4021,7 @@ void Em2b_R1_Dm_06(cEm2b* em)
     }
 }
 
-void Em2b_R0_Die(cEm2b* em)
+static void Em2b_R0_Die(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -4019,7 +4029,7 @@ void Em2b_R0_Die(cEm2b* em)
     Em2b_R1_Die_tbl[em->r_no[1]](em);
 }
 
-void Em2b_R1_Die_00(cEm2b* em)
+static void Em2b_R1_Die_00(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     Mtx m;
@@ -4069,7 +4079,7 @@ void Em2b_R1_Die_00(cEm2b* em)
     }
 }
 
-void Em2b_R1_Die_01(cEm2b* em)
+static void Em2b_R1_Die_01(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -4125,7 +4135,7 @@ void Em2b_R1_Die_01(cEm2b* em)
     }
 }
 
-void Em2b_R1_Die_02(cEm2b* em)
+static void Em2b_R1_Die_02(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cAtariInfo* atari;
@@ -4172,7 +4182,7 @@ void Em2b_R1_Die_02(cEm2b* em)
     }
 }
 
-void Em2b_R1_Die_03(cEm2b* em)
+static void Em2b_R1_Die_03(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(0);
@@ -4203,7 +4213,7 @@ void Em2b_R1_Die_03(cEm2b* em)
     }
 }
 
-void Em2bRouteCk(cEm2b* em)
+static void Em2bRouteCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     Vec pos;
@@ -4294,7 +4304,7 @@ void Em2bRouteCk(cEm2b* em)
     }
 }
 
-void Em2bNeckMove(cEm2b* em)
+static void Em2bNeckMove(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* target;
@@ -4327,7 +4337,7 @@ void Em2bNeckMove(cEm2b* em)
     parts->field_0x1b0.z = 0.0f;
 }
 
-void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
+static void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
 {
     EM2B_WORK* wk = &em->wk;
     void* side_mot;
@@ -4356,7 +4366,7 @@ void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq
     }
 }
 
-void Em2bClothSet(cEm2b* em)
+static void Em2bClothSet(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     static u8 parts_no[] = { 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49 };
@@ -4395,7 +4405,13 @@ void Em2bClothSet(cEm2b* em)
     }
 }
 
-void Em2bClothMove(cEm2b* em)
+/* What the rags do not go through: the two balls at its middle. */
+CLOTH_AT em2bClothAt[] = {
+    { 0, 4, 4, 1.0f, 300.0f, { 0.0f, -200.0f, 210.0f } },
+    { 0, 4, 4, 1.0f, 300.0f, { 0.0f, -300.0f, 250.0f } },
+};
+
+static void Em2bClothMove(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -4404,17 +4420,7 @@ void Em2bClothMove(cEm2b* em)
     }
 }
 
-/* The blows, by their number (Em2bAtkHitCk). */
-static ATK_INFO Em2b_atk[] = {
-    /* 0 */ { 1000.0f, 8, 800, 0, 10 },
-    /* 1 */ { 1100.0f, 8, 800, 0, 10 },
-    /* 2 */ { 1500.0f, 8, 800, 0, 10 },
-    /* 3 */ { 1500.0f, 8, 800, 0, 10 },
-    /* 4 */ { 1000.0f, 8, 400, 0, 10 },
-    /* 5 */ { 2000.0f, 8, 800, 0, 10 },
-};
-
-int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type)
+static int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type)
 {
     EM2B_WORK* wk = &em->wk;
     ATK_INFO* atk;
@@ -4476,7 +4482,7 @@ int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type)
     return 0;
 }
 
-void Em2bPlDamage_00(cPlayer* pl)
+static void Em2bPlDamage_00(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -4498,7 +4504,7 @@ void Em2bPlDamage_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bSubDamage()
+static void Em2bSubDamage()
 {
     cPlayer* sub = pSUB;
 
@@ -4515,7 +4521,7 @@ void Em2bSubDamage()
     sub->field_0x480 = sub->field_0x484;
 }
 
-void Em2bPlDamage_01(cPlayer* pl)
+static void Em2bPlDamage_01(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -4532,7 +4538,7 @@ void Em2bPlDamage_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bPlDamage_02(cPlayer* pl)
+static void Em2bPlDamage_02(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -4557,13 +4563,13 @@ void Em2bPlDamage_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bActEscape(cEm* em)
+static void Em2bActEscape(cEm* em)
 {
     SetPlDamage(em, Em2bPlEscape);
     GameAddPoint(LVADD_9);
 }
 
-void Em2bPlEscape(cPlayer* pl)
+static void Em2bPlEscape(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.time = 2;
@@ -4619,7 +4625,7 @@ void Em2bPlEscape(cPlayer* pl)
 }
 
 /* The camera while the player jumps out of the way. */
-void Em2bEscapeCamera(cEm2b* em)
+static void Em2bEscapeCamera(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -4656,7 +4662,7 @@ void Em2bEscapeCamera(cEm2b* em)
     CamCtrl.SetExtraCamera(cam);
 }
 
-void Em2bFootSe(cEm2b* em)
+static void Em2bFootSe(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts = NULL;
@@ -4701,7 +4707,7 @@ void Em2bFootSe(cEm2b* em)
     }
 }
 
-void Em2bFootCk(cEm2b* em)
+static void Em2bFootCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -4717,7 +4723,7 @@ void Em2bFootCk(cEm2b* em)
     }
 }
 
-void Em2bQuake(Vec* pos)
+static void Em2bQuake(Vec* pos)
 {
     CAMERA* cam = &pG->camera;
     float dist = SQ_DIST(pos, &cam->pos);
@@ -4738,15 +4744,7 @@ void Em2bQuake(Vec* pos)
     }
 }
 
-CLOTH_AT em2bRopeAt[] = {
-    { 0, 3, 3, 1.0f, 650.0f, { -70.0f, 0.0f, 0.0f }, { -70.0f, 0.0f, 0.0f } },
-    { 0, 2, 3, 0.5f, 750.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
-    { 0, 2, 2, 1.0f, 900.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
-    { 0, 5, 5, 1.0f, 700.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
-    { 0, 11, 11, 1.0f, 700.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
-};
-
-void Em2bRopeSet(cEm2b* em)
+static void Em2bRopeSet(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     static u8 parts_no[] = { 1, 2, 3, 4, 5 };
@@ -4797,7 +4795,7 @@ void Em2bRopeSet(cEm2b* em)
     wk->chain->setParent2(em, 3, &pos, 4, &pos2, 0);
 }
 
-CLOTH_AT em2bChainAt[] = {
+CLOTH_AT em2bRopeAt[] = {
     { 0, 3, 3, 1.0f, 650.0f, { -70.0f, 0.0f, 0.0f }, { -70.0f, 0.0f, 0.0f } },
     { 0, 2, 3, 0.5f, 750.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
     { 0, 2, 2, 1.0f, 900.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
@@ -4805,15 +4803,7 @@ CLOTH_AT em2bChainAt[] = {
     { 0, 11, 11, 1.0f, 700.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
 };
 
-CLOTH_AT em2bChainAt2[] = {
-    { 0, 2, 3, 0.5f, 900.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
-    { 0, 2, 2, 1.0f, 900.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
-    { 0, 1, 1, 1.0f, 850.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
-    { 0, 18, 18, 1.0f, 650.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
-    { 0, 22, 22, 1.0f, 650.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
-};
-
-void Em2bChainSet(cEm2b* em)
+static void Em2bChainSet(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     static u8 parts_no[] = { 1, 2, 3, 4, 5, 6, 7, 8 };
@@ -4934,7 +4924,23 @@ void Em2bChainSet(cEm2b* em)
     wk->field_0x598->setParent(em, 0x41, &pos, 0);
 }
 
-int Em2bHouseCk(cEm2b* em)
+CLOTH_AT em2bChainAt[] = {
+    { 0, 3, 3, 1.0f, 650.0f, { -70.0f, 0.0f, 0.0f }, { -70.0f, 0.0f, 0.0f } },
+    { 0, 2, 3, 0.5f, 750.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
+    { 0, 2, 2, 1.0f, 900.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
+    { 0, 5, 5, 1.0f, 700.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
+    { 0, 11, 11, 1.0f, 700.0f, { 70.0f, 0.0f, 0.0f }, { 70.0f, 0.0f, 0.0f } },
+};
+
+CLOTH_AT em2bChainAt2[] = {
+    { 0, 2, 3, 0.5f, 900.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
+    { 0, 2, 2, 1.0f, 900.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
+    { 0, 1, 1, 1.0f, 850.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
+    { 0, 18, 18, 1.0f, 650.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
+    { 0, 22, 22, 1.0f, 650.0f, { 0.0f, 0.0f, 150.0f }, { 0.0f, 0.0f, 150.0f } },
+};
+
+static int Em2bHouseCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     EMI_POINT* emi;
@@ -4966,7 +4972,7 @@ int Em2bHouseCk(cEm2b* em)
     return 0;
 }
 
-int Em2bTreeCk(cEm2b* em)
+static int Em2bTreeCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     float ang;
@@ -5028,7 +5034,7 @@ int Em2bTreeCk(cEm2b* em)
     return 0;
 }
 
-int Em2bTreeGetCk(cEm2b* em)
+static int Em2bTreeGetCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cEmTree* tree = wk->near_tree;
@@ -5050,7 +5056,7 @@ int Em2bTreeGetCk(cEm2b* em)
     return 1;
 }
 
-int Em2bRockCk(cEm2b* em)
+static int Em2bRockCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     EMI_POINT* emi;
@@ -5104,7 +5110,7 @@ int Em2bRockCk(cEm2b* em)
     return 0;
 }
 
-int Em2bRockGetCk(cEm2b* em)
+static int Em2bRockGetCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     Vec* pos = wk->rock_point;
@@ -5127,7 +5133,7 @@ int Em2bRockGetCk(cEm2b* em)
 }
 
 /* The tree in the hand hits the player. */
-int Em2bTreeHitPl(cEm2b* em)
+static int Em2bTreeHitPl(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cEmTree* tree = wk->tree;
@@ -5186,23 +5192,366 @@ int Em2bTreeHitPl(cEm2b* em)
     return 1;
 }
 
-INCLUDE_ASM(Em2bTreeHitHouse__FP5cEm2b);
+static int Em2bTreeHitHouse(cEm2b* em)
+{
+    cEmTree* tree = em->wk.tree;
+    EMI_POINT* emi;
+    Vec pos0;
+    Vec pos1;
+    float dist;
+    float ang;
+    int hit;
+    int i;
 
-INCLUDE_ASM(Em2bBreakCk__FP5cEm2bP6tagVecf);
+    if (tree == NULL) {
+        return 0;
+    }
+    pos0.x = 0.0f;
+    pos0.y = 0.0f;
+    pos0.z = 0.0f;
+    pos1.x = 0.0f;
+    pos1.y = 8000.0f;
+    pos1.z = 0.0f;
+    PSMTXMultVec(tree->field_0x10, &pos0, &pos0);
+    PSMTXMultVec(tree->field_0x10, &pos1, &pos1);
+    dist = SQ_DIST(&pos0, &pos1);
+    if (dist < 100.0f * 100.0f) {
+        return 0;
+    }
+    ang = GetXZAngle(&pos0, &pos1);
+    hit = 0;
+    if (pG->emi == NULL) {
+        return 0;
+    }
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 3) {
+            continue;
+        }
+        if (emi->field_0x16 == 3) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&emi->pos, &pos0) > dist) {
+            continue;
+        }
+        if (ABSF(Muku(&pos0, &emi->pos, ang, PI)) > RAD(22.5f)) {
+            continue;
+        }
+        if (pG->room_no == 0x119) {
+            if (emi->field_0x16 == 0) {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    RMF_ON(3);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    RMF_ON(4);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    RMF_ON(5);
+                    break;
+                }
+            } else {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    break;
+                }
+            }
+        }
+        emi->field_0x16 = 3;
+        hit = 1;
+    }
+    return hit;
+}
 
-INCLUDE_ASM(Em2bHouseRush__FP5cEm2b);
+static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
+{
+    EMI_POINT* emi;
+    cEmRock* rock;
+    EM_ROCK_WORK* rock_wk;
+    cParts* parts;
+    int i;
 
-INCLUDE_ASM(Em2bHouseBreak__FP5cEm2bP6tagVecf);
+    if (pG->emi == NULL) {
+        return;
+    }
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 3) {
+            continue;
+        }
+        if (emi->field_0x16 == 3) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&emi->pos, pos) > (r + 3000.0f) * (r + 3000.0f)) {
+            continue;
+        }
+        if (pG->room_no == 0x119) {
+            if (emi->field_0x16 == 0) {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    RMF_ON(3);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    RMF_ON(4);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    RMF_ON(5);
+                    break;
+                }
+            } else {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    break;
+                }
+            }
+            emi->field_0x16 = 3;
+        }
+        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->field_0x16 == 0) {
+            switch (emi->kind) {
+            case 0:
+                RMF_ON(2);
+                emi->field_0x16 = 3;
+                break;
+            case 1:
+                RMF_ON(3);
+                emi->field_0x16 = 3;
+                break;
+            case 2:
+                RMF_ON(0);
+                emi->field_0x16 = 3;
+                break;
+            case 3:
+                RMF_ON(1);
+                emi->field_0x16 = 3;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
+        rock = (cEmRock*)EmMgr.fastAt(i);
+        if (!rock->isAlive()) {
+            continue;
+        }
+        if (rock->id != 0x5A) {
+            continue;
+        }
+        if (rock->hp <= 0) {
+            continue;
+        }
+        if (rock == (cEmRock*)em) {
+            continue;
+        }
+        if (rock->field_0x11d != 3) {
+            continue;
+        }
+        rock_wk = &rock->wk;
+        parts = rock->getPartsPtr(0);
+        if (SQ_DIST(&parts->world, pos) < (r + rock_wk->radius) * (r + rock_wk->radius)) {
+            rock->setBreakR11E();
+        }
+    }
+}
 
-INCLUDE_ASM(Em2bPlHouseBreak__FP7cPlayer);
+static void Em2bHouseRush(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    EMI_POINT* emi;
+    float ang;
+    int i;
 
-void Em2bActEscape2(cEm* em)
+    if (pG->emi == NULL) {
+        return;
+    }
+    if (pG->room_no != 0x11E && pG->room_no != 0x50A) {
+        return;
+    }
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 3) {
+            continue;
+        }
+        if (emi->field_0x16 == 3) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&emi->pos, &em->pos) > 5500.0f * 5500.0f) {
+            continue;
+        }
+        ang = GetXZAngle(&em->pos, &emi->pos);
+        if (ABSF(Muku2(ang, GetXZAngle(&em->pos, &wk->goal), PI)) > RAD(45.0f)) {
+            continue;
+        }
+        if (wk->goal_dist < 8000.0f * 8000.0f) {
+            continue;
+        }
+        if (emi->field_0x16) {
+            continue;
+        }
+        switch (emi->kind) {
+        case 0:
+            if (wk->stop_count >= 3) {
+                RMF_ON(2);
+                emi->field_0x16 = 3;
+            }
+            break;
+        case 1:
+            if (wk->stop_count >= 3) {
+                RMF_ON(3);
+                emi->field_0x16 = 3;
+            }
+            break;
+        case 2:
+            RMF_ON(0);
+            emi->field_0x16 = 3;
+            break;
+        case 3:
+            RMF_ON(1);
+            emi->field_0x16 = 3;
+            break;
+        }
+    }
+}
+
+static void Em2bHouseBreak(cEm2b* em, Vec* pos, float r)
+{
+    EMI_POINT* emi;
+    int i;
+
+    if (pG->emi == NULL) {
+        return;
+    }
+    if (pG->room_no != 0x11E && pG->room_no != 0x50A) {
+        return;
+    }
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 3) {
+            continue;
+        }
+        if (emi->field_0x16 == 3) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&emi->pos, pos) > r * r) {
+            continue;
+        }
+        if (emi->field_0x16) {
+            continue;
+        }
+        switch (emi->kind) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            RMF_ON(0);
+            emi->field_0x16 = 3;
+            break;
+        case 3:
+            RMF_ON(1);
+            emi->field_0x16 = 3;
+            break;
+        }
+    }
+}
+
+static void Em2bPlHouseBreak(cPlayer* pl)
+{
+    EMI_POINT* emi;
+    int i;
+
+    if (pG->emi == NULL) {
+        return;
+    }
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 3) {
+            continue;
+        }
+        if (emi->field_0x16 == 3) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&emi->pos, &pl->pos) > 3000.0f * 3000.0f) {
+            continue;
+        }
+        if (pG->room_no == 0x119) {
+            if (emi->field_0x16 == 0) {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    RMF_ON(3);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    RMF_ON(4);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    RMF_ON(5);
+                    break;
+                }
+            } else {
+                switch (emi->kind) {
+                case 0:
+                    RMF_ON(0);
+                    break;
+                case 1:
+                    RMF_ON(1);
+                    break;
+                case 2:
+                    RMF_ON(2);
+                    break;
+                }
+            }
+            emi->field_0x16 = 3;
+        }
+        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->field_0x16 == 0) {
+            switch (emi->kind) {
+            case 0:
+                RMF_ON(2);
+                emi->field_0x16 = 3;
+                break;
+            case 1:
+                RMF_ON(3);
+                emi->field_0x16 = 3;
+                break;
+            case 2:
+                RMF_ON(0);
+                emi->field_0x16 = 3;
+                break;
+            case 3:
+                RMF_ON(1);
+                emi->field_0x16 = 3;
+                break;
+            }
+        }
+    }
+}
+
+static void Em2bActEscape2(cEm* em)
 {
     SetPlDamage(em, Em2bPlEscape2);
     GameAddPoint(LVADD_9);
 }
 
-void Em2bPlEscape2(cPlayer* pl)
+static void Em2bPlEscape2(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -5242,7 +5591,7 @@ void Em2bPlEscape2(cPlayer* pl)
 }
 
 /* The player is blown away. */
-void Em2bPlBlown(cPlayer* pl)
+static void Em2bPlBlown(cPlayer* pl)
 {
     cEm2b* em = (cEm2b*)pl->field_0x490;
     EM2B_WORK* wk = &em->wk;
@@ -5298,7 +5647,7 @@ void Em2bPlBlown(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2bCameraInit(cEm2b* em, float ang)
+static void Em2bCameraInit(cEm2b* em, float ang)
 {
     EM2B_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -5317,7 +5666,7 @@ void Em2bCameraInit(cEm2b* em, float ang)
     CamCtrl.SetExtraCamera(cam);
 }
 
-void Em2bPlDamageCamera(cEm2b* em)
+static void Em2bPlDamageCamera(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -5399,7 +5748,7 @@ void cEm2b::setPos(tagVec* p, float ang_y)
     r_no[3] = 10;
 }
 
-void Em2bPlMotionSet(cPlayer* pl, void* mot, void* mot2, void* seq, void* seq2)
+static void Em2bPlMotionSet(cPlayer* pl, void* mot, void* mot2, void* seq, void* seq2)
 {
     MOTION_INFO* motion;
     float rate = ABSF(pl->field_0x624);
@@ -5438,12 +5787,12 @@ void cEm2b::setEventDie()
     r_no[3] = 0;
 }
 
-int Em2bDummyCk(cEm2b* em, Vec* pos)
+static int Em2bDummyCk(cEm2b* em, Vec* pos)
 {
     return 0;
 }
 
-int Em2bDogCk(cEm2b* em)
+static int Em2bDogCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -5471,7 +5820,7 @@ int Em2bDogCk(cEm2b* em)
 }
 
 /* Chooses the attack; 1 = there is one. */
-int Em2bAttackCk(cEm2b* em)
+static int Em2bAttackCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     int rush;
@@ -5719,7 +6068,7 @@ int Em2bAttackCk(cEm2b* em)
     return 0;
 }
 
-void Em2bNextAct(cEm2b* em)
+static void Em2bNextAct(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -5761,7 +6110,7 @@ void Em2bNextAct(cEm2b* em)
     em->r_no[3] = 10;
 }
 
-int Em2bScreenCk(cEm2b* em)
+static int Em2bScreenCk(cEm2b* em)
 {
     Vec screen;
 
@@ -5784,7 +6133,7 @@ int Em2bScreenCk(cEm2b* em)
     return 1;
 }
 
-int Em2bFootHitCk(cEm2b* em)
+static int Em2bFootHitCk(cEm2b* em)
 {
     Mtx m;
     Vec pos;
@@ -5812,7 +6161,7 @@ int Em2bFootHitCk(cEm2b* em)
     return 1;
 }
 
-int Em2bBehindCk(cEm2b* em)
+static int Em2bBehindCk(cEm2b* em)
 {
     Mtx m;
     Vec pos;
@@ -5843,7 +6192,7 @@ int Em2bBehindCk(cEm2b* em)
     return 1;
 }
 
-int Em2bDownHitCk(cEm2b* em)
+static int Em2bDownHitCk(cEm2b* em)
 {
     Mtx m;
     Vec pos;
@@ -5862,7 +6211,7 @@ int Em2bDownHitCk(cEm2b* em)
     return 0;
 }
 
-int Em2bDownHitCkSub(cEm2b* em)
+static int Em2bDownHitCkSub(cEm2b* em)
 {
     Mtx m;
     Vec pos;
@@ -5887,7 +6236,7 @@ int Em2bDownHitCkSub(cEm2b* em)
 }
 
 /* Where the giant stands while it holds the player. */
-void Em2bCatchPos(cEm2b* em)
+static void Em2bCatchPos(cEm2b* em)
 {
     EMI_POINT* emi;
     Vec pos;
@@ -5933,7 +6282,7 @@ void Em2bCatchPos(cEm2b* em)
 }
 
 /* The parasites on its back: type 0 = they go away, 1 = they come out. */
-void Em2bBloodSet(cEm2b* em, u32 type)
+static void Em2bBloodSet(cEm2b* em, u32 type)
 {
     EM2B_WORK* wk = &em->wk;
     Vec pos;
@@ -6123,7 +6472,7 @@ void Em2bBloodSet(cEm2b* em, u32 type)
     }
 }
 
-int Em2bGetDamage(cEm2b* em)
+static int Em2bGetDamage(cEm2b* em)
 {
     YARARE_INFO* yarare = em->dmg_info.yarare;
     u32 near = 0;
@@ -6154,7 +6503,7 @@ int Em2bGetDamage(cEm2b* em)
 }
 
 /* 1 = it may go to the player: no other giant is nearer. */
-int Em2bNearCk(cEm2b* em)
+static int Em2bNearCk(cEm2b* em)
 {
     int num = 0;
 
@@ -6192,7 +6541,7 @@ int Em2bNearCk(cEm2b* em)
     return 0;
 }
 
-void Em2bPushOther(cEm2b* em)
+static void Em2bPushOther(cEm2b* em)
 {
     Vec v;
 
@@ -6231,7 +6580,7 @@ int cEm2b::ckParasite()
     return wk.parasite != NULL;
 }
 
-void Em2bScaleMove(cEm2b* em)
+static void Em2bScaleMove(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     cParts* parts;
@@ -6257,7 +6606,7 @@ void Em2bScaleMove(cEm2b* em)
 }
 
 /* 1 = there is another giant. */
-int Em2bOtherCk(cEm2b* em)
+static int Em2bOtherCk(cEm2b* em)
 {
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
@@ -6322,7 +6671,7 @@ int cEm2b::ckR224Drop()
     return 1;
 }
 
-void Em2bYaguraCk(cEm2b* em)
+static void Em2bYaguraCk(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
 
@@ -6344,7 +6693,7 @@ void Em2bYaguraCk(cEm2b* em)
     }
 }
 
-void Em2bTexRenderSet(cEm2b* em)
+static void Em2bTexRenderSet(cEm2b* em)
 {
     EM2B_WORK* wk = &em->wk;
     TEXBLEND_TBL* tbl = &wk->field_0x32c;

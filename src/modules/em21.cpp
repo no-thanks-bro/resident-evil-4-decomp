@@ -46,7 +46,7 @@ static void Em21LeanMove(cEm21* em, float ang);
 static void Em21NeckMove(cEm21* em);
 static bool Em21EscapeCk(cEm21* em);
 static void Em21YarareSet(cEm21* em);
-void Em21EscapeCall(cEm21* em);
+static void Em21EscapeCall(cEm21* em);
 static void Em21EscapePosSet(cEm21* em);
 static bool Em21TrapCk(cEm21* em);
 static bool Em21RunPointCk(cEm21* em);
@@ -1126,7 +1126,42 @@ static void Em21YarareSet(cEm21* em)
 }
 
 /* The other dogs near it run away too. */
-INCLUDE_ASM(Em21EscapeCall__FP5cEm21);
+/* The other dogs near it run away too. */
+static void Em21EscapeCall(cEm21* em)
+{
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* p = EmMgr.at(i);
+
+        if (!(p->be_flag & 1)) {
+            continue;
+        }
+        if (!(p->be_flag & 0x20)) {
+            continue;
+        }
+        if (p->id != 0x21) {
+            continue;
+        }
+        if (p->hp <= 0) {
+            continue;
+        }
+        if (p == em) {
+            continue;
+        }
+        if (p->r_no[0] != 1) {
+            continue;
+        }
+        if (p->r_no[1] != 4 && p->r_no[1] != 0 && p->r_no[1] != 2) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&em->pos, &p->pos) > 9000000.0f) {
+            continue;
+        }
+        p->r_no[0] = 1;
+        p->r_no[1] = 3;
+        p->r_no[2] = 0;
+        p->r_no[3] = 0;
+    }
+}
 
 /* A place some steps in front of it, not behind a wall. */
 static void Em21EscapePosSet(cEm21* em)

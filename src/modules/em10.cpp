@@ -418,6 +418,8 @@ void Em10MercPointSet(cEm10* em);
 
 typedef void (*Em10Func)(cEm10* em);
 
+INCLUDE_DATA
+
 void (*Em10_set_func)(cEm*);
 
 /* By r_no[0]. */
@@ -22414,7 +22416,109 @@ bool Em10WindowCk(cEm10* em)
     return false;
 }
 
-INCLUDE_ASM(Em10DoorCk__FP5cEm10Ui);
+bool Em10DoorCk(cEm10* em, u32 mode)
+{
+    EM10_WORK* wk = &em->wk;
+    EM_DOOR_WORK* dw;
+    cEmDoor* door;
+
+    if (wk->field_0x364 % 15 != 9) {
+        return false;
+    }
+    if (wk->field_0x3a8) {
+        mode = 1;
+    }
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        door = (cEmDoor*)EmMgr.fastAt(i);
+        if (!door->isAlive()) {
+            continue;
+        }
+        if (door->id != 0x51) {
+            continue;
+        }
+        if (door->hp <= 0) {
+            continue;
+        }
+        float dis = SQ_DIST(&em->pos, &door->pos);
+        if (dis > 6250000.0f) {
+            continue;
+        }
+        dw = &door->wk;
+        Vec pos;
+        float ang = Muku2(dw->base_ang, em->ang.y, PI);
+        ang = ABSF(ang);
+        if (ang > RAD(45.0f) && ang < RAD(135.0f)) {
+            continue;
+        }
+        PSMTXMultVec(dw->inv_mat, &em->pos, &pos);
+        if (ang < RAD(90.0f)) {
+            if (pos.z > 0.0f) {
+                continue;
+            }
+            if (pos.z < -800.0f) {
+                continue;
+            }
+        } else {
+            if (pos.z < 0.0f) {
+                continue;
+            }
+            if (pos.z > 800.0f) {
+                continue;
+            }
+        }
+        if (pos.x > dw->width) {
+            continue;
+        }
+        if (pos.x < -dw->width) {
+            continue;
+        }
+        if (pos.y > 500.0f) {
+            continue;
+        }
+        if (pos.y < -500.0f) {
+            continue;
+        }
+        switch (door->ckOpen()) {
+        default:
+        case 0:
+            if (wk->flag & 0x4000) {
+                door->setOpen(&em->pos, 0, 0, 0);
+                return true;
+            }
+            if (em->pl_dist < 25000000.0f && mode == 0) {
+                if (Em10OtherWaitCk(em)) {
+                    em->r_no[0] = 1;
+                    em->r_no[1] = 0x3D;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return true;
+                }
+            } else {
+                door->setOpen(&em->pos, 0, 0, 0);
+            }
+            break;
+        case 1:
+            break;
+        case 2:
+            if (wk->flag & 0x4000) {
+                door->setOpen(&em->pos, 0, 0, 0);
+                return true;
+            }
+            if (Em10OtherWaitCk(em)) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x3D;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return true;
+            }
+            break;
+        case 3:
+            break;
+        }
+        return false;
+    }
+    return false;
+}
 
 bool Em10DoorAtkCk(cEm10* em)
 {
@@ -29454,9 +29558,207 @@ void Em10AimMotionSet(cEm10* em, void* mot, void* mot_l, void* mot_r, void* seq,
     }
 }
 
-INCLUDE_ASM(Em10AimAngSet__FP5cEm10);
+/* Looks for a corner of the room from which he can aim at the player. */
+bool Em10AimAngSet(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Mtx mat;
+    Vec pos;
+    float dis;
+    float ang;
+    float ang_abs;
 
-INCLUDE_ASM(Em10TurnSet__FP5cEm10);
+    if (!pG->emi) {
+        return false;
+    }
+    for (u32 i = 0; i < pG->emi->num; i++) {
+        EMI_POINT* emi = &pG->emi->point[i];
+        switch (emi->type) {
+        case 1:
+            switch (emi->kind) {
+            case 0: {
+                static Vec ofs = { 2000.0f, 0.0f, 0.0f };
+
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 2500.0f * 2500.0f) {
+                    break;
+                }
+                if (dis < 1500.0f * 1500.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                PSMTXRotRad(mat, 'y', emi->ang);
+                TransMatrix(mat, emi->pos);
+                PSMTXMultVec(mat, &ofs, &pos);
+                dis = SQ_DIST(&pos, &em->pos);
+                if (dis > 1200.0f * 1200.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x17;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                return true;
+            }
+            case 1: {
+                static Vec ofs = { -2000.0f, 0.0f, 0.0f };
+
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 2500.0f * 2500.0f) {
+                    break;
+                }
+                if (dis < 1500.0f * 1500.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                PSMTXRotRad(mat, 'y', emi->ang);
+                TransMatrix(mat, emi->pos);
+                PSMTXMultVec(mat, &ofs, &pos);
+                dis = SQ_DIST(&pos, &em->pos);
+                if (dis > 1200.0f * 1200.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x17;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return true;
+            }
+            case 2:
+                if (wk->wep_type != 8) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 1500.0f * 1500.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1A;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return true;
+            default:
+                break;
+            }
+        }
+    }
+    return false;
+}
+
+/* The same for a corner he already stands at. */
+bool Em10TurnSet(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    float dis;
+    float ang;
+    float ang_abs;
+
+    if (!pG->emi) {
+        return false;
+    }
+    for (u32 i = 0; i < pG->emi->num; i++) {
+        EMI_POINT* emi = &pG->emi->point[i];
+        switch (emi->type) {
+        case 1:
+            switch (emi->kind) {
+            case 0:
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 1000.0f * 1000.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x18;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return true;
+            case 1:
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 1000.0f * 1000.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x18;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                return true;
+            case 2:
+                if (wk->wep_type != 8) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &em->pos);
+                if (dis > 1000.0f * 1000.0f) {
+                    break;
+                }
+                ang = Muku(&emi->pos, &pPL->pos, emi->ang, PI);
+                ang_abs = ABSF(ang);
+                if (ang_abs > RAD(60.0f)) {
+                    break;
+                }
+                dis = SQ_DIST(&emi->pos, &pPL->pos);
+                if (dis < 5000.0f * 5000.0f) {
+                    break;
+                }
+                em->ang.y = emi->ang;
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1A;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return true;
+            default:
+                break;
+            }
+        }
+    }
+    return false;
+}
 
 /* Steps back when the player is near and nothing is in the way. */
 bool Em10BackCk(cEm10* em, u8 type)

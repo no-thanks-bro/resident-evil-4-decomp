@@ -29,6 +29,7 @@
 #include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
+#include "new.h"
 #include "sub.h"
 #include "math.h"
 #include "item.h"
@@ -57,138 +58,138 @@
 #include "route.h"
 
 /* The functions of this file in their order; Em39_R1_1B = the state r_no[1] 0x1B. */
-void Em39DamageCk(cEm39* em);
+static void Em39DamageCk(cEm39* em);
 void Em39Init(cEm* em);
-void Em39_R0_Init(cEm39* em);
-void Em39SetHandModel(cEm39* em, u32 no);
-void Em39SetBodyModel(cEm39* em);
-void Em39_R0_Move(cEm39* em);
-void Em39_R1_ck_none(cEm39* em);
-void Em39_R1_00(cEm39* em);
-void Em39_R1_01(cEm39* em);
-void Em39_R1_02(cEm39* em);
-void Em39PlAct_00(cPlayer* pl);
-void Em39_R1_03(cEm39* em);
-void Em39PlAct_01(cPlayer* pl);
-void Em39_R1_04(cEm39* em);
-void Em39_R1_05(cEm39* em);
-void Em39_R1_06(cEm39* em);
-void Em39_R1_07(cEm39* em);
-void Em39_R1_08(cEm39* em);
-void Em39_R1_09(cEm39* em);
-void Em39_R1_0A(cEm39* em);
-void Em39_R1_0B(cEm39* em);
-void Em39_R1_0C(cEm39* em);
-void Em39_R1_0D(cEm39* em);
-void Em39_R1_0E(cEm39* em);
-void Em39_R1_0F(cEm39* em);
-void Em39_R1_10(cEm39* em);
-void Em39_R1_11(cEm39* em);
-void Em39_R1_12(cEm39* em);
-void Em39_R1_13(cEm39* em);
-void Em39_R1_14(cEm39* em);
-void Em39_R1_15(cEm39* em);
-void Em39_R1_16(cEm39* em);
-void Em39_R1_17(cEm39* em);
-void Em39_R1_18(cEm39* em);
-void Em39_R1_19(cEm39* em);
-void Em39_R1_ck_1A(cEm39* em);
-void Em39_R1_1A(cEm39* em);
-void Em39_R1_1B(cEm39* em);
-void Em39PlCatch_00(cPlayer* pl);
-void Em39_R1_1C(cEm39* em);
-void Em39PlCatch_01(cPlayer* pl);
-void Em39_R1_1D(cEm39* em);
-void Em39_R1_1E(cEm39* em);
-void Em39_R1_1F(cEm39* em);
-void Em39_R1_20(cEm39* em);
-void Em39_R1_21(cEm39* em);
-void Em39_R1_22(cEm39* em);
-void Em39_R1_23(cEm39* em);
-void Em39_R1_24(cEm39* em);
-void Em39_R1_25(cEm39* em);
-void Em39_R1_26(cEm39* em);
-void Em39_R1_ck_27(cEm39* em);
-void Em39_R1_27(cEm39* em);
-void Em39_R1_28(cEm39* em);
-void Em39_R1_ck_29(cEm39* em);
-void Em39_R1_29(cEm39* em);
-void Em39_R1_2A(cEm39* em);
-void Em39PlDamage_00(cPlayer* pl);
-void Em39ActAvoid(cEm* e);
-void Em39PlAvoid_00(cPlayer* pl);
-void Em39ActAvoid2(cEm* e);
-void Em39PlAvoid_01(cPlayer* pl);
-void Em39_R1_ck_2B(cEm39* em);
-void Em39_R1_2B(cEm39* em);
-void Em39_R1_ck_2C(cEm39* em);
-void Em39_R1_2C(cEm39* em);
-void Em39_R1_2D(cEm39* em);
-void Em39PlCatch_02(cPlayer* pl);
-void Em39_R1_2E(cEm39* em);
-void Em39PlAct_02(cPlayer* pl);
-void Em39_R1_2F(cEm39* em);
-void Em39_R1_30(cEm39* em);
-void Em39_R0_Damage(cEm39* em);
-void Em39_R1_Dm_00(cEm39* em);
-void Em39_R1_Dm_01(cEm39* em);
-void Em39_R1_Dm_02(cEm39* em);
-void Em39_R1_Dm_03(cEm39* em);
-void Em39_R1_Dm_04(cEm39* em);
-void Em39_R1_Dm_05(cEm39* em);
-void Em39_R0_Die(cEm39* em);
-void Em39_R1_Die_00(cEm39* em);
-void Em39_R1_Die_01(cEm39* em);
-void Em39RouteCk(cEm39* em);
-void Em39NeckMove(cEm39* em);
-void Em39WaistMove(cEm39* em);
-void Em39DispCk(cEm39* em);
-void Em39LaserSight(cEm39* em);
-bool Em39GunShoot(cEm39* em);
-void Em39ActCatch(cEm* e);
-void Em39PlDamage_01(cPlayer* pl);
-void Em39PlDamage_02(cPlayer* pl);
-void Em39CartridgeSet(cEm39* em);
-bool Em39AimedCk(cEm39* em);
-bool Em39AimedCk2(cEm39* em);
-bool Em39PartsHitCk(cEm39* em, u32 no, int parts);
-bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old);
-void Em39PlPosCk(cEm39* em);
-bool Em39JumpCk(cEm39* em, u32 flag);
-bool Em39LadderCk(cEm39* em);
-bool Em39DropCk(cEm39* em);
-bool Em39JumpPointCk(cEm39* em);
-void Em39BloodSet(cEm39* em);
-void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag);
-int Em39WarpCk(cEm39* em);
-bool Em39PointCk_00(cEm39* em);
-bool Em39PointCk_01(cEm39* em);
-bool Em39PointCk_02(cEm39* em);
-bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1);
-void Em39DispWeapon(cEm39* em, u32 type);
-bool Em39CatchCk(cEm39* em);
-bool Em39CatchCk2(cEm39* em);
-void Em39ArrowSet(cEm39* em);
-void Em39ArrowShoot(cEm39* em, Vec* pos, u32 type);
-void Em39ArrowEffSet(cEm39* em, u32 type);
-bool Em39DoorCk(cEm39* em);
-void Em39ArmMove(cEm39* em);
-bool Em39WallAngCk(cEm39* em);
-bool Em39WallCk(cEm39* em);
-int Em39GetDamage(cEm39* em);
-bool Em39NextAct(cEm39* em);
-bool Em39GotoCk(cEm39* em);
-void Em39MotionVoice(cEm39* em);
-void Em39SetVoice(cEm39* em, u8 no);
-void Em39SetVoiceWait(cEm39* em, u16 wait, u8 no);
-void Em39VoiceMove(cEm39* em);
-bool Em39AttackCk(cEm39* em);
-bool Em39GunAtkCk(cEm39* em);
-bool Em39HeadHitCk(cEm39* em);
-void Em39FootSe(cEm39* em);
-void Em39StepSe(cEm39* em);
-void Em39KnifeHitCk(cEm39* em, u8 no);
-bool Em39NearPointCk(cEm39* em);
+static void Em39_R0_Init(cEm39* em);
+static void Em39SetHandModel(cEm39* em, u32 no);
+static void Em39SetBodyModel(cEm39* em);
+static void Em39_R0_Move(cEm39* em);
+static void Em39_R1_ck_none(cEm39* em);
+static void Em39_R1_00(cEm39* em);
+static void Em39_R1_01(cEm39* em);
+static void Em39_R1_02(cEm39* em);
+static void Em39PlAct_00(cPlayer* pl);
+static void Em39_R1_03(cEm39* em);
+static void Em39PlAct_01(cPlayer* pl);
+static void Em39_R1_04(cEm39* em);
+static void Em39_R1_05(cEm39* em);
+static void Em39_R1_06(cEm39* em);
+static void Em39_R1_07(cEm39* em);
+static void Em39_R1_08(cEm39* em);
+static void Em39_R1_09(cEm39* em);
+static void Em39_R1_0A(cEm39* em);
+static void Em39_R1_0B(cEm39* em);
+static void Em39_R1_0C(cEm39* em);
+static void Em39_R1_0D(cEm39* em);
+static void Em39_R1_0E(cEm39* em);
+static void Em39_R1_0F(cEm39* em);
+static void Em39_R1_10(cEm39* em);
+static void Em39_R1_11(cEm39* em);
+static void Em39_R1_12(cEm39* em);
+static void Em39_R1_13(cEm39* em);
+static void Em39_R1_14(cEm39* em);
+static void Em39_R1_15(cEm39* em);
+static void Em39_R1_16(cEm39* em);
+static void Em39_R1_17(cEm39* em);
+static void Em39_R1_18(cEm39* em);
+static void Em39_R1_19(cEm39* em);
+static void Em39_R1_ck_1A(cEm39* em);
+static void Em39_R1_1A(cEm39* em);
+static void Em39_R1_1B(cEm39* em);
+static void Em39PlCatch_00(cPlayer* pl);
+static void Em39_R1_1C(cEm39* em);
+static void Em39PlCatch_01(cPlayer* pl);
+static void Em39_R1_1D(cEm39* em);
+static void Em39_R1_1E(cEm39* em);
+static void Em39_R1_1F(cEm39* em);
+static void Em39_R1_20(cEm39* em);
+static void Em39_R1_21(cEm39* em);
+static void Em39_R1_22(cEm39* em);
+static void Em39_R1_23(cEm39* em);
+static void Em39_R1_24(cEm39* em);
+static void Em39_R1_25(cEm39* em);
+static void Em39_R1_26(cEm39* em);
+static void Em39_R1_ck_27(cEm39* em);
+static void Em39_R1_27(cEm39* em);
+static void Em39_R1_28(cEm39* em);
+static void Em39_R1_ck_29(cEm39* em);
+static void Em39_R1_29(cEm39* em);
+static void Em39_R1_2A(cEm39* em);
+static void Em39PlDamage_00(cPlayer* pl);
+static void Em39ActAvoid(cEm* e);
+static void Em39PlAvoid_00(cPlayer* pl);
+static void Em39ActAvoid2(cEm* e);
+static void Em39PlAvoid_01(cPlayer* pl);
+static void Em39_R1_ck_2B(cEm39* em);
+static void Em39_R1_2B(cEm39* em);
+static void Em39_R1_ck_2C(cEm39* em);
+static void Em39_R1_2C(cEm39* em);
+static void Em39_R1_2D(cEm39* em);
+static void Em39PlCatch_02(cPlayer* pl);
+static void Em39_R1_2E(cEm39* em);
+static void Em39PlAct_02(cPlayer* pl);
+static void Em39_R1_2F(cEm39* em);
+static void Em39_R1_30(cEm39* em);
+static void Em39_R0_Damage(cEm39* em);
+static void Em39_R1_Dm_00(cEm39* em);
+static void Em39_R1_Dm_01(cEm39* em);
+static void Em39_R1_Dm_02(cEm39* em);
+static void Em39_R1_Dm_03(cEm39* em);
+static void Em39_R1_Dm_04(cEm39* em);
+static void Em39_R1_Dm_05(cEm39* em);
+static void Em39_R0_Die(cEm39* em);
+static void Em39_R1_Die_00(cEm39* em);
+static void Em39_R1_Die_01(cEm39* em);
+static void Em39RouteCk(cEm39* em);
+static void Em39NeckMove(cEm39* em);
+static void Em39WaistMove(cEm39* em);
+static void Em39DispCk(cEm39* em);
+static void Em39LaserSight(cEm39* em);
+static bool Em39GunShoot(cEm39* em);
+static void Em39ActCatch(cEm* e);
+static void Em39PlDamage_01(cPlayer* pl);
+static void Em39PlDamage_02(cPlayer* pl);
+static void Em39CartridgeSet(cEm39* em);
+static bool Em39AimedCk(cEm39* em);
+static bool Em39AimedCk2(cEm39* em);
+static bool Em39PartsHitCk(cEm39* em, u32 no, int parts);
+static bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old);
+static void Em39PlPosCk(cEm39* em);
+static bool Em39JumpCk(cEm39* em, u32 flag);
+static bool Em39LadderCk(cEm39* em);
+static bool Em39DropCk(cEm39* em);
+static bool Em39JumpPointCk(cEm39* em);
+static void Em39BloodSet(cEm39* em);
+static void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag);
+static int Em39WarpCk(cEm39* em);
+static bool Em39PointCk_00(cEm39* em);
+static bool Em39PointCk_01(cEm39* em);
+static bool Em39PointCk_02(cEm39* em);
+static bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1);
+static void Em39DispWeapon(cEm39* em, u32 type);
+static bool Em39CatchCk(cEm39* em);
+static bool Em39CatchCk2(cEm39* em);
+static void Em39ArrowSet(cEm39* em);
+static void Em39ArrowShoot(cEm39* em, Vec* pos, u32 type);
+static void Em39ArrowEffSet(cEm39* em, u32 type);
+static bool Em39DoorCk(cEm39* em);
+static void Em39ArmMove(cEm39* em);
+static bool Em39WallAngCk(cEm39* em);
+static bool Em39WallCk(cEm39* em);
+static int Em39GetDamage(cEm39* em);
+static bool Em39NextAct(cEm39* em);
+static bool Em39GotoCk(cEm39* em);
+static void Em39MotionVoice(cEm39* em);
+static void Em39SetVoice(cEm39* em, u8 no);
+static void Em39SetVoiceWait(cEm39* em, u16 wait, u8 no);
+static void Em39VoiceMove(cEm39* em);
+static bool Em39AttackCk(cEm39* em);
+static bool Em39GunAtkCk(cEm39* em);
+static bool Em39HeadHitCk(cEm39* em);
+static void Em39FootSe(cEm39* em);
+static void Em39StepSe(cEm39* em);
+static void Em39KnifeHitCk(cEm39* em, u8 no);
+static bool Em39NearPointCk(cEm39* em);
 
 typedef void (*Em39Func)(cEm39* em);
 
@@ -354,7 +355,7 @@ void cEm39::setNoSuspend(int flag)
     }
 }
 
-void Em39DamageCk(cEm39* em)
+static void Em39DamageCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -766,7 +767,7 @@ void cEm39::move()
     }
 }
 
-void Em39_R0_Init(cEm39* em)
+static void Em39_R0_Init(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -1027,7 +1028,7 @@ void Em39_R0_Init(cEm39* em)
     Em39_R0_Move(em);
 }
 
-void Em39SetHandModel(cEm39* em, u32 no)
+static void Em39SetHandModel(cEm39* em, u32 no)
 {
     EM39_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -1089,7 +1090,7 @@ void Em39SetHandModel(cEm39* em, u32 no)
     }
 }
 
-void Em39SetBodyModel(cEm39* em)
+static void Em39SetBodyModel(cEm39* em)
 {
     cModelInfo* info = ModInfoMgr.create(DataAdr(em->field_0x480, 33), DataAdr(em->field_0x480, 34));
 
@@ -1098,17 +1099,17 @@ void Em39SetBodyModel(cEm39* em)
     }
 }
 
-void Em39_R0_Move(cEm39* em)
+static void Em39_R0_Move(cEm39* em)
 {
     Em39_R1_tbl[em->r_no[1] * 2](em);
     Em39_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em39_R1_ck_none(cEm39* em)
+static void Em39_R1_ck_none(cEm39* em)
 {
 }
 
-void Em39_R1_00(cEm39* em)
+static void Em39_R1_00(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1131,7 +1132,7 @@ void Em39_R1_00(cEm39* em)
     }
 }
 
-void Em39_R1_01(cEm39* em)
+static void Em39_R1_01(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1154,7 +1155,7 @@ void Em39_R1_01(cEm39* em)
     }
 }
 
-void Em39_R1_02(cEm39* em)
+static void Em39_R1_02(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1188,7 +1189,7 @@ void Em39_R1_02(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlAct_00(cPlayer* pl)
+static void Em39PlAct_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -1216,7 +1217,7 @@ void Em39PlAct_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_03(cEm39* em)
+static void Em39_R1_03(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1252,7 +1253,7 @@ void Em39_R1_03(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlAct_01(cPlayer* pl)
+static void Em39PlAct_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -1276,7 +1277,7 @@ void Em39PlAct_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_04(cEm39* em)
+static void Em39_R1_04(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1404,7 +1405,7 @@ void Em39_R1_04(cEm39* em)
     Em39GotoCk(em);
 }
 
-void Em39_R1_05(cEm39* em)
+static void Em39_R1_05(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int far;
@@ -1508,7 +1509,7 @@ void Em39_R1_05(cEm39* em)
     }
 }
 
-void Em39_R1_06(cEm39* em)
+static void Em39_R1_06(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -1545,7 +1546,7 @@ void Em39_R1_06(cEm39* em)
     }
 }
 
-void Em39_R1_07(cEm39* em)
+static void Em39_R1_07(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -1622,7 +1623,7 @@ void Em39_R1_07(cEm39* em)
     }
 }
 
-void Em39_R1_08(cEm39* em)
+static void Em39_R1_08(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -1752,7 +1753,7 @@ void Em39_R1_08(cEm39* em)
     }
 }
 
-void Em39_R1_09(cEm39* em)
+static void Em39_R1_09(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -1887,7 +1888,7 @@ void Em39_R1_09(cEm39* em)
     }
 }
 
-void Em39_R1_0A(cEm39* em)
+static void Em39_R1_0A(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -1968,7 +1969,7 @@ void Em39_R1_0A(cEm39* em)
     }
 }
 
-void Em39_R1_0B(cEm39* em)
+static void Em39_R1_0B(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -2027,7 +2028,7 @@ void Em39_R1_0B(cEm39* em)
     Em39GotoCk(em);
 }
 
-void Em39_R1_0C(cEm39* em)
+static void Em39_R1_0C(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -2088,7 +2089,7 @@ void Em39_R1_0C(cEm39* em)
     Em39GotoCk(em);
 }
 
-void Em39_R1_0D(cEm39* em)
+static void Em39_R1_0D(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos0;
@@ -2245,7 +2246,7 @@ void Em39_R1_0D(cEm39* em)
     }
 }
 
-void Em39_R1_0E(cEm39* em)
+static void Em39_R1_0E(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float height;
@@ -2408,7 +2409,7 @@ void Em39_R1_0E(cEm39* em)
     }
 }
 
-void Em39_R1_0F(cEm39* em)
+static void Em39_R1_0F(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos0;
@@ -2538,7 +2539,7 @@ void Em39_R1_0F(cEm39* em)
     }
 }
 
-void Em39_R1_10(cEm39* em)
+static void Em39_R1_10(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -2627,7 +2628,7 @@ void Em39_R1_10(cEm39* em)
     }
 }
 
-void Em39_R1_11(cEm39* em)
+static void Em39_R1_11(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -2705,7 +2706,7 @@ void Em39_R1_11(cEm39* em)
     }
 }
 
-void Em39_R1_12(cEm39* em)
+static void Em39_R1_12(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec ofs;
@@ -2765,7 +2766,7 @@ void Em39_R1_12(cEm39* em)
     }
 }
 
-void Em39_R1_13(cEm39* em)
+static void Em39_R1_13(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int end;
@@ -2854,7 +2855,7 @@ void Em39_R1_13(cEm39* em)
     }
 }
 
-void Em39_R1_14(cEm39* em)
+static void Em39_R1_14(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx mtx;
@@ -2905,7 +2906,7 @@ void Em39_R1_14(cEm39* em)
     }
 }
 
-void Em39_R1_15(cEm39* em)
+static void Em39_R1_15(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx mtx;
@@ -2966,7 +2967,7 @@ void Em39_R1_15(cEm39* em)
     }
 }
 
-void Em39_R1_16(cEm39* em)
+static void Em39_R1_16(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx mtx;
@@ -3053,7 +3054,7 @@ void Em39_R1_16(cEm39* em)
     }
 }
 
-void Em39_R1_17(cEm39* em)
+static void Em39_R1_17(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -3079,7 +3080,7 @@ void Em39_R1_17(cEm39* em)
     }
 }
 
-void Em39_R1_18(cEm39* em)
+static void Em39_R1_18(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -3201,7 +3202,7 @@ void Em39_R1_18(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39_R1_19(cEm39* em)
+static void Em39_R1_19(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -3304,7 +3305,7 @@ void Em39_R1_19(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39_R1_ck_1A(cEm39* em)
+static void Em39_R1_ck_1A(cEm39* em)
 {
     if (em->hp > 0 && em->r_no[2] && em->motion.field_0xcc & 2 && Em39CatchCk(em)) {
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
@@ -3312,7 +3313,7 @@ void Em39_R1_ck_1A(cEm39* em)
     }
 }
 
-void Em39_R1_1A(cEm39* em)
+static void Em39_R1_1A(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang = 0.0f;
@@ -3385,7 +3386,7 @@ void Em39_R1_1A(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39_R1_1B(cEm39* em)
+static void Em39_R1_1B(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int end;
@@ -3513,7 +3514,7 @@ void Em39_R1_1B(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlCatch_00(cPlayer* pl)
+static void Em39PlCatch_00(cPlayer* pl)
 {
     int end;
 
@@ -3575,7 +3576,7 @@ void Em39PlCatch_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_1C(cEm39* em)
+static void Em39_R1_1C(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int end;
@@ -3906,7 +3907,7 @@ void Em39_R1_1C(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlCatch_01(cPlayer* pl)
+static void Em39PlCatch_01(cPlayer* pl)
 {
     int end;
 
@@ -4000,7 +4001,7 @@ void Em39PlCatch_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_1D(cEm39* em)
+static void Em39_R1_1D(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -4188,7 +4189,7 @@ void Em39_R1_1D(cEm39* em)
     Em39SetHandModel(em, 2);
 }
 
-void Em39_R1_1E(cEm39* em)
+static void Em39_R1_1E(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -4243,7 +4244,7 @@ void Em39_R1_1E(cEm39* em)
     Em39SetHandModel(em, 2);
 }
 
-void Em39_R1_1F(cEm39* em)
+static void Em39_R1_1F(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -4404,7 +4405,7 @@ void Em39_R1_1F(cEm39* em)
     Em39SetHandModel(em, 2);
 }
 
-void Em39_R1_20(cEm39* em)
+static void Em39_R1_20(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -4575,7 +4576,7 @@ void Em39_R1_20(cEm39* em)
     Em39SetHandModel(em, 2);
 }
 
-void Em39_R1_21(cEm39* em)
+static void Em39_R1_21(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -4677,7 +4678,7 @@ void Em39_R1_21(cEm39* em)
     Em39SetHandModel(em, 0);
 }
 
-void Em39_R1_22(cEm39* em)
+static void Em39_R1_22(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pl_pos;
@@ -4746,7 +4747,7 @@ void Em39_R1_22(cEm39* em)
     Em39SetHandModel(em, 0);
 }
 
-void Em39_R1_23(cEm39* em)
+static void Em39_R1_23(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pl_pos;
@@ -4887,7 +4888,7 @@ void Em39_R1_23(cEm39* em)
     Em39SetHandModel(em, 0);
 }
 
-void Em39_R1_24(cEm39* em)
+static void Em39_R1_24(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -5080,7 +5081,7 @@ void Em39_R1_24(cEm39* em)
     }
 }
 
-void Em39_R1_25(cEm39* em)
+static void Em39_R1_25(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos;
@@ -5137,7 +5138,7 @@ void Em39_R1_25(cEm39* em)
     Em39SetHandModel(em, 0);
 }
 
-void Em39_R1_26(cEm39* em)
+static void Em39_R1_26(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int wait;
@@ -5205,7 +5206,7 @@ void Em39_R1_26(cEm39* em)
     }
 }
 
-void Em39_R1_ck_27(cEm39* em)
+static void Em39_R1_ck_27(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -5237,7 +5238,7 @@ void Em39_R1_ck_27(cEm39* em)
     }
 }
 
-void Em39_R1_27(cEm39* em)
+static void Em39_R1_27(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -5320,7 +5321,7 @@ void Em39_R1_27(cEm39* em)
     }
 }
 
-void Em39_R1_28(cEm39* em)
+static void Em39_R1_28(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -5406,7 +5407,7 @@ void Em39_R1_28(cEm39* em)
     }
 }
 
-void Em39_R1_ck_29(cEm39* em)
+static void Em39_R1_ck_29(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -5438,7 +5439,7 @@ void Em39_R1_ck_29(cEm39* em)
     }
 }
 
-void Em39_R1_29(cEm39* em)
+static void Em39_R1_29(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -5531,7 +5532,7 @@ void Em39_R1_29(cEm39* em)
     }
 }
 
-void Em39_R1_2A(cEm39* em)
+static void Em39_R1_2A(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -5645,7 +5646,7 @@ void Em39_R1_2A(cEm39* em)
     }
 }
 
-void Em39PlDamage_00(cPlayer* pl)
+static void Em39PlDamage_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -5688,7 +5689,7 @@ void Em39PlDamage_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39ActAvoid(cEm* e)
+static void Em39ActAvoid(cEm* e)
 {
     cEm39* em = (cEm39*)e;
     EM39_WORK* wk = &em->wk;
@@ -5698,7 +5699,7 @@ void Em39ActAvoid(cEm* e)
     GameAddPoint(LVADD_9);
 }
 
-void Em39PlAvoid_00(cPlayer* pl)
+static void Em39PlAvoid_00(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -5731,7 +5732,7 @@ void Em39PlAvoid_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39ActAvoid2(cEm* e)
+static void Em39ActAvoid2(cEm* e)
 {
     cEm39* em = (cEm39*)e;
     EM39_WORK* wk = &em->wk;
@@ -5745,7 +5746,7 @@ void Em39ActAvoid2(cEm* e)
     GameAddPoint(LVADD_9);
 }
 
-void Em39PlAvoid_01(cPlayer* pl)
+static void Em39PlAvoid_01(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.time = 30;
@@ -5822,7 +5823,7 @@ void Em39PlAvoid_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_ck_2B(cEm39* em)
+static void Em39_R1_ck_2B(cEm39* em)
 {
     if (em->hp <= 0) {
         return;
@@ -5847,7 +5848,7 @@ void Em39_R1_ck_2B(cEm39* em)
     }
 }
 
-void Em39_R1_2B(cEm39* em)
+static void Em39_R1_2B(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos;
@@ -5973,7 +5974,7 @@ void Em39_R1_2B(cEm39* em)
     }
 }
 
-void Em39_R1_ck_2C(cEm39* em)
+static void Em39_R1_ck_2C(cEm39* em)
 {
     if (em->hp <= 0) {
         return;
@@ -5992,7 +5993,7 @@ void Em39_R1_ck_2C(cEm39* em)
     }
 }
 
-void Em39_R1_2C(cEm39* em)
+static void Em39_R1_2C(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -6072,7 +6073,7 @@ void Em39_R1_2C(cEm39* em)
     }
 }
 
-void Em39_R1_2D(cEm39* em)
+static void Em39_R1_2D(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int end;
@@ -6182,7 +6183,7 @@ void Em39_R1_2D(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlCatch_02(cPlayer* pl)
+static void Em39PlCatch_02(cPlayer* pl)
 {
     cParts* parts = pl->getPartsPtr(4);
     int end;
@@ -6270,7 +6271,7 @@ void Em39PlCatch_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_2E(cEm39* em)
+static void Em39_R1_2E(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx mat;
@@ -6376,7 +6377,7 @@ void Em39_R1_2E(cEm39* em)
     Em39SetHandModel(em, 1);
 }
 
-void Em39PlAct_02(cPlayer* pl)
+static void Em39PlAct_02(cPlayer* pl)
 {
     cParts* parts = pl->getPartsPtr(4);
 
@@ -6465,7 +6466,7 @@ void Em39PlAct_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39_R1_2F(cEm39* em)
+static void Em39_R1_2F(cEm39* em)
 {
     switch (em->r_no[2]) {
     case 0:
@@ -6488,7 +6489,7 @@ void Em39_R1_2F(cEm39* em)
     }
 }
 
-void Em39_R1_30(cEm39* em)
+static void Em39_R1_30(cEm39* em)
 {
     switch (em->r_no[2]) {
     case 0:
@@ -6508,7 +6509,7 @@ void Em39_R1_30(cEm39* em)
     }
 }
 
-void Em39_R0_Damage(cEm39* em)
+static void Em39_R0_Damage(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -6516,7 +6517,7 @@ void Em39_R0_Damage(cEm39* em)
     Em39_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em39_R1_Dm_00(cEm39* em)
+static void Em39_R1_Dm_00(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -6681,7 +6682,7 @@ void Em39_R1_Dm_00(cEm39* em)
     }
 }
 
-void Em39_R1_Dm_01(cEm39* em)
+static void Em39_R1_Dm_01(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     int limit;
@@ -6835,7 +6836,7 @@ void Em39_R1_Dm_01(cEm39* em)
     }
 }
 
-void Em39_R1_Dm_02(cEm39* em)
+static void Em39_R1_Dm_02(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -7019,7 +7020,7 @@ void Em39_R1_Dm_02(cEm39* em)
     }
 }
 
-void Em39_R1_Dm_03(cEm39* em)
+static void Em39_R1_Dm_03(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -7098,7 +7099,7 @@ void Em39_R1_Dm_03(cEm39* em)
     }
 }
 
-void Em39_R1_Dm_04(cEm39* em)
+static void Em39_R1_Dm_04(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -7182,7 +7183,7 @@ void Em39_R1_Dm_04(cEm39* em)
     }
 }
 
-void Em39_R1_Dm_05(cEm39* em)
+static void Em39_R1_Dm_05(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -7260,7 +7261,7 @@ void Em39_R1_Dm_05(cEm39* em)
     }
 }
 
-void Em39_R0_Die(cEm39* em)
+static void Em39_R0_Die(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -7268,7 +7269,7 @@ void Em39_R0_Die(cEm39* em)
     Em39_Die_tbl[em->r_no[1]](em);
 }
 
-void Em39_R1_Die_00(cEm39* em)
+static void Em39_R1_Die_00(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -7331,7 +7332,7 @@ void Em39_R1_Die_00(cEm39* em)
     }
 }
 
-void Em39_R1_Die_01(cEm39* em)
+static void Em39_R1_Die_01(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos;
@@ -7390,7 +7391,7 @@ void Em39_R1_Die_01(cEm39* em)
     Em39SetHandModel(em, 0);
 }
 
-void Em39RouteCk(cEm39* em)
+static void Em39RouteCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec target;
@@ -7448,7 +7449,7 @@ void Em39RouteCk(cEm39* em)
     }
 }
 
-void Em39NeckMove(cEm39* em)
+static void Em39NeckMove(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts;
@@ -7488,12 +7489,12 @@ void Em39NeckMove(cEm39* em)
     parts->field_0x1b0.z = 0.0f;
 }
 
-void Em39WaistMove(cEm39* em)
+static void Em39WaistMove(cEm39* em)
 {
     Vec ang;
 }
 
-void Em39DispCk(cEm39* em)
+static void Em39DispCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -7545,7 +7546,7 @@ void Em39DispCk(cEm39* em)
     }
 }
 
-void Em39LaserSight(cEm39* em)
+static void Em39LaserSight(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts;
@@ -7595,7 +7596,7 @@ void Em39LaserSight(cEm39* em)
     }
 }
 
-bool Em39GunShoot(cEm39* em)
+static bool Em39GunShoot(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts;
@@ -7656,7 +7657,7 @@ bool Em39GunShoot(cEm39* em)
     return false;
 }
 
-void Em39ActCatch(cEm* e)
+static void Em39ActCatch(cEm* e)
 {
     cEm39* em = (cEm39*)e;
     EM39_WORK* wk = &em->wk;
@@ -7665,7 +7666,7 @@ void Em39ActCatch(cEm* e)
     GameAddPoint(LVADD_9);
 }
 
-void Em39PlDamage_01(cPlayer* pl)
+static void Em39PlDamage_01(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -7710,7 +7711,7 @@ void Em39PlDamage_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39PlDamage_02(cPlayer* pl)
+static void Em39PlDamage_02(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -7734,7 +7735,7 @@ void Em39PlDamage_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em39CartridgeSet(cEm39* em)
+static void Em39CartridgeSet(cEm39* em)
 {
     cParts* parts = em->getPartsPtr(10);
     Vec pos;
@@ -7763,7 +7764,7 @@ void Em39CartridgeSet(cEm39* em)
     }
 }
 
-bool Em39AimedCk(cEm39* em)
+static bool Em39AimedCk(cEm39* em)
 {
     cEm* target;
     float ang;
@@ -7817,7 +7818,7 @@ bool Em39AimedCk(cEm39* em)
     return true;
 }
 
-bool Em39AimedCk2(cEm39* em)
+static bool Em39AimedCk2(cEm39* em)
 {
     cParts* parts;
     Mtx mat;
@@ -7857,14 +7858,14 @@ bool Em39AimedCk2(cEm39* em)
     return true;
 }
 
-bool Em39PartsHitCk(cEm39* em, u32 no, int parts)
+static bool Em39PartsHitCk(cEm39* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
     return Em39AtkHitCk(em, no, &p->world, &p->field_0xa0);
 }
 
-bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old)
+static bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old)
 {
     EM39_WORK* wk = &em->wk;
     int hit;
@@ -7967,7 +7968,7 @@ bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old)
     return false;
 }
 
-void Em39PlPosCk(cEm39* em)
+static void Em39PlPosCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos0 = { -8462.0f, -3150.0f, -7937.0f };
@@ -7984,7 +7985,7 @@ void Em39PlPosCk(cEm39* em)
     }
 }
 
-bool Em39JumpCk(cEm39* em, u32 flag)
+static bool Em39JumpCk(cEm39* em, u32 flag)
 {
     EM39_WORK* wk = &em->wk;
     Vec corner = { 8941.0f, 2050.0f, -9080.0f };
@@ -8090,7 +8091,7 @@ bool Em39JumpCk(cEm39* em, u32 flag)
     return false;
 }
 
-bool Em39LadderCk(cEm39* em)
+static bool Em39LadderCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx mat;
@@ -8162,7 +8163,7 @@ bool Em39LadderCk(cEm39* em)
     return true;
 }
 
-bool Em39DropCk(cEm39* em)
+static bool Em39DropCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -8222,7 +8223,7 @@ bool Em39DropCk(cEm39* em)
     return false;
 }
 
-bool Em39JumpPointCk(cEm39* em)
+static bool Em39JumpPointCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -8269,7 +8270,7 @@ bool Em39JumpPointCk(cEm39* em)
     return false;
 }
 
-void Em39BloodSet(cEm39* em)
+static void Em39BloodSet(cEm39* em)
 {
     int near;
 
@@ -8334,7 +8335,7 @@ void Em39BloodSet(cEm39* em)
     }
 }
 
-void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag)
+static void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag)
 {
     EM39_WORK* wk = &em->wk;
     float rate = fabsf(wk->field_0x84c);
@@ -8363,9 +8364,149 @@ void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void* mot3,
     }
 }
 
-INCLUDE_ASM(Em39WarpCk__FP5cEm39);
+static int Em39WarpCk(cEm39* em)
+{
+    EM39_WORK* wk = &em->wk;
+    Vec pl_pos;
+    Vec target;
 
-bool Em39PointCk_00(cEm39* em)
+    if (pG->emi == NULL) {
+        return 0;
+    }
+    if (pPL->pos.y < -1000.0f) {
+        return 0;
+    }
+    if (pPL->pos.x > 20000.0f) {
+        return 0;
+    }
+    pl_pos = pPL->pos;
+    pl_pos.y += 1500.0f;
+    GetPlPos(&target, 20.0f, NULL);
+    int first = 1;
+    for (u32 i = 0; i < pG->emi->num; i++) {
+        EMI_POINT* p = &pG->emi->point[i];
+        if (p->type != 14) {
+            continue;
+        }
+        if (wk->field_0xa8c == i) {
+            continue;
+        }
+        if (wk->field_0xa8c != 0xFFFFFFFF && first) {
+            EMI_POINT* old = &pG->emi->point[wk->field_0xa8c];
+            if (old->kind == p->kind && old->field_0x17 == p->field_0x17) {
+                continue;
+            }
+        }
+        switch (p->kind) {
+        case 0:
+            if (p->field_0x16 != 0) {
+                break;
+            }
+            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+                break;
+            }
+            wk->field_0x7f8 = 0;
+            wk->point = p;
+            em->dmg_info.time = 2;
+            em->atari_info.off();
+            em->setPos(p->pos);
+            em->pos = p->pos;
+            em->old_pos = em->pos;
+            em->ang.y = GetXZAngle(&em->pos, &pPL->pos);
+            wk->field_0x7e0 = 0;
+            em->r_no[0] = 1;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 1;
+            wk->field_0xa8c = i;
+            wk->field_0x7de = 0;
+            wk->flag |= 0x800;
+            wk->flag &= ~0x2000;
+            return 1;
+        case 1: {
+            if (p->field_0x16 != 0) {
+                break;
+            }
+            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+                break;
+            }
+            if (ABSF(Muku(&pPL->pos, &p->pos, pPL->ang.y, PI)) > RAD(45.0f)) {
+                break;
+            }
+            int found = 0;
+            for (u32 j = i + 1; j < pG->emi->num; j++) {
+                EMI_POINT* q = &pG->emi->point[j];
+                if (q->type != 14) {
+                    continue;
+                }
+                if (q->kind != p->kind) {
+                    continue;
+                }
+                if (q->field_0x16 != p->field_0x16) {
+                    continue;
+                }
+                if (q->field_0x17 != p->field_0x17) {
+                    continue;
+                }
+                found = 1;
+                break;
+            }
+            if (found && Rnd() % 10 >= 4) {
+                first = 0;
+                wk->field_0xa8c = i;
+                break;
+            }
+            wk->field_0x7f8 = 0;
+            wk->point = p;
+            em->dmg_info.time = 2;
+            em->atari_info.off();
+            em->setPos(p->pos);
+            em->pos = p->pos;
+            em->old_pos = em->pos;
+            em->ang.y = p->ang + PI;
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+            wk->field_0x7e0 = 0;
+            em->r_no[0] = 1;
+            em->r_no[1] = 7;
+            em->r_no[2] = 0;
+            em->r_no[3] = 1;
+            wk->field_0xa8c = i;
+            wk->flag |= 0x800;
+            wk->flag &= ~0x2000;
+            wk->field_0x7de = 0;
+            return 1;
+        }
+        case 2:
+            if (p->field_0x16 != 0) {
+                break;
+            }
+            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+                break;
+            }
+            wk->field_0x7f8 = 0;
+            wk->point = NULL;
+            em->dmg_info.time = 2;
+            em->atari_info.off();
+            em->setPos(p->pos);
+            em->pos = p->pos;
+            em->old_pos = em->pos;
+            em->ang.y = p->ang;
+            wk->field_0x7e0 = 0;
+            em->r_no[0] = 1;
+            em->r_no[1] = 9;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            wk->field_0xa8c = i;
+            wk->flag |= 0x800;
+            wk->flag &= ~0x2000;
+            wk->field_0x7de = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static bool Em39PointCk_00(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -8398,7 +8539,7 @@ bool Em39PointCk_00(cEm39* em)
     return false;
 }
 
-bool Em39PointCk_01(cEm39* em)
+static bool Em39PointCk_01(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     EMI_POINT* p;
@@ -8449,7 +8590,7 @@ bool Em39PointCk_01(cEm39* em)
     return false;
 }
 
-bool Em39PointCk_02(cEm39* em)
+static bool Em39PointCk_02(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -8485,7 +8626,7 @@ bool Em39PointCk_02(cEm39* em)
     return false;
 }
 
-bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1)
+static bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1)
 {
     if (pG->emi == NULL) {
         return false;
@@ -8512,7 +8653,7 @@ bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1)
     return false;
 }
 
-void Em39DispWeapon(cEm39* em, u32 type)
+static void Em39DispWeapon(cEm39* em, u32 type)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -8555,7 +8696,7 @@ void Em39DispWeapon(cEm39* em, u32 type)
     }
 }
 
-bool Em39CatchCk(cEm39* em)
+static bool Em39CatchCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx inv;
@@ -8644,7 +8785,7 @@ bool Em39CatchCk(cEm39* em)
     return true;
 }
 
-bool Em39CatchCk2(cEm39* em)
+static bool Em39CatchCk2(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Mtx inv;
@@ -8733,7 +8874,7 @@ bool Em39CatchCk2(cEm39* em)
     return true;
 }
 
-void Em39ArrowSet(cEm39* em)
+static void Em39ArrowSet(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos;
@@ -8756,7 +8897,7 @@ void Em39ArrowSet(cEm39* em)
     }
 }
 
-void Em39ArrowShoot(cEm39* em, Vec* pos, u32 type)
+static void Em39ArrowShoot(cEm39* em, Vec* pos, u32 type)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts;
@@ -8848,7 +8989,7 @@ void Em39ArrowShoot(cEm39* em, Vec* pos, u32 type)
     wk->wep4 = NULL;
 }
 
-void Em39ArrowEffSet(cEm39* em, u32 type)
+static void Em39ArrowEffSet(cEm39* em, u32 type)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts;
@@ -8877,7 +9018,7 @@ void Em39ArrowEffSet(cEm39* em, u32 type)
     }
 }
 
-bool Em39DoorCk(cEm39* em)
+static bool Em39DoorCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     EM_DOOR_WORK* dw;
@@ -8954,7 +9095,7 @@ bool Em39DoorCk(cEm39* em)
     return false;
 }
 
-void Em39ArmMove(cEm39* em)
+static void Em39ArmMove(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     void* mot;
@@ -9109,7 +9250,7 @@ void Em39ArmMove(cEm39* em)
     }
 }
 
-bool Em39WallAngCk(cEm39* em)
+static bool Em39WallAngCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos0;
@@ -9183,7 +9324,7 @@ bool Em39WallAngCk(cEm39* em)
     return true;
 }
 
-bool Em39WallCk(cEm39* em)
+static bool Em39WallCk(cEm39* em)
 {
     if (Em39WallAngCk(em)) {
         em->r_no[0] = 1;
@@ -9195,7 +9336,7 @@ bool Em39WallCk(cEm39* em)
     return false;
 }
 
-int Em39GetDamage(cEm39* em)
+static int Em39GetDamage(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -9219,7 +9360,7 @@ int Em39GetDamage(cEm39* em)
     return damage;
 }
 
-bool Em39NextAct(cEm39* em)
+static bool Em39NextAct(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     Vec pos0;
@@ -9356,7 +9497,7 @@ bool Em39NextAct(cEm39* em)
     return false;
 }
 
-bool Em39GotoCk(cEm39* em)
+static bool Em39GotoCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -9413,7 +9554,7 @@ void cEm39::set2ndDoorClear()
     wk->field_0xa90 = 4;
 }
 
-void Em39MotionVoice(cEm39* em)
+static void Em39MotionVoice(cEm39* em)
 {
     if (em->motion.se_no) {
         u32 no = em->motion.se_no - 1;
@@ -9453,7 +9594,7 @@ void Em39MotionVoice(cEm39* em)
     }
 }
 
-void Em39SetVoice(cEm39* em, u8 no)
+static void Em39SetVoice(cEm39* em, u8 no)
 {
     EM39_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(4);
@@ -9463,7 +9604,7 @@ void Em39SetVoice(cEm39* em, u8 no)
     wk->voice_wait = 0;
 }
 
-void Em39SetVoiceWait(cEm39* em, u16 wait, u8 no)
+static void Em39SetVoiceWait(cEm39* em, u16 wait, u8 no)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -9471,7 +9612,7 @@ void Em39SetVoiceWait(cEm39* em, u16 wait, u8 no)
     wk->voice_no = no;
 }
 
-void Em39VoiceMove(cEm39* em)
+static void Em39VoiceMove(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
 
@@ -9482,7 +9623,7 @@ void Em39VoiceMove(cEm39* em)
     }
 }
 
-bool Em39AttackCk(cEm39* em)
+static bool Em39AttackCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -9524,7 +9665,7 @@ bool Em39AttackCk(cEm39* em)
     return true;
 }
 
-bool Em39GunAtkCk(cEm39* em)
+static bool Em39GunAtkCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     float ang;
@@ -9559,7 +9700,7 @@ bool Em39GunAtkCk(cEm39* em)
     return true;
 }
 
-bool Em39HeadHitCk(cEm39* em)
+static bool Em39HeadHitCk(cEm39* em)
 {
     YARARE_INFO* yarare;
 
@@ -9606,7 +9747,7 @@ bool Em39HeadHitCk(cEm39* em)
     return false;
 }
 
-void Em39FootSe(cEm39* em)
+static void Em39FootSe(cEm39* em)
 {
     if (em->motion.se_no) {
         u8 no = em->motion.se_no - 1;
@@ -9655,7 +9796,7 @@ void Em39FootSe(cEm39* em)
     }
 }
 
-void Em39StepSe(cEm39* em)
+static void Em39StepSe(cEm39* em)
 {
     if (em->motion.se_no) {
         u8 no = em->motion.se_no - 1;
@@ -9694,7 +9835,7 @@ int cEm39::ckHide()
     return false;
 }
 
-void Em39KnifeHitCk(cEm39* em, u8 no)
+static void Em39KnifeHitCk(cEm39* em, u8 no)
 {
     cParts* parts;
     Vec pos;
@@ -9778,7 +9919,7 @@ void Em39KnifeHitCk(cEm39* em, u8 no)
     Em39AtkHitCk(em, no, &pos, &old);
 }
 
-bool Em39NearPointCk(cEm39* em)
+static bool Em39NearPointCk(cEm39* em)
 {
     EM39_WORK* wk = &em->wk;
     EMI_POINT* near;

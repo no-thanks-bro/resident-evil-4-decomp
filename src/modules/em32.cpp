@@ -33,6 +33,7 @@
 #include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
+#include "new.h"
 #include "sub.h"
 #include "math.h"
 #include "item.h"
@@ -66,97 +67,97 @@
 
 /* The functions of this file in their order; Em32_R1_1B = the state r_no[1] 0x1B. */
 void Em32Init(cEm* em);
-void Em32DamageCk(cEm32* em);
-void Em32_R0_Init(cEm32* em);
-void Em32_R0_Move(cEm32* em);
-void Em32_R1_ck_none(cEm32* em);
-void Em32_R1_00(cEm32* em);
-void Em32_R1_01(cEm32* em);
-void Em32_R1_02(cEm32* em);
-void Em32_R1_03(cEm32* em);
-void Em32_R1_04(cEm32* em);
-void Em32_R1_05(cEm32* em);
-void Em32_R1_06(cEm32* em);
-void Em32_R1_07(cEm32* em);
-void Em32_R1_08(cEm32* em);
-void Em32_R1_09(cEm32* em);
-void Em32_R1_0A(cEm32* em);
-void Em32_R1_0B(cEm32* em);
-void Em32_R1_0C(cEm32* em);
-void Em32_R1_0D(cEm32* em);
-void Em32_R1_0E(cEm32* em);
-void Em32_R1_0F(cEm32* em);
-void Em32_R1_ck_10(cEm32* em);
-void Em32_R1_10(cEm32* em);
-void Em32_R1_11(cEm32* em);
-void Em32PlCatch_00(cPlayer* pl);
-void Em32_R1_12(cEm32* em);
-void Em32ActAvoid(cEm* e);
-void Em32ActAvoid2(cEm* e);
-void Em32PlAvoid_00(cPlayer* pl);
-void Em32ActAvoid3(cEm* e);
-void Em32PlAvoid_01(cPlayer* pl);
-void Em32ActAvoid4(cEm* e);
-void Em32PlAvoid_02(cPlayer* pl);
-void Em32AvoidCamera(cEm32* em);
-void Em32_R1_13(cEm32* em);
-void Em32_R1_14(cEm32* em);
-void Em32_R1_15(cEm32* em);
-void Em32_R1_16(cEm32* em);
-void Em32_R1_17(cEm32* em);
-void Em32_R1_18(cEm32* em);
-void Em32_R1_19(cEm32* em);
-void Em32_R1_ck_1A(cEm32* em);
-void Em32_R1_1A(cEm32* em);
-void Em32_R1_1B(cEm32* em);
-void Em32PlCatch_01(cPlayer* pl);
-void Em32_R1_1C(cEm32* em);
-void Em32_R1_ck_1D(cEm32* em);
-void Em32_R1_1D(cEm32* em);
-void Em32_R1_1E(cEm32* em);
-void Em32PlCatch_02(cPlayer* pl);
-void Em32_R1_1F(cEm32* em);
-void Em32_R1_20(cEm32* em);
-void Em32_R0_Damage(cEm32* em);
-void Em32_R1_Dm_00(cEm32* em);
-void Em32_R0_Die(cEm32* em);
-void Em32_R1_Die_00(cEm32* em);
-void Em32RouteCk(cEm32* em);
-void Em32NeckMove(cEm32* em);
-void Em32ClothInit(cEm32* em);
-void Em32ClothMove(cEm32* em);
-void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag);
-void Em32PartsHitCk(cEm32* em, u32 no, int parts);
-bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old);
-bool Em32WallCk(cEm32* em);
-bool Em32NextAct(cEm32* em);
-bool Em32JumpCk(cEm32* em);
-bool Em32DivePosCk(cEm32* em);
-bool Em32DiveOutCk(cEm32* em);
-bool Em32PointCk_00(cEm32* em);
-bool Em32PointCk_01(cEm32* em);
-void Em32PointSet(cEm32* em);
-bool Em32JumpPosCk(cEm32* em);
-void Em32PlDamageSe();
-void Em32PlShoot();
-void Em32PlPosCk(cEm32* em);
-void Em32HoleCk(cEm32* em);
-int Em32GetDamage(cEm32* em);
-bool Em32BackCk(cEm32* em);
-void Em32BloodSet(cEm32* em);
-void Em32ModelSet(cEm32* em);
-void Em32PlDieSet(cEm32* em);
-void Em32PlDieEffSet(cEm32* em);
-void Em32PlDamage_00(cPlayer* pl);
-void Em32RackBreak(cEm32* em);
-void Em32YarareSet(cEm32* em, u32 on);
-void Em32BarredBreak(cEm32* em);
-void Em32SubMotionMove(cEm32* em);
-void Em32StepSe(cEm32* em);
-void Em32VoiceStop(cEm32* em);
-void Em32ScaleMove(cEm32* em);
-void Em32PointFit(cEm32* em);
-bool Em32PlHideCk(cEm32* em);
+static void Em32DamageCk(cEm32* em);
+static void Em32_R0_Init(cEm32* em);
+static void Em32_R0_Move(cEm32* em);
+static void Em32_R1_ck_none(cEm32* em);
+static void Em32_R1_00(cEm32* em);
+static void Em32_R1_01(cEm32* em);
+static void Em32_R1_02(cEm32* em);
+static void Em32_R1_03(cEm32* em);
+static void Em32_R1_04(cEm32* em);
+static void Em32_R1_05(cEm32* em);
+static void Em32_R1_06(cEm32* em);
+static void Em32_R1_07(cEm32* em);
+static void Em32_R1_08(cEm32* em);
+static void Em32_R1_09(cEm32* em);
+static void Em32_R1_0A(cEm32* em);
+static void Em32_R1_0B(cEm32* em);
+static void Em32_R1_0C(cEm32* em);
+static void Em32_R1_0D(cEm32* em);
+static void Em32_R1_0E(cEm32* em);
+static void Em32_R1_0F(cEm32* em);
+static void Em32_R1_ck_10(cEm32* em);
+static void Em32_R1_10(cEm32* em);
+static void Em32_R1_11(cEm32* em);
+static void Em32PlCatch_00(cPlayer* pl);
+static void Em32_R1_12(cEm32* em);
+static void Em32ActAvoid(cEm* e);
+static void Em32ActAvoid2(cEm* e);
+static void Em32PlAvoid_00(cPlayer* pl);
+static void Em32ActAvoid3(cEm* e);
+static void Em32PlAvoid_01(cPlayer* pl);
+static void Em32ActAvoid4(cEm* e);
+static void Em32PlAvoid_02(cPlayer* pl);
+static void Em32AvoidCamera(cEm32* em);
+static void Em32_R1_13(cEm32* em);
+static void Em32_R1_14(cEm32* em);
+static void Em32_R1_15(cEm32* em);
+static void Em32_R1_16(cEm32* em);
+static void Em32_R1_17(cEm32* em);
+static void Em32_R1_18(cEm32* em);
+static void Em32_R1_19(cEm32* em);
+static void Em32_R1_ck_1A(cEm32* em);
+static void Em32_R1_1A(cEm32* em);
+static void Em32_R1_1B(cEm32* em);
+static void Em32PlCatch_01(cPlayer* pl);
+static void Em32_R1_1C(cEm32* em);
+static void Em32_R1_ck_1D(cEm32* em);
+static void Em32_R1_1D(cEm32* em);
+static void Em32_R1_1E(cEm32* em);
+static void Em32PlCatch_02(cPlayer* pl);
+static void Em32_R1_1F(cEm32* em);
+static void Em32_R1_20(cEm32* em);
+static void Em32_R0_Damage(cEm32* em);
+static void Em32_R1_Dm_00(cEm32* em);
+static void Em32_R0_Die(cEm32* em);
+static void Em32_R1_Die_00(cEm32* em);
+static void Em32RouteCk(cEm32* em);
+static void Em32NeckMove(cEm32* em);
+static void Em32ClothInit(cEm32* em);
+static void Em32ClothMove(cEm32* em);
+static void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag);
+static void Em32PartsHitCk(cEm32* em, u32 no, int parts);
+static bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old);
+static bool Em32WallCk(cEm32* em);
+static bool Em32NextAct(cEm32* em);
+static bool Em32JumpCk(cEm32* em);
+static bool Em32DivePosCk(cEm32* em);
+static bool Em32DiveOutCk(cEm32* em);
+static bool Em32PointCk_00(cEm32* em);
+static bool Em32PointCk_01(cEm32* em);
+static void Em32PointSet(cEm32* em);
+static bool Em32JumpPosCk(cEm32* em);
+static void Em32PlDamageSe();
+static void Em32PlShoot();
+static void Em32PlPosCk(cEm32* em);
+static void Em32HoleCk(cEm32* em);
+static int Em32GetDamage(cEm32* em);
+static bool Em32BackCk(cEm32* em);
+static void Em32BloodSet(cEm32* em);
+static void Em32ModelSet(cEm32* em);
+static void Em32PlDieSet(cEm32* em);
+static void Em32PlDieEffSet(cEm32* em);
+static void Em32PlDamage_00(cPlayer* pl);
+static void Em32RackBreak(cEm32* em);
+static void Em32YarareSet(cEm32* em, u32 on);
+static void Em32BarredBreak(cEm32* em);
+static void Em32SubMotionMove(cEm32* em);
+static void Em32StepSe(cEm32* em);
+static void Em32VoiceStop(cEm32* em);
+static void Em32ScaleMove(cEm32* em);
+static void Em32PointFit(cEm32* em);
+static bool Em32PlHideCk(cEm32* em);
 
 extern FOOT_SHADOW_TBL Em32_fs_tbl;
 
@@ -248,7 +249,7 @@ void Em32Init(cEm* em)
     em->motion.state |= 0x800000;
 }
 
-void Em32DamageCk(cEm32* em)
+static void Em32DamageCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -527,7 +528,7 @@ void cEm32::move()
     }
 }
 
-void Em32_R0_Init(cEm32* em)
+static void Em32_R0_Init(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -637,17 +638,17 @@ void Em32_R0_Init(cEm32* em)
     }
 }
 
-void Em32_R0_Move(cEm32* em)
+static void Em32_R0_Move(cEm32* em)
 {
     Em32_R1_tbl[em->r_no[1] * 2](em);
     Em32_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em32_R1_ck_none(cEm32* em)
+static void Em32_R1_ck_none(cEm32* em)
 {
 }
 
-void Em32_R1_00(cEm32* em)
+static void Em32_R1_00(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -680,7 +681,7 @@ void Em32_R1_00(cEm32* em)
     }
 }
 
-void Em32_R1_01(cEm32* em)
+static void Em32_R1_01(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -720,7 +721,7 @@ void Em32_R1_01(cEm32* em)
     }
 }
 
-void Em32_R1_02(cEm32* em)
+static void Em32_R1_02(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -759,7 +760,7 @@ void Em32_R1_02(cEm32* em)
     }
 }
 
-void Em32_R1_03(cEm32* em)
+static void Em32_R1_03(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -784,7 +785,7 @@ void Em32_R1_03(cEm32* em)
     }
 }
 
-void Em32_R1_04(cEm32* em)
+static void Em32_R1_04(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -807,7 +808,7 @@ void Em32_R1_04(cEm32* em)
     }
 }
 
-void Em32_R1_05(cEm32* em)
+static void Em32_R1_05(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -836,7 +837,7 @@ void Em32_R1_05(cEm32* em)
     }
 }
 
-void Em32_R1_06(cEm32* em)
+static void Em32_R1_06(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -898,7 +899,7 @@ void Em32_R1_06(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_07(cEm32* em)
+static void Em32_R1_07(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -1011,7 +1012,7 @@ void Em32_R1_07(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_08(cEm32* em)
+static void Em32_R1_08(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     float ang;
@@ -1189,7 +1190,7 @@ void Em32_R1_08(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_09(cEm32* em)
+static void Em32_R1_09(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     float ang;
@@ -1362,7 +1363,7 @@ void Em32_R1_09(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_0A(cEm32* em)
+static void Em32_R1_0A(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -1411,7 +1412,7 @@ void Em32_R1_0A(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_0B(cEm32* em)
+static void Em32_R1_0B(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     float ang;
@@ -1587,7 +1588,7 @@ void Em32_R1_0B(cEm32* em)
     Em32RackBreak(em);
 }
 
-void Em32_R1_0C(cEm32* em)
+static void Em32_R1_0C(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -1668,7 +1669,7 @@ void Em32_R1_0C(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_0D(cEm32* em)
+static void Em32_R1_0D(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     u8 frame;
@@ -1779,7 +1780,7 @@ void Em32_R1_0D(cEm32* em)
     }
 }
 
-void Em32_R1_0E(cEm32* em)
+static void Em32_R1_0E(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     float ang;
@@ -1861,7 +1862,7 @@ void Em32_R1_0E(cEm32* em)
     }
 }
 
-void Em32_R1_0F(cEm32* em)
+static void Em32_R1_0F(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -1920,7 +1921,7 @@ void Em32_R1_0F(cEm32* em)
     }
 }
 
-void Em32_R1_ck_10(cEm32* em)
+static void Em32_R1_ck_10(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -1963,7 +1964,7 @@ void Em32_R1_ck_10(cEm32* em)
     }
 }
 
-void Em32_R1_10(cEm32* em)
+static void Em32_R1_10(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2009,7 +2010,7 @@ void Em32_R1_10(cEm32* em)
     }
 }
 
-void Em32_R1_11(cEm32* em)
+static void Em32_R1_11(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2122,7 +2123,7 @@ void Em32_R1_11(cEm32* em)
     em->field_0x460 = em->pos;
 }
 
-void Em32PlCatch_00(cPlayer* pl)
+static void Em32PlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2167,7 +2168,7 @@ void Em32PlCatch_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32_R1_12(cEm32* em)
+static void Em32_R1_12(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     int len;
@@ -2268,20 +2269,20 @@ void Em32_R1_12(cEm32* em)
     }
 }
 
-void Em32ActAvoid(cEm* e)
+static void Em32ActAvoid(cEm* e)
 {
     SetPlDamage(e, Em32PlAvoid_00);
     GameAddPoint(LVADD_9);
 }
 
-void Em32ActAvoid2(cEm* e)
+static void Em32ActAvoid2(cEm* e)
 {
     SetPlDamage(e, Em32PlAvoid_00);
     pPL->r_no[3] = 1;
     GameAddPoint(LVADD_9);
 }
 
-void Em32PlAvoid_00(cPlayer* pl)
+static void Em32PlAvoid_00(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -2314,7 +2315,7 @@ void Em32PlAvoid_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32ActAvoid3(cEm* e)
+static void Em32ActAvoid3(cEm* e)
 {
     EM32_WORK* wk = &((cEm32*)e)->wk;
 
@@ -2325,7 +2326,7 @@ void Em32ActAvoid3(cEm* e)
     }
 }
 
-void Em32PlAvoid_01(cPlayer* pl)
+static void Em32PlAvoid_01(cPlayer* pl)
 {
     float ang;
     float dif;
@@ -2381,13 +2382,13 @@ void Em32PlAvoid_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32ActAvoid4(cEm* e)
+static void Em32ActAvoid4(cEm* e)
 {
     SetPlDamage(e, Em32PlAvoid_02);
     GameAddPoint(LVADD_9);
 }
 
-void Em32PlAvoid_02(cPlayer* pl)
+static void Em32PlAvoid_02(cPlayer* pl)
 {
     bool right;
     Vec from;
@@ -2455,7 +2456,7 @@ void Em32PlAvoid_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32AvoidCamera(cEm32* em)
+static void Em32AvoidCamera(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2492,7 +2493,7 @@ void Em32AvoidCamera(cEm32* em)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em32_R1_13(cEm32* em)
+static void Em32_R1_13(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2558,7 +2559,7 @@ void Em32_R1_13(cEm32* em)
     }
 }
 
-void Em32_R1_14(cEm32* em)
+static void Em32_R1_14(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2605,7 +2606,7 @@ void Em32_R1_14(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_15(cEm32* em)
+static void Em32_R1_15(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2683,7 +2684,7 @@ void Em32_R1_15(cEm32* em)
     }
 }
 
-void Em32_R1_16(cEm32* em)
+static void Em32_R1_16(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2793,7 +2794,7 @@ void Em32_R1_16(cEm32* em)
     }
 }
 
-void Em32_R1_17(cEm32* em)
+static void Em32_R1_17(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2841,7 +2842,7 @@ void Em32_R1_17(cEm32* em)
     }
 }
 
-void Em32_R1_18(cEm32* em)
+static void Em32_R1_18(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -2930,7 +2931,7 @@ void Em32_R1_18(cEm32* em)
     }
 }
 
-void Em32_R1_19(cEm32* em)
+static void Em32_R1_19(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3023,7 +3024,7 @@ void Em32_R1_19(cEm32* em)
     Em32StepSe(em);
 }
 
-void Em32_R1_ck_1A(cEm32* em)
+static void Em32_R1_ck_1A(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3058,7 +3059,7 @@ void Em32_R1_ck_1A(cEm32* em)
     }
 }
 
-void Em32_R1_1A(cEm32* em)
+static void Em32_R1_1A(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3140,7 +3141,7 @@ void Em32_R1_1A(cEm32* em)
     }
 }
 
-void Em32_R1_1B(cEm32* em)
+static void Em32_R1_1B(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3233,7 +3234,7 @@ void Em32_R1_1B(cEm32* em)
     em->field_0x460 = em->pos;
 }
 
-void Em32PlCatch_01(cPlayer* pl)
+static void Em32PlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -3272,7 +3273,7 @@ void Em32PlCatch_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32_R1_1C(cEm32* em)
+static void Em32_R1_1C(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3360,7 +3361,7 @@ void Em32_R1_1C(cEm32* em)
     }
 }
 
-void Em32_R1_ck_1D(cEm32* em)
+static void Em32_R1_ck_1D(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3404,7 +3405,7 @@ void Em32_R1_ck_1D(cEm32* em)
     }
 }
 
-void Em32_R1_1D(cEm32* em)
+static void Em32_R1_1D(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3446,7 +3447,7 @@ void Em32_R1_1D(cEm32* em)
     }
 }
 
-void Em32_R1_1E(cEm32* em)
+static void Em32_R1_1E(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3551,7 +3552,7 @@ void Em32_R1_1E(cEm32* em)
     em->field_0x460 = em->pos;
 }
 
-void Em32PlCatch_02(cPlayer* pl)
+static void Em32PlCatch_02(cPlayer* pl)
 {
     EM32_WORK* wk = &((cEm32*)pl->field_0x490)->wk;
 
@@ -3620,7 +3621,7 @@ void Em32PlCatch_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32_R1_1F(cEm32* em)
+static void Em32_R1_1F(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3753,7 +3754,7 @@ void Em32_R1_1F(cEm32* em)
     }
 }
 
-void Em32_R1_20(cEm32* em)
+static void Em32_R1_20(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3821,7 +3822,7 @@ void Em32_R1_20(cEm32* em)
     }
 }
 
-void Em32_R0_Damage(cEm32* em)
+static void Em32_R0_Damage(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3829,7 +3830,7 @@ void Em32_R0_Damage(cEm32* em)
     Em32_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em32_R1_Dm_00(cEm32* em)
+static void Em32_R1_Dm_00(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3918,7 +3919,7 @@ void Em32_R1_Dm_00(cEm32* em)
     }
 }
 
-void Em32_R0_Die(cEm32* em)
+static void Em32_R0_Die(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3926,7 +3927,7 @@ void Em32_R0_Die(cEm32* em)
     Em32_Die_tbl[em->r_no[1]](em);
 }
 
-void Em32_R1_Die_00(cEm32* em)
+static void Em32_R1_Die_00(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -3995,7 +3996,7 @@ void Em32_R1_Die_00(cEm32* em)
     }
 }
 
-void Em32RouteCk(cEm32* em)
+static void Em32RouteCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -4039,7 +4040,7 @@ void Em32RouteCk(cEm32* em)
     wk->flag &= ~0x4;
 }
 
-void Em32NeckMove(cEm32* em)
+static void Em32NeckMove(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4069,7 +4070,7 @@ void Em32NeckMove(cEm32* em)
     neck->field_0x1b0.z = 0.0f;
 }
 
-void Em32ClothInit(cEm32* em)
+static void Em32ClothInit(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4099,7 +4100,7 @@ void Em32ClothInit(cEm32* em)
     PenClothSet(em, &wk->cloth, 100.0f);
 }
 
-void Em32ClothMove(cEm32* em)
+static void Em32ClothMove(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4117,7 +4118,7 @@ void Em32ClothMove(cEm32* em)
     }
 }
 
-void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag)
+static void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag)
 {
     EM32_WORK* wk = &em->wk;
     float rate = fabsf(wk->field_0x9b8);
@@ -4146,14 +4147,14 @@ void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, void* mot3
     }
 }
 
-void Em32PartsHitCk(cEm32* em, u32 no, int parts)
+static void Em32PartsHitCk(cEm32* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
     Em32AtkHitCk(em, no, &p->world, &p->field_0xa0);
 }
 
-bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
+static bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
 {
     EM32_WORK* wk = &em->wk;
     int hit;
@@ -4217,7 +4218,7 @@ bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
     return false;
 }
 
-bool Em32WallCk(cEm32* em)
+static bool Em32WallCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -4262,7 +4263,7 @@ bool Em32WallCk(cEm32* em)
     return false;
 }
 
-bool Em32NextAct(cEm32* em)
+static bool Em32NextAct(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -4337,7 +4338,7 @@ bool Em32NextAct(cEm32* em)
     return true;
 }
 
-bool Em32JumpCk(cEm32* em)
+static bool Em32JumpCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -4401,7 +4402,7 @@ bool Em32JumpCk(cEm32* em)
     return false;
 }
 
-bool Em32DivePosCk(cEm32* em)
+static bool Em32DivePosCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Vec pos;
@@ -4432,7 +4433,7 @@ bool Em32DivePosCk(cEm32* em)
     return false;
 }
 
-bool Em32DiveOutCk(cEm32* em)
+static bool Em32DiveOutCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
     Mtx mat;
@@ -4482,7 +4483,7 @@ bool Em32DiveOutCk(cEm32* em)
     return false;
 }
 
-bool Em32PointCk_00(cEm32* em)
+static bool Em32PointCk_00(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4510,7 +4511,7 @@ bool Em32PointCk_00(cEm32* em)
     return false;
 }
 
-bool Em32PointCk_01(cEm32* em)
+static bool Em32PointCk_01(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4544,7 +4545,7 @@ bool Em32PointCk_01(cEm32* em)
     return false;
 }
 
-void Em32PointSet(cEm32* em)
+static void Em32PointSet(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4569,9 +4570,78 @@ void Em32PointSet(cEm32* em)
     }
 }
 
-INCLUDE_ASM(Em32JumpPosCk__FP5cEm32);
+static bool Em32JumpPosCk(cEm32* em)
+{
+    EM32_WORK* wk = &em->wk;
 
-void Em32PlDamageSe()
+    Mtx mat;
+    Vec pos;
+    Vec from;
+    Vec to;
+    float ang;
+
+    if (pG->emi == NULL) {
+        return false;
+    }
+    if (wk->field_0xbaf != 0) {
+        return false;
+    }
+    if (em->hp <= 1) {
+        return false;
+    }
+    for (int i = 0; i < pG->emi->num; i++) {
+        EMI_POINT* p = &pG->emi->point[i];
+        if (p->type != 18) {
+            continue;
+        }
+        if (p->kind == 1) {
+            continue;
+        }
+        if (SQ_DIST_XZ(&wk->field_0x820, &p->pos) > 25000000.0f) {
+            continue;
+        }
+        ang = GetXZAngle(&p->pos, &wk->field_0x820);
+        PSMTXRotRad(mat, 'y', ang);
+        TransMatrix(mat, p->pos);
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 2000.0f;
+        PSMTXMultVec(mat, &pos, &pos);
+        if (SQ_DIST_XZ(&wk->field_0x820, &pos) > 250000.0f) {
+            continue;
+        }
+        if (p->pos.x < -11550.0f && pPL->pos.x > -11550.0f) {
+            continue;
+        }
+        if (p->pos.x > -11550.0f && pPL->pos.x < -11550.0f) {
+            continue;
+        }
+        if (p->pos.x < 6921.0f && pPL->pos.x > 6921.0f) {
+            continue;
+        }
+        if (p->pos.x > 6921.0f && pPL->pos.x < 6921.0f) {
+            continue;
+        }
+        from = p->pos;
+        to = pPL->pos;
+        from.y = pPL->pos.y + 500.0f;
+        to.y = pPL->pos.y + 500.0f;
+        if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
+            return false;
+        }
+        wk->point = p;
+        em->pos = p->pos;
+        em->ang.y = ang;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    return false;
+}
+
+static void Em32PlDamageSe()
 {
     bool off = pSys->field_0x09 == 0;
 
@@ -4583,7 +4653,7 @@ void Em32PlDamageSe()
     }
 }
 
-void Em32PlShoot()
+static void Em32PlShoot()
 {
     Vec pos;
     Vec spd;
@@ -4740,7 +4810,7 @@ int cEm32::getBreakNo2()
     return wk.field_0x819;
 }
 
-void Em32PlPosCk(cEm32* em)
+static void Em32PlPosCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4756,7 +4826,7 @@ void Em32PlPosCk(cEm32* em)
     wk->field_0x838 = SQ_DIST_XZ(&em->pos, &wk->field_0x820);
 }
 
-void Em32HoleCk(cEm32* em)
+static void Em32HoleCk(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -4832,7 +4902,7 @@ void Em32HoleCk(cEm32* em)
     }
 }
 
-int Em32GetDamage(cEm32* em)
+static int Em32GetDamage(cEm32* em)
 {
     u32 level = 0;
     int damage;
@@ -4853,7 +4923,7 @@ int Em32GetDamage(cEm32* em)
     return damage;
 }
 
-bool Em32BackCk(cEm32* em)
+static bool Em32BackCk(cEm32* em)
 {
     Vec pl_pos;
     Vec pos;
@@ -4921,7 +4991,7 @@ bool Em32BackCk(cEm32* em)
     }
 }
 
-void Em32BloodSet(cEm32* em)
+static void Em32BloodSet(cEm32* em)
 {
     int near_hit = 0;
 
@@ -4974,7 +5044,7 @@ void Em32BloodSet(cEm32* em)
     }
 }
 
-void Em32ModelSet(cEm32* em)
+static void Em32ModelSet(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5106,7 +5176,7 @@ void Em32ModelSet(cEm32* em)
     }
 }
 
-void Em32PlDieSet(cEm32* em)
+static void Em32PlDieSet(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5149,7 +5219,7 @@ void Em32PlDieSet(cEm32* em)
     VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
 }
 
-void Em32PlDieEffSet(cEm32* em)
+static void Em32PlDieEffSet(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5169,7 +5239,7 @@ void Em32PlDieEffSet(cEm32* em)
     VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
 }
 
-void Em32PlDamage_00(cPlayer* pl)
+static void Em32PlDamage_00(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     switch (pl->r_no[2]) {
@@ -5184,7 +5254,7 @@ void Em32PlDamage_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em32RackBreak(cEm32* em)
+static void Em32RackBreak(cEm32* em)
 {
     Vec pos;
 
@@ -5210,7 +5280,7 @@ void Em32RackBreak(cEm32* em)
     }
 }
 
-void Em32YarareSet(cEm32* em, u32 on)
+static void Em32YarareSet(cEm32* em, u32 on)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5239,7 +5309,7 @@ int cEm32::ckDie()
     return false;
 }
 
-void Em32BarredBreak(cEm32* em)
+static void Em32BarredBreak(cEm32* em)
 {
     Mtx inv;
     Vec pos;
@@ -5265,7 +5335,7 @@ void Em32BarredBreak(cEm32* em)
     }
 }
 
-void Em32SubMotionMove(cEm32* em)
+static void Em32SubMotionMove(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5275,7 +5345,7 @@ void Em32SubMotionMove(cEm32* em)
     }
 }
 
-void Em32StepSe(cEm32* em)
+static void Em32StepSe(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5287,7 +5357,7 @@ void Em32StepSe(cEm32* em)
     wk->voice_id = SndCall(8, 0x33, &em->pos, em->id, 0, em);
 }
 
-void Em32VoiceStop(cEm32* em)
+static void Em32VoiceStop(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5332,7 +5402,7 @@ void Em32VoiceStop(cEm32* em)
     }
 }
 
-void Em32ScaleMove(cEm32* em)
+static void Em32ScaleMove(cEm32* em)
 {
     EM32_WORK* wk = &em->wk;
 
@@ -5354,7 +5424,7 @@ void Em32ScaleMove(cEm32* em)
     }
 }
 
-void Em32PointFit(cEm32* em)
+static void Em32PointFit(cEm32* em)
 {
     Vec pos;
     float ang;
@@ -5388,7 +5458,7 @@ void Em32PointFit(cEm32* em)
     em->pos = pos;
 }
 
-bool Em32PlHideCk(cEm32* em)
+static bool Em32PlHideCk(cEm32* em)
 {
     Vec from;
     Vec to;

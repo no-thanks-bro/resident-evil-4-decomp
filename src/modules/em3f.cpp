@@ -4033,7 +4033,31 @@ int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind)
     return 1;
 }
 
-INCLUDE_ASM(Em3fSeMove__FP5cEm3f);
+void Em3fSeMove(cEm3f* em)
+{
+    EM3F_WORK* wk = &em->wk;
+    int i;
+    u32 handle;
+
+    for (i = 0; i < wk->se_num; i++) {
+        if (wk->se_motion[i] && wk->se_motion[i] == em->motion.data) {
+            if (wk->se_done[i]) {
+                if ((wk->se_flag[i] & 1) && wk->se_frame[i] >= em->motion.frame) {
+                    wk->se_done[i] = 0;
+                } else {
+                    continue;
+                }
+            }
+            if (wk->se_frame[i] <= em->motion.frame) {
+                handle = SndCall(8, wk->se_no[i], &em->pos, em->id, 0, em);
+                if (wk->se_kind[i] == 1) {
+                    wk->se_handle = handle;
+                }
+                wk->se_done[i] = 1;
+            }
+        }
+    }
+}
 
 /* Blood, every second time. */
 void Em3fBloodSet(cEm3f* em)
