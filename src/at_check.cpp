@@ -1083,7 +1083,32 @@ int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from
 }
 
 /* A point in a rectangle, seen from above */
-INCLUDE_ASM(At_rect_point_ck__FP6tagVecT0);
+int At_rect_point_ck(tagVec* rect, tagVec* pos)
+{
+    float x = rect[0].x;
+    float z = rect[0].z;
+    float px = pos->x - x;
+    float pz = pos->z - z;
+    float ax = rect[1].x - x;
+    float az = rect[1].z - z;
+    float bx = rect[3].x - x;
+    float bz = rect[3].z - z;
+    if (ax * pz > az * px || bx * pz < bz * px) {
+        return 0;
+    }
+    x = rect[2].x;
+    z = rect[2].z;
+    px = pos->x - x;
+    pz = pos->z - z;
+    ax = rect[1].x - x;
+    az = rect[1].z - z;
+    bx = rect[3].x - x;
+    bz = rect[3].z - z;
+    if (ax * pz < az * px || bx * pz > bz * px) {
+        return 0;
+    }
+    return 1;
+}
 
 int At_rect_rect_ck(tagVec* a, tagVec* b)
 {
