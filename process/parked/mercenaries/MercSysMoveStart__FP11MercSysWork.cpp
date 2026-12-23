@@ -42,13 +42,13 @@ int MercSysMoveStart(MercSysWork* work)
             break;
         case 1:
             setMes(work->room.start_mes, 0x20);
-            if (!Flg_ck(pSys->field_0x04, extFlagTbl[work->stage])) {
+            if (!Flg_ck(pSys->extra_flag, extFlagTbl[work->stage])) {
                 setMes(work->room.extra_mes, 0x20);
             } else {
                 MercSysSaveWork save;
 
                 MercSysGetSaveWork(&save);
-                if (!Flg_ck(pSys->field_0x04, SYS_FLAG_COMPLETE)) {
+                if (!Flg_ck(pSys->extra_flag, SYS_FLAG_COMPLETE)) {
                     setMes(work->room.all_extra_mes, 0x20);
                 }
             }

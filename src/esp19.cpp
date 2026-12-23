@@ -104,6 +104,6 @@ void Esp19_Trans(cEsp* esp)
     u32 color;
 
     color = ((u32)esp->r << 16) + ((u32)esp->g << 8) + (u32)esp->b + ((u32)esp->a << 24);
-    PSVECAdd(&esp->pos, &pG->field_0x7e80, &start);
+    PSVECAdd(&esp->pos, &pG->camera_move, &start);
     draw_laser(&start, &wk->end, pG->camera.view, color, wk->range, esp);
 }

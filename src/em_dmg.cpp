@@ -335,7 +335,7 @@ int GetWepDmVal(cEm* em, u32 kind, u32 level)
         break;
     }
 
-    u32 lv = pG->field_0x7ee5;
+    u32 lv = pG->power_level;
     if (lv >= 8) {
         lv = 7;
     }

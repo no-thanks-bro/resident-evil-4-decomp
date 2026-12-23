@@ -362,19 +362,19 @@ static void moneyMes()
     showIn(2, 120);
     cMes.setNumber(0, pG->money, 0, 0);
     cMes.MesSet(0x78, 100, 140, 0x01000051, 0, 0, 4);
-    if (!Flg_ck(&pSys->field_0x00, 3)) {
+    if (!Flg_ck(&pSys->option_flag, 3)) {
         if (pG->money < 30000) {
             cMes.setNumber(1, 30000, 0, 0);
             cMes.MesSet(0x79, 100, 240, 0x01000051, 1, 0, 4);
         } else {
             cMes.MesSet(0x7A, 100, 240, 0x01000051, 1, 0, 4);
-            Flg_on(&pSys->field_0x00, 3);
+            Flg_on(&pSys->option_flag, 3);
         }
     }
     while (!(Key.trg & 0x80000000)) {
         SceSleep(1);
     }
-    pG->field_0x7ebc++;
+    pG->clear_cnt++;
     showOut(2, 15);
     while (FadeCheck(2)) {
         SceSleep(1);
@@ -476,7 +476,7 @@ static void bellTask()
 static void saveTask()
 {
     OpeSetOpenTerm((OpeMdtNo)12, 0, 0.0f, 0.0f, 0.0f, 0.0f);
-    if (pG->field_0x7ebc == 0) {
+    if (pG->clear_cnt == 0) {
         FadeOut(1, 0);
         SceAtExecute(0xAC);
     }

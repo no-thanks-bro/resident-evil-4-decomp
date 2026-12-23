@@ -6693,7 +6693,7 @@ static void Em10_R1_07(cEm10* em)
         wk->work_vec1 = take_pos[no];
         em->r_no[2]++;
     case 3:
-        if ((pG->field_0x8240[0] & 7) == (em->list_no & 7)) {
+        if ((pG->frame_cnt[0] & 7) == (em->list_no & 7)) {
             RouteCkToPos(em, &take_pos[no], &wk->work_vec1, 0, NULL);
         }
         em->ang.y += Muku(&em->pos, &wk->work_vec1, em->ang.y, 0.09817477f);
@@ -6732,7 +6732,7 @@ static void Em10_R1_07(cEm10* em)
         wk->work_vec1 = put_pos[no];
         em->r_no[2]++;
     case 7:
-        if ((pG->field_0x8240[0] & 7) == (em->list_no & 7)) {
+        if ((pG->frame_cnt[0] & 7) == (em->list_no & 7)) {
             RouteCkToPos(em, &put_pos[no], &wk->work_vec1, 0, NULL);
         }
         em->ang.y += Muku(&em->pos, &wk->work_vec1, em->ang.y, 0.09817477f);
@@ -10448,8 +10448,8 @@ static void Em10_R1_44(cEm10* em)
 
     switch (em->r_no[2]) {
     case 0:
-        if (wk->jump_room_mot == 1 && pG->field_0x7e70 != 0) {
-            MotionSetCore(em, &em->motion, (void*)pG->field_0x7e70, EmMotion(em, 141), 0xA, 0, 0);
+        if (wk->jump_room_mot == 1 && pG->em10_jump_motion != 0) {
+            MotionSetCore(em, &em->motion, (void*)pG->em10_jump_motion, EmMotion(em, 141), 0xA, 0, 0);
             dist = 3000.0f;
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 140), EmMotion(em, 141), 0xA, 0, 0);
@@ -23228,7 +23228,7 @@ static bool Em10DropCk(cEm10* em)
     if ((em->em_flag & 0x400) && wk->goto_type == 0) {
         return false;
     }
-    if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
+    if ((pG->frame_cnt[0] & 3) == (em->list_no & 3)) {
         float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
         if (floor < em->pos.y - 350.0f) {
             wk->work_vec1 = em->pos;
@@ -23323,7 +23323,7 @@ static bool Em10JumpCk(cEm10* em)
         }
     }
     wk->jump_room_mot = 0;
-    if (pG->field_0x7e70) {
+    if (pG->em10_jump_motion) {
         if (pG->room_no == 0x513 || pG->room_no == 0x532) {
             if (em->pos.y < -7000.0f && em->pos.z > -14000.0f) {
                 return false;
@@ -23716,7 +23716,7 @@ static bool Em10ThrowAtkCk(cEm10* em)
     if (pG->stage == 1 && pG->room == 0) {
         return false;
     }
-    if (wk->atk_enable == 0 && (pG->field_0x8240[0] & 0xF) != (em->list_no & 0xF)) {
+    if (wk->atk_enable == 0 && (pG->frame_cnt[0] & 0xF) != (em->list_no & 0xF)) {
         return false;
     }
     if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_6)) {
@@ -23815,7 +23815,7 @@ static bool Em10BombAtkCk(cEm10* em)
     if (!(em->em_flag & 0x10000)) {
         return false;
     }
-    if (wk->atk_enable == 0 && (pG->field_0x8240[0] & 0xF) != (em->list_no & 0xF)) {
+    if (wk->atk_enable == 0 && (pG->frame_cnt[0] & 0xF) != (em->list_no & 0xF)) {
         return false;
     }
     if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_6)) {
@@ -26745,7 +26745,7 @@ static void Em10FuseMove(cEm10* em)
         return;
     }
     parts = wk->wep->getPartsPtr(1);
-    if (pG->field_0x8240[0] & 1) {
+    if (pG->frame_cnt[0] & 1) {
         parts->pos.z = 0.0f;
     } else {
         parts->pos.z = 10.0f;
@@ -29770,7 +29770,7 @@ static bool Em10BackCk(cEm10* em, u8 type)
     float dis;
     float ang;
 
-    if ((pG->field_0x8240[0] & 7) != (em->list_no & 7)) {
+    if ((pG->frame_cnt[0] & 7) != (em->list_no & 7)) {
         return false;
     }
     if (type) {
@@ -29972,7 +29972,7 @@ static int Em10GetDamage(cEm10* em)
         case 42:
             break;
         }
-        if (pG->wep_no == 2 && pG->field_0x7ee5 >= 6) {
+        if (pG->wep_no == 2 && pG->power_level >= 6) {
             if (Rnd() % 9 >= 6) {
                 ratio = 10.0f;
             }
@@ -30206,7 +30206,7 @@ static void Em10RouteAngSet(cEm10* em)
             if (emi->kind != 0) {
                 continue;
             }
-            if (emi->field_0x17 != 0) {
+            if (emi->param1 != 0) {
                 continue;
             }
             if (!RouteCkConnectPosCk(&em->pos, &emi->pos)) {
@@ -30342,7 +30342,7 @@ static void Em10JumpPointCk(cEm10* em)
                     if (emi2->kind != 0) {
                         continue;
                     }
-                    if (emi2->field_0x16 != emi->field_0x16) {
+                    if (emi2->param0 != emi->param0) {
                         continue;
                     }
                     wk->dest_pos = emi2->pos;
@@ -30429,7 +30429,7 @@ static bool Em10AreaOutCk(cEm10* em)
             if (emi2->kind != 2) {
                 continue;
             }
-            if (emi2->field_0x17 != emi->field_0x17) {
+            if (emi2->param1 != emi->param1) {
                 continue;
             }
             dis = SQ_DIST(&emi2->pos, &pPL->pos);
@@ -30465,7 +30465,7 @@ static bool Em10AreaOutCk(cEm10* em)
             }
             num++;
         }
-        if (num < emi->field_0x16) {
+        if (num < emi->param0) {
             return false;
         }
         for (j = 0; j < pG->emi->num; j++) {
@@ -30476,7 +30476,7 @@ static bool Em10AreaOutCk(cEm10* em)
             if (emi2->kind != 1) {
                 continue;
             }
-            if (emi2->field_0x17 != emi->field_0x17) {
+            if (emi2->param1 != emi->param1) {
                 continue;
             }
             if (!(em->em_flag & 0x40)) {
@@ -30514,7 +30514,7 @@ static void Em10WaterEffSet(cEm10* em)
         } else {
             wk->water_eff_wait2 = 5;
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 0x31, 0, 0, em, NULL);
-            if (!(pG->field_0x8240[0] & 3)) {
+            if (!(pG->frame_cnt[0] & 3)) {
                 SndCall(6, 0x11, &em->pos, 0, 0, em);
             }
         }

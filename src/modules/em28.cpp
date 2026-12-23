@@ -387,7 +387,7 @@ static void Em28_R1_00(cEm28* em)
         }
         break;
     }
-    if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
+    if ((pG->frame_cnt[0] & 3) == (em->list_no & 3)) {
         float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
 
         if (floor < em->pos.y - 250.0f) {
@@ -433,7 +433,7 @@ static void Em28_R1_01(cEm28* em)
         }
         break;
     }
-    if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
+    if ((pG->frame_cnt[0] & 3) == (em->list_no & 3)) {
         float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
 
         if (floor < em->pos.y - 250.0f) {
@@ -498,7 +498,7 @@ static void Em28_R1_02(cEm28* em)
         }
         break;
     }
-    if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
+    if ((pG->frame_cnt[0] & 3) == (em->list_no & 3)) {
         float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
 
         if (floor < em->pos.y - 250.0f) {

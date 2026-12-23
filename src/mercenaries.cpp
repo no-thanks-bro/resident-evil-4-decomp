@@ -450,8 +450,8 @@ int MercSysResultInit(MercSysWork* work)
     work->is_new = save.best[work->stage].is_new;
 
     u32 ext_flag = extFlagTbl[work->stage];
-    if (!Flg_ck(pSys->field_0x04, ext_flag) && work->rank >= 4) {
-        Flg_on(pSys->field_0x04, ext_flag);
+    if (!Flg_ck(pSys->extra_flag, ext_flag) && work->rank >= 4) {
+        Flg_on(pSys->extra_flag, ext_flag);
         Flg_on(work->flag, mercSysGetFlag[work->stage]);
     }
     int cnt = 0;
@@ -462,8 +462,8 @@ int MercSysResultInit(MercSysWork* work)
             }
         }
     }
-    if (!Flg_ck(pSys->field_0x04, SYS_FLAG_COMPLETE) && cnt >= MERC_STAGE_NUM * MERC_PLAYER_NUM) {
-        Flg_on(pSys->field_0x04, SYS_FLAG_COMPLETE);
+    if (!Flg_ck(pSys->extra_flag, SYS_FLAG_COMPLETE) && cnt >= MERC_STAGE_NUM * MERC_PLAYER_NUM) {
+        Flg_on(pSys->extra_flag, SYS_FLAG_COMPLETE);
         Flg_on(work->flag, MERC_FLAG_COMPLETE);
     }
     return 1;
@@ -976,7 +976,7 @@ int MercResult::move(MercSysWork* work)
         for (int i = 0; i < MERC_STAGE_NUM; i++) {
             u32 no = extFlagTbl[i];
             bool on;
-            if (Flg_ck(pSys->field_0x04, no)) {
+            if (Flg_ck(pSys->extra_flag, no)) {
                 on = true;
             } else {
                 on = false;

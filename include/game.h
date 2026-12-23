@@ -21,15 +21,15 @@ struct SAVE_GLOBAL {
     u8 room;             /* 0x08 */
     u8 stage;            /* 0x09 */
     u16 save_cnt;        /* 0x0A */
-    u16 field_0x0c;      /* 0x0C */
+    u16 clear_cnt;       /* 0x0C */
     u8 field_0x0e;       /* 0x0E */
     u8 chapter;          /* 0x0F */
     s32 point;           /* 0x10 */
-    u8 field_0x14;       /* 0x14 */
+    u8 rank;             /* 0x14 */
     u8 level;            /* 0x15: the difficulty */
     u8 field_0x16[0xA];
     Vec field_0x20[0x34E];
-    s32 field_0x3500;    /* 0x3500: GLOBAL_WORK::field_0xb3b0 */
+    s32 save_type;       /* 0x3500: SAVE_NORMAL ...save_type */
     u8 field_0x3504[0xC];
     /* size 0x3510 */
 };

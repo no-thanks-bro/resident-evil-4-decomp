@@ -103,7 +103,7 @@ void R117Init()
         EvtMgr.SetFunc("evt_r117s10_func", (u32)Evt_R117S10_Func);
         pWork->em_module = SearchEmModule(3);
     } else {
-        if (!SYS_CK(SYSTEM_FLAG_17) && pG->field_0x7ed0 == 0) {
+        if (!SYS_CK(SYSTEM_FLAG_17) && pG->part == 0) {
             setEm(0x50, -1, false, true, false);
             setEm(0x51, -1, false, true, false);
         }
@@ -111,7 +111,7 @@ void R117Init()
         EstSet(NULL, -1, NULL, NULL, 1, 0x27, 1, 2, NULL, NULL);
         SceAtSetEnable(2, false);
     }
-    if (pG->field_0x7ed0 == 1) {
+    if (pG->part == 1) {
         EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
         EstSet(pPL, -1, NULL, NULL, 1, 0x26, 0x800, 0, NULL, NULL);
     }
@@ -313,7 +313,7 @@ static void event00Task()
     SceSleep(2);
     OpeOwTypeSet(3);
     OpeSetOpenTerm((OpeMdtNo)10, 0, 0.0f, 0.0f, 0.0f, 0.0f);
-    if (pG->field_0x7ebc == 0) {
+    if (pG->clear_cnt == 0) {
         FadeOut(1, 0);
         SceAtExecute(0x8F);
         SceSleep(1);
@@ -346,7 +346,7 @@ static void event10Task()
     SubCharInit(1, pPL->pos, pPL->ang.y);
     SubCharCtrl((SCC_MODE)1, 0);
     SndBgmTblSet(0x117, 1);
-    pG->field_0x7ed0 = 1;
+    pG->part = 1;
     SceSetChapterEnd((CHAPTER_NO)3, -1);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 0x26, 0x800, 0, NULL, NULL);

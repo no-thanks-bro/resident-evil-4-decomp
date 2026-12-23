@@ -1729,7 +1729,7 @@ int cItemMgr::get(u16 id, u16 num)
     case 0x73:
         add_time = num;
         MercSysSetAddTime(num);
-        pG->field_0x7e92 = add_time;
+        pG->add_time = add_time;
         return 1;
     case 0x75:
         if (num == 0) {
@@ -2135,7 +2135,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
                     p0->bullet_type = next;
                     p0->bullet_num = num;
                     if (p0 == equip) {
-                        pG->field_0x7ee4 = p0->bulletType();
+                        pG->bullet_type = p0->bulletType();
                     }
                     ret = 1;
                 }
@@ -2170,7 +2170,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
                     p1->bullet_type = next;
                     p1->bullet_num = num;
                     if (p1 == equip) {
-                        pG->field_0x7ee4 = p1->bulletType();
+                        pG->bullet_type = p1->bulletType();
                     }
                     ret = 1;
                 }
@@ -2311,10 +2311,10 @@ int cItemMgr::arm(cItem* p)
         weapon_id = weaponId(equip);
         equip->bullet_type = 0;
         if (itemType(p->id) == ITEM_TYPE_WEAPON) {
-            pG->field_0x7ee5 = p->powerLevel() - 1;
-            pG->field_0x7ee6 = p->speedLevel() - 1;
+            pG->power_level = p->powerLevel() - 1;
+            pG->speed_level = p->speedLevel() - 1;
             pG->reload_level = p->reloadLevel() - 1;
-            pG->field_0x7ee7 = p->chargeLevel() - 1;
+            pG->charge_level = p->chargeLevel() - 1;
         }
     } else {
         return 0;
@@ -2380,7 +2380,7 @@ int cItemMgr::reload(cItem* p, u32 change)
             p->bullet_type = p->bulletType() == 0;
             id = WeaponId2BulletId(p->id, p->bullet_type);
             if (p == equip) {
-                pG->field_0x7ee4 = p->bulletType();
+                pG->bullet_type = p->bulletType();
             }
         }
         ordering(id);

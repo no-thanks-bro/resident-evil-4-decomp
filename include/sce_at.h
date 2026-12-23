@@ -28,12 +28,12 @@ struct SCE_AT_DATA_DOOR {
         u8 room[2];                  /* 0x10: stage, room */
         u16 room_no;
     };
-    u8 field_0x12;                   /* 0x12 */
-    u8 field_0x13;                   /* 0x13 */
+    u8 lock_type;                    /* 0x12: 1 = locked, 2 = opens from this side, 0 = open */
+    u8 flag_no;                      /* 0x13: its flag in door_flag */
     void* func;                      /* 0x14 */
-    u8 field_0x18;                   /* 0x18 */
+    u8 part;                         /* 0x18: the part of the room there */
     u8 se_no;                        /* 0x19 */
-    u8 field_0x1a;                   /* 0x1A */
+    u8 dse_no;                       /* 0x1A: GLOBAL_WORK::dse_no */
     u8 eff_type;                     /* 0x1B: DOOR_EFF_TYPE */
     void* arg;                       /* 0x1C */
 };
@@ -41,27 +41,27 @@ struct SCE_AT_DATA_DOOR {
 /* 3: an item that lies there */
 struct SCE_AT_DATA_ITEM {
     Vec pos;                         /* 0x00 */
-    Vec field_0x10;                  /* 0x10 */
+    Vec eff_ofs;                     /* 0x10: where its light is, from pos */
     cModel* model;                   /* 0x20 */
     u16 id;                          /* 0x24 */
     u16 flag_no;                     /* 0x26: its flag in item_flag */
     u16 num;                         /* 0x28 */
     u16 room_flag_no;                /* 0x2A: its flag in the memory of the room */
-    u8 field_0x2c;                   /* 0x2C: the kind of its light, 0 = none */
-    u8 field_0x2d;                   /* 0x2D */
-    u8 field_0x2e;                   /* 0x2E */
-    u8 field_0x2f;                   /* 0x2F */
+    u8 eff_type;                     /* 0x2C: the kind of its light, 0 = none */
+    u8 eff_core_kind;                /* 0x2D: EspPullCoreKind: the number to delete the light with */
+    u8 pl_bit;                       /* 0x2E: whom it is there for: 1 = Leon, 2 = the others, 0 = all */
+    u8 model_flag;                   /* 0x2F: 0x2 = the model was loaded to look at it, 0x4 = it was hidden before, 0x8 = the one of the room waits in pShotItem */
     u8 flag;                         /* 0x30 */
-    u8 field_0x31;                   /* 0x31 */
+    u8 time;                         /* 0x31: seconds until it goes away */
     s16 save_no;                     /* 0x32: its place in save_item */
-    float field_0x34;                /* 0x34 */
-    float ang_x;                     /* 0x38: how the model lies, if SCE_AT_ITEM::field_0xa0 is over 0 */
+    float area_r;                    /* 0x34: for SceAtItemAutoArea, 0 = 1500 */
+    float ang_x;                     /* 0x38: how the model lies, if SCE_AT_ITEM::ang_on is over 0 */
     float ang_y;                     /* 0x3C */
 };
 
 /* The same with what only the items of a room's file have */
 struct SCE_AT_DATA_ITEM_EX : public SCE_AT_DATA_ITEM {
-    float field_0x40;                /* 0x40: over 0 = ang_x and ang_y are set */
+    float ang_on;                    /* 0x40: over 0 = ang_x and ang_y are set */
     u8 se_no;                        /* 0x44: the sound when it lands */
     u8 se_no_fall;                   /* 0x45: the sound when it begins to fall */
     u8 field_0x46[0xa];              /* 0x46 */
@@ -69,7 +69,7 @@ struct SCE_AT_DATA_ITEM_EX : public SCE_AT_DATA_ITEM {
 
 /* 5: a message */
 struct SCE_AT_DATA_MES {
-    s16 field_0x00;                  /* 0x00: 0 = a message of the game, else of the room */
+    s16 room_mes;                    /* 0x00: 0 = a message of the game, else of the room */
     s16 mes_no;                      /* 0x02 */
     u8 cut_no;                       /* 0x04: the camera looks there meanwhile */
     u8 se_bank;                      /* 0x05 */
@@ -87,7 +87,7 @@ struct SCE_AT_DATA_SCR_AT {
     u32 sat_attr;                    /* 0x0C */
     u32 eat_attr;                    /* 0x10 */
     u32 flag;                        /* 0x14: 0x1 = not in EatMgr, 0x2 = not in SatMgr */
-    u32 field_0x18;                  /* 0x18 */
+    u32 shape;                       /* 0x18: for cSatMgr::create: 0x100 = a box, 0x200 = a floor, else a wall */
 };
 
 /* 15: a function that is called with a key */
@@ -145,6 +145,21 @@ struct SCE_AT_DATA_HIDE {
     u8 cut_no;                       /* 0x38: the camera when she comes out */
 };
 
+/* 19: puts the player somewhere else */
+struct SCE_AT_DATA_PL_MOVE {
+    Vec pos;                         /* 0x00 */
+    float ang;                       /* 0x10 */
+};
+
+/* 21: a place where Ada uses her hook */
+struct SCE_AT_DATA_WIRE {
+    Vec from;                        /* 0x00 */
+    Vec to;                          /* 0x10 */
+    u8 field_0x20[0x10];             /* 0x20 */
+    float ang_y;                     /* 0x30 */
+    u8 id;                           /* 0x34: WireIdEnum */
+};
+
 /* 13: what one stands on */
 struct SCE_AT_DATA_FIELD_INFO {
     int id;                          /* 0x00: FIELD_ID */
@@ -158,7 +173,7 @@ struct SCE_AT_DATA {
     u8 flag;                         /* 0x34: 0x1 = on, 0x4 = has its own memory */
     u8 type;                         /* 0x35 */
     u8 id;                           /* 0x36 */
-    u8 field_0x37;                   /* 0x37 */
+    u8 hit_ck_flag;                  /* 0x37: 0x1 = the point in front of the model counts, 0x2 = only from the direction hit_ang */
     u8 hit_type;                     /* 0x38 */
     u8 who;                          /* 0x39 */
     u8 level;                        /* 0x3A: 0 = the function is called at once, else its task */
@@ -167,15 +182,15 @@ struct SCE_AT_DATA {
     void (*func)(void*);             /* 0x40 */
     u8 priority;                     /* 0x44: the place in the ordering table */
     u8 task_priority;                /* 0x45: SCE_PRIORITY */
-    u8 field_0x46;                   /* 0x46 */
-    u8 field_0x47;                   /* 0x47 */
-    s8 field_0x48;                   /* 0x48 */
-    s8 field_0x49;                   /* 0x49 */
+    u8 link_type;                    /* 0x46: what switches it: 1 = the death of an enemy, 2 = something that breaks, 0 = nothing */
+    u8 link_no;                      /* 0x47: its number: GetEmPtrFromList, getRoomEtcBreak */
+    s8 hit_ang;                      /* 0x48: in 2 degrees */
+    s8 hit_ang_width;                /* 0x49: to each side, in 2 degrees */
     u8 act_type;                     /* 0x4A: ACTION_TYPE */
     u8 field_0x4b[0x1];              /* 0x4B */
     cModel* parent;                  /* 0x4C */
     s16 parts;                       /* 0x50 */
-    u8 field_0x52;                   /* 0x52 */
+    u8 mode_off;                     /* 0x52: 0x1 = is not there when GLOBAL_WORK::not_easy, 0x2 = when it is not set */
     u8 act_color;                    /* 0x53: SCEAT_ACT_COL */
     u8 field_0x54[0xc];              /* 0x54 */
     union {
@@ -192,10 +207,8 @@ struct SCE_AT_DATA {
         SCE_AT_DATA_CORNER corner;
         SCE_AT_DATA_HIDE hide;
         SCE_AT_DATA_FIELD_INFO field;
-        struct {
-            Vec field_0x60;          /* 0x60 */
-            Vec field_0x70;          /* 0x70 */
-        };
+        SCE_AT_DATA_PL_MOVE pl_move;
+        SCE_AT_DATA_WIRE wire;
     } __attribute__((aligned(16)));
     /* size 0xA0 */
 };
@@ -210,8 +223,10 @@ struct SCE_AT_HEADER {
 
 /* The same for an item, with room for more */
 struct SCE_AT_ITEM : public SCE_AT_DATA {
-    float field_0xa0;                /* 0xA0 */
-    u8 field_0xa4[0xc];              /* 0xA4 */
+    float ang_on;                    /* 0xA0: over 0 = ang_x and ang_y are set */
+    u8 se_no;                        /* 0xA4: the sound when it lands */
+    u8 se_no_fall;                   /* 0xA5: the sound when it begins to fall */
+    u8 field_0xa6[0xa];              /* 0xA6 */
     /* size 0xB0 */
 };
 

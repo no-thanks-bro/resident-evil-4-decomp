@@ -266,7 +266,7 @@ static void Handgun_fire00(cPlayer* pl)
 static void Handgun_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    if (MotionCheckCrossFrame(&pl->motion, (u8)PlShotFrameTbl[pG->wep_no][pG->field_0x7ee6] - 2)) {
+    if (MotionCheckCrossFrame(&pl->motion, (u8)PlShotFrameTbl[pG->wep_no][pG->speed_level] - 2)) {
         if (pG->wep_no == 2) {
             pl->wep->obj->atari_info.onOba();
         }

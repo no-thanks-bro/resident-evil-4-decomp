@@ -67,7 +67,7 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
         EmMgr.destroy(em);
         return NULL;
     }
-    wk->level = pG->field_0x7ee5;
+    wk->level = pG->power_level;
     em->type = type;
     if (type == cEmMine::TYPE_NORMAL && wk->level >= 3) {
         em->type = cEmMine::TYPE_HOMING;

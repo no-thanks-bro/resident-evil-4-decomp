@@ -3223,17 +3223,17 @@ int cSubChar::checkAnotherRoute()
         if (p->type != 11) {
             continue;
         }
-        if (p->field_0x16 != 0) {
+        if (p->param0 != 0) {
             continue;
         }
-        if (p->field_0x17 >= 2) {
+        if (p->param1 >= 2) {
             continue;
         }
         dist = SQ_DIST(&pos, &p->pos);
         if (dist > 2000.0f * 2000.0f) {
             continue;
         }
-        if (p->field_0x17 == 1) {
+        if (p->param1 == 1) {
             int found = 0;
 
             for (int j = 0; j < pG->emi->num; j++) {
@@ -3245,10 +3245,10 @@ int cSubChar::checkAnotherRoute()
                 if (q->kind != p->kind) {
                     continue;
                 }
-                if (q->field_0x16 != 0) {
+                if (q->param0 != 0) {
                     continue;
                 }
-                if (q->field_0x17 != 2) {
+                if (q->param1 != 2) {
                     continue;
                 }
                 dist = SQ_DIST_XZ(&pPL->pos, &q->pos);
@@ -3283,7 +3283,7 @@ int cSubChar::checkAnotherRoute()
         if (p->type != 11) {
             continue;
         }
-        if (p->field_0x16 != 1) {
+        if (p->param0 != 1) {
             continue;
         }
         if (p->kind != kind) {
@@ -3319,7 +3319,7 @@ int cSubChar::moveAnotherRoute()
         field_0x6a4 = NULL;
         return 1;
     }
-    if (field_0x6a4->field_0x16 >= 2) {
+    if (field_0x6a4->param0 >= 2) {
         dist = SQ_DIST(&pos, &pPL->pos);
         if (dist < 2000.0f * 2000.0f) {
             return 1;
@@ -3339,7 +3339,7 @@ int cSubChar::moveAnotherRoute()
         if (p->kind != field_0x6a4->kind) {
             continue;
         }
-        if (p->field_0x16 != field_0x6a4->field_0x16 + 1) {
+        if (p->param0 != field_0x6a4->param0 + 1) {
             continue;
         }
         no = i;

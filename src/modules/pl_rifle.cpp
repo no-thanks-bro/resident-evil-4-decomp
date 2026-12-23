@@ -249,7 +249,7 @@ static void Rifle_fire00(cPlayer* pl)
 
 static void Rifle_fire01(cPlayer* pl)
 {
-    float wait = RifleWaitTbl[pG->wep_no - 9][pG->field_0x7ee6];
+    float wait = RifleWaitTbl[pG->wep_no - 9][pG->speed_level];
 
     pl->motionMove();
     pl->work4++;

@@ -34,7 +34,7 @@ enum {
     ID_OPTION_BACK = 0x2B
 };
 
-/* The switches in SYSTEM_SAVE::field_0x00 */
+/* The switches in SYSTEM_SAVE::option_flag */
 enum {
     SAVE_FLAG_REVERSE = 0,
     SAVE_FLAG_01 = 1,
@@ -292,17 +292,17 @@ static int topMove(OptionScreen* opt)
         if (opt->menu == 2) {
             IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->stop_flag |= 0xF;
         }
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_REVERSE)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_REVERSE)) {
             opt->reverse = 1;
         } else {
             opt->reverse = 0;
         }
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_VIBRATION)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_VIBRATION)) {
             opt->vibration = 1;
         } else {
             opt->vibration = 0;
         }
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_05)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_05)) {
             opt->field_0x0e = 1;
         } else {
             opt->field_0x0e = 0;
@@ -328,7 +328,7 @@ static int topMove(OptionScreen* opt)
             opt->key_type = 1;
             break;
         }
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_01)) {
             opt->wide = 1;
         } else {
             opt->wide = 0;
@@ -566,21 +566,21 @@ static int controller_mes_y_fr = -16;
 static inline void resetController(OptionScreen* opt)
 {
     if (opt->line != 0) {
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_REVERSE)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_REVERSE)) {
             opt->reverse = 1;
         } else {
             opt->reverse = 0;
         }
     }
     if (opt->line != 1) {
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_VIBRATION)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_VIBRATION)) {
             opt->vibration = 1;
         } else {
             opt->vibration = 0;
         }
     }
     if (opt->line != 2) {
-        if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_05)) {
+        if (Flg_ck(&pSys->option_flag, SAVE_FLAG_05)) {
             opt->field_0x0e = 1;
         } else {
             opt->field_0x0e = 0;
@@ -608,25 +608,25 @@ static int controllerMove(OptionScreen* opt)
         switch (opt->line) {
         case 0:
             if (opt->reverse) {
-                Flg_on(&pSys->field_0x00, SAVE_FLAG_REVERSE);
+                Flg_on(&pSys->option_flag, SAVE_FLAG_REVERSE);
             } else {
-                Flg_off(&pSys->field_0x00, SAVE_FLAG_REVERSE);
+                Flg_off(&pSys->option_flag, SAVE_FLAG_REVERSE);
             }
             break;
         case 1:
             if (opt->vibration) {
-                Flg_on(&pSys->field_0x00, SAVE_FLAG_VIBRATION);
+                Flg_on(&pSys->option_flag, SAVE_FLAG_VIBRATION);
                 VibSet(vib_time, vib_power, 0, 4);
                 SPF_OFF(STOP_FLAG_10);
             } else {
-                Flg_off(&pSys->field_0x00, SAVE_FLAG_VIBRATION);
+                Flg_off(&pSys->option_flag, SAVE_FLAG_VIBRATION);
             }
             break;
         case 2:
             if (opt->field_0x0e) {
-                Flg_on(&pSys->field_0x00, SAVE_FLAG_05);
+                Flg_on(&pSys->option_flag, SAVE_FLAG_05);
             } else {
-                Flg_off(&pSys->field_0x00, SAVE_FLAG_05);
+                Flg_off(&pSys->option_flag, SAVE_FLAG_05);
             }
             break;
         case 3:
@@ -795,21 +795,21 @@ disp:
         }
         copyColor(off, gray);
     }
-    if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_REVERSE)) {
+    if (Flg_ck(&pSys->option_flag, SAVE_FLAG_REVERSE)) {
         unitOn(0xA);
         unitOff(0xB);
     } else {
         unitOff(0xA);
         unitOn(0xB);
     }
-    if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_VIBRATION)) {
+    if (Flg_ck(&pSys->option_flag, SAVE_FLAG_VIBRATION)) {
         unitOn(0xC);
         unitOff(0xD);
     } else {
         unitOff(0xC);
         unitOn(0xD);
     }
-    if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_05)) {
+    if (Flg_ck(&pSys->option_flag, SAVE_FLAG_05)) {
         unitOff(0x14);
         unitOn(0x15);
     } else {
@@ -862,7 +862,7 @@ static int screenMove(OptionScreen* opt)
         opt->line = 2;
         optionSe(0x39);
         if (opt->line != 1) {
-            if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
+            if (Flg_ck(&pSys->option_flag, SAVE_FLAG_01)) {
                 opt->wide = 1;
             } else {
                 opt->wide = 0;
@@ -874,9 +874,9 @@ static int screenMove(OptionScreen* opt)
             break;
         case 1:
             if (opt->wide) {
-                Flg_on(&pSys->field_0x00, SAVE_FLAG_01);
+                Flg_on(&pSys->option_flag, SAVE_FLAG_01);
             } else {
-                Flg_off(&pSys->field_0x00, SAVE_FLAG_01);
+                Flg_off(&pSys->option_flag, SAVE_FLAG_01);
             }
             optionSe(0x36);
             break;
@@ -928,7 +928,7 @@ static int screenMove(OptionScreen* opt)
         opt->line = CLAMP(opt->line, 0, 2);
         if (old != opt->line) {
             if (opt->line != 1) {
-                if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
+                if (Flg_ck(&pSys->option_flag, SAVE_FLAG_01)) {
                     opt->wide = 1;
                 } else {
                     opt->wide = 0;
@@ -1014,7 +1014,7 @@ disp:
         setColor(on, 0xFF, 0xFF, 0xFF, 0xFF);
     }
     copyColor(off, IdSys.unitPtr(0xE, (ID_CLASS)ID_OPTION));
-    if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
+    if (Flg_ck(&pSys->option_flag, SAVE_FLAG_01)) {
         unitOff(0xF5);
         unitOn(0xF4);
     } else {
@@ -1552,7 +1552,7 @@ void omakeGet::init()
     time = 0;
     field_0x32[0] = 0;
     field_0x32[1] = 0;
-    Flg_on(pSys->field_0x04, 13);
+    Flg_on(pSys->extra_flag, 13);
 }
 
 int omakeGet::move(u32 mes_no)

@@ -153,15 +153,15 @@ void SsTermMain::OpeMesTblInit(SUB_SCREEN* wk)
 /* One of the calls that has not come yet, by chance; num = all were there. */
 int SsTermMain::GetOwNoRnd(int num)
 {
-    if (pG->field_0xb358[0] == 0) {
-        Flg_on(pG->field_0xb358, 0);
+    if (pG->ope_ow_flag[0] == 0) {
+        Flg_on(pG->ope_ow_flag, 0);
         return 0;
     }
 
     int no = Rnd() % num;
     for (int i = 0; i < num; i++) {
-        if (!Flg_ck(pG->field_0xb358, no)) {
-            Flg_on(pG->field_0xb358, no);
+        if (!Flg_ck(pG->ope_ow_flag, no)) {
+            Flg_on(pG->ope_ow_flag, no);
             return no;
         }
         no++;

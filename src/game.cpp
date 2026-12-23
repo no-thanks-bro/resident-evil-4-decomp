@@ -140,7 +140,7 @@ static const PlEffRoom pl_eff_room = { 1, 0x21, 1, 0x22, 1, 0x23, 1, 0x21, 1, 0x
 inline bool isMoveFrame()
 {
     if (STA_CK(STATUS_FLAG_64)) {
-        return pG->field_0x8240[0] % slow_rate == 0;
+        return pG->frame_cnt[0] % slow_rate == 0;
     }
     return true;
 }
@@ -197,9 +197,9 @@ void GameTask()
     u32 sec;
 
     pG->r_no = GAME_INIT;
-    pG->field_0x19 = 0;
-    pG->field_0x1a = 0;
-    pG->field_0x1b = 0;
+    pG->r_no_1 = 0;
+    pG->r_no_2 = 0;
+    pG->r_no_3 = 0;
     while (1) {
         GetGameTime(&hour, &min, &sec);
         eprintf(20, 16, 7, 0, "%d:%02d:%02d %08X", hour, min, sec, Joy[0].on);
@@ -221,7 +221,7 @@ static void gameInit()
     if (SYS_CK(SYSTEM_FLAG_01) || pG->pl_type == 4) {
         Game.field_0x18 = (u32)mem_alloc(0x70000, NULL, 0, true, 13, 16);
     }
-    if (pG->field_0x7ec9 == 0) {
+    if (pG->not_easy == 0) {
         if (pG->level == 0) {
             pG->level = 3;
         }
@@ -246,10 +246,10 @@ static void gameInit()
     pG->sub_life = 600;
     pG->motion_speed = 1.0f;
     InitGameTime();
-    pG->field_0xb38c[0] = 4000;
-    pG->field_0xb38c[1] = 4000;
-    pG->field_0xb38c[2] = 4000;
-    pG->field_0xb38c[3] = 4000;
+    pG->range_score[0] = 4000;
+    pG->range_score[1] = 4000;
+    pG->range_score[2] = 4000;
+    pG->range_score[3] = 4000;
     if (SYS_CK(SYSTEM_FLAG_17)) {
         pl_type_old = 0xFF;
         GameLoad();
@@ -265,7 +265,7 @@ static void gameInit()
 
 static void pointInit()
 {
-    if (SYS_CK(SYSTEM_FLAG_12) || pG->field_0xb3b0 == 3) {
+    if (SYS_CK(SYSTEM_FLAG_12) || pG->save_type == 3) {
         GamePointInit(0);
         DoorFlagInit();
     }
@@ -274,29 +274,29 @@ static void pointInit()
 static void stageInit()
 {
     if (pG->level >= 4) {
-        pG->field_0x7ec9 = 1;
+        pG->not_easy = 1;
     } else {
-        pG->field_0x7ec9 = 0;
+        pG->not_easy = 0;
     }
     if (pSys->language == 0) {
         if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01) || SYS_CK(SYSTEM_FLAG_13)) {
-            pG->field_0x7ec9 = 0;
+            pG->not_easy = 0;
         }
     }
     if (pG->level == 6) {
-        pG->field_0x14 |= 0x80000000;
+        pG->extra_seen_flag |= 0x80000000;
     }
     if (SYS_CK(SYSTEM_FLAG_0C) || SYS_CK(SYSTEM_FLAG_17)) {
         SYS_ON(SYSTEM_FLAG_18);
     } else {
         SYS_OFF(SYSTEM_FLAG_18);
     }
-    if ((Flg_ck(pSys->field_0x04, 0) || Flg_ck(pSys->field_0x04, 12)) && !SYS_CK(SYSTEM_FLAG_00)
+    if ((Flg_ck(pSys->extra_flag, 0) || Flg_ck(pSys->extra_flag, 12)) && !SYS_CK(SYSTEM_FLAG_00)
         && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_13) && pG->room_no == 0x120
-        && (SYS_CK(SYSTEM_FLAG_12) || pG->field_0xb3b0 == 3)) {
+        && (SYS_CK(SYSTEM_FLAG_12) || pG->save_type == 3)) {
         DPF_OFF(DISP_FLAG_14);
         cMes.setLayout(0, MessageControl::LAYOUT_TYPE_0);
-        if (Flg_ck(pSys->field_0x04, 12)) {
+        if (Flg_ck(pSys->extra_flag, 12)) {
             cMes.MesSet(0xB6, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1, 1, 0, 0, 4);
         } else {
             cMes.MesSet(0xA5, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1, 1, 0, 0, 4);
@@ -306,7 +306,7 @@ static void stageInit()
             TaskSleep(1);
         }
         SndCall(0, 4, NULL, 0, 0, NULL);
-        if (Flg_ck(pSys->field_0x04, 12)) {
+        if (Flg_ck(pSys->extra_flag, 12)) {
             switch (sel) {
             case 1:
             default:
@@ -319,8 +319,8 @@ static void stageInit()
                 pG->sub_costume = 0;
                 break;
             }
-            pG->field_0x14 |= 0x40000000;
-            pG->field_0x14 |= 0x20000000;
+            pG->extra_seen_flag |= 0x40000000;
+            pG->extra_seen_flag |= 0x20000000;
         } else {
             switch (sel) {
             case 1:
@@ -331,7 +331,7 @@ static void stageInit()
                 pG->sub_costume = 0;
                 break;
             }
-            pG->field_0x14 |= 0x40000000;
+            pG->extra_seen_flag |= 0x40000000;
         }
         PlSetCostume();
         TaskSleep(1);
@@ -378,9 +378,9 @@ static void gameMain()
     STA_OFF(STATUS_FLAG_43);
     UpdateNearClipDist();
     GameAddPoint(LVADD_0);
-    pG->field_0x7e80.x = 0.0f;
-    pG->field_0x7e80.y = 0.0f;
-    pG->field_0x7e80.z = 0.0f;
+    pG->camera_move.x = 0.0f;
+    pG->camera_move.y = 0.0f;
+    pG->camera_move.z = 0.0f;
     checkDie();
     SceAtCheck();
     ActBtn.move();
@@ -436,9 +436,9 @@ static void gameMain()
     if (Key.trg & 0x2000 && OptionOpenCheck() == 1) {
         Game.r_no_old = *(u32*)&pG->r_no;
         pG->r_no = GAME_OPTION;
-        pG->field_0x19 = 0;
-        pG->field_0x1a = 0;
-        pG->field_0x1b = 0;
+        pG->r_no_1 = 0;
+        pG->r_no_2 = 0;
+        pG->r_no_3 = 0;
     }
     if (SYS_CK(SYSTEM_FLAG_1C) || pG->field_0xb3b8 == 0) {
         DBG_OFF(DEBUG_FLAG_72);
@@ -449,7 +449,7 @@ void GameLoad()
 {
     GameSave.load(pSaveData);
     STA_OFF(STATUS_FLAG_74);
-    pG->field_0x7ef0 = 1;
+    pG->pl_read_flag = 1;
     SYS_ON(SYSTEM_FLAG_17);
     SYS_OFF(SYSTEM_FLAG_0C);
     SYS_OFF(SYSTEM_FLAG_19);
@@ -459,7 +459,7 @@ void GameLoad()
         SYS_OFF(SYSTEM_FLAG_1A);
     }
     pG->next_room_no = pG->room_no;
-    pG->field_0x22 = pG->field_0x7ed0;
+    pG->next_part = pG->part;
 }
 
 /* no_count: the player did not die, it is only started again */
@@ -467,22 +467,22 @@ void GameContinue(bool no_count)
 {
     u16 cnt = pG->continue_cnt;
     u16 cnt_all = pG->continue_cnt_all;
-    u16 cnt_room = pG->field_0x7ec6;
+    u16 cnt_room = pG->continue_cnt_room;
     u32 time = pG->game_time;
 
     GameSave.load(pSaveData);
     STA_OFF(STATUS_FLAG_74);
-    if (pG->field_0xb3b0 == -1) {
+    if (pG->save_type == -1) {
         SYS_ON(SYSTEM_FLAG_0C);
     } else {
         SYS_ON(SYSTEM_FLAG_17);
     }
     if (!no_count) {
-        pG->field_0x7ec6 = cnt_room + 1;
+        pG->continue_cnt_room = cnt_room + 1;
         pG->continue_cnt = cnt + 1;
         pG->continue_cnt_all = cnt_all + 1;
-        if (pG->field_0x7ec6 > 999) {
-            pG->field_0x7ec6 = 999;
+        if (pG->continue_cnt_room > 999) {
+            pG->continue_cnt_room = 999;
         }
         if (pG->continue_cnt > 999) {
             pG->continue_cnt = 999;
@@ -496,30 +496,30 @@ void GameContinue(bool no_count)
     pG->next_pos = pG->start_pos;
     pG->next_ang = pG->start_ang;
     pG->next_room_no = pG->room_no;
-    pG->field_0x22 = pG->field_0x7ed0;
+    pG->next_part = pG->part;
     pG->r_no = GAME_ROOM_JUMP;
-    pG->field_0x19 = 0;
-    pG->field_0x1a = 0;
-    pG->field_0x1b = 0;
+    pG->r_no_1 = 0;
+    pG->r_no_2 = 0;
+    pG->r_no_3 = 0;
     ItemMgr.roomInit();
 }
 
 /* A new round after the end of the game: only a few things stay. */
 static void clearInit()
 {
-    u16 field_0x7ebc = pG->field_0x7ebc;
+    u16 clear_cnt = pG->clear_cnt;
     s32 money = pG->money;
-    u8 field_0x7ec9 = pG->field_0x7ec9;
+    u8 not_easy = pG->not_easy;
     u8 level = pG->level;
-    s32 no = pG->field_0xb3b0;
-    SAVE_POINT point = *(SAVE_POINT*)pG->field_0xb38c;
+    s32 save_type = pG->save_type;
+    SAVE_POINT point = *(SAVE_POINT*)pG->range_score;
     Vec pos; /* not used */
     u8 pl[0x70];
     memcpy(pl, &pG->pl_life, sizeof(pl));
     FLAG_COPY scenario = *(FLAG_COPY*)pG->scenario_flag;
 
     memset(pG->field_0x7eb0, 0, sizeof(SAVE_GLOBAL));
-    *(SAVE_POINT*)pG->field_0xb38c = point;
+    *(SAVE_POINT*)pG->range_score = point;
     memcpy(&pG->pl_life, pl, sizeof(pl));
     if (Flg_ck(scenario.flag, SCENARIO_FLAG_3C)) {
         SCF_ON(SCENARIO_FLAG_3C);
@@ -533,11 +533,11 @@ static void clearInit()
     if (Flg_ck(scenario.flag, SCENARIO_FLAG_3F)) {
         SCF_ON(SCENARIO_FLAG_3F);
     }
-    pG->field_0x7ebc = field_0x7ebc;
+    pG->clear_cnt = clear_cnt;
     pG->money = money;
-    pG->field_0x7ec9 = field_0x7ec9;
+    pG->not_easy = not_easy;
     pG->level = level;
-    pG->field_0xb3b0 = no;
+    pG->save_type = save_type;
     pG->pl_life = pG->pl_life_max;
     pG->sub_life = pG->sub_life_max;
     InitGameTime();
@@ -562,7 +562,7 @@ int cGameSave::load(SAVE_DATA_HEAD* head)
     } else {
         SYS_OFF(SYSTEM_FLAG_1A);
     }
-    if (pG->field_0xb3b0 == 3) {
+    if (pG->save_type == 3) {
         clearInit();
         RoomData.clear(head->room);
         SndBgmTblInit();
@@ -572,12 +572,12 @@ int cGameSave::load(SAVE_DATA_HEAD* head)
         if (SYS_CK(SYSTEM_FLAG_13)) {
             pG->room_no = 0x500;
             pG->field_0x7ed1 = 0;
-            pG->field_0x7ed0 = 0;
+            pG->part = 0;
             pG->start_pos.x = 26161.0f;
             pG->start_pos.y = 1111.0f;
             pG->start_pos.z = 1115.0f;
             pG->start_ang = -1.82f;
-            pG->field_0x7ebf = 20;
+            pG->chapter = 20;
         } else {
             pG->room_no = 0x120;
         }
@@ -601,7 +601,7 @@ int cGameSave::save(SAVE_DATA_HEAD* head, int no)
         pG->start_pos = pPL->pos;
         pG->start_ang = pPL->ang.y;
     }
-    pG->field_0xb3b0 = no;
+    pG->save_type = no;
     *head->global = *(SAVE_GLOBAL*)pG->field_0x7eb0;
     RoomData.save(head->room);
     SscrnDataSave(head->sscrn);
@@ -687,14 +687,14 @@ SAVE_DATA_HEAD* cGameSave::alloc()
 
 static void ending()
 {
-    switch (pG->field_0x19) {
+    switch (pG->r_no_1) {
     case 0: {
         workInit();
         pG->disp_flag[0] = 0xFFFFFFFF;
         int id = DvdReadN("Etc/Ending.tpl", 0, 0, 0, 0, 5, SOURCE_FILE, 1954);
         Dvd.ReadCheck(id, NULL, NULL, &ending_tpl);
         FadeIn(0, 30);
-        pG->field_0x19++;
+        pG->r_no_1++;
         break;
     }
     case 1:
@@ -708,7 +708,7 @@ static void ending()
 
 static void option()
 {
-    switch (pG->field_0x19) {
+    switch (pG->r_no_1) {
     case 0:
         SetGameTime();
         DC.active = false;
@@ -719,11 +719,11 @@ static void option()
         SPF_OFF(STOP_FLAG_19);
         OptScrn.init(0);
         SndSePauseAll(1);
-        pG->field_0x19++;
+        pG->r_no_1++;
     case 1:
         if (OptScrn.move()) {
             InitGameTime();
-            pG->field_0x19++;
+            pG->r_no_1++;
         }
         break;
     case 2:
@@ -950,9 +950,9 @@ static void roomJump()
     } else {
         if (SYS_CK(SYSTEM_FLAG_15)) {
             SYS_OFF(SYSTEM_FLAG_15);
-            SceSys.field_0x75 = 2;
+            SceSys.door_eff_type = 2;
         }
-        switch (SceSys.field_0x75) {
+        switch (SceSys.door_eff_type) {
         case 0:
         default:
             Filter09GetEFB();
@@ -994,14 +994,14 @@ static void roomJump()
     pG->start_pos = pG->next_pos;
     pG->start_ang = pG->next_ang;
     pG->room_no = pG->next_room_no;
-    pG->field_0x7ed0 = pG->field_0x22;
+    pG->part = pG->next_part;
     if (!DBG_CK(DEBUG_FLAG_40) && !SYS_CK(SYSTEM_FLAG_0C)) {
         pG->field_0x7ed1 = 0;
     }
     pG->r_no = GAME_STAGE_INIT;
-    pG->field_0x19 = 0;
-    pG->field_0x1a = 0;
-    pG->field_0x1b = 0;
+    pG->r_no_1 = 0;
+    pG->r_no_2 = 0;
+    pG->r_no_3 = 0;
     if (SYS_CK(SYSTEM_FLAG_17)) {
         if (pl_type_old != 0xFF && pG->pl_type != pl_type_old) {
             SubScreenAramRead(0);
@@ -1243,11 +1243,11 @@ void GamePointBossReset()
 
 void primInit()
 {
-    pG->field_0x7e00 = 0;
+    pG->prim_buff = 0;
 }
 
 void primFree()
 {
-    Mem_free((void*)pG->field_0x7e00);
-    pG->field_0x7e00 = 0;
+    Mem_free((void*)pG->prim_buff);
+    pG->prim_buff = 0;
 }

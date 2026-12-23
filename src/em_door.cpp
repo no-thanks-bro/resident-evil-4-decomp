@@ -1584,7 +1584,7 @@ static void r1_open(cEmDoor* em)
         if (wk->timer) {
             wk->timer--;
             turn = fRand0_1() * (PI / 128) + PI / 128;
-            if (pG->field_0x8240[0] & 1) {
+            if (pG->frame_cnt[0] & 1) {
                 turn = -turn;
             }
             em->ang.y = ang + turn;
@@ -1794,7 +1794,7 @@ static void r1_down(cEmDoor* em)
         if (wk->timer) {
             wk->timer--;
             turn = fRand0_1() * (PI / 128) + PI / 128;
-            if (pG->field_0x8240[0] & 1) {
+            if (pG->frame_cnt[0] & 1) {
                 turn = -turn;
             }
             em->ang.x += turn;
@@ -1902,7 +1902,7 @@ static void r1_shock(cEmDoor* em)
         if (wk->timer) {
             wk->timer--;
             turn = fRand0_1() * (PI / 128) + PI / 128;
-            if (pG->field_0x8240[0] & 1) {
+            if (pG->frame_cnt[0] & 1) {
                 turn = -turn;
             }
             em->ang.y = wk->base_ang + turn;

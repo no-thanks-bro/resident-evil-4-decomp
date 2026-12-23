@@ -1463,7 +1463,7 @@ static void moveLift(const Vec* add)
         PSVECAdd(&CamCtrl.extra->target, &cam_add, &CamCtrl.extra->target);
         PSVECAdd(&CamCtrl.extra->pos, &cam_add, &CamCtrl.extra->pos);
     }
-    pG->field_0x7e80 = cam_add;
+    pG->camera_move = cam_add;
     if (pSUB) {
         moveModel(add, pSUB);
     }

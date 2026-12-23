@@ -96,7 +96,7 @@ void Render()
 /* Changes to the other buffer for packets. */
 void SetPrimBuffPtr()
 {
-    pG->field_0x1c ^= 1;
+    pG->packet_buff_no ^= 1;
     PS2VIF1::VIF1Flip();
     PS2TEX::TEXReset();
 }

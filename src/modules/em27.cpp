@@ -237,7 +237,7 @@ void cEm27::move()
     if (STA_CK(STATUS_FLAG_08)) {
         w->escape_timer = Rnd() % 60 + 60;
     }
-    if (pG->field_0x8240[0] % 256 == list_no % 256 && (Rnd() & 1)) {
+    if (pG->frame_cnt[0] % 256 == list_no % 256 && (Rnd() & 1)) {
         w->escape_timer = Rnd() % 60 + 60;
     }
     if (w->escape_timer) {

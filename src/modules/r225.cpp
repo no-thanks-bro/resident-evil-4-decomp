@@ -523,7 +523,7 @@ void SceElevator_r225(ElevatorParam* param)
             obj->setPos(obj->pos.x, obj->pos.y + add, obj->pos.z);
             pPL->setPos(pPL->pos.x, pPL->pos.y + add, pPL->pos.z);
             Vec move = { 0.0f, add, 0.0f };
-            pG->field_0x7e80 = move;
+            pG->camera_move = move;
             bool end = false;
             if (param->type == 0 && obj->pos.y >= param->pos.y) {
                 end = true;

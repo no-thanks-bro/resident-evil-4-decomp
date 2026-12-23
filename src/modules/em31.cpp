@@ -5243,7 +5243,7 @@ static bool Em31DashCk(cEm31* em)
         if (p->kind != 0) {
             continue;
         }
-        if (p->field_0x16 != 0) {
+        if (p->param0 != 0) {
             continue;
         }
         if (SQ_DIST_XZ(&em->pos, &p->pos) > 3000.0f * 3000.0f) {
@@ -5264,10 +5264,10 @@ static bool Em31DashCk(cEm31* em)
             if (q->kind != 0) {
                 continue;
             }
-            if (q->field_0x16 != 1) {
+            if (q->param0 != 1) {
                 continue;
             }
-            if (p->field_0x17 != q->field_0x17) {
+            if (p->param1 != q->param1) {
                 continue;
             }
             if (ABSF(Muku(&em->pos, &q->pos, em->ang.y, PI)) > RAD(15.0f)) {

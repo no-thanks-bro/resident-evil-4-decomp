@@ -424,7 +424,7 @@ static void resetTask()
 static void liftEnemyTask()
 {
     SceSleep(30);
-    if (pG->field_0x7ec9) {
+    if (pG->not_easy) {
         pWork->em[17].setEm(0x86, -1, true, true, true);
     }
     SceExec(20, (void*)fallTask, NULL, 0, (SCE_PRIORITY)2, NULL);

@@ -7993,7 +7993,7 @@ static bool Em39JumpCk(cEm39* em, u32 flag)
     if (em->type == 2 || em->type == 3) {
         return false;
     }
-    if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
+    if ((pG->frame_cnt[0] & 3) == (em->list_no & 3)) {
         if (SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0) < em->pos.y - 350.0f) {
             Vec pos = em->pos;
             pos.z += 100.0f;
@@ -8180,7 +8180,7 @@ static bool Em39DropCk(cEm39* em)
         if (p->kind != 0) {
             continue;
         }
-        if (p->field_0x16 != 0) {
+        if (p->param0 != 0) {
             continue;
         }
         if (SQ_DIST(&em->pos, &p->pos) > 1000000.0f) {
@@ -8194,10 +8194,10 @@ static bool Em39DropCk(cEm39* em)
             if (q->kind != 0) {
                 continue;
             }
-            if (q->field_0x16 != 1) {
+            if (q->param0 != 1) {
                 continue;
             }
-            if (p->field_0x17 != q->field_0x17) {
+            if (p->param1 != q->param1) {
                 continue;
             }
             dir = Muku(&em->pos, &q->pos, em->ang.y, PI);
@@ -8238,7 +8238,7 @@ static bool Em39JumpPointCk(cEm39* em)
         if (p->kind != 1) {
             continue;
         }
-        if (p->field_0x16 != 0) {
+        if (p->param0 != 0) {
             continue;
         }
         if (SQ_DIST(&em->pos, &p->pos) > 1000000.0f) {
@@ -8252,10 +8252,10 @@ static bool Em39JumpPointCk(cEm39* em)
             if (q->kind != 1) {
                 continue;
             }
-            if (q->field_0x16 != 1) {
+            if (q->param0 != 1) {
                 continue;
             }
-            if (p->field_0x17 != q->field_0x17) {
+            if (p->param1 != q->param1) {
                 continue;
             }
             wk->goto_ang = GetXZAngle(&em->pos, &q->pos);
@@ -8393,16 +8393,16 @@ static int Em39WarpCk(cEm39* em)
         }
         if (wk->warp_point_no != 0xFFFFFFFF && first) {
             EMI_POINT* old = &pG->emi->point[wk->warp_point_no];
-            if (old->kind == p->kind && old->field_0x17 == p->field_0x17) {
+            if (old->kind == p->kind && old->param1 == p->param1) {
                 continue;
             }
         }
         switch (p->kind) {
         case 0:
-            if (p->field_0x16 != 0) {
+            if (p->param0 != 0) {
                 break;
             }
-            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+            if (!Em39PointCk_03(em, p->kind, 1, p->param1)) {
                 break;
             }
             wk->dm_damage = 0;
@@ -8424,10 +8424,10 @@ static int Em39WarpCk(cEm39* em)
             wk->flag &= ~0x2000;
             return 1;
         case 1: {
-            if (p->field_0x16 != 0) {
+            if (p->param0 != 0) {
                 break;
             }
-            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+            if (!Em39PointCk_03(em, p->kind, 1, p->param1)) {
                 break;
             }
             if (ABSF(Muku(&pPL->pos, &p->pos, pPL->ang.y, PI)) > RAD(45.0f)) {
@@ -8442,10 +8442,10 @@ static int Em39WarpCk(cEm39* em)
                 if (q->kind != p->kind) {
                     continue;
                 }
-                if (q->field_0x16 != p->field_0x16) {
+                if (q->param0 != p->param0) {
                     continue;
                 }
-                if (q->field_0x17 != p->field_0x17) {
+                if (q->param1 != p->param1) {
                     continue;
                 }
                 found = 1;
@@ -8477,10 +8477,10 @@ static int Em39WarpCk(cEm39* em)
             return 1;
         }
         case 2:
-            if (p->field_0x16 != 0) {
+            if (p->param0 != 0) {
                 break;
             }
-            if (!Em39PointCk_03(em, p->kind, 1, p->field_0x17)) {
+            if (!Em39PointCk_03(em, p->kind, 1, p->param1)) {
                 break;
             }
             wk->dm_damage = 0;
@@ -8524,10 +8524,10 @@ static bool Em39PointCk_00(cEm39* em)
         if (p->kind != wk->point->kind) {
             continue;
         }
-        if (p->field_0x16 != 2) {
+        if (p->param0 != 2) {
             continue;
         }
-        if (p->field_0x17 != wk->point->field_0x17) {
+        if (p->param1 != wk->point->param1) {
             continue;
         }
         if (SQ_DIST_XZ(&pPL->pos, &p->pos) > 4000000.0f) {
@@ -8559,10 +8559,10 @@ static bool Em39PointCk_01(cEm39* em)
         if (p->kind != wk->point->kind) {
             continue;
         }
-        if (p->field_0x16 != 3) {
+        if (p->param0 != 3) {
             continue;
         }
-        if (p->field_0x17 != wk->point->field_0x17) {
+        if (p->param1 != wk->point->param1) {
             continue;
         }
         wk->dest_set = 1;
@@ -8579,7 +8579,7 @@ static bool Em39PointCk_01(cEm39* em)
             if (p->kind != wk->point->kind) {
                 continue;
             }
-            if (p->field_0x17 != wk->point->field_0x17) {
+            if (p->param1 != wk->point->param1) {
                 continue;
             }
             p->type = 0;
@@ -8608,13 +8608,13 @@ static bool Em39PointCk_02(cEm39* em)
         if (p->kind != 0) {
             continue;
         }
-        if (p->field_0x16 != 0) {
+        if (p->param0 != 0) {
             continue;
         }
         if (wk->point->kind != 0) {
             continue;
         }
-        if (p->field_0x17 != wk->point->field_0x17) {
+        if (p->param1 != wk->point->param1) {
             continue;
         }
         if (Rnd() % 10 < 5) {
@@ -8639,10 +8639,10 @@ static bool Em39PointCk_03(cEm39* em, u8 kind, u8 no0, u8 no1)
         if (p->kind != kind) {
             continue;
         }
-        if (p->field_0x16 != no0) {
+        if (p->param0 != no0) {
             continue;
         }
-        if (p->field_0x17 != no1) {
+        if (p->param1 != no1) {
             continue;
         }
         if (SQ_DIST(&pPL->pos, &p->pos) > 4000000.0f) {

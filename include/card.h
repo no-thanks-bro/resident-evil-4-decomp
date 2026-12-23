@@ -121,7 +121,7 @@ public:
     cDataSwap swap;                  /* 0x3BC */
     s32 screen_w;                    /* 0x3D4: before */
     s32 mes_no;                      /* 0x3D8: of the error */
-    u32 sys_flag;                    /* 0x3DC: SYSTEM_SAVE::field_0x04 on the card */
+    u32 sys_flag;                    /* 0x3DC: SYSTEM_SAVE::extra_flag on the card */
     u8 field_0x3e0[0x4];             /* 0x3E0 */
     /* size 0x3E4 */
 

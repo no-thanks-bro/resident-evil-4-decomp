@@ -30,7 +30,7 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
     switch (no) {
     case 1:
         max = 2;
-        if (pG->field_0x7ee5 >= 6) {
+        if (pG->power_level >= 6) {
             max = 5;
         }
         break;

@@ -336,7 +336,7 @@ void MessageControl::gameInit()
     MesData.setAddr(DataAdr(pG->core_data, 10), 1);
     MesData.setAddr(DataAdr(pG->core_data, 10), 2);
     MesData.setAddr(DataAdr(pG->core_data, 21), 3);
-    pG->field_0x10 = 1;
+    pG->mes_ready = 1;
     loadCommonFont();
     setLanguage(pSys->language);
     field_0x1018 = 0;
@@ -347,7 +347,7 @@ void MessageControl::roomInit()
 {
     DeleteAll();
     MesData.setAddr(DataAdr(pG->core_data, 10), 0);
-    MesData.setAddr((u32)pG->field_0x7e08, 1);
+    MesData.setAddr((u32)pG->mdt, 1);
     setLayout(0, LAYOUT_TYPE_0);
     if (checkState(STATE_FLAG_1)) {
         loadStageFont();
@@ -395,11 +395,11 @@ void MessageControl::stageInit()
         }
     }
     if (max != 0) {
-        if (pG->field_0x44 != 0) {
-            Mem_free((void*)pG->field_0x44);
+        if (pG->stage_font != 0) {
+            Mem_free((void*)pG->stage_font);
         }
-        pG->field_0x44 = (u32)mem_alloc(max, NULL, 0, true, 13, 64);
-        font_data[2] = (u8*)pG->field_0x44;
+        pG->stage_font = (u32)mem_alloc(max, NULL, 0, true, 13, 64);
+        font_data[2] = (u8*)pG->stage_font;
     }
     currentStageFont = 0;
     loadStageFont();
@@ -757,7 +757,7 @@ void Message::WidthCk()
     /* FAKE: isJapanese() == true gives the same code with another register */
     int japanese = pSys->language;
     japanese = !japanese;
-    if (japanese == 1 && (attr & ATTR_LOWER) && !(pG->system_flag[0] & 0x4000) && SceSys.field_0x04 == 0
+    if (japanese == 1 && (attr & ATTR_LOWER) && !(pG->system_flag[0] & 0x4000) && SceSys.chapter_end == 0
         && num == 1) {
         y += line_space;
     }

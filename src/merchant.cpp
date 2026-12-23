@@ -374,7 +374,7 @@ static void adaRoomInit()
         }
         break;
     }
-    if (pG->field_0x7ebc && Flg_ck(pSys->field_0x04, 14)) {
+    if (pG->clear_cnt && Flg_ck(pSys->extra_flag, 14)) {
         stockDataAdd(merchantData, stock_r500, 1);
     }
 }
@@ -569,17 +569,17 @@ void MerchantRoomInit()
         }
         break;
     }
-    if (pG->field_0x7ebc) {
+    if (pG->clear_cnt) {
         levelDataAdd(merchantData, level_ext_normal, 1);
         stockDataAdd(merchantData, stock_ext_normal, 1);
-        if (Flg_ck(pSys->field_0x04, 2)) {
+        if (Flg_ck(pSys->extra_flag, 2)) {
             levelDataAdd(merchantData, level_ext_sw500, 2);
             stockDataAdd(merchantData, stock_ext_sw500, 2);
         }
-        if (Flg_ck(pSys->field_0x04, 3)) {
+        if (Flg_ck(pSys->extra_flag, 3)) {
             stockDataAdd(merchantData, stock_ext_tompson, 2);
         }
-        if (Flg_ck(pSys->field_0x04, 13)) {
+        if (Flg_ck(pSys->extra_flag, 13)) {
             stockDataAdd(merchantData, stock_ext_laser, 2);
         }
     }
@@ -649,7 +649,7 @@ void stockDataAdd(MERCHANT_DATA* data, STOCK_INFO* info, u32 type)
 {
     STOCK_INFO* p;
 
-    if (type == 0 && pG->field_0x7ebc) {
+    if (type == 0 && pG->clear_cnt) {
         info = stock_ext_general;
     }
     if (type != 2) {
@@ -709,7 +709,7 @@ void levelDataAdd(MERCHANT_DATA* data, LEVEL_INFO* info, u32 type)
 {
     LEVEL_INFO* p;
 
-    if (type == 0 && pG->field_0x7ebc) {
+    if (type == 0 && pG->clear_cnt) {
         return;
     }
     if (type != 2) {

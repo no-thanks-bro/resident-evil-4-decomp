@@ -107,9 +107,9 @@ void R317Init()
 {
     pWork = (R317_WORK*)mem_calloc(sizeof(R317_WORK), NULL, 0, true, 13, 16);
     pWork->level = 0;
-    if (pG->rank < 2 || pG->field_0x7ec6 >= 4) {
+    if (pG->rank < 2 || pG->continue_cnt_room >= 4) {
         pWork->level = 2;
-    } else if ((pG->rank >= 2 && pG->rank <= 3) || pG->field_0x7ec6 >= 2) {
+    } else if ((pG->rank >= 2 && pG->rank <= 3) || pG->continue_cnt_room >= 2) {
         pWork->level = 1;
     } else if (pG->rank >= 4) {
         pWork->level = 0;

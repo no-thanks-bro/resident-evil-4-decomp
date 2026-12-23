@@ -1344,8 +1344,8 @@ static void rangeResult()
                 EatMgr.destroy(pWork->eat);
                 pWork->eat = NULL;
             }
-            if (pWork->score > pG->field_0xb38c[0]) {
-                pG->field_0xb38c[0] = pWork->score;
+            if (pWork->score > pG->range_score[0]) {
+                pG->range_score[0] = pWork->score;
                 pWork->flag |= RANGE_NEW_RECORD;
             }
             if (pWork->cap->checkAllCap(pWork->game)) {
@@ -2107,7 +2107,7 @@ static void highScoreTask()
     SceAtSetEnable(7, false);
     CamCtrl.CutCall(4);
     SceSleep(35);
-    pWork->screen.highscore(pG->field_0xb38c[0]);
+    pWork->screen.highscore(pG->range_score[0]);
     SceSleep(10);
     SndCall(6, 23, NULL, 0, 0, NULL);
     while (!(Key.trg & KEY_OK)) {

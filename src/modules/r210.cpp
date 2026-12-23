@@ -94,9 +94,9 @@ void R210Init()
     SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
     SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);
     if (!SYS_CK(SYSTEM_FLAG_17)) {
-        if (pG->room_no_old == 0x210 && pG->field_0x7ed0 == 1) {
+        if (pG->room_no_old == 0x210 && pG->part == 1) {
             SceExec(20, (void*)doorArrive, NULL, 0, (SCE_PRIORITY)2, NULL);
-        } else if (pG->room_no_old == 0x210 && pG->field_0x7ed0 == 2) {
+        } else if (pG->room_no_old == 0x210 && pG->part == 2) {
             SceExec(20, (void*)doorArrive, (void*)1, 0, (SCE_PRIORITY)2, NULL);
         }
     }

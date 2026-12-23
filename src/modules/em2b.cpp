@@ -1916,7 +1916,7 @@ static void Em2b_R1_0B(cEm2b* em)
         if (em->motion.seq_flag & 2) {
             if (wk->house_point) {
                 if (pG->room_no == 0x119) {
-                    if (wk->house_point->field_0x16 == 0) {
+                    if (wk->house_point->param0 == 0) {
                         switch (wk->house_point->kind) {
                         case 0:
                             RMF_ON(0);
@@ -1945,7 +1945,7 @@ static void Em2b_R1_0B(cEm2b* em)
                         }
                     }
                 }
-                wk->house_point->field_0x16 = 3;
+                wk->house_point->param0 = 3;
                 wk->house_point = NULL;
             }
             if (em->motion.flag & 0x40) {
@@ -2005,7 +2005,7 @@ static void Em2b_R1_0B(cEm2b* em)
             EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
             if (wk->house_point) {
                 if (pG->room_no == 0x119) {
-                    if (wk->house_point->field_0x16 == 0) {
+                    if (wk->house_point->param0 == 0) {
                         switch (wk->house_point->kind) {
                         case 0:
                             RMF_ON(0);
@@ -2034,7 +2034,7 @@ static void Em2b_R1_0B(cEm2b* em)
                         }
                     }
                 }
-                wk->house_point->field_0x16 = 3;
+                wk->house_point->param0 = 3;
                 wk->house_point = NULL;
             }
             if (em->motion.flag & 0x40) {
@@ -2069,7 +2069,7 @@ static void Em2b_R1_0B(cEm2b* em)
                     RMF_ON(5);
                     break;
                 }
-                wk->house_point->field_0x16 = 1;
+                wk->house_point->param0 = 1;
             }
             if (em->motion.flag & 0x40) {
                 pos = &em->getPartsPtr(0x10)->world;
@@ -4960,7 +4960,7 @@ static int Em2bHouseCk(cEm2b* em)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&pPL->pos, &emi->pos) > 1500.0f * 1500.0f) {
@@ -5228,7 +5228,7 @@ static int Em2bTreeHitHouse(cEm2b* em)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&emi->pos, &pos0) > dist) {
@@ -5238,7 +5238,7 @@ static int Em2bTreeHitHouse(cEm2b* em)
             continue;
         }
         if (pG->room_no == 0x119) {
-            if (emi->field_0x16 == 0) {
+            if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
                     RMF_ON(0);
@@ -5267,7 +5267,7 @@ static int Em2bTreeHitHouse(cEm2b* em)
                 }
             }
         }
-        emi->field_0x16 = 3;
+        emi->param0 = 3;
         hit = 1;
     }
     return hit;
@@ -5289,14 +5289,14 @@ static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&emi->pos, pos) > (r + 3000.0f) * (r + 3000.0f)) {
             continue;
         }
         if (pG->room_no == 0x119) {
-            if (emi->field_0x16 == 0) {
+            if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
                     RMF_ON(0);
@@ -5324,25 +5324,25 @@ static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
                     break;
                 }
             }
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
         }
-        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->field_0x16 == 0) {
+        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->param0 == 0) {
             switch (emi->kind) {
             case 0:
                 RMF_ON(2);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 1:
                 RMF_ON(3);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 2:
                 RMF_ON(0);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 3:
                 RMF_ON(1);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             }
         }
@@ -5390,7 +5390,7 @@ static void Em2bHouseRush(cEm2b* em)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&emi->pos, &em->pos) > 5500.0f * 5500.0f) {
@@ -5403,29 +5403,29 @@ static void Em2bHouseRush(cEm2b* em)
         if (wk->goal_dist < 8000.0f * 8000.0f) {
             continue;
         }
-        if (emi->field_0x16) {
+        if (emi->param0) {
             continue;
         }
         switch (emi->kind) {
         case 0:
             if (wk->stop_count >= 3) {
                 RMF_ON(2);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
             }
             break;
         case 1:
             if (wk->stop_count >= 3) {
                 RMF_ON(3);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
             }
             break;
         case 2:
             RMF_ON(0);
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
             break;
         case 3:
             RMF_ON(1);
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
             break;
         }
     }
@@ -5447,13 +5447,13 @@ static void Em2bHouseBreak(cEm2b* em, Vec* pos, float r)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&emi->pos, pos) > r * r) {
             continue;
         }
-        if (emi->field_0x16) {
+        if (emi->param0) {
             continue;
         }
         switch (emi->kind) {
@@ -5462,11 +5462,11 @@ static void Em2bHouseBreak(cEm2b* em, Vec* pos, float r)
             break;
         case 2:
             RMF_ON(0);
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
             break;
         case 3:
             RMF_ON(1);
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
             break;
         }
     }
@@ -5485,14 +5485,14 @@ static void Em2bPlHouseBreak(cPlayer* pl)
         if (emi->type != 3) {
             continue;
         }
-        if (emi->field_0x16 == 3) {
+        if (emi->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&emi->pos, &pl->pos) > 3000.0f * 3000.0f) {
             continue;
         }
         if (pG->room_no == 0x119) {
-            if (emi->field_0x16 == 0) {
+            if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
                     RMF_ON(0);
@@ -5520,25 +5520,25 @@ static void Em2bPlHouseBreak(cPlayer* pl)
                     break;
                 }
             }
-            emi->field_0x16 = 3;
+            emi->param0 = 3;
         }
-        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->field_0x16 == 0) {
+        if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->param0 == 0) {
             switch (emi->kind) {
             case 0:
                 RMF_ON(2);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 1:
                 RMF_ON(3);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 2:
                 RMF_ON(0);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             case 3:
                 RMF_ON(1);
-                emi->field_0x16 = 3;
+                emi->param0 = 3;
                 break;
             }
         }

@@ -937,9 +937,9 @@ void CountDown::move()
         } else {
             flagOff(FLAG_STOP);
         }
-        if (pG->field_0x7e92 != 0) {
-            frame += pG->field_0x7e92 * 30;
-            pG->field_0x7e92 = 0;
+        if (pG->add_time != 0) {
+            frame += pG->add_time * 30;
+            pG->add_time = 0;
         }
         if (!STA_CK(STATUS_FLAG_0D) && !(flag & FLAG_STOP)) {
             if (frame != 0) {

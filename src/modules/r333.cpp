@@ -459,7 +459,7 @@ static void ending()
     while (FadeCheck(2)) {
         SceSleep(1);
     }
-    if (pG->field_0x7ebc == 0) {
+    if (pG->clear_cnt == 0) {
         result->omake_init(data, false);
         FadeIn(2, fade_time);
         while (FadeCheck(2)) {
@@ -475,8 +475,8 @@ static void ending()
             SceSleep(1);
         }
     }
-    if (palger == 1 && pG->level == 6 && !Flg_ck(pSys->field_0x04, 2)) {
-        Flg_on(pSys->field_0x04, 2);
+    if (palger == 1 && pG->level == 6 && !Flg_ck(pSys->extra_flag, 2)) {
+        Flg_on(pSys->extra_flag, 2);
         result->omake_init(data, true);
         FadeIn(2, fade_time);
         while (FadeCheck(2)) {
@@ -492,7 +492,7 @@ static void ending()
             SceSleep(1);
         }
     }
-    if (palger != 2 && pG->level == 6 && !Flg_ck(pSys->field_0x04, 13)) {
+    if (palger != 2 && pG->level == 6 && !Flg_ck(pSys->extra_flag, 13)) {
         omakeGet* omake = new omakeGet;
         omake->init();
         while (omake->move(0xB7)) {
@@ -508,28 +508,28 @@ static void ending()
     delete result;
     swap.SwapIn();
 
-    pG->field_0x7ebc++;
-    if (pG->field_0x7ebc >= 100) {
-        pG->field_0x7ebc = 99;
+    pG->clear_cnt++;
+    if (pG->clear_cnt >= 100) {
+        pG->clear_cnt = 99;
     }
-    if (!Flg_ck(pSys->field_0x04, 0)) {
-        Flg_on(&pSys->field_0x28, 1);
-        Flg_on(&pSys->field_0x28, 3);
-        Flg_on(&pSys->field_0x28, 4);
-        Flg_on(&pSys->field_0x28, 5);
-        Flg_on(&pSys->field_0x28, 6);
-        Flg_on(&pSys->field_0x28, 7);
+    if (!Flg_ck(pSys->extra_flag, 0)) {
+        Flg_on(&pSys->extra_new_flag, 1);
+        Flg_on(&pSys->extra_new_flag, 3);
+        Flg_on(&pSys->extra_new_flag, 4);
+        Flg_on(&pSys->extra_new_flag, 5);
+        Flg_on(&pSys->extra_new_flag, 6);
+        Flg_on(&pSys->extra_new_flag, 7);
     }
-    Flg_on(pSys->field_0x04, 0);
+    Flg_on(pSys->extra_flag, 0);
     if (pG->level >= 5) {
-        if (!isEnglishUS() && !Flg_ck(pSys->field_0x04, 1)) {
-            Flg_on(&pSys->field_0x28, 0);
+        if (!isEnglishUS() && !Flg_ck(pSys->extra_flag, 1)) {
+            Flg_on(&pSys->extra_new_flag, 0);
         }
-        Flg_on(pSys->field_0x04, 1);
+        Flg_on(pSys->extra_flag, 1);
     }
-    Flg_on(pSys->field_0x04, 8);
-    if (!Flg_ck(pSys->field_0x04, 9)) {
-        Flg_on(pSys->field_0x04, 9);
+    Flg_on(pSys->extra_flag, 8);
+    if (!Flg_ck(pSys->extra_flag, 9)) {
+        Flg_on(pSys->extra_flag, 9);
         for (int i = 0; i < 4; i++) {
             pSys->merc_point[i] = 0;
         }
@@ -544,7 +544,7 @@ static void ending()
         }
         MercSysSetSaveWork(&save);
     }
-    Flg_on(pSys->field_0x04, 11);
+    Flg_on(pSys->extra_flag, 11);
     if (save_sel == 1) {
         CardSave(0, 18);
         SceSleep(1);

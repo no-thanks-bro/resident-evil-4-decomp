@@ -56,30 +56,30 @@ void ScenarioInit()
 {
     memset(&SceSys, 0, sizeof(SceSys));
     if (SYS_CK(SYSTEM_FLAG_13)) {
-        SceSys.field_0x74 = 20;
+        SceSys.chapter_no = 20;
     }
 }
 
 void ScenarioRoomInit()
 {
-    SceSys.field_0x7c = 1;
-    SceSys.field_0x72 = -1;
-    SceSys.field_0x6d = 0;
-    SceSys.field_0x6c = 0;
-    SceSys.field_0x6e = 0;
+    SceSys.cancel_stop_snd = 1;
+    SceSys.cancel_flag_no = -1;
+    SceSys.mgr_event = 0;
+    SceSys.up_cut = 0;
+    SceSys.event_cnt = 0;
     SceSys.field_0x6f = 0;
-    SceSys.field_0x70 = 0;
-    SceSys.field_0x71 = 0;
+    SceSys.task_attr = 0;
+    SceSys.cancel_on = 0;
     SceSys.jump_func = NULL;
     SceSys.jump_arg = NULL;
     SceSys.jump_func2 = NULL;
     SceSys.jump_arg2 = NULL;
     SceSys.cancel_func = NULL;
     SceSys.cancel_arg = NULL;
-    SceSys.field_0x13c = 0;
-    SceSys.field_0x75 = 0;
-    SceSys.field_0x76 = 0;
-    SceSys.field_0x04 = 0;
+    SceSys.ladder_task = 0;
+    SceSys.door_eff_type = 0;
+    SceSys.item_get = 0;
+    SceSys.chapter_end = 0;
     SCF_OFF(SCENARIO_FLAG_18);
     ScenarioTaskAllOff();
     SceInitItemEvent();
@@ -123,7 +123,7 @@ void ScenarioMove()
         return;
     }
     moveBefore();
-    if (SceSys.field_0x76 == 0 && SceSys.field_0x04 == 0) {
+    if (SceSys.item_get == 0 && SceSys.chapter_end == 0) {
         if (!STA_CK(STATUS_FLAG_0B)) {
             checkEventCancel();
             RoomData.execMainFunc(pG->room_no);
@@ -170,7 +170,7 @@ static void delTask(TASK* task)
             DelPrim(&SceSys.ot[15], &st->tag);
             if (st->cancel == 1) {
                 st->cancel = 0;
-                SceSys.field_0x71 = 0;
+                SceSys.cancel_on = 0;
             }
             break;
         }
@@ -183,7 +183,7 @@ void cSceSys::scheduler()
     SCE_TASK* st;
     u32 i;
 
-    if (SceSys.field_0x76 == 0 && SceSys.field_0x04 == 0) {
+    if (SceSys.item_get == 0 && SceSys.chapter_end == 0) {
         for (i = SCE_TASK_TOP; i < SCE_TASK_TOP + SCE_TASK_NUM; i++) {
             getTask(i).done = 0;
         }
@@ -207,7 +207,7 @@ void cSceSys::scheduler()
             delTask(pCTask);
             pCTask->status = TASK_FREE;
         }
-        if (pG->r_no == 2 && field_0x73) {
+        if (pG->r_no == 2 && read_wait) {
             pCTask = now;
             TaskSleep(1);
             now = pCTask;
@@ -436,13 +436,13 @@ static void cancelEvent()
 {
     u32 no;
 
-    pG->stop_flag[0] = SceSys.field_0x68;
+    pG->stop_flag[0] = SceSys.cancel_stop_flag;
     cMes.DeleteAll();
-    if (SceSys.field_0x7c == 1) {
+    if (SceSys.cancel_stop_snd == 1) {
         SndEventStrStop(0);
     }
-    if (SceSys.field_0x72 >= 0) {
-        RMF_ON(SceSys.field_0x72);
+    if (SceSys.cancel_flag_no >= 0) {
+        RMF_ON(SceSys.cancel_flag_no);
     }
     for (no = SCE_TASK_TOP; no < SCE_TASK_TOP + SCE_TASK_NUM; no++) {
         if (SceSys.task[no - SCE_TASK_TOP].cancel == 1) {
@@ -461,10 +461,10 @@ static void cancelEvent()
 void SceSetEventCancel(bool on, void* func, void* arg, int flag_no, bool stop_snd)
 {
     if (on == true) {
-        SceSys.field_0x71 = on;
+        SceSys.cancel_on = on;
         SceCTask()->cancel = on;
     } else {
-        SceSys.field_0x71 = 0;
+        SceSys.cancel_on = 0;
         SceCTask()->cancel = 0;
     }
     if (flag_no >= 0) {
@@ -472,13 +472,13 @@ void SceSetEventCancel(bool on, void* func, void* arg, int flag_no, bool stop_sn
     }
     SceSys.cancel_func = (void (*)(void*))func;
     SceSys.cancel_arg = arg;
-    SceSys.field_0x72 = flag_no;
-    SceSys.field_0x7c = stop_snd;
+    SceSys.cancel_flag_no = flag_no;
+    SceSys.cancel_stop_snd = stop_snd;
 }
 
 static int checkEventCancel()
 {
-    if (SceSys.field_0x71 != 1) {
+    if (SceSys.cancel_on != 1) {
         return 0;
     }
     if (SndReadcheck()) {
@@ -488,11 +488,11 @@ static int checkEventCancel()
         return 0;
     }
     FadeSet(0, (_GXColor){ 0, 0, 0, 0 }, (_GXColor){ 0, 0, 0, 0xFF }, 0, 0, 0);
-    SceSys.field_0x68 = pG->stop_flag[0];
+    SceSys.cancel_stop_flag = pG->stop_flag[0];
     pG->stop_flag[0] = 0xFFFFFFFF;
     KeyStop(0x540EFCF1000);
     cancelEvent();
-    SceSys.field_0x71 = 0;
+    SceSys.cancel_on = 0;
     SubScreenWait(20);
     return 1;
 }

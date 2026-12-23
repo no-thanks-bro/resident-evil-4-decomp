@@ -376,7 +376,7 @@ void VibControl()
 static VIB_WORK* getVibWork()
 {
     VIB_WORK* vib = Joy[0].vib;
-    if (!(pSys->field_0x00 & 0x8000000)) {
+    if (!(pSys->option_flag & 0x8000000)) {
         return NULL;
     }
     int i = VIB_NUM;

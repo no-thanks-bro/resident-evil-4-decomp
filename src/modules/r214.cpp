@@ -147,7 +147,7 @@ void R214Init()
     if (getRoomEtcBarred(0x12, &pWork->barred[1], 1)) {
         pWork->barred[1]->setClosed();
     }
-    if (pG->field_0x7ed0 == 2) {
+    if (pG->part == 2) {
         pWork->is_gate_event = 1;
         SceExec(20, (void*)gateEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
     } else {
@@ -246,7 +246,7 @@ static void setEmLeon()
         setGate(1);
         EmReadSearch(0x1A, NULL, 0);
         EmReadSearch(0x25, NULL, 0);
-        if (RSF_CK(pG->room_no, 2) || pG->field_0x7ed0 == 1) {
+        if (RSF_CK(pG->room_no, 2) || pG->part == 1) {
             RSF_ON(pG->room_no, 2);
             for (u32 i = 0; i < 3; i++) {
                 if (setEm(em_no_back[i], 4, false, true, false)) {

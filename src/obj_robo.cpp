@@ -619,7 +619,7 @@ void cObjRobo::SatMove(cObjRobo* obj, tagVec* old_pos, u32 no)
     PSVECSubtract(&now, (Vec*)old_pos, &move);
     if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(pl, &pos, &move) == 1) {
-            pG->field_0x7e80 = move;
+            pG->camera_move = move;
             STA_ON(STATUS_FLAG_1A);
         }
     }

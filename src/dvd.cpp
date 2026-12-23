@@ -1514,7 +1514,7 @@ int cDvd::ErrCheck(int id, u32 mode)
                 if (Sofdec.isPlay()) {
                     Sofdec.PlayPause(true);
                 }
-                if (pG->field_0x10 == 1) {
+                if (pG->mes_ready == 1) {
                     MesData.adr[4] = DataAdr(pG->core_data, 27);
                     MesData.single[4] = 0;
                     cMes.setLayout(15, (MessageControl::LAYOUT_TYPE)5);
@@ -1535,7 +1535,7 @@ int cDvd::ErrCheck(int id, u32 mode)
             Render_before();
             PadRead();
             if (error != 0) {
-                if (pG->field_0x10 == 1) {
+                if (pG->mes_ready == 1) {
                     drawError(error, disc);
                 } else {
                     drawErrorRom(error, disc);
@@ -1597,7 +1597,7 @@ static void drawError(int error, int disc)
 
 static void drawRomFont(int x, int y, char* str)
 {
-    RomFont* font = new RomFont((OSFontHeader*)pG->field_0x0c);
+    RomFont* font = new RomFont((OSFontHeader*)pG->rom_font);
 
     while (*str) {
         void* image;
@@ -1809,11 +1809,11 @@ int cDvd::GetDiscNo()
 void RomFontSetting()
 {
     if (OSGetFontEncode() == 1) {
-        pG->field_0x0c = 0x1ED3100;
+        pG->rom_font = 0x1ED3100;
     } else {
-        pG->field_0x0c = 0x1FD3EE0;
+        pG->rom_font = 0x1FD3EE0;
     }
-    OSInitFont((void*)pG->field_0x0c);
+    OSInitFont((void*)pG->rom_font);
 }
 
 int DvdQueueIsEmpty()

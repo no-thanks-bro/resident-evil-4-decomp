@@ -52,7 +52,7 @@ static void enemyTask7();
 void R532Init()
 {
     pWork = (R532_WORK*)mem_calloc(sizeof(R532_WORK), NULL, 0, true, 13, 16);
-    pG->field_0x7e70 = DataAdr(pG->room_data, 48);
+    pG->em10_jump_motion = DataAdr(pG->room_data, 48);
     SceExec(19, (void*)R532Last, NULL, 0, (SCE_PRIORITY)2, NULL);
     WireSetMot((WireIdEnum)9, DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46), 0, 0, 0, 0, 0, 0);
     setGondolas();

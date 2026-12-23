@@ -2757,7 +2757,7 @@ static void Em32_R1_16(cEm32* em)
             break;
         }
         if ((em->motion.seq_flag & 4) && wk->hit == 0 && em->r_no[3] == 0) {
-            wk->break_no2 = wk->point->field_0x17;
+            wk->break_no2 = wk->point->param1;
             if (Em32DiveOutCk(em)) {
                 em->r_no[3] = 1;
                 break;
@@ -2825,9 +2825,9 @@ static void Em32_R1_17(cEm32* em)
             PSVECSubtract(&wk->rest_way, &v, &wk->rest_way);
         }
         if (em->motion.seq_flag & 1) {
-            if (wk->point->field_0x16 == 0) {
-                wk->point->field_0x16 = 1;
-                wk->break_no = wk->point->field_0x17;
+            if (wk->point->param0 == 0) {
+                wk->point->param0 = 1;
+                wk->break_no = wk->point->param1;
                 EstSet(NULL, 0xFFFFFFFF, &wk->point->pos, NULL, 1, 1, 0, 0, NULL, NULL);
             }
         }
@@ -2889,9 +2889,9 @@ static void Em32_R1_18(cEm32* em)
             PSVECSubtract(&wk->rest_way, &v, &wk->rest_way);
         }
         if (em->motion.seq_flag & 1) {
-            if (wk->point && wk->point->field_0x16 == 0) {
-                wk->point->field_0x16 = 1;
-                wk->break_no = wk->point->field_0x17;
+            if (wk->point && wk->point->param0 == 0) {
+                wk->point->param0 = 1;
+                wk->break_no = wk->point->param1;
                 EstSet(NULL, 0xFFFFFFFF, &wk->point->pos, NULL, 1, 0, 0, 0, NULL, NULL);
             }
         }
@@ -3106,9 +3106,9 @@ static void Em32_R1_1A(cEm32* em)
             PSVECSubtract(&wk->rest_way, &v, &wk->rest_way);
         }
         if (em->motion.seq_flag & 2) {
-            if (wk->point->field_0x16 == 0) {
-                wk->point->field_0x16 = 1;
-                wk->break_no = wk->point->field_0x17;
+            if (wk->point->param0 == 0) {
+                wk->point->param0 = 1;
+                wk->break_no = wk->point->param1;
                 EstSet(NULL, 0xFFFFFFFF, &wk->point->pos, NULL, 1, 0, 0, 0, NULL, NULL);
             }
         }
@@ -3563,7 +3563,7 @@ static void Em32PlCatch_02(cPlayer* pl)
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 159), NULL, 0, 1, 0);
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (pSys->field_0x09) {
+        if (pSys->version) {
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x2C, 0, wk->eff_kind2, pl->catch_em, NULL);
         } else {
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x2D, 0, wk->eff_kind2, pl->catch_em, NULL);
@@ -3573,7 +3573,7 @@ static void Em32PlCatch_02(cPlayer* pl)
     case 1:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
         if (pl->motion.seq_frame > 110.0f - 0.3f && pl->motion.seq_frame < 110.0f + 0.3f) {
-            if (pSys->field_0x09) {
+            if (pSys->version) {
                 Em32PlDieEffSet((cEm32*)pl->catch_em);
                 pl->be_flag &= ~2;
             }
@@ -4190,7 +4190,7 @@ static bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
                 case 4:
                     SndCall(8, 0x1B, &em->pos, em->id, 0, em);
                     if (pG->pl_life <= 0) {
-                        if (pSys->field_0x09) {
+                        if (pSys->version) {
                             Em32PlDieSet(em);
                         } else {
                             EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x2E, 0, 0, pPL, NULL);
@@ -4456,7 +4456,7 @@ static bool Em32DiveOutCk(cEm32* em)
         if (p->kind != 0) {
             continue;
         }
-        if (p->field_0x16 != 1) {
+        if (p->param0 != 1) {
             continue;
         }
         PSMTXRotRad(mat, 'y', p->ang);
@@ -4643,7 +4643,7 @@ static bool Em32JumpPosCk(cEm32* em)
 
 static void Em32PlDamageSe()
 {
-    bool off = pSys->field_0x09 == 0;
+    bool off = pSys->version == 0;
 
     if (off) {
         PlSetDamageSe(13);
@@ -4661,7 +4661,7 @@ static void Em32PlShoot()
     u32 tpl;
     cObj* obj;
 
-    if (pSys->field_0x09 == 0) {
+    if (pSys->version == 0) {
         return;
     }
     pPL->getPartsPtr(3);

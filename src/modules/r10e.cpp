@@ -24,10 +24,10 @@ void R10eInit()
             SceAtSetEnable(4, false);
             SceAtSetEnable(5, false);
             SceExec(20, (void*)openDoor, NULL, 0, (SCE_PRIORITY)2, NULL);
-            if (pG->field_0x7ed0 == 2) {
+            if (pG->part == 2) {
                 RSF_OFF(pG->room_no, 0);
                 EmSetFromList2(0x10, 1);
-            } else if (pG->field_0x7ed0 == 1) {
+            } else if (pG->part == 1) {
                 RSF_ON(pG->room_no, 0);
                 EmSetFromList2(0xE, 1);
             } else {

@@ -1351,7 +1351,7 @@ static void Em2d_R1_02(cEm2d* em)
             }
         }
     }
-    if (!(wk->flag & 0x2000) && !(em->em_flag & 0x40000000) && (pG->field_0x8240[0] & 3) != (em->list_no & 3)) {
+    if (!(wk->flag & 0x2000) && !(em->em_flag & 0x40000000) && (pG->frame_cnt[0] & 3) != (em->list_no & 3)) {
         from.x = 0.0f;
         from.y = 500.0f;
         from.z = 0.0f;

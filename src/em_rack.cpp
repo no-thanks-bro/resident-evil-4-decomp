@@ -435,7 +435,7 @@ static void r1_shock(cEmRack* em)
         if (wk->timer) {
             wk->timer--;
             parts->ang.x = 0.0f;
-            if (pG->field_0x8240[0] & 1) {
+            if (pG->frame_cnt[0] & 1) {
                 parts->ang.x = fRand0_1() * (PI / 128) + PI / 128;
             }
         } else {

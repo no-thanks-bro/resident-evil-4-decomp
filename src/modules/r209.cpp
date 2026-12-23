@@ -1076,7 +1076,7 @@ static void hallEmTask()
             }
             break;
         }
-        if (pG->field_0x7ec9) {
+        if (pG->not_easy) {
             bool call = false;
 
             if (Flg_ck(pWork->area_on, 0x40) && !RMF_CK(5)) {
@@ -1122,7 +1122,7 @@ static void hallDoorTask()
     pWork->task[0] = pWork->task[1] = pWork->task[2] = pWork->task[3] = NULL;
     SceEventStart(true);
     pWork->task[1] = SceExec(20, (void*)doorEmTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
-    if (pG->field_0x7ec9) {
+    if (pG->not_easy) {
         pWork->task[0] = SceExec(20, (void*)doorEmTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
         pWork->task[2] = SceExec(20, (void*)doorEmTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
     }
@@ -1362,7 +1362,7 @@ static void bridge2End()
     pWork->bridge2_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 4);
     pWork->bridge2_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &zero_vec, &zero_vec, 3);
     SatMgr.destroy(pWork->gap_sat);
-    if (pG->field_0x7ec9) {
+    if (pG->not_easy) {
         cEmDoor* door;
 
         pWork->em[21].em.setEm(0xA1, 3, true, false, false);

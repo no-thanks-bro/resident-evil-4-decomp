@@ -164,7 +164,7 @@ void CameraQuasiFPS::calcDepressionRatio()
         return;
     }
     if ((f32)Key.substick_x != 0.0f || (f32)Key.substick_y != 0.0f) {
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             depression = -((f32)Key.substick_y / stick_max);
         } else {
             depression = (f32)Key.substick_y / stick_max;

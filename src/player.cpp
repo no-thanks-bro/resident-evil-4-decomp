@@ -119,7 +119,7 @@ void PlayerInit()
     PlayerLifeReset();
     pG->pl_life_max = pG->pl_life;
     ReleaseWepData();
-    pG->field_0x7ef0 = 1;
+    pG->pl_read_flag = 1;
 }
 
 /* Full life, by who the player is. */

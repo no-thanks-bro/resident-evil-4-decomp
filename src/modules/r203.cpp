@@ -78,7 +78,7 @@ void R203Init()
     if (SCF_CK(SCENARIO_FLAG_0F)) {
         setEm(0x27, -1, false, true, false);
         setEm(0x29, -1, false, true, false);
-        if (pG->field_0x7ec9) {
+        if (pG->not_easy) {
             if (pWork->em[0].setEm(0x34, 2, false, true, false) == true) {
                 SceExec(20, (void*)wanderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
             }
@@ -89,7 +89,7 @@ void R203Init()
                 SceExec(20, (void*)wanderTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
             }
         }
-    } else if (pG->field_0x7ec9) {
+    } else if (pG->not_easy) {
         for (u32 i = 0; i < 7; i++) {
             pWork->em[tbl[i].no].setEm(tbl[i].id, 2, false, true, false);
         }

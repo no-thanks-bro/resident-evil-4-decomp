@@ -73,8 +73,8 @@ static CAMERA camera;
 /* A task that the player can not cancel while an event runs */
 static inline void lockTask()
 {
-    if (SceSys.checkCTaskRange() == 1 && SceSys.field_0x70 == 0) {
-        SceSys.field_0x70 = SceCTask()->task->attr;
+    if (SceSys.checkCTaskRange() == 1 && SceSys.task_attr == 0) {
+        SceSys.task_attr = SceCTask()->task->attr;
         SceCTask()->task->attr |= 2;
     }
 }
@@ -86,10 +86,10 @@ static inline void setTaskAttr(SCE_TASK* task, u8 attr)
 
 static inline void unlockTask()
 {
-    if (SceSys.checkCTaskRange() == 1 && SceSys.field_0x70 != 0) {
-        setTaskAttr(SceCTask(), SceSys.field_0x70);
+    if (SceSys.checkCTaskRange() == 1 && SceSys.task_attr != 0) {
+        setTaskAttr(SceCTask(), SceSys.task_attr);
     }
-    SceSys.field_0x70 = 0;
+    SceSys.task_attr = 0;
 }
 
 static inline void dispId(bool on)
@@ -103,22 +103,22 @@ static inline void dispId(bool on)
 /* keep: the enemies and things go on as they are */
 void SceEventStart(bool keep)
 {
-    if (SceSys.field_0x6e) {
-        SceSys.field_0x6e++;
+    if (SceSys.event_cnt) {
+        SceSys.event_cnt++;
         return;
     }
-    SceSys.field_0x6e++;
+    SceSys.event_cnt++;
     lockTask();
-    SceSys.field_0x64 = pG->system_flag[0];
+    SceSys.event_system_flag = pG->system_flag[0];
     if (!keep) {
         EmMgr.beginEvent(0);
         ObjMgr.beginEvent(0);
-        SceSys.field_0x6d = 1;
+        SceSys.mgr_event = 1;
         EffectEventDelete();
         DmgMgr.beginEvent(0);
         SceKill(7);
-    } else if (SceSys.field_0x13c) {
-        SceKill((SCE_TASK*)SceSys.field_0x13c);
+    } else if (SceSys.ladder_task) {
+        SceKill((SCE_TASK*)SceSys.ladder_task);
     }
     PlEndCamera();
     LightMgr.beginEvent();
@@ -130,7 +130,7 @@ void SceEventStart(bool keep)
         CamCtrl.LowerBinocular();
     }
     dispId(false);
-    SceSys.field_0x80 = pPL->dmg_info;
+    SceSys.event_dmg_info = pPL->dmg_info;
     pPL->dmg_info.set(0, 0x80);
     SYS_ON(SYSTEM_FLAG_14);
     SPF_ON(STOP_FLAG_17);
@@ -140,18 +140,18 @@ void SceEventStart(bool keep)
 
 void SceEventEnd(u32 no)
 {
-    if (--SceSys.field_0x6e != 0) {
+    if (--SceSys.event_cnt != 0) {
         return;
     }
-    if (SceSys.field_0x6d == 1) {
-        SceSys.field_0x6d = 0;
+    if (SceSys.mgr_event == 1) {
+        SceSys.mgr_event = 0;
         EmMgr.endEvent(no);
         ObjMgr.endEvent(0);
         CamCtrl.Comeback(0);
         CamCtrl.clearAttachCamera();
         pPL->dmg_info.clear();
     } else {
-        pPL->dmg_info = SceSys.field_0x80;
+        pPL->dmg_info = SceSys.event_dmg_info;
     }
     LightMgr.endEvent();
     STA_OFF(STATUS_FLAG_67);
@@ -164,7 +164,7 @@ void SceEventEnd(u32 no)
     dispId(true);
     SPF_OFF(STOP_FLAG_17);
     SPF_OFF(STOP_FLAG_09);
-    if (Flg_ck((u32*)&SceSys.field_0x64, SYSTEM_FLAG_14)) {
+    if (Flg_ck((u32*)&SceSys.event_system_flag, SYSTEM_FLAG_14)) {
         SYS_ON(SYSTEM_FLAG_14);
     } else {
         SYS_OFF(SYSTEM_FLAG_14);
@@ -176,9 +176,9 @@ void SceEventEnd(u32 no)
 void SceUpCutStart()
 {
     lockTask();
-    if (SceSys.field_0x6c == 0) {
-        SceSys.field_0x60 = pG->stop_flag[0];
-        SceSys.field_0x6c = 1;
+    if (SceSys.up_cut == 0) {
+        SceSys.up_cut_stop_flag = pG->stop_flag[0];
+        SceSys.up_cut = 1;
     }
     KeyStop(0x540EFCF1000);
     VibSetClear();
@@ -207,9 +207,9 @@ void SceUpCutEnd()
     DPF_OFF(DISP_FLAG_02);
     pPL->atari_info.onSca();
     STA_OFF(STATUS_FLAG_23);
-    if (SceSys.field_0x6c == 1) {
-        pG->stop_flag[0] = SceSys.field_0x60;
-        SceSys.field_0x6c = 0;
+    if (SceSys.up_cut == 1) {
+        pG->stop_flag[0] = SceSys.up_cut_stop_flag;
+        SceSys.up_cut = 0;
     }
     unlockTask();
     dispId(true);
@@ -299,9 +299,9 @@ void SceUpCut(int mes_no, int cut_no, int se_no, UP_CUT_ATTR attr)
     SCE_AT_DATA_MES mes;
 
     if (attr & 1) {
-        mes.field_0x00 = 1;
+        mes.room_mes = 1;
     } else {
-        mes.field_0x00 = 0;
+        mes.room_mes = 0;
     }
     if (attr & 2) {
         mes.se_bank = 1;
@@ -628,7 +628,7 @@ void SceChapterEnd()
     u32 size;
     u32* data;
 
-    pG->field_0x7ebf = SceSys.field_0x74 + 1;
+    pG->chapter = SceSys.chapter_no + 1;
     if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, (EventMgr::AliveEvtType)1)) {
         Event* event;
         EvtMgr.GetEvt(EvtMgr.name, &event);
@@ -647,10 +647,10 @@ void SceChapterEnd()
 
     chapter = 0;
     section = 0;
-    getChapterSection((CHAPTER_NO)SceSys.field_0x74, chapter, section);
-    if (SceSys.field_0x74 == 17) {
+    getChapterSection((CHAPTER_NO)SceSys.chapter_no, chapter, section);
+    if (SceSys.chapter_no == 17) {
         sprintf(chapter_file, "SS/___/chap06.dat");
-    } else if (SceSys.field_0x74 == 13) {
+    } else if (SceSys.chapter_no == 13) {
         sprintf(chapter_file, "SS/___/chap07.dat");
     } else {
         sprintf(chapter_file, "SS/___/chap%02d.dat", chapter);
@@ -662,7 +662,7 @@ void SceChapterEnd()
     swap.SwapOut((u32)pG->room_data, size, 0);
     ChapterEnd* end = new ChapterEnd;
     Dvd.ReadCheck(DvdReadN(chapter_file, 0, 0, 0, 0, 5, SOURCE_FILE, 1058), NULL, NULL, (u32*)&data);
-    end->init(data, (CHAPTER_NO)SceSys.field_0x74);
+    end->init(data, (CHAPTER_NO)SceSys.chapter_no);
     end->move();
     FadeKillAll();
     FadeIn(0, 10);
@@ -679,23 +679,23 @@ void SceChapterEnd()
     u32 part = 0;
     Vec pos;
     Vec ang;
-    if (SceSys.field_0x78 >= 0) {
+    if (SceSys.chapter_at_no >= 0) {
         pos = pPL->pos;
         ang = pPL->ang;
         room_no = pG->room_no;
-        part = pG->field_0x7ed0;
-        if (SceAtPtr(SceSys.field_0x78)->type == 1) {
-            pPL->pos.x = SceAtPtr(SceSys.field_0x78)->door.pos.x;
-            pPL->pos.y = SceAtPtr(SceSys.field_0x78)->door.pos.y;
-            pPL->pos.z = SceAtPtr(SceSys.field_0x78)->door.pos.z;
-            pPL->ang.y = SceAtPtr(SceSys.field_0x78)->door.pos.w;
+        part = pG->part;
+        if (SceAtPtr(SceSys.chapter_at_no)->type == 1) {
+            pPL->pos.x = SceAtPtr(SceSys.chapter_at_no)->door.pos.x;
+            pPL->pos.y = SceAtPtr(SceSys.chapter_at_no)->door.pos.y;
+            pPL->pos.z = SceAtPtr(SceSys.chapter_at_no)->door.pos.z;
+            pPL->ang.y = SceAtPtr(SceSys.chapter_at_no)->door.pos.w;
             pG->room_no_old = pG->room_no;
-            pG->field_0x7ed4 = pG->field_0x7ed0;
-            pG->stage = SceAtPtr(SceSys.field_0x78)->door.room[0];
-            pG->room = SceAtPtr(SceSys.field_0x78)->door.room[1];
-            pG->field_0x7ed0 = SceAtPtr(SceSys.field_0x78)->door.field_0x18;
+            pG->part_old = pG->part;
+            pG->stage = SceAtPtr(SceSys.chapter_at_no)->door.room[0];
+            pG->room = SceAtPtr(SceSys.chapter_at_no)->door.room[1];
+            pG->part = SceAtPtr(SceSys.chapter_at_no)->door.part;
             pG->field_0x7ed1 = 0;
-            pG->field_0x7ec6 = 0;
+            pG->continue_cnt_room = 0;
         }
     }
     pG->continue_cnt = 0;
@@ -722,21 +722,21 @@ void SceChapterEnd()
     pG->stop_flag[0] = chapter_stop_flag;
     FadeOut(0, 0);
     FadeKill((FADE_NO)2);
-    if (SceSys.field_0x78 >= 0) {
+    if (SceSys.chapter_at_no >= 0) {
         pPL->pos = pos;
         pPL->ang = ang;
         pG->room_no = room_no;
-        pG->field_0x7ed0 = part;
-        if (SceAtPtr(SceSys.field_0x78)) {
-            SceAtPtr(SceSys.field_0x78)->door.eff_type = 2;
-            SceAtExecute(SceSys.field_0x78);
+        pG->part = part;
+        if (SceAtPtr(SceSys.chapter_at_no)) {
+            SceAtPtr(SceSys.chapter_at_no)->door.eff_type = 2;
+            SceAtExecute(SceSys.chapter_at_no);
         }
     } else {
         SndRoomBgmStartCheck(1);
         SndRoomStrStartCheck();
         SndSePauseAll(0);
         FadeIn(0, 10);
-        SceSys.field_0x04 = 0;
+        SceSys.chapter_end = 0;
     }
     SceExit();
 }
@@ -751,9 +751,9 @@ void SceSetChapterEnd(CHAPTER_NO no, int at_no)
     SndSePauseAll(1);
     SceEventStart(false);
     SPF_OFF(STOP_FLAG_08);
-    SceSys.field_0x04 = 1;
-    SceSys.field_0x74 = no;
-    SceSys.field_0x78 = at_no;
+    SceSys.chapter_end = 1;
+    SceSys.chapter_no = no;
+    SceSys.chapter_at_no = at_no;
     SetGameTime();
     SceExec(7, (void*)SceChapterEnd, NULL, 0, (SCE_PRIORITY)2, NULL);
     SceSleep(1);
@@ -1209,7 +1209,7 @@ void SceElevator(ElevatorParam* param)
             obj->setPos(obj->pos.x, obj->pos.y + add, obj->pos.z);
             pPL->setPos(pPL->pos.x, pPL->pos.y + add, pPL->pos.z);
             Vec move = { 0.0f, add, 0.0f };
-            pG->field_0x7e80 = move;
+            pG->camera_move = move;
             bool end = false;
             if (param->type == 0 && obj->pos.y >= param->pos.y) {
                 end = true;
@@ -1279,7 +1279,7 @@ void SceMissionEnd()
     u32 size;
     u32* data;
 
-    pG->field_0x7ebf = SceSys.field_0x74 + 1;
+    pG->chapter = SceSys.chapter_no + 1;
     if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, (EventMgr::AliveEvtType)1)) {
         Event* event;
         EvtMgr.GetEvt(EvtMgr.name, &event);
@@ -1296,7 +1296,7 @@ void SceMissionEnd()
     SPF_OFF(STOP_FLAG_19);
     SceSleep(2);
 
-    sprintf(mission_file, "SS/___/ada_c%02d.dat", SceSys.field_0x74 - 19);
+    sprintf(mission_file, "SS/___/ada_c%02d.dat", SceSys.chapter_no - 19);
     setLangExt3(mission_file + 3);
     Dvd.FileExistCheck(mission_file, &size);
     size += sizeof(IDAdaMissionEnd);
@@ -1329,7 +1329,7 @@ void SceMissionEnd()
     Mem_free(data);
 
     AdasReport* report = new AdasReport;
-    int report_no = SceSys.field_0x74 - 20;
+    int report_no = SceSys.chapter_no - 20;
     report->read();
     report->room_init(1);
     report->setReportNo(report_no);
@@ -1341,10 +1341,10 @@ void SceMissionEnd()
         }
         SceSleep(1);
     }
-    if (!Flg_ck(pSys->field_0x04, 15)) {
-        pSys->field_0x28 |= 0x400000;
+    if (!Flg_ck(pSys->extra_flag, 15)) {
+        pSys->extra_new_flag |= 0x400000;
     }
-    Flg_on(pSys->field_0x04, 15);
+    Flg_on(pSys->extra_flag, 15);
     while (FadeCheck(0)) {
         SceSleep(1);
     }
@@ -1357,23 +1357,23 @@ void SceMissionEnd()
     u32 part = 0;
     Vec pos;
     Vec ang;
-    if (SceSys.field_0x78 >= 0) {
+    if (SceSys.chapter_at_no >= 0) {
         pos = pPL->pos;
         ang = pPL->ang;
         room_no = pG->room_no;
-        part = pG->field_0x7ed0;
-        if (SceAtPtr(SceSys.field_0x78)->type == 1) {
-            pPL->pos.x = SceAtPtr(SceSys.field_0x78)->door.pos.x;
-            pPL->pos.y = SceAtPtr(SceSys.field_0x78)->door.pos.y;
-            pPL->pos.z = SceAtPtr(SceSys.field_0x78)->door.pos.z;
-            pPL->ang.y = SceAtPtr(SceSys.field_0x78)->door.pos.w;
+        part = pG->part;
+        if (SceAtPtr(SceSys.chapter_at_no)->type == 1) {
+            pPL->pos.x = SceAtPtr(SceSys.chapter_at_no)->door.pos.x;
+            pPL->pos.y = SceAtPtr(SceSys.chapter_at_no)->door.pos.y;
+            pPL->pos.z = SceAtPtr(SceSys.chapter_at_no)->door.pos.z;
+            pPL->ang.y = SceAtPtr(SceSys.chapter_at_no)->door.pos.w;
             pG->room_no_old = pG->room_no;
-            pG->field_0x7ed4 = pG->field_0x7ed0;
-            pG->stage = SceAtPtr(SceSys.field_0x78)->door.room[0];
-            pG->room = SceAtPtr(SceSys.field_0x78)->door.room[1];
-            pG->field_0x7ed0 = SceAtPtr(SceSys.field_0x78)->door.field_0x18;
+            pG->part_old = pG->part;
+            pG->stage = SceAtPtr(SceSys.chapter_at_no)->door.room[0];
+            pG->room = SceAtPtr(SceSys.chapter_at_no)->door.room[1];
+            pG->part = SceAtPtr(SceSys.chapter_at_no)->door.part;
             pG->field_0x7ed1 = 0;
-            pG->field_0x7ec6 = 0;
+            pG->continue_cnt_room = 0;
         }
     }
     pG->continue_cnt = 0;
@@ -1396,21 +1396,21 @@ void SceMissionEnd()
     pG->stop_flag[0] = mission_stop_flag;
     FadeOut(0, 0);
     FadeKill((FADE_NO)2);
-    if (SceSys.field_0x78 >= 0) {
+    if (SceSys.chapter_at_no >= 0) {
         pPL->pos = pos;
         pPL->ang = ang;
         pG->room_no = room_no;
-        pG->field_0x7ed0 = part;
-        if (SceAtPtr(SceSys.field_0x78)) {
-            SceAtPtr(SceSys.field_0x78)->door.eff_type = 2;
-            SceAtExecute(SceSys.field_0x78);
+        pG->part = part;
+        if (SceAtPtr(SceSys.chapter_at_no)) {
+            SceAtPtr(SceSys.chapter_at_no)->door.eff_type = 2;
+            SceAtExecute(SceSys.chapter_at_no);
         }
     } else {
         SndRoomBgmStartCheck(1);
         SndRoomStrStartCheck();
         SndSePauseAll(0);
         FadeIn(0, 10);
-        SceSys.field_0x04 = 0;
+        SceSys.chapter_end = 0;
     }
     SceExit();
 }
@@ -1421,16 +1421,16 @@ void SceSetMissionEnd(CHAPTER_NO no, int at_no)
     SndRoomStrStop(1);
     SndRoomBgmStop(0, 0);
     SndRoomBgmStop(1, 0);
-    if (SceSys.field_0x78 >= 0) {
+    if (SceSys.chapter_at_no >= 0) {
         SndSeStopDoor();
     } else {
         SndSePauseAll(1);
     }
     SceEventStart(false);
     SPF_OFF(STOP_FLAG_08);
-    SceSys.field_0x04 = 1;
-    SceSys.field_0x74 = no;
-    SceSys.field_0x78 = at_no;
+    SceSys.chapter_end = 1;
+    SceSys.chapter_no = no;
+    SceSys.chapter_at_no = at_no;
     SetGameTime();
     SceExec(7, (void*)SceMissionEnd, NULL, 0, (SCE_PRIORITY)2, NULL);
     SceSleep(1);

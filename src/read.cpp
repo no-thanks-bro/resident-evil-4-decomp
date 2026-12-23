@@ -1089,8 +1089,8 @@ void ReadAreaData()
         StopwatchStop(NULL);
     }
     pG->route = (ROUTE_DATA*)GetDataExt(pG->room_data, "RTP", 0);
-    pG->field_0x7e08 = (u32*)GetDataExt(pG->room_data, "MDT", 0);
-    pG->field_0x7e1c = (u32*)GetDataExt(pG->room_data, "OSD", 0);
+    pG->mdt = (u32*)GetDataExt(pG->room_data, "MDT", 0);
+    pG->osd = (u32*)GetDataExt(pG->room_data, "OSD", 0);
     pG->emi = (EMI_DATA*)GetDataExt(pG->room_data, "EMI", 0);
 }
 
@@ -1202,9 +1202,9 @@ static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size)
                 return false;
             }
             if (SceSys.checkCTaskRange() == true) {
-                SceSys.field_0x73 = 1;
+                SceSys.read_wait = 1;
                 SceSleep(1);
-                SceSys.field_0x73 = 0;
+                SceSys.read_wait = 0;
             } else {
                 TaskSleep(1);
             }
@@ -1223,9 +1223,9 @@ static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size)
             return false;
         }
         if (SceSys.checkCTaskRange() == true) {
-            SceSys.field_0x73 = 1;
+            SceSys.read_wait = 1;
             SceSleep(1);
-            SceSys.field_0x73 = 0;
+            SceSys.read_wait = 0;
         } else {
             TaskSleep(1);
         }
@@ -1264,9 +1264,9 @@ static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size)
                 return false;
             }
             if (SceSys.checkCTaskRange() == true) {
-                SceSys.field_0x73 = 1;
+                SceSys.read_wait = 1;
                 SceSleep(1);
-                SceSys.field_0x73 = 0;
+                SceSys.read_wait = 0;
             } else {
                 TaskSleep(1);
             }
@@ -1397,10 +1397,10 @@ void ReadPlayerData(u8 id, u8 costume)
     int rel;
     int req;
 
-    if (!(pG->field_0x7ef0 & 1)) {
+    if (!(pG->pl_read_flag & 1)) {
         return;
     }
-    pG->field_0x7ef0 &= ~1;
+    pG->pl_read_flag &= ~1;
     ReleasePlData();
     pG->pl_data = (u32*)PL_DATA_ADDR;
     u32 addr = PL_DATA_ADDR;
@@ -1518,9 +1518,9 @@ void ReleasePlData()
 
 void ReleaseWepData()
 {
-    if (pG->field_0x7e90 != 0xFF) {
+    if (pG->loaded_wep_no != 0xFF) {
         InitModule(&WepReadModule);
-        pG->field_0x7e90 = 0xFF;
+        pG->loaded_wep_no = 0xFF;
         OldWepId = 0xFF;
     }
 }
@@ -1648,7 +1648,7 @@ void ReadWepData(u32 no, u32 level)
     }
     OldWepId = no;
     ReleaseWepData();
-    pG->field_0x7e90 = pG->wep_no;
+    pG->loaded_wep_no = pG->wep_no;
     if (isSndFile(set->dat)) {
         req = DvdRead(set->dat - 1, 0, 0, 0, 0, 0x8001, SOURCE_FILE, 0x902);
         while (Dvd.ReadCheck(req, &info) != 1) {

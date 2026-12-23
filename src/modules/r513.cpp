@@ -267,7 +267,7 @@ void R513Init()
 {
     pWork = (R513_WORK*)mem_calloc(sizeof(R513_WORK), NULL, 0, true, 13, 16);
     loadCallNum(&pWork->call_num0);
-    pG->field_0x7e70 = DataAdr(pG->room_data, 48);
+    pG->em10_jump_motion = DataAdr(pG->room_data, 48);
     SceExec(19, (void*)R513Last, NULL, 0, (SCE_PRIORITY)2, NULL);
     WireSetMot((WireIdEnum)5, DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46), 0, 0, 0, 0, 0, 0);
     WireSetMot((WireIdEnum)10, DataAdr(pG->room_data, 83), DataAdr(pG->room_data, 82), 0, 0, 0, 0, 0, 0);

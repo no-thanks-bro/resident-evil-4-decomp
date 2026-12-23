@@ -177,31 +177,32 @@ enum SCENARIO_FLAG {
 
 /* An item that lies in a room because of the scenario or an enemy. */
 struct SAVE_ITEM {
-    u8 field_0x00;           /* 0x00 */
-    u8 field_0x01;           /* 0x01 */
-    s8 field_0x02;           /* 0x02 */
+    u8 type;                 /* 0x00: 0 = lies at x, y, z, 1 = one of the room's file with another id */
+    u8 at_id;                /* 0x01: which one there, SceAtPtr */
+    s8 eff_type;             /* 0x02: its light */
     u8 field_0x03;           /* 0x03 */
-    u16 field_0x04;          /* 0x04 */
-    u16 field_0x06;          /* 0x06 */
-    u16 field_0x08;          /* 0x08 */
-    s16 field_0x0a;          /* 0x0A */
-    s16 field_0x0c;          /* 0x0C */
-    s16 field_0x0e;          /* 0x0E */
+    u16 room_no;             /* 0x04: 0 = the place is free */
+    u16 id;                  /* 0x06 */
+    u16 num;                 /* 0x08 */
+    s16 x;                   /* 0x0A: a tenth of the position */
+    s16 y;                   /* 0x0C */
+    s16 z;                   /* 0x0E */
 };
 
 /* What is kept for all saved games. */
 struct SYSTEM_SAVE {
-    u32 field_0x00;          /* 0x00: flags */
-    u32 field_0x04[1];       /* 0x04: flags */
+    u32 option_flag;         /* 0x00: what the player has set in the options: SAVE_FLAG_... */
+    u32 extra_flag[1];       /* 0x04: what was won by finishing the game */
     u8 language;             /* 0x08: the language */
-    u8 field_0x09;           /* 0x09 */
+    u8 version;              /* 0x09: the country the disc is for, numbers as language */
     u8 bright;               /* 0x0A */
     u8 key_type;             /* 0x0B */
     u8 sound_mode;           /* 0x0C: CSE_SOUND_... */
-    u8 field_0x0d[3];        /* 0x0D */
+    u8 report_no;            /* 0x0D: the last report of Ada that was reached */
+    u8 field_0x0e[2];        /* 0x0E */
     u32 merc_point[4];       /* 0x10: of each stage; bits 28 to 31 are something else */
     u32 merc_flag[2];        /* 0x20: 3 bits for each player and stage */
-    u32 field_0x28;          /* 0x28 */
+    u32 extra_new_flag;      /* 0x28: the extras that the title marks as new */
     u8 field_0x2c[0xC];      /* 0x2C */
 };
 
@@ -211,8 +212,8 @@ struct EMI_POINT {
     float ang;               /* 0x10 */
     u8 type;                 /* 0x14: 1 = for the enemies, 5 = a way out, 12 = a place to hide, 15 = the border of an area */
     u8 kind;                 /* 0x15: 3 = they walk from one to the other; depends on the type */
-    u8 field_0x16;           /* 0x16 */
-    u8 field_0x17;           /* 0x17 */
+    u8 param0;               /* 0x16: depends on the type: which end of a way, 3 = broken (houses), whose point it is */
+    u8 param1;               /* 0x17: mostly the number of the way: points that belong together have the same */
     u8 field_0x18[0x28];     /* 0x18 */
 };
 
@@ -226,17 +227,17 @@ struct EMI_DATA {
 struct GLOBAL_WORK {
     u32 field_0x00;          /* 0x00 */
     s8 field_0x04;           /* 0x04 */
-    u8 field_0x05;           /* 0x05 */
+    u8 card_file_no;         /* 0x05: the file of the memory card that was chosen last */
     u8 field_0x06[2];        /* 0x06 */
     u32 card_flag;           /* 0x08: the state of the memory card functions */
-    u32 field_0x0c;          /* 0x0C */
-    u32 field_0x10;          /* 0x10 */
-    u32 field_0x14;          /* 0x14 */
+    u32 rom_font;            /* 0x0C: the letters of the console, for drawRomFont */
+    u32 mes_ready;           /* 0x10: 1 = MessageControl::gameInit has been called: errors are shown with its letters */
+    u32 extra_seen_flag;     /* 0x14: the extras that were chosen already, as SYSTEM_SAVE::extra_new_flag */
     u8 r_no;                 /* 0x18: 3 = in a room */
-    u8 field_0x19;           /* 0x19: the steps below r_no */
-    u8 field_0x1a;           /* 0x1A */
-    u8 field_0x1b;           /* 0x1B */
-    u32 field_0x1c;          /* 0x1C */
+    u8 r_no_1;               /* 0x19: the steps below r_no */
+    u8 r_no_2;               /* 0x1A */
+    u8 r_no_3;               /* 0x1B */
+    u32 packet_buff_no;      /* 0x1C: which of the two packet buffers is filled, SetPrimBuffPtr */
     union {
         u16 next_room_no;    /* 0x20: the room behind the door, the stage in the high byte */
         struct {
@@ -244,11 +245,11 @@ struct GLOBAL_WORK {
             u8 next_stage;
         };
     };
-    u8 field_0x22;           /* 0x22 */
+    u8 next_part;            /* 0x22: the part of the room behind the door */
     u8 field_0x23[0xD];      /* 0x23 */
     Vec next_pos;            /* 0x30: where the player starts in that room */
     float next_ang;          /* 0x40 */
-    u32 field_0x44;          /* 0x44 */
+    u32 stage_font;          /* 0x44: memory for the letters of the stage */
     u32* room_data;          /* 0x48: a file that holds the files of the room */
     u32* wep_data;           /* 0x4C: the data file of the weapon */
     u32* core_data;          /* 0x50: a data file, begins with a table of offsets */
@@ -266,24 +267,24 @@ struct GLOBAL_WORK {
     u32 room_flag[2];        /* 0x1C8 */
     u32 loop_flag[2];        /* 0x1D0: flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit */
     u8 field_0x1d8[0x7C28];  /* 0x1D8 */
-    u32 field_0x7e00;        /* 0x7E00: used by primInit and primFree */
-    u32 field_0x7e04;        /* 0x7E04 */
-    u32* field_0x7e08;       /* 0x7E08: the file "MDT" of the room */
+    u32 prim_buff;           /* 0x7E00: memory that primFree gives back */
+    u32 prim_size;           /* 0x7E04: how much memory primInit may take */
+    u32* mdt;                /* 0x7E08: the file "MDT" of the room: its messages */
     CAM_FILE* core_camera;   /* 0x7E0C: camera data */
     CAM_FILE* room_camera;   /* 0x7E10: camera data of the room */
     ROUTE_DATA* route;       /* 0x7E14: the ways the enemies can go */
     EMI_DATA* emi;           /* 0x7E18: the file "EMI" of the room */
-    u32* field_0x7e1c;       /* 0x7E1C: the file "OSD" of the room */
+    u32* osd;                /* 0x7E1C: the file "OSD" of the room */
     u8 field_0x7e20[0x10];   /* 0x7E20 */
     Vec sound_pos;           /* 0x7E30: where the enemies hear a sound from */
     u8 sound_kind;           /* 0x7E40 */
     u8 field_0x7e41[0x2F];   /* 0x7E41 */
-    u32 field_0x7e70;        /* 0x7E70 */
+    u32 em10_jump_motion;    /* 0x7E70: a jump of em10 for this room, 0 = none */
     u8 field_0x7e74[0xC];    /* 0x7E74 */
-    Vec field_0x7e80;        /* 0x7E80 */
-    u8 field_0x7e90;         /* 0x7E90: the weapon whose data is loaded, 0xFF = none */
-    u8 field_0x7e91;         /* 0x7E91 */
-    u16 field_0x7e92;        /* 0x7E92 */
+    Vec camera_move;         /* 0x7E80: how far a lift or the like has carried the player in this frame: the camera goes along */
+    u8 loaded_wep_no;        /* 0x7E90: the weapon whose data is loaded, 0xFF = none */
+    u8 dse_no;               /* 0x7E91: which sound of the door in the file "DSE" */
+    u16 add_time;            /* 0x7E92: seconds that an item adds to the count down */
     u8 field_0x7e94[0xC];    /* 0x7E94 */
     Vec pl_pos;              /* 0x7EA0 */
     u8 field_0x7eb0[4];      /* 0x7EB0: from here to the end is what a saved game holds */
@@ -295,19 +296,19 @@ struct GLOBAL_WORK {
             u8 stage;
         };
     };
-    u16 field_0x7eba;        /* 0x7EBA */
-    u16 field_0x7ebc;        /* 0x7EBC */
+    u16 save_cnt;            /* 0x7EBA: how often it was saved, up to 999 */
+    u16 clear_cnt;           /* 0x7EBC: how often the game was finished, up to 99 */
     u8 field_0x7ebe;         /* 0x7EBE */
-    u8 field_0x7ebf;         /* 0x7EBF: the chapter */
+    u8 chapter;              /* 0x7EBF: the chapter */
     s32 point;               /* 0x7EC0: GameAddPoint: how well the player does */
     u8 rank;                 /* 0x7EC4: from point, 0 to 10 */
     u8 level;                /* 0x7EC5: the difficulty */
-    u16 field_0x7ec6;        /* 0x7EC6 */
-    u8 field_0x7ec8;         /* 0x7EC8 */
-    u8 field_0x7ec9;         /* 0x7EC9: copy of SYSTEM_SAVE::language */
+    u16 continue_cnt_room;   /* 0x7EC6: the continues in this room */
+    u8 save_bgm_no;          /* 0x7EC8: CardSave: which music plays in the room after loading */
+    u8 not_easy;             /* 0x7EC9: 1 = level 4 and up: more enemies, other areas */
     u8 field_0x7eca[2];      /* 0x7ECA */
     s32 money;               /* 0x7ECC */
-    u8 field_0x7ed0;         /* 0x7ED0 */
+    u8 part;                 /* 0x7ED0: the part of the room the player came into, ROOM_SAVE::passed */
     u8 field_0x7ed1;         /* 0x7ED1 */
     union {
         u16 room_no_old;     /* 0x7ED2 */
@@ -316,7 +317,7 @@ struct GLOBAL_WORK {
             u8 stage_old;
         };
     };
-    u8 field_0x7ed4;         /* 0x7ED4 */
+    u8 part_old;             /* 0x7ED4: the same of room_no_old */
     s8 em_list_no;           /* 0x7ED5: the list of enemies in em_list */
     s16 pl_life;             /* 0x7ED6 */
     s16 pl_life_max;         /* 0x7ED8 */
@@ -325,17 +326,17 @@ struct GLOBAL_WORK {
     u8 field_0x7ede[4];      /* 0x7EDE */
     u8 wep_no;               /* 0x7EE2: the weapon */
     u8 wep_type;             /* 0x7EE3: 1 = the other model of the weapon */
-    u8 field_0x7ee4;         /* 0x7EE4 */
-    u8 field_0x7ee5;         /* 0x7EE5: set by cItemMgr::arm, as the next two */
-    u8 field_0x7ee6;         /* 0x7EE6 */
-    u8 field_0x7ee7;         /* 0x7EE7 */
+    u8 bullet_type;          /* 0x7EE4: of the weapon: cItem::bulletType */
+    u8 power_level;          /* 0x7EE5: of the weapon, 0 = the first; set by cItemMgr::arm, as the next two */
+    u8 speed_level;          /* 0x7EE6 */
+    u8 charge_level;         /* 0x7EE7 */
     u8 field_0x7ee8[2];      /* 0x7EE8 */
     u8 pl_type;              /* 0x7EEA: who the player is, 0 = Leon, 1 = Ashley */
     u8 pl_costume;           /* 0x7EEB: the costume */
     u8 reload_level;         /* 0x7EEC: how fast the weapon reloads, 0 to 2 */
     u8 sub_costume;          /* 0x7EED: of the partner */
     u8 field_0x7eee[2];      /* 0x7EEE */
-    u16 field_0x7ef0;        /* 0x7EF0 */
+    u16 pl_read_flag;        /* 0x7EF0: 0x1 = ReadPlayerData has to load the player */
     u8 field_0x7ef2[0xE];    /* 0x7EF2 */
     Vec start_pos;           /* 0x7F00: where the player started in this room */
     float start_ang;         /* 0x7F10 */
@@ -346,19 +347,19 @@ struct GLOBAL_WORK {
     u32 item_find_flag[8];   /* 0x81E0 */
     u32 scenario_flag[8];    /* 0x8200 */
     u32 door_flag[8];        /* 0x8220 */
-    u32 field_0x8240[1];     /* 0x8240: flags */
+    u32 frame_cnt[1];        /* 0x8240: one more in each turn of the main loop */
     u32 free_work[64];       /* 0x8244: SetFree, GetFree */
     EM_LIST em_list[256];    /* 0x8344 */
     SAVE_ITEM save_item[256];/* 0xA344 */
     u8 field_0xb344[4];      /* 0xB344: up to 0xB388: work of the radio */
-    u8 field_0xb348;         /* 0xB348 */
+    u8 ope_ow_type;          /* 0xB348: OpeOwTypeSet */
     u8 field_0xb349[3];      /* 0xB349 */
-    u32 field_0xb34c[3];     /* 0xB34C: flags, by OpeMdtNo */
-    u32 field_0xb358[1];     /* 0xB358: flags */
+    u32 ope_mdt_flag[3];     /* 0xB34C: which calls there have been, by OpeMdtNo */
+    u32 ope_ow_flag[1];      /* 0xB358: which lines of this type were used, GetOwNoRnd */
     u32 ope_mdt_no;          /* 0xB35C: OpeSetMdtNo, OpeGetMdtNo */
     u8 field_0xb360[0x28];   /* 0xB360 */
     s32 other_money;         /* 0xB388: the money of the player who is not there */
-    s16 field_0xb38c[4];     /* 0xB38C */
+    s16 range_score[4];      /* 0xB38C: the best results of the shooting range */
     u16 continue_cnt;        /* 0xB394: the counts of the chapter, ..._all: of the game */
     u16 continue_cnt_all;    /* 0xB396 */
     u32 kill_cnt;            /* 0xB398 */
@@ -367,7 +368,7 @@ struct GLOBAL_WORK {
     u32 hit_cnt_all;         /* 0xB3A4 */
     u32 shot_cnt;            /* 0xB3A8 */
     u32 shot_cnt_all;        /* 0xB3AC */
-    s32 field_0xb3b0;        /* 0xB3B0 */
+    s32 save_type;           /* 0xB3B0: SAVE_NORMAL ..., -1 = kept in memory for a continue */
     u8 field_0xb3b4[4];      /* 0xB3B4 */
     s8 field_0xb3b8;         /* 0xB3B8 */
     s8 field_0xb3b9;         /* 0xB3B9 */

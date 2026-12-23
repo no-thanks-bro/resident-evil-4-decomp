@@ -151,7 +151,7 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
     PSVECSubtract(&now, (Vec*)old_pos, &move);
     if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(obj, pl, &pos, &move) == 1) {
-            pG->field_0x7e80 = move;
+            pG->camera_move = move;
             CamCtrl.qfps.setPlayerLocation(pl->mat, pl->floor_normal);
             STA_ON(STATUS_FLAG_1A);
         }

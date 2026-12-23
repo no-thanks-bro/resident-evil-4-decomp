@@ -706,7 +706,7 @@ void SubScreenExit()
             if (pG->pl_type != ashley) {
                 bool change = false;
 
-                if (pG->wep_no != wep_no || pG->wep_type != wep_type || pG->field_0x7ee4 != wep_level) {
+                if (pG->wep_no != wep_no || pG->wep_type != wep_type || pG->bullet_type != wep_level) {
                     change = true;
                 }
                 if (pG->wep_no == 0x30 && ItemMgr.num(0x11) == 0) {
@@ -725,7 +725,7 @@ void SubScreenExit()
                     SndBlkStop(2);
                     pl->weaponRelease();
                     pl->weaponLoad(wep_no, wep_type);
-                    pG->field_0x7ee4 = wep_level;
+                    pG->bullet_type = wep_level;
                     pl->weaponInit();
                     wk->scope = 0;
                     wk->is_reload = 0;
@@ -814,7 +814,7 @@ void SubScreenExit()
             }
             wk->attr = 0;
             if (isJapanese()) {
-                cMes.setupFont(28, 28, (u8*)pG->field_0x44, 2);
+                cMes.setupFont(28, 28, (u8*)pG->stage_font, 2);
             }
         }
         case 5:
@@ -845,7 +845,7 @@ int OpeGetMdtNo()
 
 void OpeSetMdtNo(OpeMdtNo no)
 {
-    Flg_on(pG->field_0xb34c, no);
+    Flg_on(pG->ope_mdt_flag, no);
     pG->ope_mdt_no = no;
 }
 
@@ -859,8 +859,8 @@ int OpeMdtSetInit()
 
 void OpeOwTypeSet(u8 type)
 {
-    pG->field_0xb348 = type;
-    pG->field_0xb358[0] = 0;
+    pG->ope_ow_type = type;
+    pG->ope_ow_flag[0] = 0;
 }
 
 /* The radio rings: the player takes it, then its screen opens. mode 1: without the movement. */

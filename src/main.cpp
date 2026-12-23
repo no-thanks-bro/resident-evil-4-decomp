@@ -280,8 +280,8 @@ static void globalInit()
     pG->sub_costume = 0;
     pG->pl_costume = 0;
     pUser_name = (char*)mem_calloc(0x40, NULL, 0, true, 13, 16);
-    pG->field_0x7ec9 = pSys->language;
-    pSys->field_0x00 |= 0x8000000;
+    pG->not_easy = pSys->language;
+    pSys->option_flag |= 0x8000000;
 }
 
 /* The game runs at 60 / no pictures a second. */
@@ -331,7 +331,7 @@ int systemResetCheck()
     if (!CardCheckDone()) {
         return 0;
     }
-    if (STA_CK(STATUS_FLAG_50) && pRK->field_0x17 == 0) {
+    if (STA_CK(STATUS_FLAG_50) && pRK->title_done == 0) {
         return 0;
     }
     if ((Joy[0].on & 0x1070) == 0x1070) {
@@ -364,20 +364,20 @@ void systemResetCommon()
     if (strcmp(RK_head_check, "_reset_keep_") != 0) {
         return;
     }
-    pRK->field_0x18 = pSys->field_0x00;
-    pRK->field_0x14 = pSys->language;
-    pRK->field_0x15 = pSys->field_0x09;
-    pRK->field_0x16 = pG->field_0x7ec9;
-    pRK->field_0x20 = pSys->field_0x04[0];
+    pRK->option_flag = pSys->option_flag;
+    pRK->language = pSys->language;
+    pRK->version = pSys->version;
+    pRK->not_easy = pG->not_easy;
+    pRK->extra_flag = pSys->extra_flag[0];
     pRK->system_flag[0] = pG->system_flag[0];
-    pRK->field_0x13 = pSys->bright;
+    pRK->bright = pSys->bright;
     for (int i = 0; i < 4; i++) {
         pRK->merc_point[i] = pSys->merc_point[i];
     }
     for (int i = 0; i < 2; i++) {
         pRK->merc_flag[i] = pSys->merc_flag[i];
     }
-    pRK->field_0x3d = pSys->sound_mode;
+    pRK->sound_mode = pSys->sound_mode;
     pRK->valid = 1;
 }
 
@@ -425,7 +425,7 @@ static void systemReset()
     SndSystemReset();
     systemResetCommon();
     RomFontSetting();
-    pG->field_0x10 = 0;
+    pG->mes_ready = 0;
     temp_mem_reset();
     CardReset();
 }
@@ -433,6 +433,6 @@ static void systemReset()
 static void languageInit()
 {
     pSys->language = 1;
-    pSys->field_0x09 = pSys->language;
-    pG->field_0x7ec9 = pSys->language;
+    pSys->version = pSys->language;
+    pG->not_easy = pSys->language;
 }

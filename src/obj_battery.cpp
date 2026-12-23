@@ -435,7 +435,7 @@ static int Battery_Aim(cObjBattery* obj, int init)
         if (Joy[0].on & 4) {
             add += acc * barrel_key * key_time / 7.0f;
         }
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             add = -add;
         }
         barrel_speed += add;

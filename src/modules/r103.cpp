@@ -279,7 +279,7 @@ void r103_checkCesspit0(_DATA_WORK* work)
         }
         SceSleep(1);
     }
-    ((SCE_AT_ITEM*)item)->field_0xa4[0] = 5;
+    ((SCE_AT_ITEM*)item)->se_no = 5;
     SceAtSetEnable(work->pit_at, true);
     if (SCF_CK(SCENARIO_FLAG_1B)) {
         SceAtSetEnable(work->item_at, false);
@@ -314,7 +314,7 @@ void r103_checkCesspit1(_DATA_WORK* work)
         }
         SceSleep(1);
     }
-    ((SCE_AT_ITEM*)item)->field_0xa4[0] = 4;
+    ((SCE_AT_ITEM*)item)->se_no = 4;
     SceAtSetEnable(work->pit_at, false);
     SceAtSetEnable(work->close_at, false);
     if (SceAtItemFlgCk(work->item_at) == 1) {

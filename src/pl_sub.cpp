@@ -1046,7 +1046,7 @@ void PlSelect(u8 no)
     }
     pG->pl_type = no;
     PlSetCostume();
-    pG->field_0x7ef0 |= 1;
+    pG->pl_read_flag |= 1;
 }
 
 /* Which costume the player wears, by the story and what he has. */
@@ -1098,7 +1098,7 @@ int PlSetCostume()
         pG->pl_costume = pG->sub_costume;
         break;
     }
-    pG->field_0x7ef0 |= 1;
+    pG->pl_read_flag |= 1;
     return pG->pl_costume;
 }
 
@@ -1109,7 +1109,7 @@ void PlChangeData()
     PlDataRelease();
     EspDataRelease(3, 1, 1);
     pPL->cModel::push();
-    pG->field_0x7ef0 |= 1;
+    pG->pl_read_flag |= 1;
     ReadPlayerData(pG->pl_type, pG->pl_costume);
     cPlayer* pl = pPL;
     pl->setModel();
@@ -1788,7 +1788,7 @@ int joyKamae()
 {
     cPlayer* pl = pPL;
 
-    if (!(pSys->field_0x00 & 0x4000000)) {
+    if (!(pSys->option_flag & 0x4000000)) {
         switch (pG->pl_type) {
         case 0:
         case 2:
@@ -1829,7 +1829,7 @@ int joyLKamae()
 {
     cPlayer* pl = pPL;
 
-    if (!(pSys->field_0x00 & 0x4000000)) {
+    if (!(pSys->option_flag & 0x4000000)) {
         switch (pG->pl_type) {
         case 0:
         case 2:

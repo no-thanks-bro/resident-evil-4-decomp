@@ -1272,7 +1272,7 @@ static void switchSceneEnd(int no)
     SceExit();
 }
 
-static inline bool isGameJapanese() { return pG->field_0x7ec9 == 0; }
+static inline bool isGameJapanese() { return pG->not_easy == 0; }
 
 static void leaveTask()
 {

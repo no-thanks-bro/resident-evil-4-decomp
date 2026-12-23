@@ -548,7 +548,7 @@ static void Trolley_Carry(cObjTrolley* obj, cEm* em)
                 PSVECAdd(&CamCtrl.extra->target, &move, &CamCtrl.extra->target);
                 PSVECAdd(&CamCtrl.extra->pos, &move, &CamCtrl.extra->pos);
             }
-            pG->field_0x7e80 = move;
+            pG->camera_move = move;
         }
     }
 }

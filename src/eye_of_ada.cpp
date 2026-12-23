@@ -337,8 +337,8 @@ void AdasReport::setReportNo(int no)
     SYSTEM_SAVE* save = &SystemSave;
 
     report_no = no;
-    if (report_no > save->field_0x0d[0]) {
-        save->field_0x0d[0] = no;
+    if (report_no > save->report_no) {
+        save->report_no = no;
     }
 }
 
@@ -351,7 +351,7 @@ static void moveCursor(AdasReport* report, bool restart)
 
     for (int i = 0; i < REPORT_NUM + 1; i++) {
         unit = IdSys.unitPtr(i + 1, (ID_CLASS)ID_ADA_REPORT);
-        if (Flg_ck(pSys->field_0x04, 3) || i <= save->field_0x0d[0]) {
+        if (Flg_ck(pSys->extra_flag, 3) || i <= save->report_no) {
             unit->be_flag &= ~8;
         } else {
             unit->be_flag |= 8;
@@ -431,12 +431,12 @@ static int moveSelect(AdasReport* report)
             IdSys.setTime(unit, 0);
         } else if (Key.rep & 0x1000000) {
             if (report->report_no == REPORT_NUM) {
-                report->report_no = save->field_0x0d[0];
+                report->report_no = save->report_no;
             } else if (report->report_no > 0) {
                 report->report_no--;
             }
         } else if (Key.rep & 0x2000000) {
-            if (report->report_no == save->field_0x0d[0]) {
+            if (report->report_no == save->report_no) {
                 report->report_no = REPORT_NUM;
             } else if (report->report_no < REPORT_NUM) {
                 report->report_no++;

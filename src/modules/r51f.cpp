@@ -99,9 +99,9 @@ static void browserTask()
     }
     pWork->movie->quit();
     FadeOut(0, 0);
-    if ((Flg_ck(&pSys->field_0x28, 7) && Flg_ck((u32*)&pG->field_0x14, 7)) ||
-        (Flg_ck(&pSys->field_0x28, 8) && Flg_ck((u32*)&pG->field_0x14, 8)) ||
-        (Flg_ck(&pSys->field_0x28, 9) && Flg_ck((u32*)&pG->field_0x14, 9))) {
+    if ((Flg_ck(&pSys->extra_new_flag, 7) && Flg_ck((u32*)&pG->extra_seen_flag, 7)) ||
+        (Flg_ck(&pSys->extra_new_flag, 8) && Flg_ck((u32*)&pG->extra_seen_flag, 8)) ||
+        (Flg_ck(&pSys->extra_new_flag, 9) && Flg_ck((u32*)&pG->extra_seen_flag, 9))) {
         FadeOut(2, 0);
         SceSleep(2);
         Cckpt.roomInit();
@@ -130,7 +130,7 @@ static void setCategory(MovieBrowser* movie, int cursor)
     u8 title_id[CATEGORY_NUM - 1] = { 0x14, 0x15, 0x16, 0x17, 0x18, 0x19 };
     u8 cursor_id[CATEGORY_NUM] = { 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x06 };
 
-    if (!Flg_ck(pSys->field_0x04, 3)) {
+    if (!Flg_ck(pSys->extra_flag, 3)) {
         IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag &= ~8;
     } else {
         IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag |= 8;
@@ -411,7 +411,7 @@ static void moveCategory(MovieBrowser* movie)
         if (Key.rep & 0x1000000) {
             movie->category--;
         }
-        if (!Flg_ck(pSys->field_0x04, 3) && movie->category == CATEGORY_ADA) {
+        if (!Flg_ck(pSys->extra_flag, 3) && movie->category == CATEGORY_ADA) {
             if (Key.rep & 0x2000000) {
                 movie->category = CATEGORY_EXIT;
             }

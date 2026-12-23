@@ -771,7 +771,7 @@ static void ending()
     }
     AdasReport* report = new AdasReport;
     report->setReportNo(4);
-    if (!Flg_ck(pSys->field_0x04, 3)) {
+    if (!Flg_ck(pSys->extra_flag, 3)) {
         result->omake_init(data, false);
         FadeIn(2, fade_time);
         while (FadeCheck(2)) {
@@ -787,8 +787,8 @@ static void ending()
             SceSleep(1);
         }
     }
-    if (palger && !Flg_ck(pSys->field_0x04, 14)) {
-        Flg_on(pSys->field_0x04, 14);
+    if (palger && !Flg_ck(pSys->extra_flag, 14)) {
+        Flg_on(pSys->extra_flag, 14);
         result->omake_init(data, true);
         FadeIn(2, fade_time);
         while (FadeCheck(2)) {
@@ -810,18 +810,18 @@ static void ending()
     delete result;
     swap.SwapIn();
 
-    pG->field_0x7ebc++;
-    if (pG->field_0x7ebc >= 100) {
-        pG->field_0x7ebc = 99;
+    pG->clear_cnt++;
+    if (pG->clear_cnt >= 100) {
+        pG->clear_cnt = 99;
     }
-    if (!Flg_ck(pSys->field_0x04, 3)) {
-        Flg_on(&pSys->field_0x28, 8);
+    if (!Flg_ck(pSys->extra_flag, 3)) {
+        Flg_on(&pSys->extra_new_flag, 8);
     }
-    Flg_on(pSys->field_0x04, 3);
-    if (!Flg_ck(pSys->field_0x04, 12)) {
-        Flg_on(&pSys->field_0x28, 2);
+    Flg_on(pSys->extra_flag, 3);
+    if (!Flg_ck(pSys->extra_flag, 12)) {
+        Flg_on(&pSys->extra_new_flag, 2);
     }
-    Flg_on(pSys->field_0x04, 12);
+    Flg_on(pSys->extra_flag, 12);
     if (save_sel == 1) {
         CardSave(0, 18);
         SceSleep(1);

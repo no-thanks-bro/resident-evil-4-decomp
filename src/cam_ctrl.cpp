@@ -753,7 +753,7 @@ static int isInPolygon(Vec* pos, CUT_AREA* area)
     return cnt & 1;
 }
 
-static inline bool isEasy() { return pG->field_0x7ec9 == 0; }
+static inline bool isEasy() { return pG->not_easy == 0; }
 
 /* Looks for the area the player is in and takes its camera. */
 void CameraControl::areaHitCheck()
@@ -1186,8 +1186,8 @@ void CameraSmooth::move(CAMERA_POINT& to)
         if (is_near) {
             point = old;
         }
-        PSVECAdd(&point.pos, &pG->field_0x7e80, &point.pos);
-        PSVECAdd(&point.target, &pG->field_0x7e80, &point.target);
+        PSVECAdd(&point.pos, &pG->camera_move, &point.pos);
+        PSVECAdd(&point.target, &pG->camera_move, &point.target);
         PSVECScale(&point.pos, &point.pos, rate);
         PSVECScale(&to.pos, &v, 1.0f - rate);
         PSVECAdd(&point.pos, &v, &point.pos);
@@ -1536,7 +1536,7 @@ void CameraControl::r0_RailBehind()
             target.x = pos.x;
             PSMTXMultVec(m, &target, &cam.target);
         }
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             PSVECScale(&turn_ang, &ang, -1.0f);
         } else {
             ang = turn_ang;
@@ -1620,7 +1620,7 @@ void CameraControl::r0_Free()
             Vec center;
             Vec a;
 
-            if (pSys->field_0x00 & 0x80000000) {
+            if (pSys->option_flag & 0x80000000) {
                 PSVECScale(&ang, &a, -1.0f);
             } else {
                 a = ang;
@@ -1655,7 +1655,7 @@ void CameraControl::r0_Free()
             Vec center;
             Vec a;
 
-            if (pSys->field_0x00 & 0x80000000) {
+            if (pSys->option_flag & 0x80000000) {
                 PSVECScale(&ang, &a, -1.0f);
             } else {
                 a = ang;

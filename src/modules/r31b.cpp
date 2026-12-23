@@ -1604,7 +1604,7 @@ static void gondolaTask(int no)
                     break;
                 }
                 Vec v = { -speed, 0.0f, 0.0f };
-                pG->field_0x7e80 = v;
+                pG->camera_move = v;
             } else {
                 obj->setPos(obj->pos.x + speed, obj->pos.y, obj->pos.z);
                 pPL->setPos(obj->pos.x, pPL->pos.y, obj->pos.z);
@@ -1612,7 +1612,7 @@ static void gondolaTask(int no)
                     break;
                 }
                 Vec v = { speed, 0.0f, 0.0f };
-                pG->field_0x7e80 = v;
+                pG->camera_move = v;
             }
             SceSleep(1);
         }

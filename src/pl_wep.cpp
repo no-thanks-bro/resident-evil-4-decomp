@@ -59,7 +59,7 @@ void cPlayer::weaponRelease()
         body->knife->be_flag &= ~0x8;
     }
     if ((pl_flag & 1) == 0) {
-        switch (pG->field_0x7e90) {
+        switch (pG->loaded_wep_no) {
         case 0:
             break;
         case 1:
@@ -183,7 +183,7 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
     switch (no) {
     case 1:
         max = 2;
-        if (pG->field_0x7ee5 >= 6) {
+        if (pG->power_level >= 6) {
             max = 5;
         }
         break;
@@ -408,7 +408,7 @@ void cPlWep::lockMove()
     if (Joy[0].on & 0xF0000) {
         lock_time = 0;
     }
-    if (pl->lock_em && lock_time && pSys->field_0x00 & 0x20000000) {
+    if (pl->lock_em && lock_time && pSys->option_flag & 0x20000000) {
         PlWepAutoTrack(pl, 1.0f, 0);
     }
 }
@@ -463,7 +463,7 @@ static cEm* searchEm(Vec* pos, float range, cEm* old);
 
 cEm* SearchLockEm(Vec* pos, cEm* old)
 {
-    if (!(pSys->field_0x00 & 0x20000000)) {
+    if (!(pSys->option_flag & 0x20000000)) {
         return NULL;
     }
     return searchEm(pos, 0.0f, old);
@@ -653,7 +653,7 @@ void PlWepLockCtrl(cPlayer* pl, u8)
     mode = 0;
     if ((joyKamae() || joyLKamae()) && (pl->lock_em == NULL || lockCtr == 0)) {
         add = 0.0f;
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             if (Joy[0].on & 8) {
                 add -= stick_time * 0.035f / 7.0f;
             }
@@ -848,7 +848,7 @@ void PlSetLockPitch(cPlayer* pl)
 {
     float pitch;
 
-    if (pSys->field_0x00 & 0x20000000) {
+    if (pSys->option_flag & 0x20000000) {
         if (pl->lock_em) {
             Vec dir;
 

@@ -290,13 +290,13 @@ static void setWindow(u32 no, int on);
 static void clearSystemFlag();
 
 /* Which version of the game it is */
-static inline bool isVersionJpn() { return pSys->field_0x09 == 0; }
-static inline bool isVersionUS() { return pSys->field_0x09 == 1; }
-static inline bool isVersionUK() { return pSys->field_0x09 == 2; }
-static inline bool isVersionGerman() { return pSys->field_0x09 == 3; }
-static inline bool isVersionFrench() { return pSys->field_0x09 == 4; }
-static inline bool isVersionSpanish() { return pSys->field_0x09 == 5; }
-static inline bool isVersionItalian() { return pSys->field_0x09 == 6; }
+static inline bool isVersionJpn() { return pSys->version == 0; }
+static inline bool isVersionUS() { return pSys->version == 1; }
+static inline bool isVersionUK() { return pSys->version == 2; }
+static inline bool isVersionGerman() { return pSys->version == 3; }
+static inline bool isVersionFrench() { return pSys->version == 4; }
+static inline bool isVersionSpanish() { return pSys->version == 5; }
+static inline bool isVersionItalian() { return pSys->version == 6; }
 static inline bool isVersionEurope()
 {
     if (isVersionUK() || isVersionGerman() || isVersionFrench() || isVersionSpanish() || isVersionItalian()) {
@@ -524,7 +524,7 @@ void cCard::dataSelect()
             file_no = start_file;
             start_file = -1;
         } else {
-            file_no = pG->field_0x05;
+            file_no = pG->card_file_no;
         }
         step2++;
         flag |= 2;
@@ -636,7 +636,7 @@ void cCard::dataSelect()
             }
             if (CARDIsFormat()) {
                 setStep(CARD_MAIN);
-                pG->field_0x05 = file_no;
+                pG->card_file_no = file_no;
                 cMes.DeleteAll();
             } else {
                 setMsgWindow(1, true);
@@ -662,7 +662,7 @@ void cCard::dataSelect()
         case 1:
             cardSe(4);
             setStep(CARD_MAIN);
-            pG->field_0x05 = file_no;
+            pG->card_file_no = file_no;
             cMes.DeleteAll();
             format = 1;
             break;
@@ -679,7 +679,7 @@ void cCard::dataSelect()
         case 1:
             cardSe(0x38);
             setStep(CARD_MAIN);
-            pG->field_0x05 = file_no;
+            pG->card_file_no = file_no;
             cMes.DeleteAll();
             break;
         case 2:
@@ -715,10 +715,10 @@ void cCard::loadMain()
         case 0:
             break;
         case 1:
-            pSys->field_0x04[0] |= sys_save->save.field_0x04[0];
+            pSys->extra_flag[0] |= sys_save->save.extra_flag[0];
             *(SAVE_MERC_POINT*)pSys->merc_point = *(SAVE_MERC_POINT*)sys_save->save.merc_point;
             *(SAVE_MERC_FLAG*)pSys->merc_flag = *(SAVE_MERC_FLAG*)sys_save->save.merc_flag;
-            pSys->field_0x28 |= sys_save->save.field_0x28;
+            pSys->extra_new_flag |= sys_save->save.extra_new_flag;
         case -1:
             retry = 0;
             step2++;
@@ -793,7 +793,7 @@ void cCard::loadMain()
         memcpy(pSaveData->sscrn, &save->sscrn, SscrnDataSize());
         memcpy(pSaveData->merchant, &save->merchant, MerchantDataSize());
         GameSave.load(pSaveData);
-        GameSave.save(pSaveData, pG->field_0xb3b0);
+        GameSave.save(pSaveData, pG->save_type);
         pG->card_flag |= CARD_LOADED;
         SYS_OFF(SYSTEM_FLAG_16);
         setMsgWindow(1, false);
@@ -813,9 +813,9 @@ void cCard::makeSaveData()
     int chapter;
     int section;
 
-    pG->field_0x7eba++;
-    if (pG->field_0x7eba >= 999) {
-        pG->field_0x7eba = 999;
+    pG->save_cnt++;
+    if (pG->save_cnt >= 999) {
+        pG->save_cnt = 999;
     }
     if (!(pG->card_flag & (CARD_CHAPTER | CARD_CLEAR))) {
         SetGameTime();
@@ -848,15 +848,15 @@ void cCard::makeSaveData()
     save->crc = CRCCalc((u8*)save, sizeof(SAVE_DATA) - 4);
     DCFlushRange(save_data, sizeof(SAVE_DATA));
     int chapter_no = save->global.chapter;
-    switch (save->global.field_0x3500) {
+    switch (save->global.save_type) {
     case SAVE_NORMAL:
     case SAVE_CHAPTER:
-        if (save->global.field_0x3500 == SAVE_NORMAL && chapter_no == 18) {
+        if (save->global.save_type == SAVE_NORMAL && chapter_no == 18) {
             strcpy(title, "Ｆｉｎａｌ　Ｃｈａｐｔｅｒ");
         } else {
             int no;
 
-            if (save->global.field_0x3500 == SAVE_CHAPTER) {
+            if (save->global.save_type == SAVE_CHAPTER) {
                 no = chapter_no - 1;
             } else {
                 no = chapter_no;
@@ -890,8 +890,8 @@ void cCard::makeSaveData()
 static void clearSystemFlag()
 {
     for (u32 i = 0; i < 32; i++) {
-        if (Flg_ck(&pG->field_0x14, i)) {
-            Flg_off(&pSys->field_0x28, i);
+        if (Flg_ck(&pG->extra_seen_flag, i)) {
+            Flg_off(&pSys->extra_new_flag, i);
         }
     }
 }
@@ -902,7 +902,7 @@ void cCard::makeSystemSaveData()
 
     clearSystemFlag();
     save->save = *pSys;
-    save->save.field_0x04[0] |= sys_flag;
+    save->save.extra_flag[0] |= sys_flag;
     save->crc = CRCCalc((u8*)save, sizeof(SYSTEM_SAVE));
     DCFlushRange(save_data, sizeof(SYSTEM_SAVE_DATA));
 }
@@ -969,7 +969,7 @@ void cCard::saveMain()
         case 0:
             break;
         case 1:
-            sys_flag = sys_save->save.field_0x04[0];
+            sys_flag = sys_save->save.extra_flag[0];
         case -1:
             step2++;
             step3 = 0;
@@ -1129,7 +1129,7 @@ void cCard::exit()
     case 1:
         cMes.DeleteAll();
         if (mode == ACCESS_FIRST_CHECK) {
-            pRK->field_0x3c = 1;
+            pRK->card_check_done = 1;
             systemVISetBlack(1);
             workDestroy();
             end = 1;
@@ -1762,7 +1762,7 @@ void cCard::firstCheck30()
 
 int CardCheckDone()
 {
-    return pRK->field_0x3c == 1;
+    return pRK->card_check_done == 1;
 }
 
 void cCard::MainLoop(access_mode m)
@@ -1846,7 +1846,7 @@ void CardSave(u32 no, u32 attr)
     if (attr & 0x20) {
         pG->card_flag |= CARD_SYS_ONLY | CARD_NO_FADE_OUT | CARD_NO_FADE_IN;
     }
-    pG->field_0x7ec8 = no;
+    pG->save_bgm_no = no;
     TaskExec(1, (void*)CardMainTask, (void*)cCard::ACCESS_SAVE);
     TaskSleep(1);
 }
@@ -2204,7 +2204,7 @@ int cCard::saveFileCheck(u8& no, CARD_SLOT_INFO& info)
                     }
                 }
             }
-            pG->field_0x05 = file_no;
+            pG->card_file_no = file_no;
             ret = 1;
             file_no = 0;
             saved_valid = 1;

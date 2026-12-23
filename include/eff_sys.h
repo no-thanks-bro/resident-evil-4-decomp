@@ -166,6 +166,6 @@ u64 create_screen_tex(cEsp*, TEXHeader*, int (*)[4], tagVec*);
 u64 create_screen_tex_sci(cEsp*, TEXHeader*, int (*)[4], tagVec*, int);
 
 /* Are the effects those of the Japanese version? */
-inline bool isEffJpn() { return pSys->field_0x09 == 0; }
+inline bool isEffJpn() { return pSys->version == 0; }
 
 #endif

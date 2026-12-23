@@ -976,7 +976,7 @@ static void Pl0fEffect(cPl0f* em)
     if (pG->room_no == 0x10D || pG->room_no == 0x10E) {
         return;
     }
-    if (wk->slip_abs > RAD(140.0f) && wk->speed > 30.0f && !(pG->field_0x8240[0] & 3)) {
+    if (wk->slip_abs > RAD(140.0f) && wk->speed > 30.0f && !(pG->frame_cnt[0] & 3)) {
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 0x1D, 0, 0x35, em, NULL);
     }
     if (wk->speed < 150.0f) {
@@ -1956,16 +1956,16 @@ static inline void PlBoatAimY(cPlayer* pl)
     float add;
 
     if (Key.stick_y < -15 || Key.stick_y > 15) {
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             add = -Key.stick_y / 72.0f * 31.875f;
         } else {
             add = Key.stick_y / 72.0f * 31.875f;
         }
     } else if (Key.on & 3) {
         if (Key.on & 1) {
-            add = (pSys->field_0x00 & 0x80000000) ? -31.875f : 31.875f;
+            add = (pSys->option_flag & 0x80000000) ? -31.875f : 31.875f;
         } else {
-            add = (pSys->field_0x00 & 0x80000000) ? 31.875f : -31.875f;
+            add = (pSys->option_flag & 0x80000000) ? 31.875f : -31.875f;
         }
     } else {
         return;

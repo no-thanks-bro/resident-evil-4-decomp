@@ -1382,13 +1382,13 @@ static void Em3aPointInit(cEm3a* em)
         if (p->type != 19) {
             continue;
         }
-        if (p->field_0x16 == 0) {
+        if (p->param0 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->character) {
+        if (p->param0 != em->character) {
             continue;
         }
-        if (p->field_0x17 == 0) {
+        if (p->param1 == 0) {
             wk->point = p;
             return;
         }
@@ -1414,13 +1414,13 @@ static bool Em3aPointMove(cEm3a* em)
         if (p->type != 19) {
             continue;
         }
-        if (p->field_0x16 == 0) {
+        if (p->param0 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->character) {
+        if (p->param0 != em->character) {
             continue;
         }
-        if (p->field_0x17 == wk->point->field_0x17 + 1) {
+        if (p->param1 == wk->point->param1 + 1) {
             wk->point = p;
             return true;
         }
@@ -1430,13 +1430,13 @@ static bool Em3aPointMove(cEm3a* em)
         if (p->type != 19) {
             continue;
         }
-        if (p->field_0x16 == 0) {
+        if (p->param0 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->character) {
+        if (p->param0 != em->character) {
             continue;
         }
-        if (p->field_0x17 == 0) {
+        if (p->param1 == 0) {
             wk->point = p;
             return true;
         }

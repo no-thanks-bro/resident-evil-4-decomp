@@ -584,3 +584,108 @@ EM10_WORK field_0x610 yarare_arm1_up     # part 0xE
 EM10_WORK field_0x650 yarare_parasite    # where the parasite is
 cDmgInfo field_0x10 dist2        # square of the distance of the shot, YARARE_INFO::dist2
 cEm field_0x4c2 route_flag       # 1 = route_near is known in this round, RouteCk()
+# N8: the state of the game, the scenes and their areas
+GLOBAL_WORK field_0x05 card_file_no        # the file of the memory card that was chosen last
+GLOBAL_WORK field_0x0c rom_font            # the letters of the console, for drawRomFont
+GLOBAL_WORK field_0x10 mes_ready           # 1 = MessageControl::gameInit has been called: errors are shown with its letters
+GLOBAL_WORK field_0x14 extra_seen_flag     # the extras that were chosen already, as SYSTEM_SAVE::extra_new_flag
+GLOBAL_WORK field_0x19 r_no_1              # the steps below r_no
+GLOBAL_WORK field_0x1a r_no_2
+GLOBAL_WORK field_0x1b r_no_3
+GLOBAL_WORK field_0x1c packet_buff_no      # which of the two packet buffers is filled, SetPrimBuffPtr
+GLOBAL_WORK field_0x22 next_part           # the part of the room behind the door
+GLOBAL_WORK field_0x44 stage_font          # memory for the letters of the stage
+GLOBAL_WORK field_0x7e00 prim_buff         # memory that primFree gives back
+GLOBAL_WORK field_0x7e08 mdt               # the file "MDT" of the room: its messages
+GLOBAL_WORK field_0x7e1c osd               # the file "OSD" of the room
+GLOBAL_WORK field_0x7e70 em10_jump_motion  # a jump of em10 for this room, 0 = none
+GLOBAL_WORK field_0x7e80 camera_move       # how far a lift or the like has carried the player in this frame: the camera goes along
+GLOBAL_WORK field_0x7e90 loaded_wep_no     # the weapon whose data is loaded, 0xFF = none
+GLOBAL_WORK field_0x7e91 dse_no            # which sound of the door in the file "DSE"
+GLOBAL_WORK field_0x7e92 add_time          # seconds that an item adds to the count down
+GLOBAL_WORK field_0x7eba save_cnt          # how often it was saved, up to 999
+GLOBAL_WORK field_0x7ebc clear_cnt         # how often the game was finished, up to 99
+GLOBAL_WORK field_0x7ebf chapter           # the chapter
+GLOBAL_WORK field_0x7ec6 continue_cnt_room # the continues in this room
+GLOBAL_WORK field_0x7ec8 save_bgm_no       # CardSave: which music plays in the room after loading
+GLOBAL_WORK field_0x7ec9 not_easy          # 1 = level 4 and up: more enemies, other areas
+GLOBAL_WORK field_0x7ed0 part              # the part of the room the player came into, ROOM_SAVE::passed
+GLOBAL_WORK field_0x7ed4 part_old          # the same of room_no_old
+GLOBAL_WORK field_0x7ee4 bullet_type       # of the weapon: cItem::bulletType
+GLOBAL_WORK field_0x7ee5 power_level       # of the weapon, 0 = the first; set by cItemMgr::arm, as the next two
+GLOBAL_WORK field_0x7ee6 speed_level
+GLOBAL_WORK field_0x7ee7 charge_level
+GLOBAL_WORK field_0x7ef0 pl_read_flag      # 0x1 = ReadPlayerData has to load the player
+GLOBAL_WORK field_0x8240 frame_cnt         # one more in each turn of the main loop
+GLOBAL_WORK field_0xb348 ope_ow_type       # OpeOwTypeSet
+GLOBAL_WORK field_0xb34c ope_mdt_flag      # which calls there have been, by OpeMdtNo
+GLOBAL_WORK field_0xb358 ope_ow_flag       # which lines of this type were used, GetOwNoRnd
+GLOBAL_WORK field_0xb38c range_score       # the best results of the shooting range
+GLOBAL_WORK field_0xb3b0 save_type         # SAVE_NORMAL ..., -1 = kept in memory for a continue
+SAVE_GLOBAL field_0x0c clear_cnt
+SAVE_GLOBAL field_0x14 rank
+SAVE_GLOBAL field_0x3500 save_type         # SAVE_NORMAL ...
+SYSTEM_SAVE field_0x00 option_flag         # what the player has set in the options: SAVE_FLAG_...
+SYSTEM_SAVE field_0x04 extra_flag          # what was won by finishing the game
+SYSTEM_SAVE field_0x09 version             # the country the disc is for, numbers as language
+SYSTEM_SAVE field_0x28 extra_new_flag      # the extras that the title marks as new
+RESET_KEEP field_0x13 bright               # from here to merc_flag: copies out of SYSTEM_SAVE and GLOBAL_WORK
+RESET_KEEP field_0x14 language
+RESET_KEEP field_0x15 version
+RESET_KEEP field_0x16 not_easy
+RESET_KEEP field_0x17 title_done           # the title was reached once: the logos are left out
+RESET_KEEP field_0x18 option_flag
+RESET_KEEP field_0x20 extra_flag
+RESET_KEEP field_0x3c card_check_done      # CardCheckDone
+RESET_KEEP field_0x3d sound_mode           # how the sound is put out
+SAVE_ITEM field_0x00 type                  # 0 = lies at x, y, z, 1 = one of the room's file with another id
+SAVE_ITEM field_0x01 at_id                 # which one there, SceAtPtr
+SAVE_ITEM field_0x02 eff_type              # its light
+SAVE_ITEM field_0x04 room_no               # 0 = the place is free
+SAVE_ITEM field_0x06 id
+SAVE_ITEM field_0x08 num
+SAVE_ITEM field_0x0a x                     # a tenth of the position
+SAVE_ITEM field_0x0c y
+SAVE_ITEM field_0x0e z
+EMI_POINT field_0x16 param0                # depends on the type: which end of a way, 3 = broken (houses), whose point it is
+EMI_POINT field_0x17 param1                # mostly the number of the way: points that belong together have the same
+cSceSys field_0x04 chapter_end             # 1 = the screen at the end of a chapter is up, nothing else runs
+cSceSys field_0x60 up_cut_stop_flag        # GLOBAL_WORK::stop_flag before SceUpCutStart
+cSceSys field_0x64 event_system_flag       # GLOBAL_WORK::system_flag before SceEventStart
+cSceSys field_0x68 cancel_stop_flag        # GLOBAL_WORK::stop_flag before the cancel
+cSceSys field_0x6c up_cut                  # 1 = between SceUpCutStart and SceUpCutEnd
+cSceSys field_0x6d mgr_event               # 1 = EmMgr and ObjMgr take part in the event
+cSceSys field_0x6e event_cnt               # how many SceEventStart are open
+cSceSys field_0x70 task_attr               # the attr of the task before lockTask
+cSceSys field_0x71 cancel_on               # the player may cancel the event, SceSetEventCancel
+cSceSys field_0x72 cancel_flag_no          # the room_flag that is set then, -1 = none
+cSceSys field_0x73 read_wait               # a task waits for a file: it goes on in the same frame while a room begins
+cSceSys field_0x74 chapter_no              # CHAPTER_NO that ends
+cSceSys field_0x75 door_eff_type           # DOOR_EFF_TYPE
+cSceSys field_0x76 item_get                # 1 = an item is being picked up, nothing else runs
+cSceSys field_0x78 chapter_at_no           # the door the player goes through after the chapter, -1 = none
+cSceSys field_0x7c cancel_stop_snd         # 1 = a cancel stops the sound of the event
+cSceSys field_0x80 event_dmg_info          # the one of the player before the event
+cSceSys field_0x13c ladder_task            # SCE_TASK* of the camera on a ladder
+SCE_AT_DATA_DOOR field_0x12 lock_type      # 1 = locked, 2 = opens from this side, 0 = open
+SCE_AT_DATA_DOOR field_0x13 flag_no        # its flag in door_flag
+SCE_AT_DATA_DOOR field_0x18 part           # the part of the room there
+SCE_AT_DATA_DOOR field_0x1a dse_no         # GLOBAL_WORK::dse_no
+SCE_AT_DATA_ITEM field_0x10 eff_ofs        # where its light is, from pos
+SCE_AT_DATA_ITEM field_0x2c eff_type       # the kind of its light, 0 = none
+SCE_AT_DATA_ITEM field_0x2d eff_core_kind  # EspPullCoreKind: the number to delete the light with
+SCE_AT_DATA_ITEM field_0x2e pl_bit         # whom it is there for: 1 = Leon, 2 = the others, 0 = all
+SCE_AT_DATA_ITEM field_0x2f model_flag     # 0x2 = the model was loaded to look at it, 0x4 = it was hidden before, 0x8 = the one of the room waits in pShotItem
+SCE_AT_DATA_ITEM field_0x31 time           # seconds until it goes away
+SCE_AT_DATA_ITEM field_0x34 area_r         # for SceAtItemAutoArea, 0 = 1500
+SCE_AT_DATA_ITEM_EX field_0x40 ang_on      # over 0 = ang_x and ang_y are set
+SCE_AT_ITEM field_0xa0 ang_on              # over 0 = ang_x and ang_y are set
+SCE_AT_DATA_MES field_0x00 room_mes        # 0 = a message of the game, else of the room
+SCE_AT_DATA field_0x37 hit_ck_flag         # 0x1 = the point in front of the model counts, 0x2 = only from the direction hit_ang
+SCE_AT_DATA field_0x46 link_type           # what switches it: 1 = the death of an enemy, 2 = something that breaks, 0 = nothing
+SCE_AT_DATA field_0x47 link_no             # its number: GetEmPtrFromList, getRoomEtcBreak
+SCE_AT_DATA field_0x48 hit_ang             # in 2 degrees
+SCE_AT_DATA field_0x49 hit_ang_width       # to each side, in 2 degrees
+SCE_AT_DATA field_0x52 mode_off            # 0x1 = is not there when GLOBAL_WORK::not_easy, 0x2 = when it is not set
+SCE_AT_DATA_SCR_AT field_0x18 shape        # for cSatMgr::create: 0x100 = a box, 0x200 = a floor, else a wall
+GLOBAL_WORK field_0x7e04 prim_size         # how much memory primInit may take

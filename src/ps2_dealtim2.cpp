@@ -175,7 +175,7 @@ PS2SET::PS2SET()
 /* Takes a change of the settings for the television. */
 void PS2SET::watch_dog()
 {
-    if (pSys->field_0x00 & 0x40000000) {
+    if (pSys->option_flag & 0x40000000) {
         wide = 1;
     } else {
         wide = 0;

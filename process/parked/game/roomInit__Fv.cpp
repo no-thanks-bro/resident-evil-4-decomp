@@ -86,10 +86,10 @@ void roomInit()
     EtcModelRoomInit();
     LightAreaInit();
     if (SYS_CK(SYSTEM_FLAG_0A)) {
-        pG->field_0x7e04 = 0x8000;
+        pG->prim_size = 0x8000;
     } else {
-        pG->field_0x7e04 = ConsGetRoomValue(8);
-        pG->field_0x7e04 += 0x8000;
+        pG->prim_size = ConsGetRoomValue(8);
+        pG->prim_size += 0x8000;
     }
     primInit();
 
@@ -194,7 +194,7 @@ void roomInit()
     ScenarioRoomInit();
     SndRoomBgmStartCheck(0);
     SndRoomStrStartCheck();
-    RoomData.setPassed(pG->room_no, pG->field_0x7ed0);
+    RoomData.setPassed(pG->room_no, pG->part);
     if (!SYS_CK(SYSTEM_FLAG_12) && !SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_0C)) {
         DoorSeCall(1);
     }
@@ -215,6 +215,6 @@ void roomInit()
     DC.stop = false;
     pG->r_no = GAME_MAIN;
     pl_type_old = pG->pl_type;
-    pG->field_0xb3b0 = 0;
+    pG->save_type = 0;
     DBG_ON(DEBUG_FLAG_1C);
 }

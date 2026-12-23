@@ -20,12 +20,12 @@ reset:
     memset(RK_head_check, 0, sizeof(RK_head_check));
     systemStart();
     if (pRK->valid) {
-        pSys->field_0x00 = pRK->field_0x18;
-        pSys->language = pRK->field_0x14;
-        pSys->field_0x09 = pRK->field_0x15;
-        pG->field_0x7ec9 = pRK->field_0x16;
-        pSys->field_0x04[0] = pRK->field_0x20;
-        pSys->bright = pRK->field_0x13;
+        pSys->option_flag = pRK->option_flag;
+        pSys->language = pRK->language;
+        pSys->version = pRK->version;
+        pG->not_easy = pRK->not_easy;
+        pSys->extra_flag[0] = pRK->extra_flag;
+        pSys->bright = pRK->bright;
         for (int i = 0; i < 4; i++) {
             pSys->merc_point[i] = pRK->merc_point[i];
         }
@@ -82,7 +82,7 @@ reset:
         ClearOTagR(MainOt, MAIN_OT_NUM);
         PadRead();
         Render();
-        pG->field_0x8240[0]++;
+        pG->frame_cnt[0]++;
         SetPrimBuffPtr();
         OTW::OtReset();
         ps2gl.put_draw_env();

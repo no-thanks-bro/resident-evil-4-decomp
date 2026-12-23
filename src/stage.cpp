@@ -255,7 +255,7 @@ void readEmList(u32 mode)
     int no = checkEmListNo(pG->room_no);
 
     if (no >= 0) {
-        if (pG->em_list_no < no || SYS_CK(SYSTEM_FLAG_12) || pG->field_0xb3b0 == 3
+        if (pG->em_list_no < no || SYS_CK(SYSTEM_FLAG_12) || pG->save_type == 3
             || (DBG_CK(DEBUG_FLAG_40) && pG->em_list_no != no)) {
             file = getEmListFile(no);
             pG->em_list_no = no;

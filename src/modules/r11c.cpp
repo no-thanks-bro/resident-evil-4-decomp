@@ -403,7 +403,7 @@ static void fightTask()
     }
     int time_max;
     int count_max;
-    if (pG->field_0x7ec9) {
+    if (pG->not_easy) {
         time_max = 9000;
         count_max = 40;
     } else {

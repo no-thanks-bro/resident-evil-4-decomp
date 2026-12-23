@@ -78,7 +78,7 @@ void PS2VIF1::VIF1Init()
 
 void PS2VIF1::VIF1Flip()
 {
-    nose_vif1 = tail_vif1 = vif1_packet_buff[pG->field_0x1c];
+    nose_vif1 = tail_vif1 = vif1_packet_buff[pG->packet_buff_no];
 }
 
 /* The double buffer of the vector unit 1 */

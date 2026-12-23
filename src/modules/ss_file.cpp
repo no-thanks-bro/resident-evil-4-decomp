@@ -919,7 +919,7 @@ void FileSelect::move(SUB_SCREEN* wk)
                 if (Key.rep & KEY_DOWN) {
                     file->kind++;
                 }
-                if (pG->field_0x7ebc) {
+                if (pG->clear_cnt) {
                     file->kind = CLAMP(file->kind, 0, 2);
                 } else if (wk->map_no > 0) {
                     file->kind = CLAMP(file->kind, 0, wk->map_no - 1);

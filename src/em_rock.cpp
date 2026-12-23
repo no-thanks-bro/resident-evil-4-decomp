@@ -1125,14 +1125,14 @@ void openWay(cEmRock* em)
         if (point->type != 3) {
             continue;
         }
-        if (point->field_0x16 == 3) {
+        if (point->param0 == 3) {
             continue;
         }
         if (SQ_DIST_XZ(&point->pos, &em->pos) > 9000000.0f) {
             continue;
         }
         if (pG->room_no == 0x119) {
-            if (point->field_0x16 == 0) {
+            if (point->param0 == 0) {
                 switch (point->kind) {
                 case 0:
                     Flg_on(pG->room_flag, 0);
@@ -1161,7 +1161,7 @@ void openWay(cEmRock* em)
                 }
             }
         }
-        point->field_0x16 = 3;
+        point->param0 = 3;
     }
 }
 

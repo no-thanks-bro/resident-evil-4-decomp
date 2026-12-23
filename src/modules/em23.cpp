@@ -748,7 +748,7 @@ static void Em23_R1_05(cEm23* em)
         }
         break;
     }
-    if (wk->target && (pG->field_0x8240[0] & 0xF) == (em->list_no & 0xF)) {
+    if (wk->target && (pG->frame_cnt[0] & 0xF) == (em->list_no & 0xF)) {
         Vec to = wk->target->pos;
         float floor = SatMgr.getFloor(&em->pos, NULL, 0.0f, 5000.0f, 0);
 

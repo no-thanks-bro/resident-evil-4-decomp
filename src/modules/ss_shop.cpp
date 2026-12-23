@@ -686,7 +686,7 @@ static bool getTopMes(int* num, int* mes)
         } else {
             mes[(*num)++] = 0;
         }
-        if (pG->field_0x7ebc == 0) {
+        if (pG->clear_cnt == 0) {
             mes[(*num)++] = 2;
         }
         return true;
@@ -707,7 +707,7 @@ static bool getTopMes(int* num, int* mes)
         }
         if (pG->stage == 1) {
             if (!SCF_CK(SCENARIO_FLAG_0D)) {
-                if (!SCF_CK(SCENARIO_FLAG_27) && pG->field_0x7ebc == 0) {
+                if (!SCF_CK(SCENARIO_FLAG_27) && pG->clear_cnt == 0) {
                     mes[(*num)++] = 3;
                 }
             } else if (!Flg_ck(pG->item_flag, 3)) {

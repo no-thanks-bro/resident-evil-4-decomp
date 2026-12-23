@@ -161,7 +161,7 @@ static void setDirtyItem(SCE_AT_DATA* item)
         item->item.model->be_flag &= ~2;
         item->item.model = dirty->item.model;
     }
-    item->item.field_0x34 = 1.0f;
+    item->item.area_r = 1.0f;
     SceAtSetEnable(0x8A, false);
     SceAtSetEnable(0x8A, true);
 }
@@ -243,7 +243,7 @@ void r505_checkCesspit0()
         }
         SceSleep(1);
     }
-    ((SCE_AT_ITEM*)item)->field_0xa4[0] = 5;
+    ((SCE_AT_ITEM*)item)->se_no = 5;
     SceAtSetEnable(6, true);
     if (RSF_CK(pG->room_no, 2)) {
         SceAtSetEnable(0x8A, false);
@@ -278,7 +278,7 @@ void r505_checkCesspit1()
         }
         SceSleep(1);
     }
-    ((SCE_AT_ITEM*)item)->field_0xa4[0] = 4;
+    ((SCE_AT_ITEM*)item)->se_no = 4;
     SceAtSetEnable(6, false);
     SceAtSetEnable(10, false);
     if (SceAtItemFlgCk(0x8A) == 1) {

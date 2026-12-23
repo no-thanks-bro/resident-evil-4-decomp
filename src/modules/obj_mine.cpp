@@ -130,7 +130,7 @@ void cObjMine::setBullet()
     if (Mine_noScope()) {
         cParts* hand = pPL->getPartsPtr(10);
 
-        PSMTXMultVecSR(hand->mat, &speed_tbl[pG->field_0x7ee4], &speed);
+        PSMTXMultVecSR(hand->mat, &speed_tbl[pG->bullet_type], &speed);
         from = &hand->world;
     } else {
         CamCtrl.getTrajectory(&start, &target);
@@ -142,7 +142,7 @@ void cObjMine::setBullet()
         from = &start;
         PSVECSubtract(&target, &start, &dir);
         VECNormalize(&dir, &dir);
-        PSVECScale(&dir, &speed, -speed_tbl[pG->field_0x7ee4].x);
+        PSVECScale(&dir, &speed, -speed_tbl[pG->bullet_type].x);
     }
     {
         Vec hit;
@@ -155,7 +155,7 @@ void cObjMine::setBullet()
             setPos(*from);
         }
     }
-    SetMine(WepCommonData(114), WepCommonData(115), from, &speed, pG->field_0x7ee5 == 3);
+    SetMine(WepCommonData(114), WepCommonData(115), from, &speed, pG->power_level == 3);
 }
 
 void cObjMine::moveDown()

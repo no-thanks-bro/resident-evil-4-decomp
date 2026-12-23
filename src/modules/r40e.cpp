@@ -355,10 +355,10 @@ static void endingTask()
     systemVISetBlack(0);
     FadeOut(2, 0);
     SceSleep(1);
-    if (!Flg_ck(pSys->field_0x04, 14)) {
+    if (!Flg_ck(pSys->extra_flag, 14)) {
         u32 size;
 
-        Flg_on(pSys->field_0x04, 14);
+        Flg_on(pSys->extra_flag, 14);
         SceEventStart(false);
         setLangExt3(name + 3);
         Dvd.FileExistCheck(name, &size);

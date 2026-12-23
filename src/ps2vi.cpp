@@ -15,7 +15,7 @@ void VIInit()
 {
     PS2GIF::GIFInit();
     PS2VIF1::VIF1Init();
-    pG->field_0x1c = 0;
+    pG->packet_buff_no = 0;
     FlushCache(0);
     PS2VIF1::build_model_trans_packet();
 }

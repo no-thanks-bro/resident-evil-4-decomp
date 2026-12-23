@@ -760,11 +760,11 @@ int DoorSeCall(u16 close)
     static u8 se_tbl[12] = { 100, 102, 104, 106, 117, 119, 121, 123, 125, 127, 129, 131 };
     u16 no = 0xFFFF;
 
-    if (pG->room_no == 0x10E && pG->next_room_no == 0x10E && pG->field_0x7ed0 != 0) {
+    if (pG->room_no == 0x10E && pG->next_room_no == 0x10E && pG->part != 0) {
         return 0;
     }
     if (pG->room_no == 0x31D && pG->room_no_old == 0x31B && close) {
-        pG->field_0x7e91 = 0;
+        pG->dse_no = 0;
         return 0;
     }
     SND_DSE* dse = (SND_DSE*)GetDataExt(pG->room_data, "DSE", 0);
@@ -773,13 +773,13 @@ int DoorSeCall(u16 close)
         for (u32 i = 0; i < dse->num; i++) {
             if (close == 0) {
                 if (dse->item[i].room == pG->next_room_no) {
-                    no = dse->item[i].no[pG->field_0x7e91];
+                    no = dse->item[i].no[pG->dse_no];
                     break;
                 }
             } else {
                 if (dse->item[i].room == pG->room_no_old) {
-                    no = dse->item[i].no[pG->field_0x7e91];
-                    pG->field_0x7e91 = 0;
+                    no = dse->item[i].no[pG->dse_no];
+                    pG->dse_no = 0;
                     break;
                 }
             }
@@ -1456,7 +1456,7 @@ void SndWatcher()
     }
     for (i = 0; i < 2; i++) {
     }
-    i = pG->field_0x8240[0] & 1;
+    i = pG->frame_cnt[0] & 1;
     str = &pSnd->seq[i];
     if (str->used == 1 && str->vol != str->vol_to && str->vol_add) {
         if (str->vol < str->vol_to) {
@@ -1812,12 +1812,12 @@ void SndRoomBgmStartCheck(u32 first)
         TaskSleep(1);
     }
     if (first) {
-        pG->field_0x7ec8 = 0;
+        pG->save_bgm_no = 0;
     }
     for (int i = 0; i < 2; i++) {
         u16 bgm;
         if (SYS_CK(SYSTEM_FLAG_17) || first) {
-            bgm = pSnd->bgm_tbl[pG->field_0x7ec8 + 1] >> (i * 16);
+            bgm = pSnd->bgm_tbl[pG->save_bgm_no + 1] >> (i * 16);
         } else {
             bgm = pSnd->bgm_tbl[0] >> (i * 16);
         }
@@ -1834,7 +1834,7 @@ void SndRoomBgmStartCheck(u32 first)
                 pSnd->flr_id[1] = -1;
             }
             if (pG->room_no == 0x117) {
-                if (pG->field_0x7ed0 == 0) {
+                if (pG->part == 0) {
                     vol = 1;
                 }
             }
@@ -1955,7 +1955,7 @@ void SndRoomStrStartCheck()
     u32 str;
 
     if (SYS_CK(SYSTEM_FLAG_17)) {
-        str = pSnd->str_tbl[pG->field_0x7ec8 + 1];
+        str = pSnd->str_tbl[pG->save_bgm_no + 1];
     } else {
         str = pSnd->str_tbl[0];
     }
@@ -2157,12 +2157,12 @@ static void SndSeMove()
         if (se->flag == 0) {
             continue;
         }
-        if ((pG->field_0x8240[0] & 1) != (i & 1)) {
+        if ((pG->frame_cnt[0] & 1) != (i & 1)) {
             continue;
         }
         if (--sndcalc_wait_cnt < 0) {
             sndcalc_wait_cnt = 0;
-            if ((pG->field_0x8240[0] & 7) == (i & 7)) {
+            if ((pG->frame_cnt[0] & 7) == (i & 7)) {
                 if (CseBH4CheckVoiceStatusByGUID(se->guid) == 0) {
                     if (se->guid2) {
                         SndStop(se->guid2, 0);

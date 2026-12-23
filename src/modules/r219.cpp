@@ -43,12 +43,12 @@ void R219Init()
     pPL->ot_kind = 1;
     SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
     SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);
-    if (pG->room_no_old == 0x219 && pG->field_0x7ed0 == 1) {
+    if (pG->room_no_old == 0x219 && pG->part == 1) {
         SceExec(20, (void*)doorArrive, NULL, 0, (SCE_PRIORITY)2, NULL);
-    } else if (pG->room_no_old == 0x219 && pG->field_0x7ed0 == 2) {
+    } else if (pG->room_no_old == 0x219 && pG->part == 2) {
         SceExec(20, (void*)doorArrive, (void*)1, 0, (SCE_PRIORITY)2, NULL);
     }
-    if ((pG->room_no_old == 0x219 && pG->field_0x7ed0 == 2) || pG->room_no_old == 0x201) {
+    if ((pG->room_no_old == 0x219 && pG->part == 2) || pG->room_no_old == 0x201) {
         SndRoomBgmStart(0, 0);
     }
     SceSetItemEvent(4, 0x84, 1, 3, (void*)boxOpened, (void*)boxOpen, NULL, false);

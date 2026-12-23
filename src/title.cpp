@@ -243,7 +243,7 @@ static void backInit(TITLE_WORK* work, int time)
 {
     STA_OFF(STATUS_FLAG_72);
     IdSys.kill(0xFF, (ID_CLASS)ID_TITLE);
-    if (!Flg_ck(pSys->field_0x04, 0)) {
+    if (!Flg_ck(pSys->extra_flag, 0)) {
         IdSys.set((_ID_FILE_HEADER*)TitleData(6), 0xFF, (ID_CLASS)ID_TITLE, 13, 6, 0);
     } else {
         IdSys.set((_ID_FILE_HEADER*)TitleData(7), 0xFF, (ID_CLASS)ID_TITLE, 13, 6, 0);
@@ -276,7 +276,7 @@ static void titleLoad(TITLE_WORK* work)
             FadeKill(FADE_NO_0);
             systemVISetBlack(0);
             work->r_no_1 = 1;
-            if (pRK->field_0x17) {
+            if (pRK->title_done) {
                 STA_ON(STATUS_FLAG_72);
                 IdTexRoomInit();
                 IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
@@ -290,7 +290,7 @@ static void titleLoad(TITLE_WORK* work)
         break;
     case 2:
         if (Dvd.ReadCheck(work->dvd_id, NULL, NULL, (u32*)&work->data) == 1) {
-            pG->field_0x7e04 = 0x20000;
+            pG->prim_size = 0x20000;
             primInit();
             IdTexRoomInit();
             IdSys.roomInit();
@@ -301,7 +301,7 @@ static void titleLoad(TITLE_WORK* work)
             backInit(work, 0);
             work->field_0x5c = 0;
             work->se_on = 1;
-            if (pRK->field_0x17) {
+            if (pRK->title_done) {
                 work->r_no_0 = TITLE_MAIN;
                 work->r_no_1 = 0;
                 work->time = 0x267;
@@ -460,7 +460,7 @@ static void titleWarning(TITLE_WORK* work)
 static void mainInit(TITLE_WORK* work, int init)
 {
     IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_MENU);
-    if (palger != 2 && Flg_ck(pSys->field_0x04, 0)) {
+    if (palger != 2 && Flg_ck(pSys->extra_flag, 0)) {
         IdSys.set((_ID_FILE_HEADER*)TitleData(9), 0xFF, (ID_CLASS)ID_TITLE_MENU, 13, 5, 0);
         if (isEurope()) {
             work->num = 5;
@@ -528,7 +528,7 @@ static int mainMove(TITLE_WORK* work)
     int ret = 0;
 
     if (Key.trg & (KEY_OK | KEY_START)) {
-        if (palger != 2 && Flg_ck(pSys->field_0x04, 0)) {
+        if (palger != 2 && Flg_ck(pSys->extra_flag, 0)) {
             switch (work->main_line) {
             case 0:
                 ret = 4;
@@ -629,7 +629,7 @@ static void levelInit(TITLE_WORK* work, int init)
             work->level_line = 1;
         }
     } else {
-        if (!Flg_ck(pSys->field_0x04, 1)) {
+        if (!Flg_ck(pSys->extra_flag, 1)) {
             unitOff(1, ID_TITLE_MENU);
             unitOff(2, ID_TITLE_MENU);
         }
@@ -691,7 +691,7 @@ static int levelMove(TITLE_WORK* work)
         work->level_line++;
     }
     if (isJapanese()) {
-        if (Flg_ck(pSys->field_0x04, 1)) {
+        if (Flg_ck(pSys->extra_flag, 1)) {
             work->level_line = LOOP(work->level_line, 0, work->num - 1);
         } else {
             work->level_line = LOOP(work->level_line, 1, work->num - 1);
@@ -833,7 +833,7 @@ static void extraInit(TITLE_WORK* work, int init)
     work->unit[3] = IdSys.unitPtr(7, (ID_CLASS)ID_TITLE_MENU);
     work->unit[4] = IdSys.unitPtr(9, (ID_CLASS)ID_TITLE_MENU);
     work->num = 5;
-    if (!Flg_ck(pSys->field_0x04, 15)) {
+    if (!Flg_ck(pSys->extra_flag, 15)) {
         unitOff(9, ID_TITLE_MENU);
         unitOff(10, ID_TITLE_MENU);
         work->num = 4;
@@ -908,8 +908,8 @@ static int extraMove(TITLE_WORK* work)
 
 static void titleMain(TITLE_WORK* work)
 {
-    pRK->field_0x17 = 1;
-    if (!SYS_CK(SYSTEM_FLAG_17) && work->r_no_1 != 5 && Flg_ck(pSys->field_0x04, 0)) {
+    pRK->title_done = 1;
+    if (!SYS_CK(SYSTEM_FLAG_17) && work->r_no_1 != 5 && Flg_ck(pSys->extra_flag, 0)) {
         scrollMove(work);
     }
 
@@ -936,7 +936,7 @@ static void titleMain(TITLE_WORK* work)
             work->extra_line = 0;
             work->r_no_1 = 12;
             titleSe(4);
-            Flg_on(&pG->field_0x14, 3);
+            Flg_on(&pG->extra_seen_flag, 3);
             break;
         case 2:
             work->r_no_1 = 8;
@@ -1164,11 +1164,11 @@ static void titleMain(TITLE_WORK* work)
                 switch (ret) {
                 case 4:
                     SYS_ON(SYSTEM_FLAG_00);
-                    Flg_on(&pG->field_0x14, 5);
+                    Flg_on(&pG->extra_seen_flag, 5);
                     break;
                 case 5:
                     SYS_ON(SYSTEM_FLAG_01);
-                    Flg_on(&pG->field_0x14, 6);
+                    Flg_on(&pG->extra_seen_flag, 6);
                     break;
                 }
                 saveStep(work);
@@ -1179,7 +1179,7 @@ static void titleMain(TITLE_WORK* work)
                 break;
             case 1:
                 SYS_ON(SYSTEM_FLAG_13);
-                Flg_on(&pG->field_0x14, 4);
+                Flg_on(&pG->extra_seen_flag, 4);
                 work->r_no_0 = TITLE_ADA;
                 saveStep(work);
                 work->r_no_1 = 0;
@@ -1187,15 +1187,15 @@ static void titleMain(TITLE_WORK* work)
                 break;
             case 3:
                 SYS_ON(SYSTEM_FLAG_08);
-                Flg_on(&pG->field_0x14, 7);
-                Flg_on(&pG->field_0x14, 8);
+                Flg_on(&pG->extra_seen_flag, 7);
+                Flg_on(&pG->extra_seen_flag, 8);
                 saveStep(work);
                 work->r_no_1 = 4;
                 titleSe(4);
                 break;
             case 2:
                 SYS_ON(SYSTEM_FLAG_11);
-                Flg_on(&pG->field_0x14, 9);
+                Flg_on(&pG->extra_seen_flag, 9);
                 saveStep(work);
                 work->r_no_1 = 4;
                 titleSe(4);
@@ -1329,22 +1329,22 @@ static u32 extra_str_id;
 /* The colours of the players say who can be chosen. */
 static inline void playerDisp()
 {
-    if (!Flg_ck(pSys->field_0x04, 4)) {
+    if (!Flg_ck(pSys->extra_flag, 4)) {
         copyColor(0xFD, 1, (ID_CLASS)ID_EXTRA_STAGE);
     } else {
         copyColor(0xFC, 1, (ID_CLASS)ID_EXTRA_STAGE);
     }
-    if (!Flg_ck(pSys->field_0x04, 6)) {
+    if (!Flg_ck(pSys->extra_flag, 6)) {
         copyColor(0xFD, 2, (ID_CLASS)ID_EXTRA_STAGE);
     } else {
         copyColor(0xFC, 2, (ID_CLASS)ID_EXTRA_STAGE);
     }
-    if (!Flg_ck(pSys->field_0x04, 5)) {
+    if (!Flg_ck(pSys->extra_flag, 5)) {
         copyColor(0xFD, 3, (ID_CLASS)ID_EXTRA_STAGE);
     } else {
         copyColor(0xFC, 3, (ID_CLASS)ID_EXTRA_STAGE);
     }
-    if (!Flg_ck(pSys->field_0x04, 7)) {
+    if (!Flg_ck(pSys->extra_flag, 7)) {
         copyColor(0xFD, 4, (ID_CLASS)ID_EXTRA_STAGE);
     } else {
         copyColor(0xFC, 4, (ID_CLASS)ID_EXTRA_STAGE);
@@ -1395,16 +1395,16 @@ static void titleExtra(TITLE_WORK* work)
         IdSys.set((_ID_FILE_HEADER*)DataAdr(extra_data, 5), 0xFF, (ID_CLASS)ID_EXTRA, 13, 5, 0);
         IdSys.set((_ID_FILE_HEADER*)DataAdr(extra_data, 6), 0xFF, (ID_CLASS)ID_EXTRA_STAGE, 13, 4, 0);
         if (SYS_CK(SYSTEM_FLAG_01)) {
-            if (!Flg_ck(pSys->field_0x04, 4)) {
+            if (!Flg_ck(pSys->extra_flag, 4)) {
                 unitOff(4, ID_EXTRA);
             }
-            if (!Flg_ck(pSys->field_0x04, 6)) {
+            if (!Flg_ck(pSys->extra_flag, 6)) {
                 unitOff(1, ID_EXTRA);
             }
-            if (!Flg_ck(pSys->field_0x04, 5)) {
+            if (!Flg_ck(pSys->extra_flag, 5)) {
                 unitOff(2, ID_EXTRA);
             }
-            if (!Flg_ck(pSys->field_0x04, 7)) {
+            if (!Flg_ck(pSys->extra_flag, 7)) {
                 unitOff(3, ID_EXTRA);
             }
         }
@@ -1427,8 +1427,8 @@ static void titleExtra(TITLE_WORK* work)
                     work->se_id = titleVoice(6);
                     SndStrReq(extra_str_id, 4, 200, 0);
                 } else if (SYS_CK(SYSTEM_FLAG_01)) {
-                    if (!Flg_ck(pSys->field_0x04, 9)) {
-                        Flg_on(pSys->field_0x04, 9);
+                    if (!Flg_ck(pSys->extra_flag, 9)) {
+                        Flg_on(pSys->extra_flag, 9);
                         for (int i = 0; i < 4; i++) {
                             pSys->merc_point[i] = 0;
                         }
@@ -1508,7 +1508,7 @@ static void titleExtra(TITLE_WORK* work)
             work->r_no_1++;
             titleSe(5);
         } else if (Key.trg & (KEY_OK | KEY_START)) {
-            if (work->player != 0 && !Flg_ck(pSys->field_0x04, player_flag[work->player])) {
+            if (work->player != 0 && !Flg_ck(pSys->extra_flag, player_flag[work->player])) {
                 titleSe(5);
                 break;
             }
@@ -1563,7 +1563,7 @@ static void titleExtra(TITLE_WORK* work)
         name = IdSys.unitPtr(6, (ID_CLASS)ID_EXTRA_STAGE);
         name->ptn_no = no;
         name->anm_flag |= 2;
-        if (work->player == 0 || Flg_ck(pSys->field_0x04, player_flag[work->player])) {
+        if (work->player == 0 || Flg_ck(pSys->extra_flag, player_flag[work->player])) {
             copyColor(0xFC, 5, (ID_CLASS)ID_EXTRA_STAGE);
         } else {
             copyColor(0xFD, 5, (ID_CLASS)ID_EXTRA_STAGE);
@@ -1619,7 +1619,7 @@ static void titleExtra(TITLE_WORK* work)
 static void stageLockDisp()
 {
     ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_EXTRA_STAGE);
-    if (!Flg_ck(pSys->field_0x04, 4)) {
+    if (!Flg_ck(pSys->extra_flag, 4)) {
         unit0->be_flag &= ~8;
     } else {
         unit0->be_flag |= 8;
@@ -1628,7 +1628,7 @@ static void stageLockDisp()
     unit0->anm_flag |= 2;
 
     ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_EXTRA_STAGE);
-    if (!Flg_ck(pSys->field_0x04, 6)) {
+    if (!Flg_ck(pSys->extra_flag, 6)) {
         unit1->be_flag &= ~8;
     } else {
         unit1->be_flag |= 8;
@@ -1637,7 +1637,7 @@ static void stageLockDisp()
     unit1->anm_flag |= 2;
 
     ID_UNIT* unit2 = IdSys.unitPtr(3, (ID_CLASS)ID_EXTRA_STAGE);
-    if (!Flg_ck(pSys->field_0x04, 5)) {
+    if (!Flg_ck(pSys->extra_flag, 5)) {
         unit2->be_flag &= ~8;
     } else {
         unit2->be_flag |= 8;
@@ -1646,7 +1646,7 @@ static void stageLockDisp()
     unit2->anm_flag |= 2;
 
     ID_UNIT* unit3 = IdSys.unitPtr(4, (ID_CLASS)ID_EXTRA_STAGE);
-    if (!Flg_ck(pSys->field_0x04, 7)) {
+    if (!Flg_ck(pSys->extra_flag, 7)) {
         unit3->be_flag &= ~8;
     } else {
         unit3->be_flag |= 8;
@@ -1778,7 +1778,7 @@ static inline void setStart(u16 room, float x, float y, float z, float ang)
 {
     pG->room_no = room;
     pG->field_0x7ed1 = 0;
-    pG->field_0x7ed0 = 0;
+    pG->part = 0;
     pG->start_pos.x = x;
     pG->start_pos.y = y;
     pG->start_pos.z = z;
@@ -1793,9 +1793,9 @@ static void titleEnd(TITLE_WORK* work)
         pG->sub_costume = 0;
     }
     if (pG->level >= 4) {
-        pG->field_0x7ec9 = 1;
+        pG->not_easy = 1;
     } else {
-        pG->field_0x7ec9 = 0;
+        pG->not_easy = 0;
     }
     DBG_OFF(DEBUG_FLAG_6A);
     if (!SYS_CK(SYSTEM_FLAG_17)) {
@@ -1825,12 +1825,12 @@ static void titleEnd(TITLE_WORK* work)
     } else if (SYS_CK(SYSTEM_FLAG_11) || SYS_CK(SYSTEM_FLAG_08)) {
         pG->room_no = 0x51F;
         pG->field_0x7ed1 = 0;
-        pG->field_0x7ed0 = 0;
+        pG->part = 0;
     } else {
         pG->start_pos = pG->next_pos;
         pG->start_ang = pG->next_ang;
         pG->room_no = pG->next_room_no;
-        pG->field_0x7ed0 = pG->field_0x22;
+        pG->part = pG->next_part;
     }
 
     if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01) || SYS_CK(SYSTEM_FLAG_13) || SYS_CK(SYSTEM_FLAG_08)
@@ -1935,7 +1935,7 @@ static void titleAda(TITLE_WORK* work)
                 pG->pl_type = 2;
                 pG->sub_costume = 2;
                 pG->pl_costume = 3;
-                pG->field_0x7ebf = 20;
+                pG->chapter = 20;
                 if (isJapanese()) {
                     work->se_id = titleVoice(6);
                 } else {
@@ -2000,7 +2000,7 @@ static void titleAda(TITLE_WORK* work)
 /* Is it open, and was it never chosen? */
 static int isExtraNew(u32 no)
 {
-    if (Flg_ck(&pSys->field_0x28, no) && !Flg_ck(&pG->field_0x14, no)) {
+    if (Flg_ck(&pSys->extra_new_flag, no) && !Flg_ck(&pG->extra_seen_flag, no)) {
         return 1;
     }
     return 0;

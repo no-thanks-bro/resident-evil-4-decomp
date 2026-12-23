@@ -133,7 +133,7 @@ void R204Init()
     }
     SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)rope0, NULL, 1);
     SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)rope1, NULL, 1);
-    if ((pG->room_no_old == 0x205 && pG->field_0x7ed0 == 1) || DebugTrg(1)) {
+    if ((pG->room_no_old == 0x205 && pG->part == 1) || DebugTrg(1)) {
         SCF_ON(SCENARIO_FLAG_2D);
         readEmList(1);
         if (!RSF_CK(pG->room_no, 1)) {
@@ -142,7 +142,7 @@ void R204Init()
         RSF_ON(pG->room_no, 1);
     }
     if (RSF_CK(pG->room_no, 1)) {
-        if (pG->room_no_old == 0x205 && pG->field_0x7ed0 == 0) {
+        if (pG->room_no_old == 0x205 && pG->part == 0) {
             RSF_ON(pG->room_no, 2);
             for (u32 i = 0; i < R204_EM_NUM; i++) {
                 pG->em_list[i + R204_LIST_TOP].flag &= ~0x1;

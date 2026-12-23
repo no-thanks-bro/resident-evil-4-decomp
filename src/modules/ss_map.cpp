@@ -3219,7 +3219,7 @@ static int zoomMove(SS_MAP_WORK* map, int time, int now)
     return rate >= 1.0f ? 1 : 0;
 }
 
-inline bool isEasy() { return pG->field_0x7ec9 == 0; }
+inline bool isEasy() { return pG->not_easy == 0; }
 
 /* The name of the file with the models of an area */
 static void getMapFilename(s8 area, char* name)

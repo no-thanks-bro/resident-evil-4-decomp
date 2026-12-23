@@ -228,7 +228,7 @@ void EmSetRoomInit()
 
 void EmListWaitDelete()
 {
-    if (pG->field_0x8240[0] % 30 == 0) {
+    if (pG->frame_cnt[0] % 30 == 0) {
         for (u32 i = 0; i < 256; i++) {
         }
     }

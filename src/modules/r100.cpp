@@ -790,7 +790,7 @@ static void setLateEnemies()
     EmSetFromList2(13, 1);
     EmSetFromList2(14, 1);
     EmSetFromList2(0x1D, 1);
-    if (pG->field_0x7ebc == 0) {
+    if (pG->clear_cnt == 0) {
         cEm* em;
 
         em = EmSetFromList2(6, 1);

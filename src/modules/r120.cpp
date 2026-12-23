@@ -44,7 +44,7 @@ void R120Event()
     SceEventStart(false);
     DPF_ON(DISP_FLAG_01);
     SceSleep(1);
-    if (pG->field_0x7ebc != 0) {
+    if (pG->clear_cnt != 0) {
         FadeOut(1, 0);
         SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
         SceSleep(1);

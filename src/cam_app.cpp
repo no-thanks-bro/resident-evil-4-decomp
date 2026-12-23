@@ -360,7 +360,7 @@ void CameraScope::move()
         if (Joy[0].on & 4) {
             rot += speed * scope_turn_y * scope_hold / 7.0f;
         }
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             rot = -rot;
         }
         if (rot + ang.x < ang_min) {
@@ -433,9 +433,9 @@ void IdScope::move(void* p)
     f32* rate = (f32*)p;
 
     if (pG->wep_no == 0xE) {
-        f32 s = SINF((f32)(pG->field_0x8240[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
+        f32 s = SINF((f32)(pG->frame_cnt[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
         f32 x = s + *rate;
-        f32 c = COSF((f32)(pG->field_0x8240[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
+        f32 c = COSF((f32)(pG->frame_cnt[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
         f32 y = c + *rate;
         ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_SCOPE);
         ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_SCOPE);
@@ -602,7 +602,7 @@ void CameraBinocular::move()
         if (Joy[0].on & 4) {
             rot += speed * binocular_turn_y * binocular_hold / 7.0f;
         }
-        if (pSys->field_0x00 & 0x80000000) {
+        if (pSys->option_flag & 0x80000000) {
             rot = -rot;
         }
         if (rot + ang_x > -1.0f * min_x) {

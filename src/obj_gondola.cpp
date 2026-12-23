@@ -150,7 +150,7 @@ static void Gondola_PlUp(cObjGondola* obj)
     PSVECSubtract(&pos, &old, &move);
     PSVECAdd(&pPL->pos, &move, &pos);
     pPL->setPos(pos);
-    pG->field_0x7e80 = move;
+    pG->camera_move = move;
     if (pSUB && wk->sub_ride) {
         PSVECAdd(&pSUB->pos, &move, &pos);
         pSUB->setPos(pos);
@@ -181,7 +181,7 @@ static void Gondola_PlDown(cObjGondola* obj)
     PSVECSubtract(&pos, &old, &move);
     PSVECAdd(&pPL->pos, &move, &pos);
     pPL->setPos(pos);
-    pG->field_0x7e80 = move;
+    pG->camera_move = move;
     if (pSUB && wk->sub_ride) {
         PSVECAdd(&pSUB->pos, &move, &pos);
         pSUB->setPos(pos);
@@ -278,7 +278,7 @@ static void Gondola_Fall(cObjGondola* obj)
     if (wk->pl_ride) {
         PSVECAdd(&pPL->pos, &move, &pos);
         pPL->setPos(pos);
-        pG->field_0x7e80 = move;
+        pG->camera_move = move;
         if (pSUB && wk->sub_ride) {
             PSVECAdd(&pSUB->pos, &move, &pos);
             pSUB->setPos(pos);
