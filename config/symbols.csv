@@ -565,6 +565,10 @@ main,0x1f6ba0,espgen00_MoveSub__FP7cEspgen
 main,0x1f6f78,espgen00_R0_Init__FP7cEspgen
 main,0x1f6fa8,espgen00_R0_Move__FP7cEspgen
 main,0x323110,espgen00_r0_tbl
+main,0x1f7298,espgen01_MoveSub__FP7cEspgen
+main,0x1f77e8,espgen01_MakeEsp__FP7cEspgenP11cEspSeqHeadUi
+main,0x1f7ea0,getChangeRate__FP13ESPGEN02_WORKUcf
+main,0x1f7f18,espgen02_MoveSub__FP7cEspgen
 main,0x323118,espgen10_r0_tbl
 main,0x323128,espgen42_r0_tbl
 main,0x323130,espgen43_r0_tbl
