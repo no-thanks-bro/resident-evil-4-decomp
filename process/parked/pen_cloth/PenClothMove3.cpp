@@ -1,7 +1,11 @@
 /* PenClothMove3: 99.14% [regs], 1519 of 1519 instructions, 13 places. In the last loop &parts->world is in s0, the matrix
    in s2 and &move in fp; ours: fp, s0, s2. Everything else is right (PenClothMove and PenClothMove2 match in this form).
    Tried without effect: the test with a pointer variable, turned round, nested, in an inline, in do-while(0), declared in
-   another order; parent or to declared in the loop makes it worse. */
+   another order; parent or to declared in the loop makes it worse. 46 forms of the two ClothAtCk arms (inline helper with four kinds
+   of parameter, locals, one call, arms turned round): registers never change.
+   Cause: the place of &parts->world (8 uses, length 126, priority 190) and parts->mat (8 uses, length 59, priority 406) are dealt
+   out the other way round in the game. Either &parts->world is used about eight times (joined later), or a pseudo register that
+   lives in one block over a call and sits in $s0 is copied into it: then parts->mat avoids $s0 (global.c, regs_someone_prefers). */
 inline void ClothFloorCk(PARTS_CLOTH* wk, PARTS_CLOTH* parent, f32 floor)
 {
     if (wk->pos.y < floor) {

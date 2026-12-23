@@ -1,10 +1,11 @@
-/* 91.93% [order], 16 places, and registers. The game sets $a1 (the model) before $a0 (this) at each getPos and keeps the
-   sub model in $a1 with a copy in $a0. 40 more forms compiled, all with exactly the same code: inline helpers for "move and
-   getPos" with model, info, position, world position and vector as parameters in 7 orders, by pointer and reference, a second
-   local for the model, the sub model read again or in a local, a cast to cEm. Worse: one variable for all models (74%), the
-   sum over a local Vec (60%). So it is not the form of these lines: the model argument itself must be computed earlier.
-   Next ideas: how the finished users of getPos in at_check order $a0 and $a1; getPos with another declaration (static,
-   const, a result); the subtraction as part of the argument. */
+/* 91.93% [order], 16 places. Only ONE thing is wrong: in the two `if (sub)` blocks the game has the loaded sub model in $a1 and a copy
+   in $a0 (`lw a1; beqz a1; a0 = a1; a2 = a1 + 0x360; vector block with 0xC0(a0); a0 = a0 + 0x320`), ours has it in $a0 and the copy
+   in $a1. The order of $a0 / $a1 in the blocks of a and b follows from that: as soon as the `lw` goes to $a1 they are right
+   (seen with `a->atari_info.field_0x2c->atari_info.getPos(sub, sub->atari_info.pos)`, 92.6%, which loads the member a second time).
+   So the source has two variables for the sub model, one for the arguments, one for the vector function and `this`, which cse, gcse and
+   cse2 do not join: the copy must not be a plain one when they run. About 130 forms compiled in all: helpers with every order of
+   parameters, by pointer, reference and reference to a pointer; the member read again at each of the five places (32 combinations);
+   for / while / do / switch around it; union, struct, volatile, casts over long; info, position and model as locals. */
 int At_em_sphere_sphere_ck(cModel* a, cModel* b)
 {
     Vec pos_a = a->atari_info.pos;

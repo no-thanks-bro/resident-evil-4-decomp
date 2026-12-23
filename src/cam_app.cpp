@@ -9,7 +9,6 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "math.h"
 #include "mes.h"
@@ -25,52 +24,59 @@ enum {
     ID_BATTERY = 0x35
 };
 
-extern u8 focus_start_time;
-extern u8 focus_start_alpha;
-extern f32 focus_time;
-extern u8 focus_alpha;
-extern f32 attach_side_rate;
-extern int focus_by_mask;      /* the picture gets darker, or else blurred */
-extern f32 focus_blur;
+u8 focus_start_time = 30;
+u8 focus_start_alpha = 0xFF;
+f32 focus_time = 5.0f;
+u8 focus_alpha = 220;
+f32 attach_side_rate = 0.9f;
+int focus_by_mask = 0;         /* the picture gets darker, or else blurred */
+f32 focus_blur = 7.0f;
+
+f32 scope_hold = 0.0f;         /* how long the direction is held already */
+f32 scope_fovy = 9.0f;
+f32 scope_fovy_near = 3.0f;
+f32 scope_turn_x = PI / 50.0f;
+f32 scope_turn_y = PI / 50.0f;
+
+f32 shake_speed = PI / 50.0f;
+f32 shake_power = 0.0005f;
+f32 shake_now = 0.0f;
+u8 shake_cnt = 0;
+int shake_always = 0;
+f32 shake_speed_x;
+f32 shake_speed_y;
+f32 shake_ang_x;
+f32 shake_ang_y;
+f32 shake_next;
 
 /* The scope of the one rifle sways a little */
-extern f32 sway_x_from;
-extern f32 sway_x_to;
-extern f32 sway_x_rate;
-extern int sway_x_time;
-extern f32 sway_y_from;
-extern f32 sway_y_to;
-extern f32 sway_y_rate;
-extern int sway_y_time;
-extern int scope_font_w;
-extern int scope_font_h;
-extern int scope_space_x;
-extern int scope_space_y;
-extern f32 scope_hold;         /* how long the direction is held already */
-extern f32 scope_fovy;
-extern f32 scope_fovy_near;
-extern f32 scope_turn_x;
-extern f32 scope_turn_y;
-extern f32 shake_speed;
-extern f32 shake_power;
-extern f32 shake_now;
-extern u8 shake_cnt;
-extern int shake_always;
-extern f32 shake_speed_x;
-extern f32 shake_speed_y;
-extern f32 shake_ang_x;
-extern f32 shake_ang_y;
-extern f32 shake_next;
-extern f32 binocular_hold;
-extern f32 binocular_fovy;
-extern f32 binocular_turn_x;
-extern f32 binocular_turn_y;
-extern f32 gauge_rate;
-extern f32 gauge_move;
-extern f32 gauge_size;
-extern CAMERA_POINT push_point;
-extern int push_hit_check;
-extern CAMERA_POINT battery_point[];
+f32 sway_x_from = -90.0f;
+f32 sway_x_to = 180.0f;
+f32 sway_x_rate = 0.08f;
+int sway_x_time = 45;
+f32 sway_y_from = 90.0f;
+f32 sway_y_to = -90.0f;
+f32 sway_y_rate = 0.05f;
+int sway_y_time = 60;
+int scope_font_w = 18;
+int scope_font_h = 18;
+int scope_space_x = 0;
+int scope_space_y = 0;
+
+f32 binocular_hold = 0.0f;
+f32 binocular_fovy = 3.0f;
+f32 binocular_turn_x = PI / 50.0f;
+f32 binocular_turn_y = PI / 50.0f;
+f32 gauge_rate = 0.5f;
+f32 gauge_move = 0.5f;
+f32 gauge_size = 1.0f;
+
+CAMERA_POINT push_point = { { 0.0f, 2000.0f, -2000.0f }, { 0.0f, 1250.0f, -300.0f }, 0.0f, 45.0f };
+int push_hit_check = 1;
+CAMERA_POINT battery_point[] = {
+    { { 0.0f, 600.0f, -1020.0f }, { 0.0f, 0.0f, 10000.0f }, 0.0f, 40.0f },
+    { { 0.0f, 600.0f, -1020.0f }, { 0.0f, 0.0f, 10000.0f }, 0.0f, 40.0f }
+};
 
 static inline void getAxis(Vec& v, Mtx m, int no)
 {
@@ -422,7 +428,38 @@ void IdScope::init(void* p)
     setLanguageAnm(IdSys.unitPtr(4, (ID_CLASS)ID_SCOPE));
 }
 
-INCLUDE_ASM(move__7IdScopePv);
+void IdScope::move(void* p)
+{
+    f32* rate = (f32*)p;
+
+    if (pG->wep_no == 0xE) {
+        f32 s = SINF((f32)(pG->field_0x8240[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
+        f32 x = s + *rate;
+        f32 c = COSF((f32)(pG->field_0x8240[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
+        f32 y = c + *rate;
+        ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_SCOPE);
+        ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_SCOPE);
+
+        unit0->field_0x1ac = NULL;
+        unit1->field_0x1ac = NULL;
+        unit0->ang.x = unit0->ang.y = 0.0f;
+        unit0->ang.z = sway_x_from + (sway_x_to - sway_x_from) * x;
+        unit1->ang.x = unit1->ang.y = 0.0f;
+        unit1->ang.z = sway_y_from + (sway_y_to - sway_y_from) * y;
+    }
+    if (on) {
+        cMes.setFontSize(2, scope_font_w, scope_font_h);
+        cMes.setCharSpace(2, scope_space_x);
+        cMes.setLineSpace(2, scope_space_y);
+        ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_SCOPE);
+        s16 x = unit->pos.x;
+        s16 y = unit->pos.y;
+        x = (x + 320.0f) * 0.8f;
+        y = (240.0f - y) * 0.8f;
+        y -= cMes.getMes(2)->getHeight() / 2;
+        cMes.MesSet(0xAB, x, y, 0x200A1, 2, 0, 4);
+    }
+}
 
 void IdScope::save(void*)
 {
