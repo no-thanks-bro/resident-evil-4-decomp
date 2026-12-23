@@ -2234,13 +2234,10 @@ static void SndSeMove()
             }
         }
         if (pSys->sound_mode == CSE_SOUND_SURROUND && sit->kind) {
-            u8 attr; /* FAKE: a direct store of the numbers keeps the 2 in a register for the whole loop */
             if (sit->attr == -1) {
-                attr = 0xF;
-                param.attr = attr;
+                param.attr = 0xF;
             } else {
-                attr = 2;
-                param.attr = attr;
+                param.attr = 2;
             }
             if (calc.pan2 < 0x40) {
                 param.attr |= 0x80;
