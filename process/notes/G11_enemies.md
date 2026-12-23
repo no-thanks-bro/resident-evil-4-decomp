@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` (all functions and data). Next:
-`em23` `em3d` `em29`. Start from a
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` `em23` (all functions and data).
+Next: `em3d` `em29`. Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -55,3 +55,11 @@ From em28, em3b, em27:
 - What the player has at 0x4D0 through a pointer of its own (`addiu s2, s0, 0x4D0`): a small struct in the header
   of the enemy and `(EM2A_PL_WORK*)&pl->field_0x4d0`.
 - Pairs of functions by `r_no[1]` (what it looks for, what it does): `tbl[r * 2](em); tbl[r * 2 + 1](em);`.
+
+## From em23
+
+- One call after a switch over motions: `mot = ..; seq = NULL;` in every case, then a single `MotionSetCore(em, &em->motion, mot, seq, ..)`.
+- `if (x) { a = 1; } else { a = 2; }` with constants loads `x` first; `a = 2; if (x) { a = 1; }` sets `a` first.
+- Two addresses from the file for one call: write both into locals in each branch (`model = ..; tex = ..;`), the compiler joins them.
+- `if (v.y >= 0.0f) { return false; }` first, then the rest with `return true` / `return false`.
+- While `land.sh` runs, no tracked file may be edited: its rebase stops on it and it says "conflict" without a file name.
