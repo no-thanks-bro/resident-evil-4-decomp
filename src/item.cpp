@@ -2623,7 +2623,7 @@ int WeaponNo2WeaponId(u8 no, u8 type)
     return 0xFFFF;
 }
 
-int WeaponId2WeaponNo(u16 id)
+u16 WeaponId2WeaponNo(u16 id)
 {
     static int tbl_num = WEAPON_TBL_NUM;
 
@@ -2635,7 +2635,7 @@ int WeaponId2WeaponNo(u16 id)
     return 0xFF;
 }
 
-int WeaponId2WeaponType(u16 id)
+u16 WeaponId2WeaponType(u16 id)
 {
     static int tbl_num = WEAPON_TBL_NUM;
 

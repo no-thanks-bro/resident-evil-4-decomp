@@ -202,7 +202,7 @@ public:
     void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
     void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
-    int getFontHeight(int no) { return mes[no].height; }
+    int getFontHeight(int no) { return getMes(no)->getHeight(); }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
     int loadFont(short, short, int, u8);

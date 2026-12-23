@@ -89,7 +89,7 @@ static int hand_z = 0;
 static float hand_height = 30.0f; /* how far the piece in the hand stands in front of the others */
 static Vec case_ang = { -0.57f, 0.0f, 0.0f };
 
-pzlPiece* g_p_Item_piece;
+itemPiece* g_p_Item_piece;
 
 /* What is drawn for a piece: its corners, or a field behind it */
 enum { FIELD_CORNER, FIELD_SELECT, FIELD_COMBINE, FIELD_EQUIP, FIELD_HAND };
@@ -114,7 +114,7 @@ enum { CORNER_RU, CORNER_RD, CORNER_LU, CORNER_LD };
 static void cursorVtxInit(SUB_SCREEN*, Vec*);
 static void cursorCellDisp(SUB_SCREEN*, pzlBoard*, int, int, Vec*, bool);
 static bool worldToScreen(Vec* world, Vec* scrn);
-void modelFieldDisp(cModel* model, u32 color, u8 type);
+static void modelFieldDisp(cModel* model, u32 color, u8 type);
 static void pieceCorner(pzlPiece* piece, Vec* corner, u32 type);
 static void caseFrameOut(SUB_SCREEN*);
 static int caseFrameOutMove(SUB_SCREEN*);
@@ -395,7 +395,80 @@ static void cursorCellDisp(SUB_SCREEN* wk, pzlBoard* board, int x, int y, Vec* v
 }
 
 /* The lines between the cells of the boards */
-INCLUDE_ASM(drawGridLine__FP10SUB_SCREEN);
+void drawGridLine(SUB_SCREEN* wk)
+{
+    float size = pzlBoard::m_grid_size;
+    Mtx mtx;
+    Vec start;
+    Vec end;
+    Vec p;
+    Vec q;
+    int w, h;
+    u32 color;
+    u16 ot, prio;
+
+    mtx = wk->field_0x330->item_case->mtx;
+    w = wk->field_0x330->item_case->w;
+    h = wk->field_0x330->item_case->h;
+    color = grid_color;
+    ot = grid_ot;
+    prio = grid_prio;
+    start.x = 0.0f;
+    start.y = 0.0f;
+    start.z = 0.0f;
+    end = start;
+    end.y -= h * size;
+    for (int x = 0; x <= w; x++) {
+        PSMTXMultVec(mtx, &start, &p);
+        PSMTXMultVec(mtx, &end, &q);
+        ss_Draw_line3d(p, q, color, 6, 0, 1, ot, prio);
+        start.x += size;
+        end.x += size;
+    }
+    start.x = 0.0f;
+    start.y = 0.0f;
+    start.z = 0.0f;
+    end = start;
+    end.x += w * size;
+    for (int y = 0; y <= h; y++) {
+        PSMTXMultVec(mtx, &start, &p);
+        PSMTXMultVec(mtx, &end, &q);
+        ss_Draw_line3d(p, q, color, 6, 0, 1, ot, prio);
+        start.y -= size;
+        end.y -= size;
+    }
+
+    mtx = wk->field_0x330->side_board->mtx;
+    w = wk->field_0x330->side_board->w;
+    h = wk->field_0x330->side_board->h;
+    color = side_grid_color;
+    ot = side_grid_ot;
+    prio = side_grid_prio;
+    start.x = 0.0f;
+    start.y = 0.0f;
+    start.z = 0.0f;
+    end = start;
+    end.y -= h * size;
+    for (int x = 0; x <= w; x++) {
+        PSMTXMultVec(mtx, &start, &p);
+        PSMTXMultVec(mtx, &end, &q);
+        ss_Draw_line3d(p, q, color, 6, 0, 1, ot, prio);
+        start.x += size;
+        end.x += size;
+    }
+    start.x = 0.0f;
+    start.y = 0.0f;
+    start.z = 0.0f;
+    end = start;
+    end.x += w * size;
+    for (int y = 0; y <= h; y++) {
+        PSMTXMultVec(mtx, &start, &p);
+        PSMTXMultVec(mtx, &end, &q);
+        ss_Draw_line3d(p, q, color, 6, 0, 1, ot, prio);
+        start.y -= size;
+        end.y -= size;
+    }
+}
 
 void puzzleCameraInit(SUB_SCREEN* wk, CAMERA* camera)
 {
@@ -442,6 +515,19 @@ static void screenToWorld(Vec* scrn, Vec* world)
 
 /* Where the model of each item is in the data of the screen */
 INCLUDE_ASM(pieceTblInit__FP10SUB_SCREEN);
+
+/* The board that a piece is on */
+static inline pzlBoard* pieceBoard(SUB_SCREEN* wk, pzlPiece* piece)
+{
+    if (!piece->isInHand()) {
+        if (wk->field_0x330->item_case->search(piece)) {
+            return wk->field_0x330->item_case;
+        }
+        wk->field_0x330->side_board->search(piece);
+        return wk->field_0x330->side_board;
+    }
+    return wk->field_0x330->board;
+}
 
 /* Puts the model of a piece where it lies. */
 INCLUDE_ASM(pieceModelOrientation__FP10SUB_SCREENP9itemPiece);
@@ -500,7 +586,54 @@ static void modelVtx(cModel* model, Vec* vtx, u8 is_front)
 }
 
 /* The field under a model */
-INCLUDE_ASM(modelFieldDisp__FP6cModelUiUc);
+static void modelFieldDisp(cModel* model, u32 color, u8 type)
+{
+    Vec vtx[4];
+
+    if (model == NULL || model->model_info == NULL) {
+        return;
+    }
+    modelVtx(model, vtx, false);
+    switch (type) {
+    case FIELD_CORNER:
+        for (int i = 0; i < 4; i++) {
+            int prev = i - 1;
+            int next = i + 1;
+
+            if (prev < 0) {
+                prev = i + 3;
+            }
+            if (next >= 4) {
+                next = i - 3;
+            }
+
+            for (int j = 0; j < 2; j++) {
+                Vec v;
+
+                int no = j == 0 ? next : prev;
+
+                PSVECSubtract(&vtx[no], &vtx[i], &v);
+                VECNormalize(&v, &v);
+                PSVECScale(&v, &v, corner_length);
+                PSVECAdd(&v, &vtx[i], &v);
+                ss_Draw_line3d(vtx[i], v, corner_color, corner_width, 0, 1, corner_ot, corner_prio);
+            }
+        }
+        break;
+    case FIELD_SELECT:
+        ss_Draw_tile3d(vtx[0], vtx[1], vtx[3], vtx[2], color, select_z, select_blend, select_ot, select_prio);
+        break;
+    case FIELD_COMBINE:
+        ss_Draw_tile3d(vtx[0], vtx[1], vtx[3], vtx[2], color, combine_z, 1, combine_ot, combine_prio);
+        break;
+    case FIELD_EQUIP:
+        ss_Draw_tile3d(vtx[0], vtx[1], vtx[3], vtx[2], color, equip_z, 1, equip_ot, equip_prio);
+        break;
+    case FIELD_HAND:
+        ss_Draw_tile3d(vtx[0], vtx[1], vtx[3], vtx[2], hand_color, hand_z, 1, hand_ot, hand_prio);
+        break;
+    }
+}
 
 /* One corner of a piece, as it is seen on the screen */
 static void pieceCorner(pzlPiece* piece, Vec* corner, u32 type)
@@ -558,14 +691,16 @@ static inline bool isInfinite(cItem* item)
     bool ret = false;
 
     switch (item->id) {
+    case 0x6D:
+        ret = true;
+        break;
     case 0x34:
     case 0x37:
     case 0x41:
     case 0x53:
-        ret = WeaponId2ChargeNum(item->id, item->chargeLevel()) == 0x8000;
-        break;
-    case 0x6D:
-        ret = true;
+        if (WeaponId2ChargeNum(item->id, item->chargeLevel()) == 0x8000) {
+            ret = true;
+        }
         break;
     }
     return ret;
@@ -918,7 +1053,140 @@ void SsPzzlMain::init(SUB_SCREEN* wk)
     SndCall(0, 0x1E, NULL, 0, 0, NULL);
 }
 
-INCLUDE_ASM(move__10SsPzzlMainP10SUB_SCREEN);
+void SsPzzlMain::move(SUB_SCREEN* wk)
+{
+    static int name_font_w = 18;
+    static int name_font_h = 24;
+    static int name_space = -1;
+    ID_UNIT* unit;
+    u16 bullet_num;
+    u16 weapon_id;
+    int old_step;
+
+    caseModelMove(is_first);
+    zbufferClear(wk);
+    pieceModelDisp(wk);
+    pzzlCursorDisp(wk, true);
+    if (cur != examine) {
+        u16 id = 0;
+        bool disp = false;
+        int x, y;
+        s8 font_h;
+        cItem* item;
+
+        unit = IdSub.unitPtr(1, (ID_CLASS)ID_NAME);
+        if (wk->field_0x330->hand) {
+            item = wk->field_0x330->hand->item;
+            id = item->id;
+            disp = true;
+        } else if (wk->field_0x330->ptrPiece(wk->field_0x330->board)) {
+            item = wk->field_0x330->ptrPiece(wk->field_0x330->board)->item;
+            id = item->id;
+            disp = true;
+        }
+        x = (int)((unit->field_0xd0.x + 320.0f) * 0.8f);
+        y = (int)((240.0f - unit->field_0xd0.y) * 0.8f);
+        font_h = cMes.getFontHeight(0);
+        y -= font_h / 2;
+        if (disp && is_first == 0) {
+            cMes.setFontSize(0, name_font_w, name_font_h);
+            cMes.setCharSpace(0, name_space);
+            cMes.setLineSpace(0, 0);
+            cMes.MesSet(id, x, y, 0x20088, 0, 0, 4);
+        } else {
+            cMes.Delete(0);
+        }
+    }
+    switch (pSys->field_0x0b) {
+    case 0:
+    default:
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->field_0x00 &= ~8;
+        break;
+    case 1:
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->field_0x00 |= 8;
+        break;
+    }
+
+    weapon_id = ItemMgr.weapon_id;
+    bullet_num = ItemMgr.bulletNum();
+    old_step = step;
+    wk->field_0x2d7 = 0;
+    switch (step) {
+    case 0:
+        next_state = (SWidget*)cur->exec(wk);
+        wk->field_0x330->save();
+        if (cur == select) {
+            switch (select->result) {
+            case 2:
+                step = 1;
+                wk->field_0x34 |= 1;
+                sscrnMainMenuInit(wk, true);
+                break;
+            case 1:
+                wk->field_0x34 |= 1;
+                change(4, wk);
+                break;
+            default:
+                if (wk->field_0x2c != 4 && next_state == cur && wk->field_0x330->side_board->getPieceNum() == 0
+                    && (Key.trg & 0x400000) && !SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01)) {
+                    wk->field_0x34 = 0;
+                    wk->field_0x2d6 = 1;
+                    change(0, wk);
+                }
+                break;
+            }
+        }
+        cur = next_state;
+        break;
+    case 1:
+        if (sscrnMainMenu(wk)) {
+            switch (wk->field_0x2d4) {
+            case 1:
+                select->result = 0;
+                sscrnMainMenuInit(wk, false);
+                step = 0;
+                SndCall(0, 6, NULL, 0, 0, NULL);
+                break;
+            case 0:
+                change(0, wk);
+                break;
+            case 3:
+                change(3, wk);
+                break;
+            case 2:
+                change(2, wk);
+                break;
+            case 4:
+                change(4, wk);
+                break;
+            }
+        }
+        if (Key.trg & 0x3000000) {
+            select->result = 0;
+            sscrnMainMenuInit(wk, false);
+            step = 0;
+            wk->field_0x330->board = wk->field_0x330->item_case;
+            if (Key.trg & 0x1000000) {
+                wk->field_0x330->item_case->cursor_y = wk->field_0x330->item_case->size_y() - 1;
+            } else {
+                wk->field_0x330->item_case->cursor_y = 0;
+            }
+            SndCall(0, 6, NULL, 0, 0, NULL);
+        }
+        break;
+    }
+    if (weaponChangeCk(weapon_id, bullet_num)) {
+        u16 no = WeaponId2WeaponNo(ItemMgr.weapon_id);
+
+        weaponChangeRequest(no, WeaponId2WeaponType(ItemMgr.weapon_id));
+    }
+    if (old_step != step) {
+        wk->field_0x2d8 |= 2;
+    }
+    if (is_first) {
+        is_first = 0;
+    }
+}
 
 void SsPzzlMain::quit(SUB_SCREEN* wk)
 {
@@ -1025,16 +1293,52 @@ void PzzlThinking::init(SUB_SCREEN* wk)
 static inline int combineSe(u16 id)
 {
     switch (itemType(id)) {
+    case ITEM_TYPE_RECOVER:
+        return 0x27;
     case ITEM_TYPE_BULLET:
         return 0x29;
     default:
         return 0x28;
-    case ITEM_TYPE_RECOVER:
-        return 0x27;
     }
 }
 
-INCLUDE_ASM(move__12PzzlThinkingP10SUB_SCREEN);
+void PzzlThinking::move(SUB_SCREEN* wk)
+{
+    if (Key.trg & 0x4080000000ULL) {
+        if (wk->field_0x330->putPiece(wk->field_0x330->board)) {
+            change(0, wk);
+            SndCall(0, 0xC, NULL, 0, 0, NULL);
+        } else {
+            pzlPiece* piece = wk->field_0x330->cmbPiece(wk->field_0x330->board);
+
+            if (piece) {
+                pieceModelSet((itemPiece*)piece);
+                pieceModelOrientation(wk, (itemPiece*)piece);
+                wk->field_0x330->rehash();
+                if (wk->field_0x330->hand == NULL) {
+                    change(0, wk);
+                }
+                SndCall(0, combineSe(piece->item->id), NULL, 0, 0, NULL);
+            } else if (wk->field_0x330->chgPiece(wk->field_0x330->board)) {
+                SndCall(0, 0xD, NULL, 0, 0, NULL);
+            }
+        }
+    } else if (Key.trg & 0x40000000) {
+        if (wk->field_0x330->relPiece(wk->field_0x330->board)) {
+            change(0, wk);
+            SndCall(0, 0xC, NULL, 0, 0, NULL);
+        }
+    } else {
+        switch (wk->field_0x330->movePiece()) {
+        case 1:
+            SndCall(0, 0xA, NULL, 0, 0, NULL);
+            break;
+        case 2:
+            SndCall(0, 0xB, NULL, 0, 0, NULL);
+            break;
+        }
+    }
+}
 
 void PzzlThinking::quit(SUB_SCREEN* wk)
 {
@@ -1062,7 +1366,7 @@ static bool sideBoardCk(SUB_SCREEN* wk, int* is_key)
     return true;
 }
 
-static bool messageEndCk()
+static bool messageEndCk(SUB_SCREEN* wk)
 {
     if (cMes.getMes(1)->flag & 2) {
         return true;
@@ -1070,7 +1374,7 @@ static bool messageEndCk()
     return false;
 }
 
-static void messageDelete()
+static void messageDelete(SUB_SCREEN* wk)
 {
     IdSub.kill(0xFF, (ID_CLASS)ID_MESSAGE);
     cMes.Delete(1);
@@ -1099,7 +1403,194 @@ void PieceSelect::init(SUB_SCREEN* wk)
     }
 }
 
-INCLUDE_ASM(move__11PieceSelectP10SUB_SCREEN);
+void PieceSelect::move(SUB_SCREEN* wk)
+{
+    pzlBoard* board;
+    pzlBoard* other;
+    pzlBoard* side;
+    int is_key;
+
+    wk->field_0x2d7 = 1;
+    board = wk->field_0x330->board;
+    other = board == wk->field_0x330->item_case ? wk->field_0x330->side_board : wk->field_0x330->item_case;
+    side = wk->field_0x330->side_board;
+    if (wk->field_0x32e != wk->field_0x32f) {
+        change(2, wk);
+        return;
+    }
+    switch (step) {
+    case 0:
+        result = 0;
+        if (Key.trg & 0x100000) {
+            result = 1;
+            if (!sideBoardCk(wk, &is_key)) {
+                result |= 8;
+                if (is_key) {
+                    messageSet(wk, 0x3A);
+                    step = 3;
+                } else {
+                    messageSet(wk, 0);
+                    step = 1;
+                }
+                SndCall(0, 0x2A, NULL, 0, 0, NULL);
+            }
+        } else if (Key.trg & 0x40000000) {
+            if (wk->field_0x2c & 4) {
+                result = 1;
+                if (!sideBoardCk(wk, &is_key)) {
+                    result |= 8;
+                    if (is_key) {
+                        messageSet(wk, 0x3A);
+                        step = 3;
+                    } else {
+                        messageSet(wk, 0);
+                        step = 1;
+                    }
+                    SndCall(0, 0x2A, NULL, 0, 0, NULL);
+                } else {
+                    Cckpt.life_meter.frameIn();
+                    IdSub.unitPtr(0, (ID_CLASS)2)->field_0xb2 &= 0xF0;
+                }
+            } else if (child[3] == NULL) {
+                result = 2;
+                if (!sideBoardCk(wk, &is_key)) {
+                    result |= 8;
+                    if (is_key) {
+                        messageSet(wk, 0x3A);
+                        step = 3;
+                    } else {
+                        messageSet(wk, 0);
+                        step = 1;
+                    }
+                    SndCall(0, 0x2A, NULL, 0, 0, NULL);
+                } else {
+                    wk->field_0x2d5 = 4;
+                    SndCall(0, 0xA, NULL, 0, 0, NULL);
+                }
+            } else {
+                result = 4;
+                if (!sideBoardCk(wk, &is_key)) {
+                    result |= 8;
+                    if (is_key) {
+                        messageSet(wk, 0x3A);
+                        step = 3;
+                    } else {
+                        messageSet(wk, 0);
+                        step = 1;
+                    }
+                    SndCall(0, 9, NULL, 0, 0, NULL);
+                } else {
+                    change(3, wk);
+                }
+            }
+        } else if (Key.trg & 0x80000000) {
+            if (wk->field_0x330->ptrPiece(wk->field_0x330->board) && child[0]) {
+                g_p_Item_piece = (itemPiece*)wk->field_0x330->ptrPiece(wk->field_0x330->board);
+                change(0, wk);
+            }
+        } else if (Key.trg & 0x4000000000ULL) {
+            if (wk->field_0x330->ptrPiece(wk->field_0x330->board)) {
+                wk->field_0x330->getPiece(wk->field_0x330->board);
+                change(1, wk);
+                SndCall(0, 0xD, NULL, 0, 0, NULL);
+            }
+        } else {
+            int is_empty = side->getPieceNum() == 0;
+            int ret = wk->field_0x330->selPiece(wk->field_0x330->board, is_empty);
+
+            if (ret == 5) {
+                wk->field_0x2d8 |= 1;
+                SndCall(0, 6, NULL, 0, 0, NULL);
+            }
+            switch (ret) {
+            case 1:
+                if (child[3] == NULL && side->getPieceNum() == 0 && wk->field_0x2c != 4) {
+                    result = 2;
+                    wk->field_0x2d5 = 0;
+                    SndCall(0, 0xA, NULL, 0, 0, NULL);
+                } else {
+                    board->cursor_y = board->size_y() - 1;
+                    SndCall(0, 6, NULL, 0, 0, NULL);
+                }
+                break;
+            case 2:
+                if (child[3] == NULL && side->getPieceNum() == 0 && wk->field_0x2c != 4) {
+                    result = 2;
+                    wk->field_0x2d5 = 0;
+                    SndCall(0, 0xA, NULL, 0, 0, NULL);
+                } else {
+                    board->cursor_y = 0;
+                    SndCall(0, 6, NULL, 0, 0, NULL);
+                }
+                break;
+            case 3:
+                if (other->getPieceNum()) {
+                    wk->field_0x330->board = other;
+                    board = wk->field_0x330->board;
+                }
+                board->cursor_x = board->size_x() - 1;
+                SndCall(0, 6, NULL, 0, 0, NULL);
+                break;
+            case 4:
+                if (other->getPieceNum()) {
+                    wk->field_0x330->board = other;
+                    board = wk->field_0x330->board;
+                }
+                board->cursor_x = 0;
+                SndCall(0, 6, NULL, 0, 0, NULL);
+                break;
+            }
+        }
+        break;
+    case 1: {
+        s8 answer = cMes.getMes(1)->result;
+
+        if (answer) {
+            messageDelete(wk);
+            if (answer == 1) {
+                if (wk->field_0x2c & 4) {
+                    if (wk->field_0x330->extra) {
+                        ItemMgr.offboardDump(wk->field_0x380);
+                    } else {
+                        ItemMgr.offboardDump(NULL);
+                    }
+                } else {
+                    ItemMgr.offboardDump(NULL);
+                }
+                wk->field_0x330->rehash();
+                sideBoardEnd(wk);
+                step = 2;
+                SndCall(0, 0xD, NULL, 0, 0, NULL);
+            } else if (answer == 2) {
+                step = 0;
+                SndCall(0, 5, NULL, 0, 0, NULL);
+            }
+        }
+        break;
+    }
+    case 2:
+        result &= ~8;
+        switch (result) {
+        case 1:
+            break;
+        case 2:
+            wk->field_0x2d5 = 4;
+            break;
+        case 4:
+            change(3, wk);
+            break;
+        }
+        step = 0;
+        break;
+    case 3:
+        if (messageEndCk(wk)) {
+            messageDelete(wk);
+            step = 0;
+            SndCall(0, 5, NULL, 0, 0, NULL);
+        }
+        break;
+    }
+}
 
 void PieceSelect::quit(SUB_SCREEN* wk) {}
 
@@ -1135,18 +1626,6 @@ INCLUDE_ASM(move__12PieceCombineP10SUB_SCREEN);
 void PieceCombine::quit(SUB_SCREEN* wk)
 {
     sideBoardEnd(wk);
-}
-
-/* At the corner of the piece that is nearest to the middle */
-static inline void commandPos(PieceCommand* list)
-{
-    Vec corner;
-
-    pieceCorner(g_p_Item_piece, &corner, list->is_left ? (list->is_up ? CORNER_LD : CORNER_LU) : (list->is_up ? CORNER_RD : CORNER_RU));
-    worldToScreen(&corner, &list->unit[0]->field_0xc0);
-    if (list->is_up) {
-        list->unit[0]->field_0xc0.y += list->unit[2]->field_0x124;
-    }
 }
 
 static inline void commandFadeOut(PieceCommand* list)
@@ -1199,7 +1678,404 @@ void PieceCommand::init(SUB_SCREEN* wk)
     SndCall(0, 4, NULL, 0, 0, NULL);
 }
 
-INCLUDE_ASM(move__12PieceCommandP10SUB_SCREEN);
+void PieceCommand::move(SUB_SCREEN* wk)
+{
+    static int command = COMMAND_USE;
+    Vec corner;
+    int corner_type;
+
+    wk->field_0x2d7 = 1;
+    if (is_left) {
+        corner_type = is_up ? CORNER_LD : CORNER_LU;
+    } else {
+        corner_type = is_up ? CORNER_RD : CORNER_RU;
+    }
+    pieceCorner(g_p_Item_piece, &corner, corner_type);
+    worldToScreen(&corner, &unit[0]->field_0xc0);
+    if (is_up) {
+        unit[0]->field_0xc0.y += unit[2]->field_0x124;
+    }
+    switch (step) {
+    case 0: {
+        if (Key.trg & 0x40000000) {
+            commandFadeOut(this);
+            change(0, wk);
+            SndCall(0, 5, NULL, 0, 0, NULL);
+            break;
+        }
+        if (Key.trg & 0x80000000) {
+            int ret = 0;
+
+            switch (commandType(g_p_Item_piece->item)) {
+            case 0:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_EQUIP;
+                    break;
+                case 1:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 2:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 1:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_EQUIP;
+                    break;
+                case 1:
+                    command = COMMAND_RELOAD;
+                    break;
+                case 2:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 3:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 2:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_EQUIP;
+                    break;
+                case 1:
+                    command = COMMAND_RELOAD;
+                    break;
+                case 2:
+                    command = COMMAND_COMBINE;
+                    break;
+                case 3:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 4:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 3:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_COMBINE;
+                    break;
+                case 1:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 2:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 6:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_REMOVE;
+                    break;
+                case 1:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 2:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 4:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_USE;
+                    break;
+                case 1:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 2:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 7:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 1:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 8:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_USE;
+                    break;
+                case 1:
+                    command = COMMAND_EQUIP;
+                    break;
+                case 2:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 3:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 5:
+            default:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_USE;
+                    break;
+                case 1:
+                    command = COMMAND_COMBINE;
+                    break;
+                case 2:
+                    command = COMMAND_EXAMINE;
+                    break;
+                case 3:
+                    command = COMMAND_DUMP;
+                    break;
+                }
+                break;
+            case 9:
+                switch (wk->field_0x2dc) {
+                case 0:
+                    command = COMMAND_EXAMINE;
+                    break;
+                }
+                break;
+            }
+            if (command == COMMAND_COMBINE || command == COMMAND_EXAMINE) {
+                commandFadeOut(this);
+                wk->field_0x330->saveCursor();
+            }
+            switch (command) {
+            case COMMAND_EQUIP:
+                if (pG->field_0x7eea != 1) {
+                    if (wk->field_0x30 & 2) {
+                        commandFadeOut(this);
+                        step = 3;
+                        messageSet(wk, 0x27);
+                        break;
+                    }
+                    ret = ItemMgr.arm(g_p_Item_piece->item);
+                    if (ret) {
+                        wk->field_0x330->rehash();
+                        commandFadeOut(this);
+                    }
+                }
+                break;
+            case COMMAND_RELOAD: {
+                u16 bullet = 0;
+                pzlPiece* extra = NULL;
+
+                if (wk->field_0x330->extra) {
+                    extra = wk->field_0x330->extra;
+                    bullet = extra->item->num;
+                }
+                ret = ItemMgr.reload(g_p_Item_piece->item, 1);
+                if (wk->field_0x330->extra && bullet != extra->item->num) {
+                    wk->field_0x330->giveupExtraPiece();
+                }
+                break;
+            }
+            case COMMAND_COMBINE:
+                change(1, wk);
+                SndCall(0, 9, NULL, 0, 0, NULL);
+                return;
+            case COMMAND_REMOVE:
+                g_p_Item_piece->item->attached = 0;
+                ret = 1;
+                if (itemType(ItemMgr.weapon_id) == ITEM_TYPE_WEAPON) {
+                    ItemMgr.arm(ItemMgr.equip);
+                }
+                break;
+            case COMMAND_USE:
+                if (pSUB && pSUB->id == 3 && !SYS_CK(SYSTEM_FLAG_13)) {
+                    step = 1;
+                    answer = 0;
+                    SndCall(0, 4, NULL, 0, 0, NULL);
+                    return;
+                }
+                ItemMgr.target = 0;
+                ret = ItemMgr.use(g_p_Item_piece->item);
+                if (ret) {
+                    wk->field_0x3e4 = 1;
+                }
+                break;
+            case COMMAND_EXAMINE:
+                wk->field_0x2b8 = g_p_Item_piece->item;
+                wk->field_0x2bc = MapMgr.at(2);
+                change(2, wk);
+                SndCall(0, 0x1A, NULL, 0, 0, NULL);
+                return;
+            case COMMAND_DUMP:
+                step = 1;
+                answer = 1;
+                SndCall(0, 0x2A, NULL, 0, 0, NULL);
+                return;
+            }
+            if (ret == 1) {
+                wk->field_0x330->rehash();
+                commandFadeOut(this);
+                change(0, wk);
+                SndCall(0, 8, NULL, 0, 0, NULL);
+                break;
+            }
+            SndCall(0, 7, NULL, 0, 0, NULL);
+        }
+        if (Key.rep & 0x1000000) {
+            wk->field_0x2dc--;
+        } else if (Key.rep & 0x2000000) {
+            wk->field_0x2dc++;
+        }
+        wk->field_0x2dc = wk->field_0x2dc < 0 ? num - 1 : wk->field_0x2dc > num - 1 ? 0 : wk->field_0x2dc;
+        if (Key.rep & 0x3000000) {
+            SndCall(0, 0xA, NULL, 0, 0, NULL);
+        }
+        if (old_cursor != wk->field_0x2dc) {
+            for (int i = 0; i < num; i++) {
+                if (i == wk->field_0x2dc) {
+                    unit[i * 2 + 6]->field_0x00 |= 8;
+                } else {
+                    unit[i * 2 + 6]->field_0x00 &= ~8;
+                }
+            }
+            old_cursor = wk->field_0x2dc;
+        }
+        break;
+    }
+    case 1: {
+        int id_class = ID_COMMAND_L;
+        int no = 0;
+        ID_UNIT* line;
+
+        switch (command) {
+        case COMMAND_USE:
+            no = 0x70;
+            break;
+        case COMMAND_DUMP:
+            no = 0x80;
+            break;
+        }
+        switch (is_left) {
+        case 0:
+            id_class = ID_COMMAND_L;
+            break;
+        case 1:
+            id_class = ID_COMMAND_R;
+            break;
+        }
+        for (int i = 0; i < CONFIRM_NUM; i++) {
+            confirm[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
+            confirm[i]->field_0x00 |= 8;
+            confirm[i]->field_0xb2 &= 0xF0;
+        }
+        line = unit[wk->field_0x2dc * 2 + 6];
+        PSVECAdd(&line->field_0xc0, &line->field_0x90->field_0xc0, &confirm[0]->field_0xc0);
+        step = 2;
+    }
+    case 2:
+        if (Key.trg & 0x40000000) {
+            for (int i = 0; i < CONFIRM_NUM; i++) {
+                confirm[i]->field_0xb2 |= 0xF;
+            }
+            step = 0;
+            SndCall(0, 5, NULL, 0, 0, NULL);
+        } else if (Key.trg & 0x80000000) {
+            int ret = 0;
+            bool is_message = false;
+
+            switch (command) {
+            case COMMAND_USE:
+                if (answer == 0) {
+                    ItemMgr.target = 0;
+                } else {
+                    ItemMgr.target = 1;
+                }
+                if (ItemMgr.target == 1) {
+                    switch (wk->field_0x22c) {
+                    case -1:
+                        ret = 0;
+                        step = 3;
+                        messageSet(wk, 0x26);
+                        is_message = true;
+                        break;
+                    case 0:
+                        ret = 0;
+                        step = 3;
+                        messageSet(wk, 0x25);
+                        is_message = true;
+                        break;
+                    case 1:
+                        ret = ItemMgr.use(g_p_Item_piece->item);
+                        break;
+                    }
+                } else {
+                    ret = ItemMgr.use(g_p_Item_piece->item);
+                }
+                if (ret) {
+                    if (ItemMgr.target == 0) {
+                        wk->field_0x3e4 = 1;
+                    } else {
+                        wk->field_0x3e8 = 1;
+                    }
+                    SndCall(0, 8, NULL, 0, 0, NULL);
+                } else {
+                    SndCall(0, 7, NULL, 0, 0, NULL);
+                }
+                break;
+            case COMMAND_DUMP:
+                if (answer == 0) {
+                    ret = ItemMgr.dumpAll(g_p_Item_piece->item);
+                    SndCall(0, 0xD, NULL, 0, 0, NULL);
+                } else {
+                    SndCall(0, 5, NULL, 0, 0, NULL);
+                }
+                break;
+            }
+            commandFadeOut(this);
+            for (int i = 0; i < CONFIRM_NUM; i++) {
+                confirm[i]->field_0xb2 |= 0xF;
+            }
+            if (ret) {
+                wk->field_0x330->rehash();
+                if (wk->field_0x330->side_board->getPieceNum() == 0) {
+                    wk->field_0x330->salvCursor();
+                }
+            }
+            if (!is_message) {
+                change(0, wk);
+            }
+        } else {
+            s8 old_answer = answer;
+
+            if (Key.trg & 0x8000000) {
+                answer--;
+            } else if (Key.trg & 0x4000000) {
+                answer++;
+            }
+            answer = answer < 0 ? 0 : answer > 1 ? 1 : answer;
+            if (old_answer != answer) {
+                SndCall(0, 0xA, NULL, 0, 0, NULL);
+            }
+            confirm[5]->field_0x00 &= ~8;
+            confirm[7]->field_0x00 &= ~8;
+            if (answer == 0) {
+                confirm[5]->field_0x00 |= 8;
+            } else {
+                confirm[7]->field_0x00 |= 8;
+            }
+        }
+        break;
+    case 3:
+        if (messageEndCk(wk)) {
+            messageDelete(wk);
+            change(0, wk);
+        }
+        break;
+    }
+}
 
 void PieceCommand::quit(SUB_SCREEN* wk)
 {

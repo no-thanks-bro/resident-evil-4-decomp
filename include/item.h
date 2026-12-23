@@ -231,8 +231,8 @@ inline u8 itemType(u16 id)
 }
 int itemCombineCheck(u16);
 int WeaponNo2WeaponId(u8, u8);
-int WeaponId2WeaponNo(u16);
-int WeaponId2WeaponType(u16);
+u16 WeaponId2WeaponNo(u16);
+u16 WeaponId2WeaponType(u16);
 u16 WeaponId2BulletId(u16, u8);
 u16 WeaponId2ChargeNum(u16, int);
 int WeaponId2MaxLevel(u16, int);
