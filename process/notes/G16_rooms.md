@@ -148,3 +148,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `lui s1, %hi(pG)` at the very top of an end function (`CamCtrl.Comeback(0); SceEventEnd(0); if (RSF_CK...)`), ours has it behind the first call:
   an empty `if (RMF_CK(0)) { }` in front (r327).
 - A group "setEm, used = 1, list number" that reads `tbl[i].no` again for every line: a macro, not an inline function (r327).
+- Numbers or `pG`/`RoomData` move out of a long loop, the game keeps them inside: look for `if (flag) { n++; } else if (...) { ... }` and write it
+  `if (!flag) { if (...) { ... } } else { n++; }` (r206 ashleyTask, 87% -> MATCH at once); `if (a && b)` as two nested `if` does the same
+  (r204 gateTask). A loop whose exit test must stay in the middle: leave it with `goto` behind the loop instead of `break`.
+- `float rate = 0.22f;` as a variable of its own when the number is loaded before the member it is multiplied with (r213 chainMove).
+- `Vec pos` in the same stack place as the two colours of a fade: the `FadeSet` stands in an inline function (r206 changePlayer).
+- `atari_info`: `off()/on()` = 0x300, `offOba()/onOba()` = 0x200. One `for (u32 i ...)` for each loop, no shared `u32 i` at the top.
+- A table value loaded before `pG->room_no`: `inline u32 isAgain(GLOBAL_WORK* g, int no) { return RSF_CK(g->room_no, no); }` (r205).
