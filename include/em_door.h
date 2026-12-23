@@ -14,57 +14,64 @@ struct tagVec;
 
 enum KEY_FLAG { KEY_FLAG_0 };
 
+struct EM_DOOR_WORK {
+    s32 field_0x00;                  /* 0x00 */
+    s32 field_0x04;                  /* 0x04 ? */
+    u8 field_0x08[0x1c];             /* 0x08 */
+    float field_0x24;                /* 0x24 ? */
+    float width;                     /* 0x28 */
+    u8 field_0x2c[0xc4];             /* 0x2C */
+    YARARE_INFO field_0xf0;          /* 0xF0 */
+    YARARE_INFO field_0x130;         /* 0x130 */
+    YARARE_INFO field_0x170;         /* 0x170 */
+    YARARE_INFO field_0x1b0;         /* 0x1B0 */
+    YARARE_INFO field_0x1f0;         /* 0x1F0 */
+    YARARE_INFO field_0x230;         /* 0x230 */
+    YARARE_INFO field_0x270;         /* 0x270 */
+    YARARE_INFO field_0x2b0;         /* 0x2B0 */
+    YARARE_INFO field_0x2f0;         /* 0x2F0 */
+    YARARE_INFO field_0x330;         /* 0x330 */
+    YARARE_INFO field_0x370;         /* 0x370 */
+    YARARE_INFO field_0x3b0;         /* 0x3B0 */
+    YARARE_INFO field_0x3f0;         /* 0x3F0 */
+    u8 field_0x430[0xc];             /* 0x430 */
+    float field_0x43c;               /* 0x43C */
+    s32 field_0x440;                 /* 0x440 */
+    s32 field_0x444;                 /* 0x444 */
+    s32 field_0x448;                 /* 0x448 */
+    s32 field_0x44c;                 /* 0x44C */
+    s32 field_0x450;                 /* 0x450 */
+    float field_0x454;               /* 0x454 */
+    float field_0x458;               /* 0x458 */
+    float field_0x45c;               /* 0x45C */
+    float field_0x460;               /* 0x460 */
+    u8 field_0x464[0xc];             /* 0x464 */
+    Mtx field_0x470;                 /* 0x470 */
+    Mtx field_0x4b0;                 /* 0x4B0: inverse */
+    s32 field_0x4f0;                 /* 0x4F0 */
+    u8 field_0x4f4[0xc];             /* 0x4F4 */
+    Vec field_0x500;                 /* 0x500 */
+    cSat* field_0x510;               /* 0x510 ? */
+    cSat* field_0x514;               /* 0x514 ? */
+    cSat* field_0x518;               /* 0x518 ? */
+    cSat* field_0x51c;               /* 0x51C ? */
+    cSat* field_0x520;               /* 0x520 ? */
+    cSat* field_0x524;               /* 0x524 ? */
+    cModel* field_0x528;             /* 0x528 */
+    cModel* field_0x52c;             /* 0x52C */
+    cModel* field_0x530;             /* 0x530 */
+    cEmDoor* field_0x534;            /* 0x534 */
+    u8 field_0x538[0x4];             /* 0x538 */
+    u8 field_0x53c;                  /* 0x53C */
+    u8 field_0x53d;                  /* 0x53D ? */
+    u8 field_0x53e;                  /* 0x53E ? */
+    u8 field_0x53f;                  /* 0x53F */
+    /* size 0x540 or more */
+};
+
 class cEmDoor : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    s32 field_0x4d4;                 /* 0x4D4 ? */
-    u8 field_0x4d8[0x1c];            /* 0x4D8 */
-    float field_0x4f4;               /* 0x4F4 ? */
-    float field_0x4f8;               /* 0x4F8 */
-    u8 field_0x4fc[0xc4];            /* 0x4FC */
-    YARARE_INFO field_0x5c0;         /* 0x5C0 */
-    YARARE_INFO field_0x600;         /* 0x600 */
-    YARARE_INFO field_0x640;         /* 0x640 */
-    YARARE_INFO field_0x680;         /* 0x680 */
-    YARARE_INFO field_0x6c0;         /* 0x6C0 */
-    YARARE_INFO field_0x700;         /* 0x700 */
-    YARARE_INFO field_0x740;         /* 0x740 */
-    YARARE_INFO field_0x780;         /* 0x780 */
-    YARARE_INFO field_0x7c0;         /* 0x7C0 */
-    YARARE_INFO field_0x800;         /* 0x800 */
-    YARARE_INFO field_0x840;         /* 0x840 */
-    YARARE_INFO field_0x880;         /* 0x880 */
-    YARARE_INFO field_0x8c0;         /* 0x8C0 */
-    u8 field_0x900[0xc];             /* 0x900 */
-    float field_0x90c;               /* 0x90C */
-    s32 field_0x910;                 /* 0x910 */
-    s32 field_0x914;                 /* 0x914 */
-    s32 field_0x918;                 /* 0x918 */
-    s32 field_0x91c;                 /* 0x91C */
-    s32 field_0x920;                 /* 0x920 */
-    float field_0x924;               /* 0x924 */
-    float field_0x928;               /* 0x928 */
-    float field_0x92c;               /* 0x92C */
-    float field_0x930;               /* 0x930 */
-    u8 field_0x934[0x8c];            /* 0x934 */
-    s32 field_0x9c0;                 /* 0x9C0 */
-    u8 field_0x9c4[0xc];             /* 0x9C4 */
-    Vec field_0x9d0;                 /* 0x9D0 */
-    cSat* field_0x9e0;               /* 0x9E0 ? */
-    cSat* field_0x9e4;               /* 0x9E4 ? */
-    cSat* field_0x9e8;               /* 0x9E8 ? */
-    cSat* field_0x9ec;               /* 0x9EC ? */
-    cSat* field_0x9f0;               /* 0x9F0 ? */
-    cSat* field_0x9f4;               /* 0x9F4 ? */
-    cModel* field_0x9f8;             /* 0x9F8 */
-    cModel* field_0x9fc;             /* 0x9FC */
-    cModel* field_0xa00;             /* 0xA00 */
-    cEmDoor* field_0xa04;            /* 0xA04 */
-    u8 field_0xa08[0x4];             /* 0xA08 */
-    u8 field_0xa0c;                  /* 0xA0C */
-    u8 field_0xa0d;                  /* 0xA0D ? */
-    u8 field_0xa0e;                  /* 0xA0E ? */
-    u8 field_0xa0f;                  /* 0xA0F */
+    EM_DOOR_WORK wk;                 /* 0x4D0 */
     /* size 0xA10 or more */
 
     virtual void move();
@@ -74,7 +81,7 @@ public:
     void setChain(u32, u32);
     void setEff(u8);
     void setYarare();
-    int ckOpen();
+    u32 ckOpen();
     int ckKick(tagVec*);
     void setOpen(tagVec*, u32, u32, u32);
     void setOpen2(u32);

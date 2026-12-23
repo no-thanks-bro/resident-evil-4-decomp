@@ -138,7 +138,7 @@ struct EM10_WORK {
     cModel* field_0x254;              /* 0x254 */
     cModelInfo* field_0x258;          /* 0x258 */
     cModelInfo* field_0x25c;          /* 0x25C */
-    s32 field_0x260;                  /* 0x260 */
+    cModelInfo* field_0x260;          /* 0x260 */
     cModelInfo* field_0x264;          /* 0x264 */
     cModelInfo* field_0x268;          /* 0x268 ? */
     cModelInfo* field_0x26c;          /* 0x26C */
