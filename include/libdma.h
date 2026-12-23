@@ -43,11 +43,19 @@ inline u64 DMA_CALL(u32 adr) { return (u64)0x50000000 | ((u64)(adr & 0x0FFFFFFF)
 /* The same for a kind of tag that is given by its number (1 = CNT, 3 = REF) */
 inline u64 DMA_TAG(u32 qwc, u32 id) { return (u64)qwc | ((u64)id << 28); }
 
+/* The same with an address (5 = CALL); spr = the address is in the scratch pad */
+inline u64 DmaTag(u32 qwc, u32 id, u32 adr, u32 spr = 0)
+{
+    return (u64)qwc | ((u64)id << 28) | ((u64)(adr & 0x0FFFFFFF) << 32) | ((u64)spr << 63);
+}
+
 /* Codes for the interface to the vector unit: wait until it is ready, pass qwc quadwords on to the graphics synthesizer */
 #define VIF_FLUSHE 0x10000000
 #define VIF_FLUSH 0x11000000
 #define VIF_FLUSHA 0x13000000
 #define VIF_DIRECT(qwc) (0x50000000 | (qwc))
 #define VIF_MSCAL(adr) (0x14000000 | (adr))
+/* num quadwords go to the memory of the vector unit at adr */
+#define VIF_UNPACK(num, adr) (0x6C000000 | ((num) << 16) | (adr))
 
 #endif

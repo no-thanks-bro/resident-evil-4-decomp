@@ -375,4 +375,41 @@ inline void AddWeightMatrix(const Mtx view, const Mtx world, const Mtx base, f32
         : : "r"(view), "r"(world), "r"(base), "f"(rate), "r"(out) : "$8", "memory");
 }
 
+/* The four matrices of a model go to the program of the vector unit that joins them, and it starts; the program leaves the result in vf17-vf24. */
+inline void ClipModel(const Mtx world, const Mtx base, const Mtx clip, const Mtx view)
+{
+    asm("lqc2 vf1, 0(%0)\n"
+        "lqc2 vf2, 0x10(%0)\n"
+        "lqc2 vf3, 0x20(%0)\n"
+        "lqc2 vf4, 0x30(%0)\n"
+        "lqc2 vf5, 0(%1)\n"
+        "lqc2 vf6, 0x10(%1)\n"
+        "lqc2 vf7, 0x20(%1)\n"
+        "lqc2 vf8, 0x30(%1)\n"
+        "lqc2 vf9, 0(%2)\n"
+        "lqc2 vf10, 0x10(%2)\n"
+        "lqc2 vf11, 0x20(%2)\n"
+        "lqc2 vf12, 0x30(%2)\n"
+        "lqc2 vf13, 0(%3)\n"
+        "lqc2 vf14, 0x10(%3)\n"
+        "lqc2 vf15, 0x20(%3)\n"
+        "lqc2 vf16, 0x30(%3)\n"
+        "vcallms 0"
+        : : "r"(world), "r"(base), "r"(clip), "r"(view));
+}
+
+/* The result of ClipModel(). */
+inline void StoreClip(u128* p)
+{
+    asm("sqc2 vf17, 0(%0)\n"
+        "sqc2 vf18, 0x10(%0)\n"
+        "sqc2 vf19, 0x20(%0)\n"
+        "sqc2 vf20, 0x30(%0)\n"
+        "sqc2 vf21, 0x40(%0)\n"
+        "sqc2 vf22, 0x50(%0)\n"
+        "sqc2 vf23, 0x60(%0)\n"
+        "sqc2 vf24, 0x70(%0)"
+        : : "r"(p) : "memory");
+}
+
 #endif

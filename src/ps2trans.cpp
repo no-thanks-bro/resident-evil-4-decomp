@@ -52,6 +52,28 @@ struct SHAPE_INDEX {
     u16 uv;
 };
 
+/* The register for the depth buffer, field by field */
+struct GS_ZBUF {
+    u64 ZBP : 9;
+    u64 pad09 : 15;
+    u64 PSM : 8;
+    u64 ZMSK : 1;
+    u64 pad33 : 31;
+};
+
+union ZBUF_REG {
+    u64 value;
+    GS_ZBUF bits;
+};
+
+/* What a list of polygons begins with. */
+struct POLY_PACKET {
+    u16 next;     /* 0x0: where its second part is */
+    u8 two;       /* 0x2: it has a second part */
+    u8 num;       /* 0x3: how many matrices */
+    u8 matrix[1]; /* 0x4: their numbers */
+};
+
 void shape_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
 void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
 static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
@@ -99,6 +121,28 @@ static inline void MatrixPalette(cModel* model)
             }
         }
     }
+}
+
+/* Which of the two buffers of the vector unit the next model goes to. */
+static inline u32 ModelBuffer(PS2GLOBAL* gl) { return gl->field_0x270; }
+static inline void FlipModelBuffer(PS2GLOBAL* gl) { gl->field_0x270 ^= 1; }
+
+/* The registers for a list of polygons. */
+static inline void SetDrawEnv(OTW* otw, u64 zbuf, u64 frame, u64 test, u64 alpha, u64 tex1, u64 tex0, u64 miptbp1)
+{
+    StoreQuad(otw, DmaTag(12, 1, 0), VIF_FLUSH, VIF_DIRECT(5));
+    StoreQuad(otw, GifTag(4, 1, 0, 0, 0, 1), 0xE);
+    StoreQuad(otw, 0, SCE_GS_NOP);
+    StoreQuad(otw, zbuf, SCE_GS_ZBUF_1);
+    StoreQuad(otw, frame, SCE_GS_FRAME_1);
+    StoreQuad(otw, test, SCE_GS_TEST_1);
+    StoreQuad(otw, 0, 0, VIF_FLUSHA, VIF_DIRECT(6));
+    StoreQuad(otw, GifTag(5, 1, 0, 0, 0, 1), 0xE);
+    StoreQuad(otw, 0, SCE_GS_TEXFLUSH);
+    StoreQuad(otw, alpha, SCE_GS_ALPHA_1);
+    StoreQuad(otw, tex1, SCE_GS_TEX1_1);
+    StoreQuad(otw, tex0, SCE_GS_TEX0_1);
+    StoreQuad(otw, miptbp1, SCE_GS_MIPTBP1_1);
 }
 
 /* The matrices of the camera, and the registers that stay the same for all models. */
@@ -261,7 +305,79 @@ void AppendModelOt(cModel* model)
 
 INCLUDE_ASM(InsertPacket__FP6cModel);
 
-INCLUDE_ASM(InsertPacketSCR__FP6cModel);
+/* A part of the scenery: it has one matrix. The vector unit works out what is needed to clip it (ClipModel) while the packet is written. */
+void InsertPacketSCR(cModel* model)
+{
+    cModelInfo* info = model->model_info;
+    Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
+    f32 scale = calc_src_col(amb, mat, model);
+    if (scale == 0.0f) {
+        return;
+    }
+    uv_animate(info);
+    ZBUF_REG zbuf_reg;
+    if (model->field_0x154 == 1) {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 1;
+    } else {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 0;
+    }
+    u64 zbuf = zbuf_reg.value;
+    u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
+    u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
+    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
+    model->otw.Open();
+    if (ModelBuffer(gl)) {
+        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
+    } else {
+        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x298));
+    }
+    f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
+    StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
+    StoreQuad(&model->otw, *(u128*)&amb);
+    StoreQuad(&model->otw, *(u128*)&mat);
+    cParts* parts = model->getPartsPtr(0);
+    ClipModel(parts->field_0x10, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    u128* clip;
+    Reserve(&model->otw, clip, 8);
+    cModelData* data = info->model_data;
+    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    u64 tex1 = 0;
+    bool mip = false;
+    for (u32 i = 0; i < info->field_0x28; i++) {
+        TEXHeader* tex = &info->tex_palette->header[poly->field_0x01];
+        if (info->blend_flag & 0x4) {
+            TexBlend(poly, info, tex);
+            mip = true;
+            tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
+        } else {
+            PS2TEX::BuildTex(tex, &model->otw, tex1, mip);
+        }
+        POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
+        u32 next = (u32)packet + packet->next;
+        StoreQuad(&model->otw, DmaTag(0, 5, (u32)packet + 0x10), 0);
+        SetDrawEnv(&model->otw, zbuf, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        if (ModelBuffer(&ps2gl)) {
+            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(24));
+        } else {
+            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(20));
+        }
+        if (packet->two) {
+            StoreQuad(&model->otw, DmaTag(0, 5, next), 0);
+        }
+        poly++;
+    }
+    StoreClip(clip);
+    model->otw.Close();
+    FlipModelBuffer(&ps2gl);
+}
 
 /* A model whose points are worked out here (shape_trans), or that has highlights. */
 void InsertPacketSS(cModel* model)
@@ -707,7 +823,79 @@ void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
 
 INCLUDE_ASM(InsertPacketThermo__FP6cModel);
 
-INCLUDE_ASM(InsertPacketSCRThermo__FP6cModel);
+/* InsertPacketSCR() for the picture that shows the heat. */
+void InsertPacketSCRThermo(cModel* model)
+{
+    cModelInfo* info = model->model_info;
+    Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
+    f32 scale = calc_src_col(amb, mat, model);
+    if (scale == 0.0f) {
+        return;
+    }
+    uv_animate(info);
+    ZBUF_REG zbuf_reg;
+    if (model->field_0x154 == 1) {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 1;
+    } else {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 0;
+    }
+    u64 zbuf = zbuf_reg.value;
+    u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
+    u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
+    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
+    model->otw.Open();
+    if (ModelBuffer(gl)) {
+        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
+    } else {
+        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x298));
+    }
+    f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
+    StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
+    StoreQuad(&model->otw, *(u128*)&amb);
+    StoreQuad(&model->otw, *(u128*)&mat);
+    cParts* parts = model->getPartsPtr(0);
+    ClipModel(parts->field_0x10, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    u128* clip;
+    Reserve(&model->otw, clip, 8);
+    cModelData* data = info->model_data;
+    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    u64 tex1 = 0;
+    bool mip = false;
+    for (u32 i = 0; i < info->field_0x28; i++) {
+        TEXHeader* tex = &info->tex_palette->header[poly->field_0x01];
+        if (info->blend_flag & 0x4) {
+            TexBlend(poly, info, tex);
+            mip = true;
+            tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
+        } else {
+            PS2TEX::BuildTexThermo(tex, &model->otw, tex1, mip, !(poly->field_0x00 & 0x4) ? 2 : 4);
+        }
+        POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
+        u32 next = (u32)packet + packet->next;
+        StoreQuad(&model->otw, DmaTag(0, 5, (u32)packet + 0x10), 0);
+        SetDrawEnv(&model->otw, zbuf, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        if (ModelBuffer(&ps2gl)) {
+            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(24));
+        } else {
+            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(20));
+        }
+        if (packet->two) {
+            StoreQuad(&model->otw, DmaTag(0, 5, next), 0);
+        }
+        poly++;
+    }
+    StoreClip(clip);
+    model->otw.Close();
+    FlipModelBuffer(&ps2gl);
+}
 
 /* The packets for the highlights of a polygon list: the matrix that turns normals into places of the texture, and the texture. */
 void specular_setup(const cPolyHeader* poly, const cModelInfo* info, const TEXHeader* tex, const Mtx mtx, const tagVec& mat, u32& adr, OTW* otw)
