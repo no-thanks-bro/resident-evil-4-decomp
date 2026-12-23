@@ -7,7 +7,6 @@
 #include "em.h"
 #include "espgen42.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "light.h"
 #include "main.h"
@@ -21,17 +20,42 @@
 #include "quake.h"
 #include "vu0math.h"
 
-extern Vec aim_ofs;
-extern Vec rail_pos;
-extern Vec rail_target;
-extern int center_target; /* the camera turns around the point that divides the line of sight like this */
-extern int center_pos;
-extern f32 rail_end_rate;
-extern Vec free_pos;     /* the camera behind the player, and what it looks at */
-extern Vec free_target;
-extern const f32 smooth_tbl[9];
+/* The partner in the way of the camera: from how near, and how large he counts */
+f32 sub_near = 1.1f;
+f32 sub_size = 1.33f;
+f32 sub_size_down = 0.75f;
+f32 sub_height = 200.0f;
+
+f32 water_rate = 2.0f;         /* so far above the water the camera stays */
+Vec aim_ofs = { 0.0f, 1000.0f, 0.0f };
+int aim_unused = 1;            /* GUESS: nothing reads these bytes */
+
+/* For each player: the head, from the bone, and its size */
+Vec head_ofs[6] = {
+    { 0.0f, 85.0f, 30.0f }, { 0.0f, 65.0f, 10.0f }, { 0.0f, 80.0f, 10.0f },
+    { 0.0f, 90.0f, 30.0f }, { 0.0f, 80.0f, 20.0f }, { 0.0f, 85.0f, 25.0f }
+};
+f32 head_size[6] = { 115.0f, 120.0f, 115.0f, 125.0f, 120.0f, 120.0f };
+f32 head_near = 2.0f;
+f32 head_side = 1.5f;
+
+Vec rail_pos = { 0.0f, 1800.0f, -1200.0f };
+Vec rail_target = { 0.0f, 1550.0f, 0.0f };
+int center_target = 1;         /* the camera turns around the point that divides the line of sight like this */
+int center_pos = 2;
+f32 rail_end_rate = 0.95f;
+
+/* The camera behind the player, and what it looks at */
+Vec free_pos = { 0.0f, 1800.0f, -1200.0f };
+Vec free_target = { 0.0f, 1550.0f, 0.0f };
+
+/* How much of the last place stays; the first one is not used */
+static const f32 smooth_tbl[] = { 0.0f, 0.9f, 0.85f, 0.92f, 0.8f, 0.92f, 0.9f, 0.9f, 0.9f, 0.9f };
 
 CameraControl CamCtrl;
+_CAM_B_SPLINE CamBSpline;
+CameraSmooth CamSmth;
+u8 CameraMotionBuffer[0x440];
 
 static int isInQuad(Vec* pos, CUT_AREA* area);
 static int isInPolygon(Vec* pos, CUT_AREA* area);
@@ -52,7 +76,150 @@ CameraControl::CameraControl()
 {
 }
 
-INCLUDE_ASM(HermiteExport__13CameraControlP12_CAMERA_DATAPUc);
+/* A value and its bytes, for a file whose numbers lie on any address */
+union FLOAT_BYTES {
+    f32 f;
+    u8 b[4];
+};
+
+union SHORT_BYTES {
+    u16 s;
+    u8 b[4];
+};
+
+/* The bytes of a value behind p */
+#define PUT_BYTES(p, value)             \
+    for (n = 0; n < 4; n++) {           \
+        *p++ = (value).b[n];            \
+    }
+
+/* The camera as a motion file, for CameraMotion */
+int CameraControl::HermiteExport(_CAMERA_DATA* data, u8* p)
+{
+    u8* buf = p;
+    SHORT_BYTES type;
+    int i;
+    int j;
+    int k;
+    int n;
+
+    *(u16*)p = (data->num - 1) * 30;
+    p += 2;
+    *p++ = 4;
+    for (i = 0; i < 4; i++) {
+        switch (i) {
+        case 0:
+        case 1:
+            type.s = 4;
+            p[0] = type.b[0];
+            p[1] = type.b[1];
+            break;
+        case 2:
+        case 3:
+            type.s = 2;
+            p[0] = type.b[0];
+            p[1] = type.b[1];
+            break;
+        }
+        p += 2;
+    }
+    for (i = 0; i < 4; i++) {
+        *p++ = i;
+    }
+    *p++ = 0;
+    *(u32*)p = 0;
+    p += 4;
+    u32* key = (u32*)p;
+    for (i = 0; i < 4; i++) {
+        *(u32*)p = 0;
+        p += 4;
+    }
+    u16* time;
+    for (i = 0; i < 4; i++) {
+        key[i] = p - buf;
+        for (j = 0; j < 3; j++) {
+            f32 now;
+            f32 next;
+            f32 prev;
+
+            next = prev = now = 0.0f;
+            *(u16*)p = data->num;
+            p += 2;
+            time = (u16*)p;
+            for (k = 0; k < data->num; k++) {
+                if (data->time == NULL) {
+                    *(u16*)p = k * 30;
+                } else {
+                    *(u16*)p = data->time[k];
+                }
+                p += 2;
+            }
+            for (k = 0; k < data->num; k++) {
+                int k0 = k - 1;
+                int k1 = k + 1;
+
+                if (k1 > data->num - 1) {
+                    k1 = data->num - 1;
+                }
+                if (k0 < 0) {
+                    k0 = 0;
+                }
+
+                switch (i) {
+                case 0:
+                    now = ((f32*)&data->pos[k])[j];
+                    prev = ((f32*)&data->pos[k0])[j];
+                    next = ((f32*)&data->pos[k1])[j];
+                    break;
+                case 1:
+                    now = ((f32*)&data->target[k])[j];
+                    prev = ((f32*)&data->target[k0])[j];
+                    next = ((f32*)&data->target[k1])[j];
+                    break;
+                case 2:
+                    now = data->roll[k];
+                    prev = data->roll[k0];
+                    next = data->roll[k1];
+                    break;
+                case 3:
+                    now = data->fovy[k];
+                    prev = data->fovy[k0];
+                    next = data->fovy[k1];
+                    now *= PI / 180.0f;
+                    prev *= PI / 180.0f;
+                    next *= PI / 180.0f;
+                    break;
+                }
+                FLOAT_BYTES value = { now };
+                PUT_BYTES(p, value);
+                f32 t0 = time[k] - time[k0];
+                f32 t1 = time[k1] - time[k];
+                f32 speed;
+                if (k == 0) {
+                    speed = (next - now) / t1;
+                } else if (data->num - 1 == k) {
+                    speed = (now - prev) / t0;
+                } else {
+                    f32 speed0 = (now - prev) / t0;
+                    f32 speed1 = (next - now) / t1;
+                    speed = (t1 * speed0 + t0 * speed1) / (t0 + t1);
+                }
+                value.f = speed * t0;
+                PUT_BYTES(p, value);
+                PUT_BYTES(p, value);
+            }
+        }
+        int rest = (p - buf) % 4;
+        if (rest) {
+            rest = 4 - rest;
+            for (j = 0; j < rest; j++) {
+                *p++ = 0;
+            }
+        }
+    }
+    *(u16*)buf = time[data->num - 1];
+    return p - buf;
+}
 
 /* Back from a special camera to those of the room. */
 void CameraControl::Comeback(u32)
@@ -168,10 +335,6 @@ void CameraControl::CoreDataRead(u8* data)
     pG->core_camera = calcAddr(data);
 }
 
-extern f32 sub_near;      /* the partner in the way of the camera: from how near, and how large he counts */
-extern f32 sub_size;
-extern f32 sub_size_down;
-extern f32 sub_height;
 
 static inline f32 distanceXZ(Vec b, Vec a)
 {
@@ -831,7 +994,6 @@ void CameraControl::Check()
     }
 }
 
-extern f32 water_rate;    /* so far above the water the camera stays */
 
 void CameraControl::Move()
 {
@@ -982,10 +1144,6 @@ void CameraInterpolation::move(CAMERA_POINT& to)
     }
 }
 
-extern Vec head_ofs[6];   /* for each player: the head, from the bone */
-extern f32 head_size[6];
-extern f32 head_near;
-extern f32 head_side;
 
 /* Is the camera too near to the head of the player? Then it goes to the side. */
 static int keepOffHead(Mtx m, Vec* pos)
@@ -1083,7 +1241,7 @@ void CameraControl::r0_Pan()
         p.fovy = data->fovy[0];
         p.target = aim;
         point = p;
-        CamSmth.start(smooth_tbl[0]);
+        CamSmth.start(smooth_tbl[1]);
         step++;
     case 1:
         p.pos = camera.pos;
@@ -1107,7 +1265,7 @@ void CameraControl::r0_Track()
         searchRail(spline, data, &aim, 0);
         calcSpline(spline, &cam, 0);
         point = cam.point;
-        CamSmth.start(smooth_tbl[1]);
+        CamSmth.start(smooth_tbl[2]);
         step++;
         break;
     case 1:
@@ -1131,7 +1289,7 @@ void CameraControl::r0_RailPan()
         calcSpline(spline, &cam, 0);
         cam.target = aim;
         point = cam.point;
-        CamSmth.start(smooth_tbl[1]);
+        CamSmth.start(smooth_tbl[2]);
         step++;
         break;
     case 1:

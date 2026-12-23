@@ -326,3 +326,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   group with the odd place comes first among the nested ones; what stands before it calls its helper straight from the body (`u128* next = otw->vif1_ptr; PutMatrix(next, m); otw->vif1_ptr = next;`, specular_trans).
 - [code] `lui; addiu` of a global's address made new in front of a use where ours keeps the address over the loop (saved registers shifted, constants moved up) -> the use reads `obj.member` itself, not an inline
   function with a pointer parameter, and only the first use may count: try each use both ways (specular_trans: 79% to a match).
+- [flow] `beqz v0, +2; x = y` where ours makes `movn` -> the arm calculates its value itself, `if (k1 > data->num - 1) { k1 = data->num - 1; }`, not from a variable; with `bnel` in place of `beqz` and the next statement in the slot:
+  that statement (`k0 = k - 1;`) stands in front of the `if` (HermiteExport).
+- [code] `sw zero, 0x10(sp); lw; or; sw` for a value that is then copied byte by byte -> `union { f32 f; u8 b[4]; } value = { now };`. A local that begins at 0x10 although only 2 bytes lie in front of it: the one in front is
+  a union or an array larger than what is used of it, `union { u16 s; u8 b[4]; }` (HermiteExport).

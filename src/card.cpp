@@ -1,4 +1,5 @@
 #include "card.h"
+#include "fade_white.h"
 #include "cockpit.h"
 #include "datactrl.h"
 #include "dvd.h"

@@ -687,7 +687,6 @@ main,0x2efa64,center_pos
 main,0x2efa68,rail_end_rate
 main,0x2efa70,free_pos
 main,0x2efa80,free_target
-main,0x3a7e04,smooth_tbl
 main,0x1015c0,isAreaOn__FP8CUT_AREAUcUc
 main,0x101600,isInArea__FP6tagVecP8CUT_AREAf
 main,0x1017e8,isInQuad__FP6tagVecP8CUT_AREA
