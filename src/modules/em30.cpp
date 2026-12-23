@@ -196,9 +196,9 @@ static void Em30_R0_Init(cEm30* em)
     em->atari_info.init(0.0f, 0.0f, 0.0f, 800.0f, 700.0f, 700.0f, 3000.0f, 1, 0x2000, 10);
     em->state.setFlag(1);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 400.0f, 200.0f, 1, 1);
-    YarareAdd(em, &wk->field_0x10, 0.0f, 0.0f, 0.0f, 200.0f, 100.0f, 5, 1);
-    YarareAdd(em, &wk->field_0x50, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
-    YarareAdd(em, &wk->field_0x90, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 200.0f, 100.0f, 5, 1);
+    YarareAdd(em, &wk->yarare[1], 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
+    YarareAdd(em, &wk->yarare[2], 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
     EspDataLoad(DataAdr(em->motion_data, 14), 0x28, ESP_DATALOAD_FLG_0);
     wk->flag = 0;

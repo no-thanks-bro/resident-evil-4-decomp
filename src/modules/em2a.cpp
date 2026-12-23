@@ -727,13 +727,13 @@ static void Em2aYarareSet(cEm2a* em)
     case 1:
     case 2:
         YarareInit(em, 0.0f, -150.0f, -100.0f, 130.0f, 300.0f, 1, 1);
-        YarareAdd(em, &wk->field_0x70, 0.0f, -150.0f, 100.0f, 130.0f, 300.0f, 3, 1);
+        YarareAdd(em, &wk->yarare[0], 0.0f, -150.0f, 100.0f, 130.0f, 300.0f, 3, 1);
         len = ABSF(em->getPartsPtr(1)->pos.z) * 0.4f;
-        YarareAdd(em, &wk->field_0xb0, 0.0f, -30.0f, 0.0f, 130.0f, len, 1, 5);
-        YarareAdd(em, &wk->field_0xf0, 0.0f, -50.0f, len, 130.0f, len, 1, 5);
-        YarareAdd(em, &wk->field_0x130, 0.0f, -70.0f, len * 2.0f, 130.0f, len, 1, 5);
-        YarareAdd(em, &wk->field_0x170, 0.0f, -50.0f, len * 3.0f, 130.0f, len, 1, 5);
-        YarareAdd(em, &wk->field_0x1b0, 0.0f, -30.0f, len * 4.0f, 130.0f, len, 1, 5);
+        YarareAdd(em, &wk->yarare[1], 0.0f, -30.0f, 0.0f, 130.0f, len, 1, 5);
+        YarareAdd(em, &wk->yarare[2], 0.0f, -50.0f, len, 130.0f, len, 1, 5);
+        YarareAdd(em, &wk->yarare[3], 0.0f, -70.0f, len * 2.0f, 130.0f, len, 1, 5);
+        YarareAdd(em, &wk->yarare[4], 0.0f, -50.0f, len * 3.0f, 130.0f, len, 1, 5);
+        YarareAdd(em, &wk->yarare[5], 0.0f, -30.0f, len * 4.0f, 130.0f, len, 1, 5);
         break;
     }
 }

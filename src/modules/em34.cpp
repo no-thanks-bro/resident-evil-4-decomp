@@ -176,17 +176,17 @@ static void Em34_R0_Init(cEm34* em)
         info = ModInfoMgr.create(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
-            wk->field_0x3a8 = info;
+            wk->add_model0 = info;
         }
         info = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
-            wk->field_0x3ac = info;
+            wk->add_model1 = info;
         }
         info = ModInfoMgr.create(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
-            wk->field_0x3b0 = info;
+            wk->add_model2 = info;
         }
         break;
     case 1:
@@ -255,9 +255,9 @@ static void Em34_R0_Init(cEm34* em)
     }
     em->state.setFlag(1);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 400.0f, 200.0f, 1, 1);
-    YarareAdd(em, &wk->field_0x10, 0.0f, 0.0f, 0.0f, 200.0f, 100.0f, 5, 1);
-    YarareAdd(em, &wk->field_0x50, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
-    YarareAdd(em, &wk->field_0x90, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 200.0f, 100.0f, 5, 1);
+    YarareAdd(em, &wk->yarare[1], 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
+    YarareAdd(em, &wk->yarare[2], 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
     EspDataLoad(DataAdr(em->motion_data, 16), 0x2B, ESP_DATALOAD_FLG_0);
     wk->flag = 0;

@@ -267,7 +267,7 @@ void MotSetObj41(u32 no, cObj* obj, u32 motion, u8 est)
         obj->setRno(1, 1, 0, 0);
         break;
     case 13:
-        if (em_wk->field_0xb7 == 0) {
+        if (em_wk->arm_ground == 0) {
             obj->setRno(1, 0, 0, 0);
             break;
         }
@@ -351,7 +351,7 @@ static void Obj41_MatUpdate(cObj41* obj)
     EM3F_WORK* em_wk = &((cEm3f*)em)->wk;
 
     if (obj->type == 0) {
-        if (wk->motion_no == 13 && em_wk->field_0xb7) {
+        if (wk->motion_no == 13 && em_wk->arm_ground) {
             PSMTXIdentity(obj->mat);
             TransMatrix(obj->mat, obj->pos);
             obj->motion.state |= 0x40000000;
@@ -399,7 +399,7 @@ static void Obj41_DmgCk(cObj41* obj)
         if (wk->hit[i] == NULL) {
             continue;
         }
-        float dist = SQRTF(wk->hit[i]->dmg_info.field_0x10);
+        float dist = SQRTF(wk->hit[i]->dmg_info.dist2);
         int near = 0;
         u32 dmg = wk->hit[i]->ckDmgWeapon();
         if (dist < 4000.0f) {
@@ -613,7 +613,7 @@ static void Obj41_PosSet(cObj41* obj)
     OBJ41_WORK* wk = &obj->wk;
     EM3F_WORK* em_wk = &((cEm3f*)wk->em)->wk;
 
-    if (wk->motion_no == 13 && em_wk->field_0xb7 && wk->time < 2.0f) {
+    if (wk->motion_no == 13 && em_wk->arm_ground && wk->time < 2.0f) {
         obj->pos.x = pPL->pos.x;
         obj->pos.z = pPL->pos.z;
         obj->pos.y = SatMgr.getFloor(&pPL->pos, NULL, 600.0f, 100000.0f, 0);

@@ -184,11 +184,11 @@ static void Em24_R0_Init(cEm24* em)
     em->be_flag &= ~0x10;
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 1, 5);
-    YarareAdd(em, &wk->field_0x40, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 3, 5);
-    YarareAdd(em, &wk->field_0x80, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 6, 5);
-    YarareAdd(em, &wk->field_0xc0, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 8, 5);
-    YarareAdd(em, &wk->field_0x100, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 10, 5);
-    YarareAdd(em, &wk->field_0x140, 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 12, 5);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 3, 5);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 6, 5);
+    YarareAdd(em, &wk->yarare[2], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 8, 5);
+    YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 10, 5);
+    YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 50.0f, 50.0f, 12, 5);
     wk->flag = 0;
     wk->stop_time = 0;
     wk->water_timer = 2;
@@ -250,7 +250,7 @@ static void Em24_R1_00(cEm24* em)
         wk->speed.x = 0.0f;
         wk->speed.y = -100.0f;
         wk->speed.z = 200.0f;
-        wk->field_0x20 = 0;
+        wk->work0 = 0;
         wk->atk_hit = 0;
         SndCall(8, 4, &em->pos, em->id, 0, em);
         EstSet(em, -1, NULL, NULL, 0x1C, 5, 0, 0, em, NULL);
@@ -275,9 +275,9 @@ static void Em24_R1_00(cEm24* em)
                 em->pos.y = floor;
                 wk->speed.y = 0.0f;
                 if (MotionMove(em, NULL)) {
-                    wk->field_0x20 = 1;
+                    wk->work0 = 1;
                 }
-                if (wk->field_0x20) {
+                if (wk->work0) {
                     em->atari_info.onSca();
                     em->r_no[0] = 1;
                     em->r_no[1] = 2;
@@ -288,7 +288,7 @@ static void Em24_R1_00(cEm24* em)
             }
         }
         if (MotionMove(em, NULL)) {
-            wk->field_0x20 = 1;
+            wk->work0 = 1;
         }
         break;
     }
@@ -333,7 +333,7 @@ static void Em24_R1_02(cEm24* em)
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 8), NULL, 3, 5, 0);
         }
-        wk->field_0x20 = Rnd() % 3;
+        wk->work0 = Rnd() % 3;
         wk->way_ang = GetXZAngle(&pPL->pos, &em->pos);
         wk->way_ang += fRand1_1() * RAD(90.0f);
         wk->way_ang = LIMIT_ANGLE(wk->way_ang);

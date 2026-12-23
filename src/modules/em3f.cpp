@@ -411,9 +411,9 @@ void cEm3f::move()
     Em3fClothMove2(em, &wk->cloth2);
     Em3fClothReset(em);
     if (SQRTF(SQ_DIST_XZ(&em->pos, &em->old_pos)) < dist * 0.5f) {
-        wk->field_0x9c++;
+        wk->stop_count++;
     } else {
-        wk->field_0x9c = 0;
+        wk->stop_count = 0;
     }
     if (em->r_no[0] != 0) {
         Em3fSeMove(em);
@@ -478,9 +478,9 @@ static void Em3f_R0_Init(cEm3f* em)
     wk->blend_step = 0;
     wk->jump_time = 0.0f;
     wk->hp_rate = 1.0f;
-    wk->field_0x11e = 0;
-    wk->field_0x561 = 0;
-    wk->field_0x560 = 0;
+    wk->die_end = 0;
+    wk->die_start = 0;
+    wk->die_wait = 0;
     wk->side = 0;
     wk->combo = 0;
     wk->blood_count = 0;
@@ -993,7 +993,7 @@ static void Em3f_R1_0D(cEm3f* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 43), NULL, 5, 5, 0);
         EstSet(em, -1, NULL, NULL, wk->est_id, 0x16, 0, 0, em, NULL);
-        wk->field_0xb7 = 0;
+        wk->arm_ground = 0;
         Em3fSeClear(em);
         Em3fSeSet(em, 0x13, 8.0f, 0, 0);
         Em3fSeSet(em, 0x16, 29.0f, 0, 0);
@@ -1034,7 +1034,7 @@ static void Em3f_R1_0D(cEm3f* em)
             wk->wait -= 1.0f;
         }
         if (wk->wait <= 0.0f) {
-            wk->field_0xb7 = 1;
+            wk->arm_ground = 1;
             MotSetObj41(wk->mode, wk->arm[0], DataAdr(em->motion_data, 90), 1);
             if (wk->count >= 2) {
                 wk->wait = 36.0f;
@@ -1051,7 +1051,7 @@ static void Em3f_R1_0D(cEm3f* em)
         if (wk->wait <= 0.0f) {
             wk->count--;
             if (wk->count <= 0 || wk->pl_hit || ((wk->flag & 1) && wk->dist_kind <= 0)) {
-                wk->field_0xb7 = 0;
+                wk->arm_ground = 0;
                 EstSet(em, -1, NULL, NULL, wk->est_id, 0x18, 0, 0, em, NULL);
                 MotionSetCore(em, &em->motion, EmMotion(em, 45), NULL, 0, 5, 0);
                 MotSetObj41(wk->mode, wk->arm[0], DataAdr(em->motion_data, 91), 1);
@@ -2264,12 +2264,12 @@ static void Em3f_R1_Die_00(cEm3f* em)
     SubScreenWait(0x14);
     switch (em->r_no[2]) {
     case 0:
-        wk->field_0x560 = 1;
-        if (wk->field_0x561 == 0) {
+        wk->die_wait = 1;
+        if (wk->die_start == 0) {
             break;
         }
         KeyStop(0x540EFCF1000);
-        wk->field_0x4c = SndStrReq(1, 0x113, 0x80000003, 0, 0, 0.0f);
+        wk->str_id = SndStrReq(1, 0x113, 0x80000003, 0, 0, 0.0f);
         CamCtrl.clearAttachCamera();
         MotionSetCore(em, &em->motion, EmMotion(em, 64), NULL, 0, 5, 0);
         MotSetObj41(wk->mode, wk->arm[0], DataAdr(em->motion_data, 80), 0);
@@ -2285,8 +2285,8 @@ static void Em3f_R1_Die_00(cEm3f* em)
         break;
     case 2:
         Flg_off(pG->stop_flag, 0);
-        SndStrReq(wk->field_0x4c, 8, 0, 0);
-        wk->field_0x11e = 1;
+        SndStrReq(wk->str_id, 8, 0, 0);
+        wk->die_end = 1;
         break;
     }
 }
@@ -2361,9 +2361,9 @@ static void Em3fModelSet(cEm3f* em)
     cModelInfo* info;
 
     em->modelInit(DataAdr(em->motion_data, 8), DataAdr(em->motion_data, 5));
-    wk->field_0x30 = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 5));
-    if (wk->field_0x30) {
-        em->addModel(wk->field_0x30);
+    wk->add_model = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 5));
+    if (wk->add_model) {
+        em->addModel(wk->add_model);
     }
     info = ModInfoMgr.create(DataAdr(em->motion_data, 10), DataAdr(em->motion_data, 5));
     if (info) {

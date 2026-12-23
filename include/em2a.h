@@ -15,13 +15,7 @@ struct EM2A_WORK {
     s32 timer;                       /* 0x4 */
     s32 catch_timer;                 /* 0x8: as long as this runs it pulls who is caught to it */
     u8 field_0xc[0x64];              /* 0xC */
-    YARARE_INFO field_0x70;          /* 0x70 */
-    YARARE_INFO field_0xb0;          /* 0xB0: five parts of the wire */
-    YARARE_INFO field_0xf0;          /* 0xF0 */
-    YARARE_INFO field_0x130;         /* 0x130 */
-    YARARE_INFO field_0x170;         /* 0x170 */
-    YARARE_INFO field_0x1b0;         /* 0x1B0 */
-    u8 field_0x1f0[0x100];           /* 0x1F0 */
+    YARARE_INFO yarare[10];          /* 0x70: 5 from the second on are parts of the wire */
     cCtrl* ctrl11;                   /* 0x2F0 */
     cCtrl* ctrl12;                   /* 0x2F4 */
     u8 field_0x2f8[0x4];             /* 0x2F8 */

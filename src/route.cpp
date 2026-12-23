@@ -27,7 +27,7 @@ void RouteCk()
     for (u32 i = 0; i < num; i++) {
         cEm* em = EmMgr.fastAt(i);
         if (em->isAlive()) {
-            em->field_0x4c2 = 0;
+            em->route_flag = 0;
             if (em->route_ck) {
                 if (next == NULL) {
                     if (em > pEm10Rck) {
@@ -40,7 +40,7 @@ void RouteCk()
             }
         }
     }
-    pPL->field_0x4c2 = 0;
+    pPL->route_flag = 0;
     if (next) {
         pEm10Rck = next;
     } else {
@@ -435,10 +435,10 @@ static int hitCheck(tagVec* from, tagVec* to, u32 atari, u32 flag)
 /* The nearest point of an enemy, looked for once in a round. */
 static int getNearPointEm(cEm* em, int no_hit, u32 atari)
 {
-    if (em->field_0x4c2 & 1) {
+    if (em->route_flag & 1) {
         return em->route_near;
     }
-    em->field_0x4c2 |= 1;
+    em->route_flag |= 1;
     return getNearPoint(&em->pos, no_hit, atari);
 }
 

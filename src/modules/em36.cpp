@@ -352,8 +352,8 @@ static void Em36DamageCk(cEm36* em)
         case 4:
         case 5:
         case 7:
-            if (wk->field_0x95c == 0) {
-                wk->field_0x95c = 120;
+            if (wk->area_dmg_wait == 0) {
+                wk->area_dmg_wait = 120;
                 wk->flag |= 0x200;
                 LifeDownSet2(em, 1000, 0, 0);
                 if (em->hp <= 0) {
@@ -701,32 +701,32 @@ void cEm36::move()
         Em36DamageCk(em);
     }
     wk->flag &= ~0x2BFDDF;
-    if (wk->field_0x950) {
-        wk->field_0x950--;
+    if (wk->wait_time) {
+        wk->wait_time--;
     }
-    if (wk->field_0x95c) {
-        wk->field_0x95c--;
+    if (wk->area_dmg_wait) {
+        wk->area_dmg_wait--;
     }
     for (i = 0; i < 7; i++) {
         if (wk->lost_time[i]) {
             wk->lost_time[i]--;
         }
     }
-    wk->field_0x96f++;
-    if (wk->field_0x96e) {
-        wk->field_0x96e--;
-        if (wk->field_0x96e == 0) {
+    wk->eff_count++;
+    if (wk->catch_time) {
+        wk->catch_time--;
+        if (wk->catch_time == 0) {
             em->atari_info.flag &= ~0x4;
         }
     }
     em->clearStatus(EM_STATUS_3);
     Em36RouteCk(em);
     if (wk->flag & 1) {
-        if (wk->field_0x954) {
-            wk->field_0x954--;
+        if (wk->reach_wait) {
+            wk->reach_wait--;
         }
-        if (wk->field_0x958) {
-            wk->field_0x958--;
+        if (wk->approach_wait) {
+            wk->approach_wait--;
         }
     }
     Em36_R0_tbl[em->r_no[0]](em);
@@ -762,9 +762,9 @@ void cEm36::move()
     em->atari_info.flag = flag;
     dist = SQRTF(SQ_DIST_XZ(&em->pos, &em->old_pos));
     if (dist < old_dist * 0.5f) {
-        wk->field_0x960++;
+        wk->stop_count++;
     } else {
-        wk->field_0x960 = 0;
+        wk->stop_count = 0;
     }
     Em36YarareSwitch(em);
     Em36ParasiteMove(em);
@@ -846,25 +846,25 @@ static void Em36_R0_Init(cEm36* em)
     YarareAdd(em, &wk->yarare[29], 50.0f, -10.0f, 15.0f, 80.0f, 0.0f, 17, 3);
     Em36ParasiteSet(em);
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
-    wk->field_0x970 = 0x41;
-    wk->field_0x971 = 0x42;
-    wk->field_0x972 = 0x43;
-    wk->field_0x973 = 0x44;
-    wk->field_0x974 = 0x45;
+    wk->eff_kind_catch = 0x41;
+    wk->eff_kind_head = 0x42;
+    wk->eff_kind = 0x43;
+    wk->eff_kind_hit = 0x44;
+    wk->eff_kind_lost = 0x45;
     wk->flag = 0;
     wk->field_0x910 = 0;
-    wk->field_0x950 = 0;
-    wk->field_0x954 = (u8)(Rnd() % 150) + 150;
-    wk->field_0x958 = Rnd() % 600 + 450;
-    wk->field_0x914 = 1.0f;
-    wk->field_0x96e = 0;
+    wk->wait_time = 0;
+    wk->reach_wait = (u8)(Rnd() % 150) + 150;
+    wk->approach_wait = Rnd() % 600 + 450;
+    wk->sca_y = 1.0f;
+    wk->catch_time = 0;
     for (i = 0; i < 14; i++) {
         wk->needle[i] = 0.0f;
     }
     for (i = 0; i < 7; i++) {
-        wk->field_0x850[i][0] = NULL;
-        wk->field_0x850[i][1] = NULL;
-        wk->field_0x850[i][2] = NULL;
+        wk->tentacle[i][0] = NULL;
+        wk->tentacle[i][1] = NULL;
+        wk->tentacle[i][2] = NULL;
     }
     switch (em->set_no) {
     case 0:
@@ -873,12 +873,12 @@ static void Em36_R0_Init(cEm36* em)
         case 0:
         case 1:
         default:
-            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         case 2:
         case 3:
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         }
         em->setStatus(EM_STATUS_5);
@@ -902,12 +902,12 @@ static void Em36_R0_Init(cEm36* em)
         case 0:
         case 1:
         default:
-            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         case 2:
         case 3:
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         }
         em->r_no[0] = 1;
@@ -980,12 +980,12 @@ static void Em36_R1_1B(cEm36* em)
         case 0:
         case 1:
         default:
-            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         case 2:
         case 3:
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         }
         em->pos.x = -6050.54f;
@@ -1024,7 +1024,7 @@ static void Em36_R1_1C(cEm36* em)
         if (em->em_flag & 1) {
             em->em_flag &= ~1;
             wk->flag |= 0x200;
-            wk->field_0x958 = 300;
+            wk->approach_wait = 300;
             em->r_no[0] = 1;
             em->r_no[1] = 1;
             em->r_no[2] = 0;
@@ -1064,12 +1064,12 @@ static void Em36_R1_1D(cEm36* em)
         case 0:
         case 1:
         default:
-            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         case 2:
         case 3:
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         }
         em->r_no[2]++;
@@ -1122,23 +1122,23 @@ static void Em36_R1_1E(cEm36* em)
         case 0:
         case 1:
         default:
-            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         case 2:
         case 3:
-            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
             break;
         }
-        wk->field_0x4 = 98;
+        wk->timer = 98;
         em->r_no[2]++;
     case 3:
         em->dmg_info.time = 2;
         if (em->motion.seq_flag & 4) {
             wk->flag |= 0x40;
         }
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
         } else {
             wk->flag |= 0x2000;
         }
@@ -1173,7 +1173,7 @@ static void Em36_R1_00(cEm36* em)
         MotionMove(em, NULL);
         if (pG->pl_life > 0) {
             Em36FindCk(em);
-            if ((wk->flag & 0x200) && wk->field_0x950 == 0) {
+            if ((wk->flag & 0x200) && wk->wait_time == 0) {
                 if (wk->target_ang_abs > RAD(135.0f)) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 3;
@@ -1214,17 +1214,17 @@ static void Em36_R1_01(cEm36* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 45), EmMotion(em, 46), 10, 5, 0);
             break;
         }
-        wk->field_0x4 = (u8)(Rnd() % 6) + 6;
-        wk->field_0x8 = 0;
+        wk->timer = (u8)(Rnd() % 6) + 6;
+        wk->timer2 = 0;
         em->r_no[2]++;
     case 1:
         em->ang.y += Muku(&em->pos, &wk->target_pos, em->ang.y, RAD(5.625f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (MotionMove(em, NULL) && (wk->flag & 1)) {
-            if (wk->field_0x4) {
-                wk->field_0x4--;
+            if (wk->timer) {
+                wk->timer--;
             } else {
-                wk->field_0x950 = 30;
+                wk->wait_time = 30;
                 em->r_no[0] = 1;
                 em->r_no[1] = 6;
                 em->r_no[2] = 0;
@@ -1241,7 +1241,7 @@ static void Em36_R1_01(cEm36* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
-        if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+        if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
             && em->pl_dist < 100000000.0f) {
             em->r_no[0] = 1;
             em->r_no[1] = 2;
@@ -1274,10 +1274,10 @@ static void Em36_R1_01(cEm36* em)
         break;
     case 2:
     case 3:
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
         } else {
-            wk->field_0x8 = 59;
+            wk->timer2 = 59;
             SndCall(8, 0x2E, &em->pos, em->id, 0, em);
         }
         break;
@@ -1295,7 +1295,7 @@ static void Em36_R1_02(cEm36* em)
         case 0:
         case 1:
         default:
-            wk->field_0x958 = Rnd() % 450 + 450;
+            wk->approach_wait = Rnd() % 450 + 450;
             MotionSetCore(em, &em->motion, EmMotion(em, 41), EmMotion(em, 42), 10, 5, 0);
             break;
         case 2:
@@ -1303,16 +1303,16 @@ static void Em36_R1_02(cEm36* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 47), EmMotion(em, 48), 10, 5, 0);
             break;
         }
-        wk->field_0x4 = (u8)(Rnd() % 3) + 4;
+        wk->timer = (u8)(Rnd() % 3) + 4;
         em->r_no[2]++;
     case 1:
         em->ang.y += Muku(&em->pos, &wk->target_pos, em->ang.y, RAD(5.625f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (MotionMove(em, NULL) && (wk->flag & 1)) {
-            if (wk->field_0x4) {
-                wk->field_0x4--;
+            if (wk->timer) {
+                wk->timer--;
             } else {
-                wk->field_0x950 = 30;
+                wk->wait_time = 30;
                 em->r_no[0] = 1;
                 em->r_no[1] = 6;
                 em->r_no[2] = 0;
@@ -1361,17 +1361,17 @@ static void Em36_R1_03(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 43), EmMotion(em, 44), 3, 1, 0);
-        wk->field_0x10 = em->ang.y + PI;
-        wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+        wk->turn_ang = em->ang.y + PI;
+        wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
         em->r_no[2]++;
     case 1:
-        ang = Muku(&em->pos, &wk->target_pos, wk->field_0x10, RAD(5.625f));
-        wk->field_0x10 += ang;
-        wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+        ang = Muku(&em->pos, &wk->target_pos, wk->turn_ang, RAD(5.625f));
+        wk->turn_ang += ang;
+        wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
         em->ang.y += ang;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (MotionMove(em, NULL)) {
-            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -1409,7 +1409,7 @@ static void Em36_R1_04(cEm36* em)
         wk->field_0x14 = 0;
         em->r_no[2]++;
     case 1:
-        em->ang.y += Muku2(em->ang.y, wk->field_0x8f8, RAD(11.25f));
+        em->ang.y += Muku2(em->ang.y, wk->wall_ang, RAD(11.25f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         wk->flag |= 0x440;
         em->setStatus(EM_STATUS_3);
@@ -1469,15 +1469,15 @@ static void Em36_R1_05(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 51), EmMotion(em, 52), 3, 1, 0);
-        PSVECSubtract(&wk->field_0x900, &em->pos, &wk->field_0x900);
-        wk->field_0x900.y = 0.0f;
+        PSVECSubtract(&wk->work_vec, &em->pos, &wk->work_vec);
+        wk->work_vec.y = 0.0f;
         em->r_no[2]++;
     case 1:
         PSMTXRotRad(mat, 'y', em->ang.y);
-        PSMTXMultVecSR(mat, &wk->field_0x900, &wk->field_0x900);
-        PSVECScale(&wk->field_0x900, &add, 0.2f);
+        PSMTXMultVecSR(mat, &wk->work_vec, &wk->work_vec);
+        PSVECScale(&wk->work_vec, &add, 0.2f);
         PSVECAdd(&em->pos, &add, &em->pos);
-        PSVECSubtract(&wk->field_0x900, &add, &wk->field_0x900);
+        PSVECSubtract(&wk->work_vec, &add, &wk->work_vec);
         if (MotionMove(em, NULL)) {
             if (wk->lost & 0xC) {
                 em->r_no[0] = 1;
@@ -1544,7 +1544,7 @@ static void Em36_R1_07(cEm36* em)
         flag = Rnd() % 10 >= 5 ? 0x41 : 1;
         if (em->r_no[3] == 0) {
             MotionSetCore(em, &em->motion, EmMotion(em, 149), EmMotion(em, 150), 5, flag, 0);
-            wk->field_0x4 = 20;
+            wk->timer = 20;
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 89), EmMotion(em, 90), 5, flag, 0);
         }
@@ -1588,24 +1588,24 @@ static void Em36_R1_08(cEm36* em)
         }
         if (ABSF(Muku(&em->pos, &pos, em->ang.y, PI)) < RAD(90.0f)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 68), EmMotion(em, 69), 5, flag, 0);
-            wk->field_0x4 = 20;
+            wk->timer = 20;
             if (pG->rank < 3) {
-                wk->field_0x4 = 5;
+                wk->timer = 5;
             }
             if (pG->rank >= 8) {
-                wk->field_0x4 = 30;
+                wk->timer = 30;
             }
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 70), EmMotion(em, 71), 5, flag, 0);
-            wk->field_0x4 = 0;
+            wk->timer = 0;
         }
-        wk->field_0x8 = 23;
-        wk->field_0x975 = 0;
+        wk->timer2 = 23;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         pos = pPL->pos;
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             if ((wk->flag & 4) && pSUB) {
                 if (wk->lost & 0x10) {
                     pos = pSUB->pos;
@@ -1620,17 +1620,17 @@ static void Em36_R1_08(cEm36* em)
                 }
             }
         }
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             em->ang.y += Muku(&em->pos, &pos, em->ang.y, PI / 23.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (MotionMove(em, NULL)) {
-            if (wk->field_0x975 == 0) {
+            if (wk->atk_hit == 0) {
                 GameAddPoint(LVADD_11);
             }
-            if (wk->field_0x975) {
-                wk->field_0x950 = 0;
+            if (wk->atk_hit) {
+                wk->wait_time = 0;
                 em->r_no[0] = 1;
                 em->r_no[1] = 6;
                 em->r_no[2] = 0;
@@ -1681,16 +1681,16 @@ static void Em36_R1_09(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 163), EmMotion(em, 164), 5, 1, 0);
-        wk->field_0x8 = 23;
-        wk->field_0x975 = 0;
+        wk->timer2 = 23;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (wk->field_0x975 == 0) {
+            if (wk->atk_hit == 0) {
                 GameAddPoint(LVADD_11);
             }
-            if (wk->field_0x975) {
-                wk->field_0x950 = 0;
+            if (wk->atk_hit) {
+                wk->wait_time = 0;
                 em->r_no[0] = 1;
                 em->r_no[1] = 6;
                 em->r_no[2] = 0;
@@ -1819,36 +1819,36 @@ static void Em36_R1_0A(cEm36* em)
         }
         if (ABSF(Muku(&em->pos, &pos, em->ang.y, PI)) < RAD(90.0f)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 53), EmMotion(em, 54), 5, 1, 0);
-            wk->field_0x10 = em->ang.y;
+            wk->turn_ang = em->ang.y;
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 55), EmMotion(em, 56), 5, 1, 0);
-            wk->field_0x10 = em->ang.y + PI;
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            wk->turn_ang = em->ang.y + PI;
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
         }
-        wk->field_0x4 = 20;
+        wk->timer = 20;
         if (pG->rank < 3) {
-            wk->field_0x4 = 5;
+            wk->timer = 5;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 30;
+            wk->timer = 30;
         }
-        wk->field_0x8 = 18;
-        wk->field_0x975 = 0;
+        wk->timer2 = 18;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         pos = pPL->pos;
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             if (wk->lost & 0x10) {
                 pos = pPL->pos;
             } else {
-                GetPlPos(&pos, wk->field_0x8, NULL);
+                GetPlPos(&pos, wk->timer2, NULL);
             }
         }
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &pos, wk->field_0x10, PI / 25.0f);
-            wk->field_0x10 += ang;
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            ang = Muku(&em->pos, &pos, wk->turn_ang, PI / 25.0f);
+            wk->turn_ang += ang;
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -1875,21 +1875,21 @@ static void Em36_R1_0B(cEm36* em)
     int end;
 
     wk->flag |= 0x10;
-    wk->field_0x96e = 2;
+    wk->catch_time = 2;
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 59), NULL, 5, 1, 0);
         PlSetFace(1);
         EmCatchPLSet(em, 0.0f, 2, -328.61f, 0.0f, 648.33f, Em36PlCatch_00);
         PlGachaInit();
-        EffectEspDelete(1, wk->field_0x971, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x971, em);
-        EffectEfmDelete(1, wk->field_0x971, em);
-        EffectEspDelete(1, wk->field_0x972, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x972, em);
-        EffectEfmDelete(1, wk->field_0x972, em);
+        EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind_head, em);
+        EffectEfmDelete(1, wk->eff_kind_head, em);
+        EffectEspDelete(1, wk->eff_kind, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind, em);
+        EffectEfmDelete(1, wk->eff_kind, em);
         if (!(wk->lost & 0x10)) {
-            EstSet(em, -1, NULL, NULL, 0x2D, 0xB, 1, wk->field_0x971, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0xB, 1, wk->eff_kind_head, em, NULL);
         } else {
             EstSet(em, -1, NULL, NULL, 0x2D, 0x2F, 0, 0, em, NULL);
         }
@@ -1898,18 +1898,18 @@ static void Em36_R1_0B(cEm36* em)
         wk->voice_wait = 2;
         wk->field_0x14 = 0;
         wk->field_0x18 = 0;
-        wk->field_0x4 = 25;
-        wk->field_0x8 = 10;
+        wk->timer = 25;
+        wk->timer2 = 10;
         em->r_no[2]++;
     case 1:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
         } else {
             PlGachaMove();
             LifeDownSet2(pPL, 20, 0, 1);
         }
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             end = EmCatchMotionMove(em, 0.3f, 0.2f);
         } else {
             end = MotionMove(em, NULL);
@@ -1931,22 +1931,22 @@ static void Em36_R1_0B(cEm36* em)
         PlSetFace(1);
         EmCatchPLSet(em, 0.0f, 2, -285.13f, 0.0f, 307.3f, Em36PlCatch_00);
         pPL->r_no[2] = 2;
-        EffectEspDelete(1, wk->field_0x971, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x971, em);
-        EffectEfmDelete(1, wk->field_0x971, em);
+        EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind_head, em);
+        EffectEfmDelete(1, wk->eff_kind_head, em);
         if (!(wk->lost & 0x10)) {
             switch (em->type) {
             case 0:
             case 1:
             default:
-                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
                 break;
             case 2:
             case 3:
                 break;
             }
         }
-        EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
         EstSet(em, -1, NULL, NULL, 0x2D, 0x2D, 0, 0, em, NULL);
         em->r_no[2]++;
     case 3:
@@ -1963,22 +1963,22 @@ static void Em36_R1_0B(cEm36* em)
         PlSetFace(1);
         EmCatchPLSet(em, 0.0f, 2, -285.13f, 0.0f, 307.3f, Em36PlCatch_00);
         pPL->r_no[2] = 4;
-        EffectEspDelete(1, wk->field_0x971, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x971, em);
-        EffectEfmDelete(1, wk->field_0x971, em);
+        EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind_head, em);
+        EffectEfmDelete(1, wk->eff_kind_head, em);
         if (!(wk->lost & 0x10)) {
             switch (em->type) {
             case 0:
             case 1:
             default:
-                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
                 break;
             case 2:
             case 3:
                 break;
             }
         }
-        EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->eff_kind, em, NULL);
         EstSet(em, -1, NULL, NULL, 0x2D, 0xC, 0, 0, em, NULL);
         PlGachaInit();
         em->r_no[2]++;
@@ -2081,43 +2081,43 @@ static void Em36_R1_0C(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 57), EmMotion(em, 58), 5, 1, 0);
-        wk->field_0x10 = em->ang.y;
+        wk->turn_ang = em->ang.y;
         EstSet(em, -1, NULL, NULL, 0x2D, 7, 0, 0, em, NULL);
-        wk->field_0x4 = 20;
+        wk->timer = 20;
         if (pG->rank < 3) {
-            wk->field_0x4 = 5;
+            wk->timer = 5;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 30;
+            wk->timer = 30;
         }
-        wk->field_0x8 = 18;
-        wk->field_0x975 = 0;
+        wk->timer2 = 18;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         pos = pPL->pos;
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             if (wk->lost & 0x10) {
                 pos = pPL->pos;
             } else {
-                GetPlPos(&pos, wk->field_0x8, NULL);
+                GetPlPos(&pos, wk->timer2, NULL);
             }
         }
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &pos, wk->field_0x10, PI / 25.0f);
-            wk->field_0x10 += ang;
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            ang = Muku(&em->pos, &pos, wk->turn_ang, PI / 25.0f);
+            wk->turn_ang += ang;
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (MotionMove(em, NULL)) {
             GameAddPoint(LVADD_11);
-            wk->field_0x954 = (u8)(Rnd() % 150) + 150;
+            wk->reach_wait = (u8)(Rnd() % 150) + 150;
             if (pG->rank < 4) {
-                wk->field_0x954 = (u8)(Rnd() % 150) + 300;
+                wk->reach_wait = (u8)(Rnd() % 150) + 300;
             }
             if (pG->rank >= 7) {
-                wk->field_0x954 = (u8)(Rnd() % 150) + 90;
+                wk->reach_wait = (u8)(Rnd() % 150) + 90;
             }
             if (wk->target_ang_abs > RAD(135.0f)) {
                 em->r_no[0] = 1;
@@ -2140,7 +2140,7 @@ static void Em36_R1_0D(cEm36* em)
 
     wk->flag |= 0x10;
     em->dmg_info.time = 2;
-    wk->field_0x96e = 2;
+    wk->catch_time = 2;
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 66), EmMotion(em, 67), 0, 1, 0);
@@ -2149,16 +2149,16 @@ static void Em36_R1_0D(cEm36* em)
         SndCall(8, 0x24, &pPL->getPartsPtr(3)->world, em->id, 0, pPL);
         PlGachaInit();
         EstSet(em, -1, NULL, NULL, 0x2D, 0x24, 0, 0, em, NULL);
-        wk->field_0x4 = 25;
+        wk->timer = 25;
         em->r_no[2]++;
     case 1:
         if (EmCatchMotionMove(em, 1.0f, 1.0f)) {
-            wk->field_0x954 = (u8)(Rnd() % 150) + 150;
+            wk->reach_wait = (u8)(Rnd() % 150) + 150;
             if (pG->rank < 4) {
-                wk->field_0x954 = (u8)(Rnd() % 150) + 300;
+                wk->reach_wait = (u8)(Rnd() % 150) + 300;
             }
             if (pG->rank >= 7) {
-                wk->field_0x954 = (u8)(Rnd() % 150) + 90;
+                wk->reach_wait = (u8)(Rnd() % 150) + 90;
             }
             switch (em->type) {
             case 0:
@@ -2233,7 +2233,7 @@ static void Em36_R1_0E(cEm36* em)
     int end;
 
     wk->flag |= 0x10;
-    wk->field_0x96e = 2;
+    wk->catch_time = 2;
     switch (em->r_no[2]) {
     case 0:
         LifeDownSet2(pPL, 1100, 0, 0);
@@ -2248,18 +2248,18 @@ static void Em36_R1_0E(cEm36* em)
         EmCatchPLSet(em, 0.0f, 2, -50.16f, 0.0f, 887.11f, Em36PlCatch_02);
         SndCall(8, 0x35, &em->pos, em->id, 0, em);
         VibSetData(DataAdr(pG->core_data, 7), 11, 1);
-        wk->field_0x4 = 10;
-        wk->field_0x8 = 45;
+        wk->timer = 10;
+        wk->timer2 = 45;
         em->r_no[2]++;
     case 1:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             end = EmCatchMotionMove(em, 1.0f, 1.0f);
         } else {
             end = MotionMove(em, NULL);
         }
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             wk->flag |= 0x6000;
         }
         if (pG->pl_life <= 0) {
@@ -2341,31 +2341,31 @@ static void Em36_R1_0F(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 64), EmMotion(em, 65), 5, 1, 0);
-        wk->field_0x10 = em->ang.y;
-        wk->field_0x4 = 20;
+        wk->turn_ang = em->ang.y;
+        wk->timer = 20;
         if (pG->rank < 3) {
-            wk->field_0x4 = 5;
+            wk->timer = 5;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 30;
+            wk->timer = 30;
         }
-        wk->field_0x8 = 18;
-        wk->field_0x975 = 0;
+        wk->timer2 = 18;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         pos = pPL->pos;
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
             if (wk->lost & 0x10) {
                 pos = pPL->pos;
             } else {
-                GetPlPos(&pos, wk->field_0x8, NULL);
+                GetPlPos(&pos, wk->timer2, NULL);
             }
         }
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &pos, wk->field_0x10, PI / 25.0f);
-            wk->field_0x10 += ang;
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            ang = Muku(&em->pos, &pos, wk->turn_ang, PI / 25.0f);
+            wk->turn_ang += ang;
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -2394,18 +2394,18 @@ static void Em36_R1_17(cEm36* em)
     case 0:
         if ((wk->lost & 1) && (wk->lost & 2)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 84), EmMotion(em, 85), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x11, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x11, 0, wk->eff_kind_lost, em, NULL);
         } else if (wk->lost & 2) {
             MotionSetCore(em, &em->motion, EmMotion(em, 82), EmMotion(em, 83), 5, 0x41, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0xE, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0xE, 0, wk->eff_kind_lost, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 82), EmMotion(em, 83), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0xD, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0xD, 0, wk->eff_kind_lost, em, NULL);
         }
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -2454,13 +2454,13 @@ static void Em36_R1_18(cEm36* em)
     case 0:
         if ((wk->lost & 1) && (wk->lost & 2)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 110), EmMotion(em, 111), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x3F, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x3F, 0, wk->eff_kind_lost, em, NULL);
         } else if (wk->lost & 2) {
             MotionSetCore(em, &em->motion, EmMotion(em, 108), EmMotion(em, 109), 5, 0x41, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x3D, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x3D, 0, wk->eff_kind_lost, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 108), EmMotion(em, 109), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x3E, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x3E, 0, wk->eff_kind_lost, em, NULL);
         }
         em->r_no[2]++;
     case 1:
@@ -2513,13 +2513,13 @@ static void Em36_R1_19(cEm36* em)
     case 0:
         if ((wk->lost & 4) && (wk->lost & 8)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 114), EmMotion(em, 115), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x40, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x40, 0, wk->eff_kind_lost, em, NULL);
         } else if (wk->lost & 8) {
             MotionSetCore(em, &em->motion, EmMotion(em, 112), EmMotion(em, 113), 5, 0x41, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x10, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x10, 0, wk->eff_kind_lost, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 112), EmMotion(em, 113), 5, 1, 0);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0xF, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0xF, 0, wk->eff_kind_lost, em, NULL);
         }
         em->r_no[2]++;
     case 1:
@@ -2611,7 +2611,7 @@ static void Em36_R1_10(cEm36* em)
         if (pG->pl_life <= 0) {
             break;
         }
-        if (wk->field_0x950 == 0) {
+        if (wk->wait_time == 0) {
             if (wk->lost & 0x10) {
                 pos = pPL->pos;
             } else {
@@ -2623,7 +2623,7 @@ static void Em36_R1_10(cEm36* em)
             case 1:
             default:
                 if ((wk->flag & 1) && dist < 36000000.0f && wk->pl_ang_abs < RAD(30.0f)) {
-                    wk->field_0x950 = 90;
+                    wk->wait_time = 90;
                     em->r_no[0] = 1;
                     em->r_no[1] = 0x14;
                     em->r_no[2] = 0;
@@ -2634,7 +2634,7 @@ static void Em36_R1_10(cEm36* em)
             case 2:
             case 3:
                 if ((wk->flag & 1) && dist < 2250000.0f) {
-                    wk->field_0x950 = 90;
+                    wk->wait_time = 90;
                     em->r_no[0] = 1;
                     em->r_no[1] = 0x13;
                     em->r_no[2] = 0;
@@ -2692,7 +2692,7 @@ static void Em36_R1_11(cEm36* em)
             }
             break;
         }
-        if (wk->field_0x950) {
+        if (wk->wait_time) {
             break;
         }
         if ((wk->lost & 0x10) || pG->rank < 3) {
@@ -2706,7 +2706,7 @@ static void Em36_R1_11(cEm36* em)
         case 1:
         default:
             if ((wk->flag & 1) && dist < 36000000.0f && wk->pl_ang_abs < RAD(30.0f)) {
-                wk->field_0x950 = 90;
+                wk->wait_time = 90;
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x14;
                 em->r_no[2] = 0;
@@ -2717,7 +2717,7 @@ static void Em36_R1_11(cEm36* em)
         case 2:
         case 3:
             if ((wk->flag & 1) && dist < 2250000.0f) {
-                wk->field_0x950 = 90;
+                wk->wait_time = 90;
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x13;
                 em->r_no[2] = 0;
@@ -2743,19 +2743,19 @@ static void Em36_R1_12(cEm36* em)
     case 0:
         if (wk->pl_ang < 0.0f) {
             MotionSetCore(em, &em->motion, EmMotion(em, 116), EmMotion(em, 117), 10, 1, 0);
-            wk->field_0x10 = em->ang.y + RAD(-90.0f);
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            wk->turn_ang = em->ang.y + RAD(-90.0f);
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 116), EmMotion(em, 117), 10, 0x41, 0);
-            wk->field_0x10 = em->ang.y + RAD(90.0f);
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            wk->turn_ang = em->ang.y + RAD(90.0f);
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
         }
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 8) {
-            ang = Muku(&em->pos, &wk->target_pos, wk->field_0x10, RAD(5.625f));
-            wk->field_0x10 += ang;
-            wk->field_0x10 = LIMIT_ANGLE(wk->field_0x10);
+            ang = Muku(&em->pos, &wk->target_pos, wk->turn_ang, RAD(5.625f));
+            wk->turn_ang += ang;
+            wk->turn_ang = LIMIT_ANGLE(wk->turn_ang);
             em->ang.y += ang;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -2778,7 +2778,7 @@ static void Em36_R1_12(cEm36* em)
             }
             break;
         }
-        if (wk->field_0x950) {
+        if (wk->wait_time) {
             break;
         }
         if ((wk->lost & 0x10) || pG->rank < 3) {
@@ -2820,12 +2820,12 @@ static void Em36_R1_13(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 165), EmMotion(em, 166), 5, 1, 0);
-        wk->field_0x8 = 23;
-        wk->field_0x975 = 0;
+        wk->timer2 = 23;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            wk->field_0x950 = 30;
+            wk->wait_time = 30;
             em->r_no[0] = 1;
             em->r_no[1] = 0x10;
             em->r_no[2] = 0;
@@ -2854,23 +2854,23 @@ static void Em36_R1_14(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 100), EmMotion(em, 101), 5, 1, 0);
-        wk->field_0x4 = 20;
+        wk->timer = 20;
         if (pG->rank < 3) {
-            wk->field_0x4 = 5;
+            wk->timer = 5;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 30;
+            wk->timer = 30;
         }
-        wk->field_0x975 = 0;
+        wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             em->ang.y += Muku(&em->pos, &wk->target_pos, em->ang.y, RAD(11.25f));
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (MotionMove(em, NULL)) {
-            wk->field_0x950 = 30;
+            wk->wait_time = 30;
             em->r_no[0] = 1;
             em->r_no[1] = 0x10;
             em->r_no[2] = 0;
@@ -2889,14 +2889,14 @@ static void Em36_R1_15(cEm36* em)
     int end;
 
     wk->flag |= 0x10;
-    wk->field_0x96e = 2;
+    wk->catch_time = 2;
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 102), NULL, 0, 1, 0);
         PlSetFace(1);
         EmCatchPLSet(em, 0.0f, 2, -101.71f, 0.0f, 555.67f, Em36PlCatch_03);
         Em36SetVoice(em, 0xB, 2);
-        EstSet(em, -1, NULL, NULL, 0x2D, 0x2B, 1, wk->field_0x970, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2D, 0x2B, 1, wk->eff_kind_catch, em, NULL);
         PlGachaInit();
         em->r_no[2]++;
     case 1:
@@ -2919,15 +2919,15 @@ static void Em36_R1_15(cEm36* em)
         pPL->r_no[2] = 2;
         pG->pl_life = 0;
         PlSetDamageSe(13);
-        EffectEspDelete(1, wk->field_0x970, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x970, em);
-        EffectEfmDelete(1, wk->field_0x970, em);
+        EffectEspDelete(1, wk->eff_kind_catch, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind_catch, em);
+        EffectEfmDelete(1, wk->eff_kind_catch, em);
         EstSet(em, -1, NULL, NULL, 0x2D, 0x2E, 0, 0, em, NULL);
-        wk->field_0x4 = 10;
+        wk->timer = 10;
         em->r_no[2]++;
     case 3:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             EmCatchMotionMove(em, 1.0f, 1.0f);
         } else {
             MotionMove(em, NULL);
@@ -2940,22 +2940,22 @@ static void Em36_R1_15(cEm36* em)
         pPL->r_no[2] = 4;
         PlGachaInit();
         SndStop(wk->voice_id, 0);
-        EffectEspDelete(1, wk->field_0x970, em, NULL);
-        EffectEspgenDelete(1, wk->field_0x970, em);
-        EffectEfmDelete(1, wk->field_0x970, em);
+        EffectEspDelete(1, wk->eff_kind_catch, em, NULL);
+        EffectEspgenDelete(1, wk->eff_kind_catch, em);
+        EffectEfmDelete(1, wk->eff_kind_catch, em);
         EstSet(em, -1, NULL, NULL, 0x2D, 0x2C, 0, 0, em, NULL);
-        wk->field_0x4 = 10;
+        wk->timer = 10;
         em->r_no[2]++;
     case 5:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             end = EmCatchMotionMove(em, 1.0f, 1.0f);
         } else {
             end = MotionMove(em, NULL);
         }
         if (end) {
             em->atari_info.flag &= ~0x4;
-            wk->field_0x950 = 90;
+            wk->wait_time = 90;
             em->r_no[0] = 1;
             em->r_no[1] = 0x10;
             em->r_no[2] = 0;
@@ -3048,7 +3048,7 @@ static void Em36_R1_16(cEm36* em)
         }
         if (MotionMove(em, NULL)) {
             wk->flag &= ~0x20;
-            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3162,7 +3162,7 @@ static void Em36_R1_Dm_00(cEm36* em)
         if (MotionMove(em, NULL)) {
             switch (em->r_no[3]) {
             default:
-                if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+                if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                     && em->pl_dist < 100000000.0f) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 2;
@@ -3221,12 +3221,12 @@ static void Em36_R1_Dm_01(cEm36* em)
             SndCall(8, 0x36, &em->pos, em->id, 0, em);
             break;
         }
-        wk->field_0x4 = 60;
+        wk->timer = 60;
         em->r_no[2]++;
     case 1:
         wk->flag |= 0x80000;
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             switch ((u8)(Rnd() % 6)) {
             default:
                 wk->flag &= ~0x2000;
@@ -3249,7 +3249,7 @@ static void Em36_R1_Dm_01(cEm36* em)
             }
         }
         if (MotionMove(em, NULL)) {
-            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3289,11 +3289,11 @@ static void Em36_R1_Dm_02(cEm36* em)
             SndCall(8, 0x36, &em->pos, em->id, 0, em);
             break;
         }
-        wk->field_0x4 = 60;
+        wk->timer = 60;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->approach_wait == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3307,8 +3307,8 @@ static void Em36_R1_Dm_02(cEm36* em)
             em->r_no[3] = 10;
         }
         wk->flag |= 0x80000;
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             switch ((u8)(Rnd() % 6)) {
             default:
                 wk->flag &= ~0x2000;
@@ -3389,7 +3389,7 @@ static void Em36_R1_Dm_04(cEm36* em)
             SndCall(8, 0x36, &em->pos, em->id, 0, em);
             break;
         }
-        wk->field_0x4 = 60;
+        wk->timer = 60;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -3407,8 +3407,8 @@ static void Em36_R1_Dm_04(cEm36* em)
             break;
         }
         wk->flag |= 0x80000;
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             switch ((u8)(Rnd() % 6)) {
             default:
                 wk->flag &= ~0x2000;
@@ -3506,8 +3506,8 @@ static void Em36_R1_Die_00(cEm36* em)
             SndCall(8, 0x36, &em->pos, em->id, 0, em);
             break;
         }
-        wk->field_0x4 = 1;
-        wk->field_0x8 = 0;
+        wk->timer = 1;
+        wk->timer2 = 0;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -3532,18 +3532,18 @@ static void Em36_R1_Die_00(cEm36* em)
             if (wk->parts_info[3]) {
                 wk->parts_info[3]->be_flag &= ~0x8;
             }
-            EffectEspDelete(1, wk->field_0x971, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x971, em);
-            EffectEfmDelete(1, wk->field_0x971, em);
-            EffectEspDelete(1, wk->field_0x972, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x972, em);
-            EffectEfmDelete(1, wk->field_0x972, em);
-            EffectEspDelete(1, wk->field_0x973, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x973, em);
-            EffectEfmDelete(1, wk->field_0x973, em);
-            EffectEspDelete(0, wk->field_0x974, em, NULL);
-            EffectEspgenDelete(0, wk->field_0x974, em);
-            EffectEfmDelete(0, wk->field_0x974, em);
+            EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind_head, em);
+            EffectEfmDelete(1, wk->eff_kind_head, em);
+            EffectEspDelete(1, wk->eff_kind, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind, em);
+            EffectEfmDelete(1, wk->eff_kind, em);
+            EffectEspDelete(1, wk->eff_kind_hit, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind_hit, em);
+            EffectEfmDelete(1, wk->eff_kind_hit, em);
+            EffectEspDelete(0, wk->eff_kind_lost, em, NULL);
+            EffectEspgenDelete(0, wk->eff_kind_lost, em);
+            EffectEfmDelete(0, wk->eff_kind_lost, em);
             SndCall(8, 0x25, &em->pos, em->id, 0, em);
             Em36PartsLost(em, 1);
             Em36PartsLost(em, 0);
@@ -3551,11 +3551,11 @@ static void Em36_R1_Die_00(cEm36* em)
             Em36PartsLost(em, 3);
             Em36PartsLost(em, 4);
             Em36PartsLost(em, 5);
-            wk->field_0xc = 151;
-            wk->field_0x4 = 0;
+            wk->timer3 = 151;
+            wk->timer = 0;
         }
         wk->flag |= 0x80000;
-        if (wk->field_0x4) {
+        if (wk->timer) {
             switch ((u8)(Rnd() % 6)) {
             default:
                 wk->flag &= ~0x2000;
@@ -3579,26 +3579,26 @@ static void Em36_R1_Die_00(cEm36* em)
         }
         break;
     case 2:
-        wk->field_0x4 = 0;
-        wk->field_0x8 = 150;
+        wk->timer = 0;
+        wk->timer2 = 150;
         EstSet(em, -1, NULL, NULL, 0x2D, 0x47, 0, 0, em, NULL);
         SndCall(8, 0x3F, &em->pos, em->id, 0, em);
         wk->flag |= 0x100000;
-        wk->field_0x914 = 1.0f;
+        wk->sca_y = 1.0f;
         em->r_no[2]++;
     case 3:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
         } else {
-            wk->field_0x914 -= 0.003f;
-            if (wk->field_0x914 < 0.1f) {
-                wk->field_0x914 = 0.1f;
+            wk->sca_y -= 0.003f;
+            if (wk->sca_y < 0.1f) {
+                wk->sca_y = 0.1f;
             }
             em->pos.y -= 6.0f;
         }
         TransMatrix(em->mat, em->pos);
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
         } else {
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
@@ -3610,9 +3610,9 @@ static void Em36_R1_Die_00(cEm36* em)
         }
         break;
     }
-    if (wk->field_0xc) {
-        wk->field_0xc--;
-        if (wk->field_0xc % 30 == 0) {
+    if (wk->timer3) {
+        wk->timer3--;
+        if (wk->timer3 % 30 == 0) {
             SndCall(8, 0x27, &em->pos, em->id, 0, em);
         }
     }
@@ -3637,8 +3637,8 @@ static void Em36_R1_Die_01(cEm36* em)
             SndCall(8, 0x36, &em->pos, em->id, 0, em);
             break;
         }
-        wk->field_0x4 = 1;
-        wk->field_0x8 = 0;
+        wk->timer = 1;
+        wk->timer2 = 0;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -3663,18 +3663,18 @@ static void Em36_R1_Die_01(cEm36* em)
             if (wk->parts_info[3]) {
                 wk->parts_info[3]->be_flag &= ~0x8;
             }
-            EffectEspDelete(1, wk->field_0x971, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x971, em);
-            EffectEfmDelete(1, wk->field_0x971, em);
-            EffectEspDelete(1, wk->field_0x972, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x972, em);
-            EffectEfmDelete(1, wk->field_0x972, em);
-            EffectEspDelete(1, wk->field_0x973, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x973, em);
-            EffectEfmDelete(1, wk->field_0x973, em);
-            EffectEspDelete(0, wk->field_0x974, em, NULL);
-            EffectEspgenDelete(0, wk->field_0x974, em);
-            EffectEfmDelete(0, wk->field_0x974, em);
+            EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind_head, em);
+            EffectEfmDelete(1, wk->eff_kind_head, em);
+            EffectEspDelete(1, wk->eff_kind, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind, em);
+            EffectEfmDelete(1, wk->eff_kind, em);
+            EffectEspDelete(1, wk->eff_kind_hit, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind_hit, em);
+            EffectEfmDelete(1, wk->eff_kind_hit, em);
+            EffectEspDelete(0, wk->eff_kind_lost, em, NULL);
+            EffectEspgenDelete(0, wk->eff_kind_lost, em);
+            EffectEfmDelete(0, wk->eff_kind_lost, em);
             SndCall(8, 0x25, &em->pos, em->id, 0, em);
             Em36PartsLost(em, 1);
             Em36PartsLost(em, 0);
@@ -3682,11 +3682,11 @@ static void Em36_R1_Die_01(cEm36* em)
             Em36PartsLost(em, 3);
             Em36PartsLost(em, 4);
             Em36PartsLost(em, 5);
-            wk->field_0xc = 151;
-            wk->field_0x4 = 0;
+            wk->timer3 = 151;
+            wk->timer = 0;
         }
         wk->flag |= 0x80000;
-        if (wk->field_0x4) {
+        if (wk->timer) {
             switch ((u8)(Rnd() % 6)) {
             default:
                 wk->flag &= ~0x2000;
@@ -3710,26 +3710,26 @@ static void Em36_R1_Die_01(cEm36* em)
         }
         break;
     case 2:
-        wk->field_0x4 = 0;
-        wk->field_0x8 = 150;
+        wk->timer = 0;
+        wk->timer2 = 150;
         EstSet(em, -1, NULL, NULL, 0x2D, 0x47, 0, 0, em, NULL);
         SndCall(8, 0x3F, &em->pos, em->id, 0, em);
         wk->flag |= 0x100000;
-        wk->field_0x914 = 1.0f;
+        wk->sca_y = 1.0f;
         em->r_no[2]++;
     case 3:
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
         } else {
-            wk->field_0x914 -= 0.003f;
-            if (wk->field_0x914 < 0.1f) {
-                wk->field_0x914 = 0.1f;
+            wk->sca_y -= 0.003f;
+            if (wk->sca_y < 0.1f) {
+                wk->sca_y = 0.1f;
             }
             em->pos.y -= 6.0f;
         }
         TransMatrix(em->mat, em->pos);
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->timer2) {
+            wk->timer2--;
         } else {
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
@@ -3741,9 +3741,9 @@ static void Em36_R1_Die_01(cEm36* em)
         }
         break;
     }
-    if (wk->field_0xc) {
-        wk->field_0xc--;
-        if (wk->field_0xc % 30 == 0) {
+    if (wk->timer3) {
+        wk->timer3--;
+        if (wk->timer3 % 30 == 0) {
             SndCall(8, 0x27, &em->pos, em->id, 0, em);
         }
     }
@@ -3854,13 +3854,13 @@ static bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
     EM36_WORK* wk = &em->wk;
     int hit;
 
-    if (wk->field_0x975) {
+    if (wk->atk_hit) {
         return false;
     }
     hit = EmAtkHitCk(&Em36_atk[no], pos, old, 0);
     if (hit) {
         if (hit & 1) {
-            wk->field_0x975 = 1;
+            wk->atk_hit = 1;
             switch (no) {
             case 0:
                 SndCall(8, 0x1B, &pPL->pos, em->id, 0, pPL);
@@ -3888,7 +3888,7 @@ static bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
                 EmSubBloodSet(em, pos, 1, 0x2D, 0x46);
                 break;
             }
-            wk->field_0x975 = 1;
+            wk->atk_hit = 1;
         }
         return true;
     }
@@ -3941,10 +3941,10 @@ static int Em36PartsBreak(cEm36* em)
         if (!(wk->lost & 0x20)) {
             wk->lost |= 0x20;
             Em36SetPartsModel(em, 0, 1);
-            EstSet(em, -1, NULL, NULL, 0x2D, 1, 0, wk->field_0x974, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x3B, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 1, 0, wk->eff_kind_lost, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x3B, 0, wk->eff_kind_lost, em, NULL);
             SndCall(8, 0x18, &em->pos, em->id, 0, em);
-            wk->field_0x96c = 91;
+            wk->lost_se_time = 91;
             wk->lost_time[0] = 450;
             parts = em->getPartsPtr(0x2D);
             parts->sca.x = 1.0f;
@@ -3957,12 +3957,12 @@ static int Em36PartsBreak(cEm36* em)
         if (!(wk->lost & 0x10)) {
             wk->lost |= 0x10;
             Em36SetPartsModel(em, 1, 1);
-            EffectEspDelete(1, wk->field_0x971, em, NULL);
-            EffectEspgenDelete(1, wk->field_0x971, em);
-            EffectEfmDelete(1, wk->field_0x971, em);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x12, 0, wk->field_0x974, em, NULL);
+            EffectEspDelete(1, wk->eff_kind_head, em, NULL);
+            EffectEspgenDelete(1, wk->eff_kind_head, em);
+            EffectEfmDelete(1, wk->eff_kind_head, em);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x12, 0, wk->eff_kind_lost, em, NULL);
             SndCall(8, 0x18, &em->pos, em->id, 0, em);
-            wk->field_0x96c = 91;
+            wk->lost_se_time = 91;
             wk->lost_time[1] = 450;
             break;
         }
@@ -3971,10 +3971,10 @@ static int Em36PartsBreak(cEm36* em)
         if (!(wk->lost & 1)) {
             wk->lost |= 1;
             Em36SetPartsModel(em, 2, 1);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x1B, 0, wk->field_0x974, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x35, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x1B, 0, wk->eff_kind_lost, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x35, 0, wk->eff_kind_lost, em, NULL);
             SndCall(8, 0x18, &em->pos, em->id, 0, em);
-            wk->field_0x96c = 91;
+            wk->lost_se_time = 91;
             wk->lost_time[2] = 450;
             break;
         }
@@ -3983,10 +3983,10 @@ static int Em36PartsBreak(cEm36* em)
         if (!(wk->lost & 2)) {
             wk->lost |= 2;
             Em36SetPartsModel(em, 3, 1);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x1C, 0, wk->field_0x974, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x36, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x1C, 0, wk->eff_kind_lost, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x36, 0, wk->eff_kind_lost, em, NULL);
             SndCall(8, 0x18, &em->pos, em->id, 0, em);
-            wk->field_0x96c = 91;
+            wk->lost_se_time = 91;
             wk->lost_time[3] = 450;
             break;
         }
@@ -3995,10 +3995,10 @@ static int Em36PartsBreak(cEm36* em)
         if (!(wk->lost & 4)) {
             wk->lost |= 4;
             Em36SetPartsModel(em, 4, 1);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x1D, 0, wk->field_0x974, em, NULL);
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x37, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x1D, 0, wk->eff_kind_lost, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x37, 0, wk->eff_kind_lost, em, NULL);
             SndCall(8, 0x18, &em->pos, em->id, 0, em);
-            wk->field_0x96c = 91;
+            wk->lost_se_time = 91;
             wk->lost_time[4] = 450;
             break;
         }
@@ -4009,10 +4009,10 @@ static int Em36PartsBreak(cEm36* em)
         }
         wk->lost |= 8;
         Em36SetPartsModel(em, 5, 1);
-        EstSet(em, -1, NULL, NULL, 0x2D, 0x1E, 0, wk->field_0x974, em, NULL);
-        EstSet(em, -1, NULL, NULL, 0x2D, 0x38, 0, wk->field_0x974, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2D, 0x1E, 0, wk->eff_kind_lost, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2D, 0x38, 0, wk->eff_kind_lost, em, NULL);
         SndCall(8, 0x18, &em->pos, em->id, 0, em);
-        wk->field_0x96c = 91;
+        wk->lost_se_time = 91;
         wk->lost_time[5] = 450;
         break;
     }
@@ -4049,7 +4049,7 @@ static void Em36PartsRevive(cEm36* em)
     }
     if (wk->lost & 0x10) {
         if (wk->lost_time[1] == 9) {
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x39, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x39, 0, wk->eff_kind_lost, em, NULL);
         }
         if (wk->lost_time[1] == 0) {
             wk->lost &= ~0x10;
@@ -4060,7 +4060,7 @@ static void Em36PartsRevive(cEm36* em)
             case 0:
             case 1:
             default:
-                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->eff_kind_head, em, NULL);
                 break;
             case 2:
             case 3:
@@ -4075,7 +4075,7 @@ static void Em36PartsRevive(cEm36* em)
             parts->sca.y = parts->sca.y * 0.92f + 0.05f * 0.08f;
         }
         if (wk->lost_time[0] == 9) {
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x3A, 0, wk->field_0x974, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x3A, 0, wk->eff_kind_lost, em, NULL);
         }
         if (wk->lost_time[0] == 0) {
             wk->lost &= ~0x20;
@@ -4084,11 +4084,11 @@ static void Em36PartsRevive(cEm36* em)
             SndCall(8, 0x17, &em->pos, em->id, 0, em);
         }
     }
-    if (wk->field_0x96c) {
-        if (wk->field_0x96c % 30 == 1) {
+    if (wk->lost_se_time) {
+        if (wk->lost_se_time % 30 == 1) {
             SndCall(8, 0x27, &em->pos, em->id, 0, em);
         }
-        wk->field_0x96c--;
+        wk->lost_se_time--;
     }
 }
 
@@ -4582,16 +4582,16 @@ static void Em36FloorMove(cEm36* em)
             y0 = -1500.0f;
         }
         ang = -Vu0Atan2f(y0, SQRTF(SQ_DIST_XZ(&pos0, &pos1)));
-        if (wk->field_0x8f0) {
-            wk->field_0x8f0--;
+        if (wk->slope_wait) {
+            wk->slope_wait--;
         }
     } else {
         ang = 0.0f;
-        wk->field_0x8f0 = 30;
+        wk->slope_wait = 30;
     }
-    wk->field_0x8e0.x = wk->field_0x8e0.x * 0.95f + ang * 0.05f;
-    RotMatrix(mat, wk->field_0x8e0);
-    ang = wk->field_0x8e0.x;
+    wk->slope_ang.x = wk->slope_ang.x * 0.95f + ang * 0.05f;
+    RotMatrix(mat, wk->slope_ang);
+    ang = wk->slope_ang.x;
     if (ang > 0.0f) {
         ang -= 0.1f;
         if (ang < 0.0f) {
@@ -4603,14 +4603,14 @@ static void Em36FloorMove(cEm36* em)
             ang = 0.0f;
         }
     }
-    if (wk->field_0x8f0 == 0 || wk->field_0x8f0 == 30) {
+    if (wk->slope_wait == 0 || wk->slope_wait == 30) {
         ang = 0.0f;
     }
     ang *= 150.0f;
-    wk->field_0x8f4 = wk->field_0x8f4 * 0.9f + ang * 0.1f;
+    wk->slope_move = wk->slope_move * 0.9f + ang * 0.1f;
     add.x = 0.0f;
     add.y = 0.0f;
-    add.z = wk->field_0x8f4;
+    add.z = wk->slope_move;
     PSMTXMultVecSR(em->mat, &add, &add);
     PSVECAdd(&em->pos, &add, &em->pos);
     PSMTXConcat(em->mat, mat, em->mat);
@@ -4730,7 +4730,7 @@ static void Em36HitEffSet(cEm36* em, u32 no)
             }
         }
     }
-    EstSet(em, -1, NULL, NULL, 0x2D, eff, 1, wk->field_0x973, em, NULL);
+    EstSet(em, -1, NULL, NULL, 0x2D, eff, 1, wk->eff_kind_hit, em, NULL);
 }
 
 static void Em36DoorCk(cEm36* em)
@@ -4841,7 +4841,7 @@ static bool Em36NextAct(cEm36* em)
     dis = SQ_DIST_XZ(&em->pos, &pos);
     dis_y = em->pos.y - pPL->pos.y;
     dis_y = ABSF(dis_y);
-    if (wk->field_0x954 == 0 && (wk->flag & 1) && !(wk->lost & 3) && dis > 2250000.0f && dis < 12250000.0f && dis_y < 250.0f
+    if (wk->reach_wait == 0 && (wk->flag & 1) && !(wk->lost & 3) && dis > 2250000.0f && dis < 12250000.0f && dis_y < 250.0f
         && (wk->flag & 0x800) && wk->pl_ang_abs < RAD(45.0f)) {
         switch (em->type) {
         case 0:
@@ -4880,12 +4880,12 @@ static bool Em36NextAct(cEm36* em)
             }
             break;
         }
-        wk->field_0x954 = (u8)(Rnd() % 150) + 150;
+        wk->reach_wait = (u8)(Rnd() % 150) + 150;
         if (pG->rank < 4) {
-            wk->field_0x954 = (u8)(Rnd() % 150) + 300;
+            wk->reach_wait = (u8)(Rnd() % 150) + 300;
         }
         if (pG->rank >= 7) {
-            wk->field_0x954 = (u8)(Rnd() % 150) + 90;
+            wk->reach_wait = (u8)(Rnd() % 150) + 90;
         }
     }
     if (dis < 2250000.0f && dis_y < 500.0f) {
@@ -5105,19 +5105,19 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[0] <= 300) {
                 on = 1;
-                EstSet(em, -1, NULL, NULL, 0x2D, 0x21, 0, wk->field_0x974, em, NULL);
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x23, 0, wk->field_0x974, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2D, 0x21, 0, wk->eff_kind_lost, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x23, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x2A, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x2A, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[0] == 300) {
                 SndCall(8, 0x13, &em->pos, em->id, 0, em);
-                wk->field_0x96a = 29;
-                EstSet(em, -1, NULL, NULL, 0x2D, 0x22, 0, wk->field_0x974, em, NULL);
+                wk->grow_se_wait = 29;
+                EstSet(em, -1, NULL, NULL, 0x2D, 0x22, 0, wk->eff_kind_lost, em, NULL);
             }
             continue;
         case 1:
@@ -5126,20 +5126,20 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[1] <= 300) {
                 on = 1;
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x20, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x20, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x29, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x29, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[1] != 300) {
                 continue;
             }
             SndCall(8, 0x13, &em->pos, em->id, 0, em);
-            wk->field_0x96a = 29;
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x1F, 0, wk->field_0x974, em, NULL);
+            wk->grow_se_wait = 29;
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x1F, 0, wk->eff_kind_lost, em, NULL);
             break;
         case 2:
             if (!(wk->lost & 1)) {
@@ -5147,20 +5147,20 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[2] <= 300) {
                 on = 1;
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x14, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x14, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x25, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x25, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[2] != 300) {
                 continue;
             }
             SndCall(8, 0x13, &em->pos, em->id, 0, em);
-            wk->field_0x96a = 29;
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x13, 0, wk->field_0x974, em, NULL);
+            wk->grow_se_wait = 29;
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x13, 0, wk->eff_kind_lost, em, NULL);
             break;
         case 3:
             if (!(wk->lost & 2)) {
@@ -5168,20 +5168,20 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[3] <= 300) {
                 on = 1;
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x16, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x16, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x26, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x26, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[3] != 300) {
                 continue;
             }
             SndCall(8, 0x13, &em->pos, em->id, 0, em);
-            wk->field_0x96a = 29;
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x15, 0, wk->field_0x974, em, NULL);
+            wk->grow_se_wait = 29;
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x15, 0, wk->eff_kind_lost, em, NULL);
             break;
         case 4:
             if (!(wk->lost & 4)) {
@@ -5189,20 +5189,20 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[4] <= 300) {
                 on = 1;
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x18, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x18, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x27, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x27, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[4] != 300) {
                 continue;
             }
             SndCall(8, 0x13, &em->pos, em->id, 0, em);
-            wk->field_0x96a = 29;
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x17, 0, wk->field_0x974, em, NULL);
+            wk->grow_se_wait = 29;
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x17, 0, wk->eff_kind_lost, em, NULL);
             break;
         case 5:
             if (!(wk->lost & 8)) {
@@ -5210,41 +5210,41 @@ static void Em36EffMove(cEm36* em)
             }
             if (wk->lost_time[5] <= 300) {
                 on = 1;
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x1A, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x1A, 0, wk->eff_kind_lost, em, NULL);
                 }
             } else {
-                if (wk->field_0x96f % 3 == 0) {
-                    EstSet(em, -1, NULL, NULL, 0x2D, 0x28, 0, wk->field_0x974, em, NULL);
+                if (wk->eff_count % 3 == 0) {
+                    EstSet(em, -1, NULL, NULL, 0x2D, 0x28, 0, wk->eff_kind_lost, em, NULL);
                 }
             }
             if (wk->lost_time[5] != 300) {
                 continue;
             }
             SndCall(8, 0x13, &em->pos, em->id, 0, em);
-            wk->field_0x96a = 29;
-            EstSet(em, -1, NULL, NULL, 0x2D, 0x19, 0, wk->field_0x974, em, NULL);
+            wk->grow_se_wait = 29;
+            EstSet(em, -1, NULL, NULL, 0x2D, 0x19, 0, wk->eff_kind_lost, em, NULL);
             break;
         default:
             continue;
         }
         for (i = 0; i < 3; i++) {
-            if (wk->field_0x850[no][i] == NULL) {
+            if (wk->tentacle[no][i] == NULL) {
                 Vec pos = Em36_tentacle_pos[no][i];
                 Vec ang = Em36_tentacle_ang[no][i];
                 cObj* obj = SetObj16(DataAdr(em->motion_data, 141), DataAdr(em->motion_data, 142), em, em, Em36_tentacle_parts[no], 0x11, &pos, &ang);
                 if (obj) {
                     MotSetObj16(obj, DataAdr(em->motion_data, 143), 4, step * i);
-                    wk->field_0x850[no][i] = (cObj16*)obj;
+                    wk->tentacle[no][i] = (cObj16*)obj;
                 }
             }
         }
     }
     if (on) {
-        if (wk->field_0x96a) {
-            wk->field_0x96a--;
+        if (wk->grow_se_wait) {
+            wk->grow_se_wait--;
         } else {
-            wk->field_0x96a = 29;
+            wk->grow_se_wait = 29;
             SndCall(8, 0x14, &em->pos, em->id, 0, em);
         }
     }
@@ -5256,9 +5256,9 @@ static void Em36PartsLost(cEm36* em, u32 no)
     u32 i;
 
     for (i = 0; i < 3; i++) {
-        if (wk->field_0x850[no][i]) {
-            wk->field_0x850[no][i]->clearLostWait();
-            wk->field_0x850[no][i] = NULL;
+        if (wk->tentacle[no][i]) {
+            wk->tentacle[no][i]->clearLostWait();
+            wk->tentacle[no][i] = NULL;
         }
     }
 }
@@ -5426,7 +5426,7 @@ static bool Em36WallCk(cEm36* em)
     if (SatMgr.hitCheck(pos0, pos1, NULL, &nrm, 0, 0) & 0x102010) {
         ang = Vu0Atan2f(-nrm.x, -nrm.z);
         if (!(ABSF(Muku2(em->ang.y, ang, PI)) > RAD(30.0f))) {
-            wk->field_0x8f8 = ang;
+            wk->wall_ang = ang;
             em->r_no[0] = 1;
             em->r_no[1] = 4;
             em->r_no[2] = 0;
@@ -5453,7 +5453,7 @@ static bool Em36WallAngCk(cEm36* em)
     if (STA_CK(STATUS_FLAG_44)) {
         return false;
     }
-    if (wk->field_0x960 % 10 != 5) {
+    if (wk->stop_count % 10 != 5) {
         return false;
     }
     pos0.x = 0.0f;
@@ -5496,18 +5496,18 @@ static bool Em36WallAngCk(cEm36* em)
     if (side == 3) {
         return false;
     }
-    wk->field_0x900 = em->pos;
+    wk->work_vec = em->pos;
     if (side & 1) {
         add.x = -300.0f;
         add.y = 0.0f;
         add.z = 0.0f;
-        PSMTXMultVec(mat, &add, &wk->field_0x900);
+        PSMTXMultVec(mat, &add, &wk->work_vec);
     }
     if (side & 2) {
         add.x = 300.0f;
         add.y = 0.0f;
         add.z = 0.0f;
-        PSMTXMultVec(mat, &add, &wk->field_0x900);
+        PSMTXMultVec(mat, &add, &wk->work_vec);
     }
     em->r_no[0] = 1;
     em->r_no[1] = 5;
@@ -5664,7 +5664,7 @@ static bool Em36FlashCk(cEm36* em)
             em->r_no[2] = 0;
             em->r_no[3] = 1;
         }
-        wk->field_0x900 = pos;
+        wk->work_vec = pos;
     }
     return true;
 }
@@ -5681,7 +5681,7 @@ static void Em36ScaleMove(cEm36* em)
     }
     PSMTXIdentity(mat);
     sca.x = 1.0f;
-    sca.y = wk->field_0x914;
+    sca.y = wk->sca_y;
     sca.z = 1.0f;
     ScaleMatrix(mat, sca);
     for (parts = em->parts; parts; parts = parts->next_parts) {

@@ -20,14 +20,14 @@ struct EM3F_WORK {
     float route_ang_abs;             /* 0x24 */
     float pl_ang;                    /* 0x28: angle to the player */
     float pl_ang_abs;                /* 0x2C */
-    cModelInfo* field_0x30;          /* 0x30 */
+    cModelInfo* add_model;           /* 0x30: the second model of his body */
     float neck_ang_x;                /* 0x34 */
     float neck_ang_y;                /* 0x38 */
     float waist_ang;                 /* 0x3C */
     float aim_ang;                   /* 0x40: -255 .. 255, how much of the motions for up and down is mixed in */
     s32 aim_hokan;                   /* 0x44 */
     u32 aim_frame;                   /* 0x48 */
-    s32 field_0x4c;                  /* 0x4C */
+    s32 str_id;                      /* 0x4C: the stream that plays while he dies */
     float atk_start;                 /* 0x50: from here to atk_end the player can get out of the way */
     float atk_end;                   /* 0x54 */
     cObj41* arm[2];                  /* 0x58: its two arms */
@@ -43,7 +43,7 @@ struct EM3F_WORK {
     float damage;                    /* 0x90: what it has taken lately */
     float hp_rate;                   /* 0x94: hp / max_hp */
     float speed;                     /* 0x98 */
-    s32 field_0x9c;                  /* 0x9C */
+    s32 stop_count;                  /* 0x9C: frames in which he did not get on */
     s16 mode;                        /* 0xA0: what it does */
     s16 mode_old;                    /* 0xA2: the one before */
     s16 mode_old2;                   /* 0xA4: the one before that */
@@ -60,7 +60,7 @@ struct EM3F_WORK {
     u8 avoid;                        /* 0xB4: the player got out of the way */
     u8 obj_damage;                   /* 0xB5: a cObj41 was hit */
     u8 pl_hit;                       /* 0xB6: the player was hit in this blow */
-    u8 field_0xb7;                   /* 0xB7 */
+    u8 arm_ground;                   /* 0xB7: 1 = arm[0] is not at his body but comes out of the ground at the player, mode 13 */
     float wait;                      /* 0xB8: frames until the next step of an attack */
     s32 count;                       /* 0xBC: how often it repeats a step */
     void* se_motion[8];              /* 0xC0: sounds: the motion they belong to */
@@ -72,7 +72,7 @@ struct EM3F_WORK {
     s16 light_time;                  /* 0x11A */
     u8 combo;                        /* 0x11C: attacks one after the other */
     u8 gun_hit_pl;                   /* 0x11D: a shot has hit the player */
-    u8 field_0x11e;                  /* 0x11E */
+    u8 die_end;                      /* 0x11E: 1 = the motion of his death is over, room 51d goes on */
     u8 movie_init;                   /* 0x11F: the movie is prepared */
     YARARE_INFO yarare[10];          /* 0x120: the other parts of its body that can be hit */
     CLOTH_INFO cloth;                /* 0x3A0 */
@@ -81,8 +81,8 @@ struct EM3F_WORK {
     u8 field_0x550[0x4];             /* 0x550 */
     u32 se_handle;                   /* 0x554: the sound that ends with the mode */
     u8 se_kind[8];                   /* 0x558: 1 = its number goes into se_handle */
-    u8 field_0x560;                  /* 0x560 */
-    u8 field_0x561;                  /* 0x561 */
+    u8 die_wait;                     /* 0x560: 1 = he is dead and waits for room 51d */
+    u8 die_start;                    /* 0x561: 1 = room 51d is ready for his death */
     u8 field_0x562[0xE];             /* 0x562 */
     /* size 0x570 */
 };

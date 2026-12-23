@@ -139,7 +139,7 @@ static void endTask()
         em = (cEm3f*)pWork->em.getPtr();
         if (em) {
             wk = &em->wk;
-            if (wk && wk->field_0x560 == 1) {
+            if (wk && wk->die_wait == 1) {
                 break;
             }
         }
@@ -151,7 +151,7 @@ static void endTask()
     if (em) {
         wk = &em->wk;
         if (wk) {
-            wk->field_0x561 = 1;
+            wk->die_start = 1;
         }
     }
     SndRoomStrStop(2);
@@ -159,7 +159,7 @@ static void endTask()
         em = (cEm3f*)pWork->em.getPtr();
         if (em) {
             wk = &em->wk;
-            if (wk && wk->field_0x11e) {
+            if (wk && wk->die_end) {
                 break;
             }
         }

@@ -276,7 +276,7 @@ static void checkDamage(cEmBox* em)
         case 7:
         case 8:
         case 0x21:
-            if (em->dmg_info.field_0x10 > 36000000.0f) {
+            if (em->dmg_info.dist2 > 36000000.0f) {
                 breakBox(em, 0);
             } else {
                 breakBox(em, 1);

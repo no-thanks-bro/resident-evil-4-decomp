@@ -14,11 +14,7 @@ struct EM09_WORK {
     u32 flag;                        /* 0x0: 0x1 = no way to the player */
     s32 timer;                       /* 0x4 */
     u8 field_0x8[0x8];               /* 0x8 */
-    YARARE_INFO field_0x10;          /* 0x10 */
-    YARARE_INFO field_0x50;          /* 0x50 */
-    YARARE_INFO field_0x90;          /* 0x90 */
-    YARARE_INFO field_0xd0;          /* 0xD0 */
-    YARARE_INFO field_0x110;         /* 0x110 */
+    YARARE_INFO yarare[5];           /* 0x10: the other parts of the body that can be hit */
     MOTION_INFO motion_sub;          /* 0x150 */
     float pl_ang;                    /* 0x240: how far it must turn to the player */
     float pl_ang_abs;                /* 0x244 */

@@ -17,8 +17,8 @@ struct EM_SHIELD_WORK {
     cEm* parent;                     /* 0x28: who holds it */
     cEm* old_parent;                 /* 0x2C: who held it before it fell */
     u32 parent_parts;                /* 0x30 */
-    s32 field_0x34;                  /* 0x34 */
-    s32 field_0x38;                  /* 0x38 */
+    s32 fly_snd;                     /* 0x34: set like that of a thrown weapon, but nothing reads it; so are at_no and most of the sounds and effects */
+    s32 at_no;                       /* 0x38: its event on the map, -1 = none */
     u8 field_0x3c[0x4];              /* 0x3C */
     Vec est_pos;                     /* 0x40: where its effect comes from */
     u8 est_parts;                    /* 0x50 */
@@ -30,29 +30,29 @@ struct EM_SHIELD_WORK {
     u8 field_0x5c[0x4];              /* 0x5C */
     Vec speed[3];                    /* 0x60: of its three points when it falls */
     u8 field_0x90[0x10];             /* 0x90 */
-    u8 field_0xa0;                   /* 0xA0: sounds and effects, 0xFF = none */
-    u8 field_0xa1;                   /* 0xA1 */
-    u8 field_0xa2;                   /* 0xA2 */
+    u8 ground_se_bank;               /* 0xA0: sounds and effects, 0xFF = none */
+    u8 ground_se_no;                 /* 0xA1 */
+    u8 ground_se_id;                 /* 0xA2 */
     u8 se_done;                      /* 0xA3 */
-    u8 field_0xa4;                   /* 0xA4 */
-    u8 field_0xa5;                   /* 0xA5 */
-    u8 field_0xa6;                   /* 0xA6 */
-    u8 field_0xa7;                   /* 0xA7 */
-    u8 field_0xa8;                   /* 0xA8 */
-    u8 field_0xa9;                   /* 0xA9 */
-    u8 field_0xaa;                   /* 0xAA */
-    u8 field_0xab;                   /* 0xAB */
-    u8 field_0xac;                   /* 0xAC */
-    u8 field_0xad;                   /* 0xAD */
-    u8 field_0xae;                   /* 0xAE */
-    u8 field_0xaf;                   /* 0xAF */
-    u8 field_0xb0;                   /* 0xB0 */
+    u8 hit_se_bank;                  /* 0xA4 */
+    u8 hit_se_no;                    /* 0xA5 */
+    u8 hit_se_id;                    /* 0xA6 */
+    u8 damage_se_bank;               /* 0xA7 */
+    u8 damage_se_no;                 /* 0xA8 */
+    u8 damage_se_id;                 /* 0xA9 */
+    u8 fly_se_bank;                  /* 0xAA */
+    u8 fly_se_no;                    /* 0xAB */
+    u8 fly_se_id;                    /* 0xAC */
+    u8 fly_se_time;                  /* 0xAD: from one to the next */
+    u8 wall_se_bank;                 /* 0xAE */
+    u8 wall_se_no;                   /* 0xAF */
+    u8 wall_se_id;                   /* 0xB0 */
     u8 ground_est_id;                /* 0xB1 */
     u8 ground_est_no;                /* 0xB2 */
-    u8 field_0xb3;                   /* 0xB3 */
-    u8 field_0xb4;                   /* 0xB4 */
-    u8 field_0xb5;                   /* 0xB5 */
-    u8 field_0xb6;                   /* 0xB6 */
+    u8 hit_est_id;                   /* 0xB3 */
+    u8 hit_est_no;                   /* 0xB4 */
+    u8 damage_est_id;                /* 0xB5 */
+    u8 damage_est_no;                /* 0xB6 */
     u8 water_est_id;                 /* 0xB7 */
     u8 water_est_no;                 /* 0xB8 */
     u8 est_id;                       /* 0xB9: the effect that comes again and again */

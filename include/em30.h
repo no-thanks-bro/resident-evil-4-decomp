@@ -15,10 +15,7 @@ class cPlayer;
 struct EM30_WORK {
     u32 flag;                        /* 0x0: 0x1 = no way to the player, 0x2 = pSUB is there too, 0x4 = pSUB is the target, 0x10 = the head turns */
     s32 timer;                       /* 0x4 */
-    YARARE_INFO field_0x10;          /* 0x10 */
-    YARARE_INFO field_0x50;          /* 0x50 */
-    YARARE_INFO field_0x90;          /* 0x90 */
-    u8 field_0xd0[0x1c0];            /* 0xD0 */
+    YARARE_INFO yarare[10];          /* 0x10: the other parts of the body that can be hit */
     float pl_ang;                    /* 0x290: how far it must turn to the player */
     float pl_ang_abs;                /* 0x294 */
     float sub_ang;                   /* 0x298: the same for pSUB */

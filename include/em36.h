@@ -22,10 +22,10 @@ struct EM36_PARASITE {
 /* What a Regenerador has in addition to every enemy. */
 struct EM36_WORK {
     u32 flag;                         /* 0x00 */
-    s32 field_0x4;                    /* 0x04 */
-    s32 field_0x8;                    /* 0x08 */
-    s32 field_0xc;                    /* 0x0C */
-    float field_0x10;                 /* 0x10 */
+    s32 timer;                        /* 0x04: counts down */
+    s32 timer2;                       /* 0x08: another one; also how far ahead GetPlPos() looks */
+    s32 timer3;                       /* 0x0C: when it dies: a sound every 30 frames */
+    float turn_ang;                   /* 0x10: where it looks at the end of a motion that turns it */
     s32 field_0x14;                   /* 0x14 */
     s32 field_0x18;                   /* 0x18 */
     u8 field_0x1c[0xc];               /* 0x1C */
@@ -48,37 +48,37 @@ struct EM36_WORK {
     Vec target_pos;                   /* 0x800 */
     cEm* target;                      /* 0x810 */
     EM36_PARASITE parasite[5];        /* 0x814 */
-    cObj16* field_0x850[7][3];        /* 0x850: by the number of the part, as Em36SetPartsModel takes it */
+    cObj16* tentacle[7][3];           /* 0x850: by the number of the part, as Em36SetPartsModel takes it */
     cModelInfo* parts_info[7];        /* 0x8A4 */
     u32 lost;                         /* 0x8C0: the parts that are shot off, one bit for each */
     s32 lost_time[7];                 /* 0x8C4: frames until a part has grown again */
-    Vec field_0x8e0;                  /* 0x8E0 */
-    s16 field_0x8f0;                  /* 0x8F0 */
+    Vec slope_ang;                    /* 0x8E0: how the ground lies under it when it crawls */
+    s16 slope_wait;                   /* 0x8F0: until it begins to slide */
     u8 field_0x8f2[0x2];              /* 0x8F2 */
-    float field_0x8f4;                /* 0x8F4 */
-    float field_0x8f8;                /* 0x8F8 */
+    float slope_move;                 /* 0x8F4: how far it slides in a frame */
+    float wall_ang;                   /* 0x8F8: Em36WallCk(): the angle it turns to */
     u8 field_0x8fc[0x4];              /* 0x8FC */
-    Vec field_0x900;                  /* 0x900 */
+    Vec work_vec;                     /* 0x900: the place it steps to, then the way that is left; or where a flash was */
     s32 field_0x910;                  /* 0x910 */
-    float field_0x914;                /* 0x914 */
+    float sca_y;                      /* 0x914: it sinks together when it is dead */
     float needle[14];                 /* 0x918: how far each needle is out, 0 to 1 */
-    s32 field_0x950;                  /* 0x950 */
-    s32 field_0x954;                  /* 0x954 */
-    s32 field_0x958;                  /* 0x958 */
-    s32 field_0x95c;                  /* 0x95C */
-    u32 field_0x960;                  /* 0x960 */
+    s32 wait_time;                    /* 0x950: until it does something again */
+    s32 reach_wait;                   /* 0x954: until it may reach for the player from 1.5 to 3.5 m again */
+    s32 approach_wait;                /* 0x958: until it may come in the other way of walking again, r_no[1] = 2 */
+    s32 area_dmg_wait;                /* 0x95C: until DmgMgr can hurt it again */
+    u32 stop_count;                   /* 0x960: frames in which something was in its way */
     u32 voice_id;                     /* 0x964 */
     s16 voice_wait;                   /* 0x968: frames until it breathes again */
-    s16 field_0x96a;                  /* 0x96A */
-    s16 field_0x96c;                  /* 0x96C */
-    s8 field_0x96e;                   /* 0x96E */
-    u8 field_0x96f;                   /* 0x96F */
-    u8 field_0x970;                   /* 0x970 */
-    u8 field_0x971;                   /* 0x971 */
-    u8 field_0x972;                   /* 0x972 */
-    u8 field_0x973;                   /* 0x973 */
-    u8 field_0x974;                   /* 0x974 */
-    u8 field_0x975;                   /* 0x975 */
+    s16 grow_se_wait;                 /* 0x96A: until the next sound of a part that grows */
+    s16 lost_se_time;                 /* 0x96C: after the loss of a part: a sound every 30 frames */
+    s8 catch_time;                    /* 0x96E: holds somebody: atari flag 4 goes when it is over */
+    u8 eff_count;                     /* 0x96F: counts the frames, for effects every third one */
+    u8 eff_kind_catch;                /* 0x970: its effects: while it holds the player */
+    u8 eff_kind_head;                 /* 0x971: go with the head */
+    u8 eff_kind;                      /* 0x972: what it always has */
+    u8 eff_kind_hit;                  /* 0x973: Em36HitEffSet() */
+    u8 eff_kind_lost;                 /* 0x974: of the parts that are off or grow */
+    u8 atk_hit;                       /* 0x975: 1 = this attack has hit */
     /* size 0x980 */
 };
 

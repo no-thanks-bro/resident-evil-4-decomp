@@ -22,7 +22,7 @@ enum EM_STATUS {
 class cDmgInfo {
 public:
     Vec pos;                         /* 0x00 */
-    float field_0x10;                /* 0x10 */
+    float dist2;                     /* 0x10: square of the distance of the shot, YARARE_INFO::dist2 */
     YARARE_INFO* yarare;             /* 0x14 ? */
     u8 flag;                         /* 0x18 */
     u8 time;                         /* 0x19 */
@@ -72,7 +72,7 @@ public:
     u8 field_0x4be[0x2];             /* 0x4BE */
     u8 list_no;                      /* 0x4C0: its line in the list of enemies, 0xFF = none */
     u8 field_0x4c1[0x1];             /* 0x4C1 */
-    u8 field_0x4c2;                  /* 0x4C2 */
+    u8 route_flag;                   /* 0x4C2: 1 = route_near is known in this round, RouteCk() */
     s8 route_point;                  /* 0x4C3: the point it goes to next, -1 = none */
     s8 route_goal;                   /* 0x4C4: the one nearest to its target */
     s8 route_near;                   /* 0x4C5: the one nearest to itself */

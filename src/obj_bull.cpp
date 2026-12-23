@@ -1090,7 +1090,7 @@ static void Bull_SubDamage(cSubChar* sub)
         case 0xD:
         case 0x12:
         case 0x13:
-            if (!(sub->dmg_info.field_0x10 < 9000000.0f)) {
+            if (!(sub->dmg_info.dist2 < 9000000.0f)) {
                 damage = 500;
                 break;
             }

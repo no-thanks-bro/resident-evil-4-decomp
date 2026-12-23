@@ -582,3 +582,5 @@ EM10_WORK field_0x590 yarare_leg1_up     # part 0x17
 EM10_WORK field_0x5d0 yarare_arm0_up     # part 8
 EM10_WORK field_0x610 yarare_arm1_up     # part 0xE
 EM10_WORK field_0x650 yarare_parasite    # where the parasite is
+cDmgInfo field_0x10 dist2        # square of the distance of the shot, YARARE_INFO::dist2
+cEm field_0x4c2 route_flag       # 1 = route_near is known in this round, RouteCk()

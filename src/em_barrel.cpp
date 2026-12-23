@@ -201,7 +201,7 @@ static void checkDamage(cEmBarrel* em)
     case 7:
     case 8:
     case 0x21:
-        if (em->dmg_info.field_0x10 > 36000000.0f) {
+        if (em->dmg_info.dist2 > 36000000.0f) {
             breakBarrel(em, 0);
         } else {
             breakBarrel(em, 1);
@@ -327,7 +327,7 @@ static void checkDamageR227(cEmBarrel* em)
         case 7:
         case 8:
         case 0x21:
-            if (em->dmg_info.field_0x10 > 36000000.0f) {
+            if (em->dmg_info.dist2 > 36000000.0f) {
                 breakBarrel(em, 0);
             } else {
                 breakBarrel(em, 1);

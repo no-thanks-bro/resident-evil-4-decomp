@@ -259,8 +259,8 @@ static void Em26_R0_Init(cEm26* em)
     em->atari_info.flag &= ~0x100;
     em->atari_info.flag |= 8;
     YarareInit(em, 0.0f, -150.0f, -150.0f, 500.0f, 1200.0f, 2, 5);
-    YarareAdd(em, &wk->field_0x10, 0.0f, -50.0f, -100.0f, 300.0f, 350.0f, 5, 5);
-    YarareAdd(em, &wk->field_0x50, 0.0f, 0.0f, -200.0f, 100.0f, 200.0f, 24, 5);
+    YarareAdd(em, &wk->yarare[0], 0.0f, -50.0f, -100.0f, 300.0f, 350.0f, 5, 5);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, -200.0f, 100.0f, 200.0f, 24, 5);
     EspDataLoad(DataAdr(em->motion_data, 7), 0x1E, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->voice = 0;

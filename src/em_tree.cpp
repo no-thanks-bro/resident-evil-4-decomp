@@ -70,7 +70,7 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     wk->flag = 0;
     wk->fall_timer = 0;
     wk->parent = NULL;
-    wk->field_0x20 = 0;
+    wk->old_parent = NULL;
     wk->atk = NULL;
     wk->caught = 0;
     wk->ground_se_bank = 0xFF;
@@ -83,9 +83,9 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     wk->wall_se_bank = 0xFF;
     wk->wall_se_no = 0xFF;
     wk->wall_se_id = 0;
-    wk->field_0x78 = 0xFF;
-    wk->field_0x79 = 0xFF;
-    wk->field_0x7a = 0;
+    wk->damage_se_bank = 0xFF;
+    wk->damage_se_no = 0xFF;
+    wk->damage_se_id = 0;
     wk->fly_se_bank = 0xFF;
     wk->fly_se_no = 0xFF;
     wk->fly_se_id = 0;
@@ -93,8 +93,8 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     wk->fly_snd = 0;
     wk->ground_est_id = 0xFF;
     wk->ground_est_no = 0xFF;
-    wk->field_0x86 = 0xFF;
-    wk->field_0x87 = 0xFF;
+    wk->damage_est_id = 0xFF;
+    wk->damage_est_no = 0xFF;
     wk->blood_id = 0xFF;
     wk->blood_no = 0xFF;
     em->motion.data = NULL;
@@ -504,7 +504,7 @@ static void r1_shoot(cEmTree* em)
         }
         break;
     case 2:
-        wk->field_0x20 = 0;
+        wk->old_parent = NULL;
         wk->timer = 60;
         em->hp = 0;
         em->r_no[2]++;
@@ -604,7 +604,7 @@ void cEmTree::setFall()
         p->speed[i].z = fRand1_1() * 10.0f;
     }
     p->parent = NULL;
-    p->field_0x20 = 0;
+    p->old_parent = NULL;
     hp = 0;
     pos.x = mat[3][0];
     pos.y = mat[3][1];

@@ -13,8 +13,7 @@ class cSat;
 struct EM26_WORK {
     u32 flag;                        /* 0x0: 0x10 = its motions are mirrored, 0x20 = burnt */
     u8 field_0x4[0xc];               /* 0x4 */
-    YARARE_INFO field_0x10;          /* 0x10 */
-    YARARE_INFO field_0x50;          /* 0x50 */
+    YARARE_INFO yarare[2];           /* 0x10: the other parts of the body that can be hit */
     u8 field_0x90[0x120];            /* 0x90 */
     Vec home;                        /* 0x1B0: it stays here */
     u8 field_0x1c0[0x28];            /* 0x1C0 */

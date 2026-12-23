@@ -340,7 +340,7 @@ void cDmgInfo::set(u8 new_flag, u8 new_time, u8 new_kind, tagVec& new_pos, float
     time = new_time;
     kind = new_kind;
     pos = (Vec&)new_pos;
-    field_0x10 = x;
+    dist2 = x;
     yarare = new_yarare;
     if (kind > 0x30) {
         kind = 2;

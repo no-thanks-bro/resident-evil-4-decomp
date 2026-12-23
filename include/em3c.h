@@ -37,21 +37,10 @@ struct EM3C_WORK {
     u8 field_0xac[0x4];               /* 0xAC */
     Vec start_pos;                    /* 0xB0 */
     Vec start_ang;                    /* 0xC0 */
-    YARARE_INFO field_0xd0;           /* 0xD0 */
-    YARARE_INFO field_0x110;          /* 0x110 */
-    YARARE_INFO field_0x150;          /* 0x150 */
-    YARARE_INFO field_0x190;          /* 0x190 */
-    YARARE_INFO field_0x1d0;          /* 0x1D0 */
-    YARARE_INFO field_0x210;          /* 0x210 */
-    YARARE_INFO field_0x250;          /* 0x250 */
-    YARARE_INFO field_0x290;          /* 0x290 */
-    YARARE_INFO field_0x2d0;          /* 0x2D0 */
-    YARARE_INFO field_0x310;          /* 0x310 */
-    YARARE_INFO field_0x350;          /* 0x350: the parasite */
-    u8 field_0x390[0x100];            /* 0x390 */
+    YARARE_INFO yarare[15];           /* 0xD0: its parts that can be hit, 10 = the parasite */
     s32 head_wait;                    /* 0x490: until the parts of the head disappear */
     cModelInfo* wep_model;            /* 0x494 */
-    cModelInfo* field_0x498;          /* 0x498 */
+    cModelInfo* add_model;            /* 0x498: the second model of its body */
     cObj16* parasite;                 /* 0x49C */
     cObj16* tentacle[4];              /* 0x4A0: at the parasite */
     u8 field_0x4b0[0x4];              /* 0x4B0 */

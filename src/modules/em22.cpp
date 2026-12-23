@@ -2382,11 +2382,11 @@ void Em22YarareSet(cEm22* em)
     EM22_WORK* wk = &em->wk;
 
     YarareInit(em, 0.0f, -100.0f, -150.0f, 250.0f, 650.0f, 2, 5);
-    YarareAdd(em, &wk->field_0x1f0, 0.0f, 0.0f, 0.0f, 150.0f, 100.0f, 6, 5);
-    YarareAdd(em, &wk->field_0x230, 0.0f, -400.0f, 0.0f, 100.0f, 400.0f, 11, 1);
-    YarareAdd(em, &wk->field_0x270, 0.0f, -400.0f, 0.0f, 100.0f, 400.0f, 15, 1);
-    YarareAdd(em, &wk->field_0x2b0, 0.0f, -400.0f, 0.0f, 150.0f, 200.0f, 20, 1);
-    YarareAdd(em, &wk->field_0x2f0, 0.0f, -400.0f, 0.0f, 150.0f, 200.0f, 24, 1);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 150.0f, 100.0f, 6, 5);
+    YarareAdd(em, &wk->yarare[1], 0.0f, -400.0f, 0.0f, 100.0f, 400.0f, 11, 1);
+    YarareAdd(em, &wk->yarare[2], 0.0f, -400.0f, 0.0f, 100.0f, 400.0f, 15, 1);
+    YarareAdd(em, &wk->yarare[3], 0.0f, -400.0f, 0.0f, 150.0f, 200.0f, 20, 1);
+    YarareAdd(em, &wk->yarare[4], 0.0f, -400.0f, 0.0f, 150.0f, 200.0f, 24, 1);
 }
 
 void Em22BloodSet(cEm22* em)

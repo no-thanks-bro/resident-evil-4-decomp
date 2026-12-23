@@ -15,10 +15,7 @@ class cPlayer;
 struct EM34_WORK {
     u32 flag;                        /* 0x0: 0x1 = no way to the player, 0x2 = pSUB is there too, 0x4 = pSUB is the target, 0x10 = the head turns */
     s32 timer;                       /* 0x4 */
-    YARARE_INFO field_0x10;          /* 0x10 */
-    YARARE_INFO field_0x50;          /* 0x50 */
-    YARARE_INFO field_0x90;          /* 0x90 */
-    u8 field_0xd0[0x1c0];            /* 0xD0 */
+    YARARE_INFO yarare[10];          /* 0x10: the other parts of the body that can be hit */
     float pl_ang;                    /* 0x290: how far it must turn to the player */
     float pl_ang_abs;                /* 0x294 */
     float sub_ang;                   /* 0x298: the same for pSUB */
@@ -33,9 +30,9 @@ struct EM34_WORK {
     float neck_ang;                  /* 0x2E4 */
     CLOTH_INFO cloth0;               /* 0x2E8 */
     CLOTH_INFO cloth1;               /* 0x348 */
-    cModelInfo* field_0x3a8;         /* 0x3A8 */
-    cModelInfo* field_0x3ac;         /* 0x3AC */
-    cModelInfo* field_0x3b0;         /* 0x3B0 */
+    cModelInfo* add_model0;          /* 0x3A8: the other models of its body */
+    cModelInfo* add_model1;          /* 0x3AC */
+    cModelInfo* add_model2;          /* 0x3B0 */
     u8 atk_hit;                      /* 0x3B4: the blow has hit */
 };
 

@@ -15,76 +15,50 @@ class cPlayer;
 /* What Mendez has in addition to every enemy. */
 struct EM35_WORK {
     u32 flag;                         /* 0x0 */
-    s32 field_0x4;                    /* 0x4 */
-    s32 field_0x8;                    /* 0x8 */
-    s32 field_0xc;                    /* 0xC */
-    s32 field_0x10;                   /* 0x10 */
-    float field_0x14;                 /* 0x14 */
+    s32 timer;                        /* 0x4: counts down */
+    s32 work0;                        /* 0x8: by r_no[1]: a second timer, or counts the frames */
+    s32 timer2;                       /* 0xC: counts down too */
+    s32 work1;                        /* 0x10: by r_no[1]: the motion of his walk, or 1 = the button has been pressed once */
+    float dest_ang;                   /* 0x14: the angle he turns to */
     u8 field_0x18[0x8];               /* 0x18 */
-    Vec field_0x20;                   /* 0x20 */
-    YARARE_INFO field_0x30;           /* 0x30 */
-    YARARE_INFO field_0x70;           /* 0x70 */
-    YARARE_INFO field_0xb0;           /* 0xB0 */
-    YARARE_INFO field_0xf0;           /* 0xF0 */
-    YARARE_INFO field_0x130;          /* 0x130 */
-    YARARE_INFO field_0x170;          /* 0x170 */
-    YARARE_INFO field_0x1b0;          /* 0x1B0 */
-    YARARE_INFO field_0x1f0;          /* 0x1F0 */
-    YARARE_INFO field_0x230;          /* 0x230 */
-    YARARE_INFO field_0x270;          /* 0x270 */
-    YARARE_INFO field_0x2b0;          /* 0x2B0 */
-    YARARE_INFO field_0x2f0;          /* 0x2F0 */
-    YARARE_INFO field_0x330;          /* 0x330 */
-    YARARE_INFO field_0x370;          /* 0x370 */
-    YARARE_INFO field_0x3b0;          /* 0x3B0 */
-    YARARE_INFO field_0x3f0;          /* 0x3F0 */
-    YARARE_INFO field_0x430;          /* 0x430 */
-    YARARE_INFO field_0x470;          /* 0x470 */
-    YARARE_INFO field_0x4b0;          /* 0x4B0 */
-    YARARE_INFO field_0x4f0;          /* 0x4F0 */
-    YARARE_INFO field_0x530;          /* 0x530 */
-    YARARE_INFO field_0x570;          /* 0x570 */
-    YARARE_INFO field_0x5b0;          /* 0x5B0 */
-    YARARE_INFO field_0x5f0;          /* 0x5F0 */
-    YARARE_INFO field_0x630;          /* 0x630 */
-    YARARE_INFO field_0x670;          /* 0x670 */
-    u8 field_0x6b0[0x100];            /* 0x6B0 */
-    float field_0x7b0;                /* 0x7B0 */
-    float field_0x7b4;                /* 0x7B4 */
+    Vec move_rest;                    /* 0x20: the way that is left of a jump along the beam or up to it */
+    YARARE_INFO yarare[30];           /* 0x30: the other parts of the body that can be hit */
+    float pl_ang_dir;                 /* 0x7B0: the same as pl_ang, with its sign */
+    float pl_ang;                     /* 0x7B4: angle to pl_route, without sign */
     u8 field_0x7b8[0x8];              /* 0x7B8 */
-    float field_0x7c0;                /* 0x7C0 */
-    float field_0x7c4;                /* 0x7C4 */
-    float field_0x7c8;                /* 0x7C8 */
+    float target_ang_dir;             /* 0x7C0: the same for target_route */
+    float target_ang;                 /* 0x7C4 */
+    float target_dist;                /* 0x7C8: square of the distance */
     u8 field_0x7cc[0x4];              /* 0x7CC */
-    Vec field_0x7d0;                  /* 0x7D0 */
+    Vec pl_route;                     /* 0x7D0: where he must go to come to the player */
     u8 field_0x7e0[0x10];             /* 0x7E0 */
-    Vec field_0x7f0;                  /* 0x7F0 */
-    cPlayer* field_0x800;             /* 0x800 */
+    Vec target_route;                 /* 0x7F0: where he goes next: the same, or a way around when the player is above him */
+    cPlayer* target;                  /* 0x800 */
     u8 field_0x804[0xc];              /* 0x804 */
     CAMERA camera;                    /* 0x810 */
-    float field_0x950;                /* 0x950 */
+    float neck_ang;                   /* 0x950: Em35NeckMove() */
     CLOTH_INFO cloth;                 /* 0x954 */
     CLOTH_INFO cloth2;                /* 0x9B4 */
-    float field_0xa14;                /* 0xA14 */
-    cModelInfo* field_0xa18;          /* 0xA18 */
-    cObj* field_0xa1c[4];             /* 0xA1C */
-    s32 field_0xa2c;                  /* 0xA2C */
-    s32 field_0xa30;                  /* 0xA30 */
-    s32 field_0xa34;                  /* 0xA34 */
-    s32 field_0xa38;                  /* 0xA38 */
-    s32 field_0xa3c;                  /* 0xA3C */
-    s32 field_0xa40;                  /* 0xA40 */
-    float field_0xa44;                /* 0xA44 */
-    u32 field_0xa48;                  /* 0xA48 */
-    u32 field_0xa4c;                  /* 0xA4C */
+    float heart_ang;                  /* 0xA14: how far the beat of his heart is, for SINF */
+    cModelInfo* add_model;            /* 0xA18: a second model that only type 0 has */
+    cObj* obj[4];                     /* 0xA1C: Em35ObjSet() */
+    s32 wait_time;                    /* 0xA2C: until he goes on after a blow that has hit */
+    s32 atk_wait;                     /* 0xA30: until he may do the attacks from 2 to 3.5 m again */
+    s32 head_dmg;                     /* 0xA34: damage on the head: above 400 he staggers */
+    s32 dmg_sum;                      /* 0xA38: all damage since he staggered last */
+    s32 area_dmg_wait;                /* 0xA3C: until DmgMgr can hurt him again */
+    s32 voice_id;                     /* 0xA40: of the cry when he is hurt */
+    float aim_rate;                   /* 0xA44: Em35AimMotionSet(): -255 to 255, how far to the side the blow goes */
+    u32 aim_hokan;                    /* 0xA48 */
+    u32 aim_frame;                    /* 0xA4C */
     MOTION_INFO motion2;              /* 0xA50 */
-    s16 field_0xb40;                  /* 0xB40 */
-    s16 field_0xb42;                  /* 0xB42 */
-    u8 field_0xb44;                   /* 0xB44 */
-    u8 field_0xb45;                   /* 0xB45 */
+    s16 eff_wait;                     /* 0xB40: until the next effect 5 of the upper half */
+    s16 se_wait;                      /* 0xB42: until the next sound of type 0 */
+    u8 atk_hit;                       /* 0xB44: 1 = this attack has hit */
+    u8 avoid;                         /* 0xB45: 1 = the player gets out of the way, Em35ActAvoid() */
     u8 way_no;                        /* 0xB46: the beam he stands on, 0xFF = none */
-    u8 field_0xb47;                   /* 0xB47 */
-    u8 field_0xb48;                   /* 0xB48 */
+    u8 way_type;                      /* 0xB47: EM35_WAY::type of way_no */
+    u8 eff_kind;                      /* 0xB48: of his effects */
     /* size 0xB50 */
 };
 

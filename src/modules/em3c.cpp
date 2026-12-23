@@ -469,10 +469,10 @@ void cEm3c::move()
             break;
         }
         PSMTXMultVec(mat, &parts->world, &pos);
-        wk->field_0x350.pos = pos;
-        wk->field_0x350.flag |= 1;
+        wk->yarare[10].pos = pos;
+        wk->yarare[10].flag |= 1;
     } else {
-        wk->field_0x350.flag &= ~1;
+        wk->yarare[10].flag &= ~1;
     }
 }
 
@@ -486,17 +486,17 @@ void Em3c_R0_Init(cEm3c* em)
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, -900.0f, 0.0f, 550.0f, 450.0f, 450.0f, 1800.0f, 1, 0x2000, 10);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 200.0f, 250.0f, 2, 1);
-    YarareAdd(em, &wk->field_0xd0, 0.0f, 0.0f, 0.0f, 150.0f, 100.0f, 5, 1);
-    YarareAdd(em, &wk->field_0x110, -300.0f, 0.0f, 0.0f, 120.0f, 300.0f, 8, 3);
-    YarareAdd(em, &wk->field_0x150, -300.0f, 0.0f, 0.0f, 100.0f, 300.0f, 9, 3);
-    YarareAdd(em, &wk->field_0x190, 0.0f, 0.0f, 0.0f, 120.0f, 300.0f, 14, 3);
-    YarareAdd(em, &wk->field_0x1d0, 0.0f, 0.0f, 0.0f, 100.0f, 300.0f, 15, 3);
-    YarareAdd(em, &wk->field_0x210, 0.0f, -400.0f, 0.0f, 150.0f, 400.0f, 19, 1);
-    YarareAdd(em, &wk->field_0x250, 0.0f, -400.0f, 0.0f, 130.0f, 400.0f, 20, 1);
-    YarareAdd(em, &wk->field_0x290, 0.0f, -400.0f, 0.0f, 150.0f, 400.0f, 23, 1);
-    YarareAdd(em, &wk->field_0x2d0, 0.0f, -400.0f, 0.0f, 130.0f, 400.0f, 24, 1);
-    YarareAdd(em, &wk->field_0x310, 0.0f, 300.0f, 0.0f, 150.0f, 50.0f, 3, 0);
-    YarareAdd(em, &wk->field_0x350, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 3, 0);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 150.0f, 100.0f, 5, 1);
+    YarareAdd(em, &wk->yarare[1], -300.0f, 0.0f, 0.0f, 120.0f, 300.0f, 8, 3);
+    YarareAdd(em, &wk->yarare[2], -300.0f, 0.0f, 0.0f, 100.0f, 300.0f, 9, 3);
+    YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 120.0f, 300.0f, 14, 3);
+    YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 100.0f, 300.0f, 15, 3);
+    YarareAdd(em, &wk->yarare[5], 0.0f, -400.0f, 0.0f, 150.0f, 400.0f, 19, 1);
+    YarareAdd(em, &wk->yarare[6], 0.0f, -400.0f, 0.0f, 130.0f, 400.0f, 20, 1);
+    YarareAdd(em, &wk->yarare[7], 0.0f, -400.0f, 0.0f, 150.0f, 400.0f, 23, 1);
+    YarareAdd(em, &wk->yarare[8], 0.0f, -400.0f, 0.0f, 130.0f, 400.0f, 24, 1);
+    YarareAdd(em, &wk->yarare[9], 0.0f, 300.0f, 0.0f, 150.0f, 50.0f, 3, 0);
+    YarareAdd(em, &wk->yarare[10], 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 3, 0);
     EspDataLoad(DataAdr(em->motion_data, 4), 0x31, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->head_wait = 0;
@@ -1640,8 +1640,8 @@ void Em3c_R1_Die_00(cEm3c* em)
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 3, 0, 0, em, NULL);
         }
         SndCall(8, 4, &em->pos, em->id, 0, em);
-        if (wk->field_0x498) {
-            wk->field_0x498->be_flag &= ~8;
+        if (wk->add_model) {
+            wk->add_model->be_flag &= ~8;
         }
         em->atari_info.off();
         if (wk->parasite) {
@@ -1885,7 +1885,7 @@ void Em3cModelSet(cEm3c* em)
         em->modelInit(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 10));
         break;
     }
-    wk->field_0x498 = NULL;
+    wk->add_model = NULL;
     switch (em->type) {
     case 0:
     default:
@@ -1901,9 +1901,9 @@ void Em3cModelSet(cEm3c* em)
         mdl = DataAdr(em->motion_data, 11);
         break;
     }
-    wk->field_0x498 = ModInfoMgr.create(mdl, DataAdr(em->motion_data, 8));
-    if (wk->field_0x498) {
-        em->addModel(wk->field_0x498);
+    wk->add_model = ModInfoMgr.create(mdl, DataAdr(em->motion_data, 8));
+    if (wk->add_model) {
+        em->addModel(wk->add_model);
     }
     PSMTXRotRad(mat, 'y', em->ang.y);
     TransMatrix(mat, em->pos);
@@ -1990,7 +1990,7 @@ void Em3cHeadFallSet(cEm3c* em)
     int type;
 
     wk->head_life = 0;
-    wk->field_0xd0.flag &= ~1;
+    wk->yarare[0].flag &= ~1;
     if (wk->flag & 0x10) {
         return;
     }
@@ -2319,7 +2319,7 @@ void Em3cParasiteSet(cEm3c* em)
     if (wk->parasite) {
         EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, 0x31, 0x12, 0, wk->eff_kind, wk->parasite, NULL);
     }
-    wk->field_0x310.flag |= 1;
+    wk->yarare[9].flag |= 1;
 }
 
 void Em3cFootSe(cEm3c* em)

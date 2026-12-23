@@ -18,7 +18,7 @@ struct EM_ROCK_WORK {
     float radius;                    /* 0x10 */
     float gravity;                   /* 0x14 */
     u8 field_0x18[0xc];              /* 0x18 */
-    s32 field_0x24;                  /* 0x24 */
+    s32 fall_timer;                  /* 0x24: as in EM_TREE_WORK, but nothing reads it */
     s32 air_timer;                   /* 0x28: so long it does not look for the ground */
     cEm* parent;                     /* 0x2C: who holds it */
     cEm* old_parent;                 /* 0x30: who has thrown it */
@@ -41,22 +41,22 @@ struct EM_ROCK_WORK {
     u8 hit_se_bank;                  /* 0xA5 */
     u8 hit_se_no;                    /* 0xA6 */
     u8 hit_se_id;                    /* 0xA7 */
-    u8 field_0xa8;                   /* 0xA8 */
-    u8 field_0xa9;                   /* 0xA9 */
-    u8 field_0xaa;                   /* 0xAA */
+    u8 damage_se_bank;               /* 0xA8 */
+    u8 damage_se_no;                 /* 0xA9 */
+    u8 damage_se_id;                 /* 0xAA */
     u8 fly_se_bank;                  /* 0xAB */
     u8 fly_se_no;                    /* 0xAC */
     u8 fly_se_id;                    /* 0xAD */
     u8 fly_se_time;                  /* 0xAE: from one to the next */
-    u8 field_0xaf;                   /* 0xAF */
-    u8 field_0xb0;                   /* 0xB0 */
-    u8 field_0xb1;                   /* 0xB1 */
+    u8 wall_se_bank;                 /* 0xAF */
+    u8 wall_se_no;                   /* 0xB0 */
+    u8 wall_se_id;                   /* 0xB1 */
     u8 ground_est_id;                /* 0xB2 */
     u8 ground_est_no;                /* 0xB3 */
     u8 blood_id;                     /* 0xB4 */
     u8 blood_no;                     /* 0xB5 */
-    u8 field_0xb6;                   /* 0xB6 */
-    u8 field_0xb7;                   /* 0xB7 */
+    u8 damage_est_id;                /* 0xB6 */
+    u8 damage_est_no;                /* 0xB7 */
     u8 esp_no;                       /* 0xB8: the effects that end with it */
     u8 field_0xb9;                   /* 0xB9 */
     u8 field_0xba[0x2];              /* 0xBA */

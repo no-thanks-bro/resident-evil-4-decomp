@@ -125,11 +125,11 @@ static void Em09_R0_Init(cEm09* em)
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, -1250.0f, 0.0f, 300.0f, 450.0f, 450.0f, 2500.0f, 1, 0x2000, 10);
     YarareInit(em, 0.0f, 0.0f, 0.0f, 300.0f, 400.0f, 2, 1);
-    YarareAdd(em, &em->wk.field_0x10, 0.0f, -250.0f, 0.0f, 200.0f, 100.0f, 5, 1);
-    YarareAdd(em, &em->wk.field_0x50, 0.0f, -100.0f, 0.0f, 100.0f, 100.0f, 11, 1);
-    YarareAdd(em, &em->wk.field_0x90, 0.0f, -100.0f, 0.0f, 100.0f, 100.0f, 16, 1);
-    YarareAdd(em, &em->wk.field_0xd0, 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 24, 1);
-    YarareAdd(em, &em->wk.field_0x110, 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 28, 1);
+    YarareAdd(em, &em->wk.yarare[0], 0.0f, -250.0f, 0.0f, 200.0f, 100.0f, 5, 1);
+    YarareAdd(em, &em->wk.yarare[1], 0.0f, -100.0f, 0.0f, 100.0f, 100.0f, 11, 1);
+    YarareAdd(em, &em->wk.yarare[2], 0.0f, -100.0f, 0.0f, 100.0f, 100.0f, 16, 1);
+    YarareAdd(em, &em->wk.yarare[3], 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 24, 1);
+    YarareAdd(em, &em->wk.yarare[4], 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 28, 1);
     em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5));
     em->wk.flag = 0;
     em->r_no[0] = 1;

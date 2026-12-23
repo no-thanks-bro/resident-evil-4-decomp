@@ -12,14 +12,9 @@ struct EM24_WORK {
     s32 timer;                       /* 0x4 */
     s32 turn_timer;                  /* 0x8 */
     u8 field_0xc[0x14];              /* 0xC */
-    s32 field_0x20;                  /* 0x20 */
+    s32 work0;                       /* 0x20: by r_no[1]: 1 = the motion of its jump is over */
     u8 field_0x24[0x1c];             /* 0x24 */
-    YARARE_INFO field_0x40;          /* 0x40 */
-    YARARE_INFO field_0x80;          /* 0x80 */
-    YARARE_INFO field_0xc0;          /* 0xC0 */
-    YARARE_INFO field_0x100;         /* 0x100 */
-    YARARE_INFO field_0x140;         /* 0x140 */
-    u8 field_0x180[0x140];           /* 0x180 */
+    YARARE_INFO yarare[10];          /* 0x40: the other parts of the body that can be hit */
     Vec speed;                       /* 0x2C0 */
     u8 field_0x2d0[0x60];            /* 0x2D0 */
     Vec slope;                       /* 0x330: how the ground lies under it */

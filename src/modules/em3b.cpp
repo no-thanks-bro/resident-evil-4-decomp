@@ -417,7 +417,7 @@ static void Em3b_R0_Init(cEm3b* em)
         em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
         em->atari_info.offSca();
         YarareInitCube(em, 0.0f, -500.0f, 0.0f, 500.0f, 1500.0f, 3305.0f, 1, 1);
-        YarareAddCube(em, &wk->field_0x10, 0.0f, 1000.0f, -1500.0f, 850.0f, 1500.0f, 1850.0f, 1, 1);
+        YarareAddCube(em, &wk->yarare, 0.0f, 1000.0f, -1500.0f, 850.0f, 1500.0f, 1850.0f, 1, 1);
         em->setTarget(0, 0.0f, 0.0f, 0.0f);
         break;
     case 1:

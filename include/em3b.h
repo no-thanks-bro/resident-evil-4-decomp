@@ -12,7 +12,7 @@ struct EM3B_WORK {
     u32 flag;                        /* 0x0 */
     s32 timer;                       /* 0x4 */
     u8 field_0x8[0x8];               /* 0x8 */
-    YARARE_INFO field_0x10;          /* 0x10 */
+    YARARE_INFO yarare;              /* 0x10: the other parts of the body that can be hit */
     u8 field_0x50[0x294];            /* 0x50 */
     s32 voice_timer;                 /* 0x2E4 */
     s32 fire_timer;                  /* 0x2E8: it burns */

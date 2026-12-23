@@ -15,7 +15,7 @@ struct EM_TREE_WORK {
     u8 field_0x0c[0xc];              /* 0x0C */
     s32 fall_timer;                  /* 0x18: until it falls from its parent */
     cEm* parent;                     /* 0x1C: who holds it */
-    s32 field_0x20;                  /* 0x20 */
+    cEm* old_parent;                 /* 0x20: as in EM_ROCK_WORK, but it is never set */
     s32 parent_parts;                /* 0x24 */
     s32 fly_snd;                     /* 0x28 */
     Vec speed[3];                    /* 0x30: of its three points when it falls */
@@ -28,9 +28,9 @@ struct EM_TREE_WORK {
     u8 hit_se_bank;                  /* 0x75: it hits the player */
     u8 hit_se_no;                    /* 0x76 */
     u8 hit_se_id;                    /* 0x77 */
-    u8 field_0x78;                   /* 0x78 */
-    u8 field_0x79;                   /* 0x79 */
-    u8 field_0x7a;                   /* 0x7A */
+    u8 damage_se_bank;               /* 0x78 */
+    u8 damage_se_no;                 /* 0x79 */
+    u8 damage_se_id;                 /* 0x7A */
     u8 fly_se_bank;                  /* 0x7B */
     u8 fly_se_no;                    /* 0x7C */
     u8 fly_se_id;                    /* 0x7D */
@@ -42,8 +42,8 @@ struct EM_TREE_WORK {
     u8 ground_est_no;                /* 0x83 */
     u8 blood_id;                     /* 0x84 */
     u8 blood_no;                     /* 0x85 */
-    u8 field_0x86;                   /* 0x86 */
-    u8 field_0x87;                   /* 0x87 */
+    u8 damage_est_id;                /* 0x86 */
+    u8 damage_est_no;                /* 0x87 */
     u8 esp_no;                       /* 0x88: the effects that end on the ground */
     u8 caught;                       /* 0x89: somebody has it */
     u8 field_0x8a[0x2];              /* 0x8A */

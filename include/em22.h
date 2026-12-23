@@ -37,11 +37,7 @@ struct EM22_WORK {
     u8 field_0x94[0xc];               /* 0x94 */
     Vec goto_pos;                     /* 0xA0 */
     CAMERA camera;                    /* 0xB0 */
-    YARARE_INFO field_0x1f0;          /* 0x1F0 */
-    YARARE_INFO field_0x230;          /* 0x230 */
-    YARARE_INFO field_0x270;          /* 0x270 */
-    YARARE_INFO field_0x2b0;          /* 0x2B0 */
-    YARARE_INFO field_0x2f0;          /* 0x2F0 */
+    YARARE_INFO yarare[5];            /* 0x1F0: the other parts of the body that can be hit */
     cObj16* tentacle[5];              /* 0x330 */
     cObj16* tentacle2[3];             /* 0x344: for the attack from afar */
     cCtrl* ctrl12;                    /* 0x350 */

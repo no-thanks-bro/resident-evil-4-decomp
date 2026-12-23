@@ -3470,7 +3470,7 @@ void cSubChar::damageCheck()
                 dmg_info.time = 90;
             }
         }
-        if (dmg_info.field_0x10 > 3000.0f * 3000.0f) {
+        if (dmg_info.dist2 > 3000.0f * 3000.0f) {
             setRno(0, 7, 0, 0);
         } else {
             LifeDownSet2(this, 9999, 0, 0);
