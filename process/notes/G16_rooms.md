@@ -92,3 +92,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - 8 zero bytes in front of "HALT" are not always `noname.h`: when the next address is a multiple of 16 and the room has a jump table or `Vec` tables in its literals,
   they are the gap between two files. `try.py --all --data` then says "0x18 apart, in the original 0x20".
 - `addiu v, v, 0x320; lhu 0x1E(v)`: `pPL->atari_info.offSca()`, `offOba()`, `onSca()`, `onOba()`.
+- `RSF_CK(room, no)` with a number from a table (`flag_no[i]`): the inline function behind it takes the number first (`flag_rsf.h`; r11b).
+- `pPL->setPos(x, y, z)`, `setAng(x, y, z)` of `model.h`: the three constants are loaded before the first `swc1`.
+- `draft_room.py` drops stores of `u8`/`s16` into a list line (`pG->em_list[n].pos_x = ...`): when a function of the draft is shorter than the game's, look at the asm.
+- `SQ_DIST_XZ(&a, &b)` of `em.h` for a comparison of two distances.
