@@ -429,6 +429,15 @@ main,0x13d0f0,Obj41_DmgCk__FP6cObj41
 main,0x13d2c0,Obj41_AtkCk__FP6cObj41Ui
 main,0x13d848,Obj41_HitCtrl__FP6cObj41
 main,0x13d8f8,Obj41_DispCtrl__FP6cObj41
+main,0x13e4d8,Battery_Fire__FP11cObjBattery
+main,0x13e890,Battery_FireOnce__FP11cObjBattery
+main,0x13eb00,Battery_Move__FP11cObjBattery
+main,0x13ebb8,Battery_Break__FP11cObjBattery
+main,0x13ec70,Battery_Aim__FP11cObjBatteryi
+main,0x13f290,Battery_MatCalc__FP11cObjBattery
+main,0x13f310,Battery_BulletSet__FG6tagVecT0
+main,0x13f450,Battery_Shot__FP11cObjBattery
+main,0x13f868,Battery_HitVib__FP11cObjBattery
 main,0x13d940,Obj41_PosSet__FP6cObj41
 main,0x13d9f8,Obj41_PlDamage__FP7cPlayer
 main,0x13dcd0,Obj41_SeClear__FP6cObj41

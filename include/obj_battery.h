@@ -3,43 +3,40 @@
 
 #include "types.h"
 #include "obj.h"
+#include "vec.h"
 
 class cSat;
 class cEmHit;
-struct tagVec;
 
+struct BATTERY_WORK {
+    u8 field_0x00;     /* 0x00 */
+    u8 field_0x01;     /* 0x01 */
+    u32 snd_id;        /* 0x04: the sound that ends when it breaks */
+    cSat* sat;         /* 0x08 */
+    cEmHit* hit[3];    /* 0x0C: where it can be shot at */
+    u32 type;          /* 0x18: 0 = fires as long as the button is held, 1 = one shot each time */
+    int hp;            /* 0x1C */
+    Vec turn;          /* 0x20: angle of the mount */
+    Vec barrel;        /* 0x30: angle of the barrel */
+    int firing;        /* 0x40 */
+    int shot;          /* 0x44: a shot in this frame */
+    int shot_time;     /* 0x48 */
+    int wait;          /* 0x4C: until the barrel stops */
+    int firing_time;   /* 0x50 */
+};
+
+/* A gun that the player can sit at. */
 class cObjBattery : public cObj {
 public:
-    u8 field_0x3f0[0x4];             /* 0x3F0 */
-    s32 field_0x3f4;                 /* 0x3F4 ? */
-    cSat* field_0x3f8;               /* 0x3F8 */
-    cEmHit* field_0x3fc;             /* 0x3FC */
-    u8 field_0x400[0x8];             /* 0x400 */
-    s32 field_0x408;                 /* 0x408 */
-    u8 field_0x40c[0x4];             /* 0x40C */
-    s32 field_0x410;                 /* 0x410 ? */
-    float field_0x414;               /* 0x414 */
-    s32 field_0x418;                 /* 0x418 ? */
-    u8 field_0x41c[0x4];             /* 0x41C */
-    float field_0x420;               /* 0x420 */
-    s32 field_0x424;                 /* 0x424 ? */
-    s32 field_0x428;                 /* 0x428 ? */
-    u8 field_0x42c[0x4];             /* 0x42C */
-    s32 field_0x430;                 /* 0x430 */
-    s32 field_0x434;                 /* 0x434 */
-    s32 field_0x438;                 /* 0x438 ? */
-    s32 field_0x43c;                 /* 0x43C ? */
-    s32 field_0x440;                 /* 0x440 ? */
-    u8 field_0x444[0xc];             /* 0x444 */
-    /* size 0x450 or more */
+    BATTERY_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
     void yarareOnOff(bool);
     void setBreak();
-    int getBarrelMtx();
+    Mtx* getBarrelMtx();
 };
 
-int SetObjBattery(u32, u32, tagVec*, tagVec*, u32);
+cObjBattery* SetObjBattery(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 type);
 
 #endif
