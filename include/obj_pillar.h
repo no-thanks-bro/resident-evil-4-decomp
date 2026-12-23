@@ -2,46 +2,45 @@
 #define OBJ_PILLAR_H
 
 #include "types.h"
-#include "vec.h"
 #include "obj.h"
+#include "vec.h"
 
 class cSat;
-struct tagVec;
 
+struct PILLAR_WORK {
+    u32 flag;          /* 0x00: 0x1 = it stands */
+    int timer;         /* 0x04: until it fades out */
+    int button;        /* 0x08: which of two buttons the player must press */
+    void* motion;      /* 0x0C: it breaks; all motions are addresses of data */
+    void* lift_motion; /* 0x10: an enemy picks it up, */
+    void* fly_motion;  /* 0x14: it flies, */
+    void* stop_motion; /* 0x18: and the player throws it back */
+    void* fall_motion; /* 0x1C */
+    void* land_motion; /* 0x20 */
+    void* pl_motion;   /* 0x24: the player jumps aside or catches it */
+    void* pl_seq;      /* 0x28 */
+    Vec from;          /* 0x30: where a blow comes from */
+    Vec em_pos;        /* 0x40: where the enemy stands that breaks it */
+    Vec speed;         /* 0x50 */
+    u32 snd_id;        /* 0x60 */
+    cSat* eat;         /* 0x64: it stops shots while it stands */
+    u8 hit;            /* 0x68: 1 = the player was hit, or is out of the way */
+};
+
+/* A stone pillar that a giant enemy breaks, or throws at the player. */
 class cObjPillar : public cObj {
 public:
-    s32 field_0x3f0;                 /* 0x3F0 */
-    s32 field_0x3f4;                 /* 0x3F4 */
-    s32 field_0x3f8;                 /* 0x3F8 */
-    void* field_0x3fc;               /* 0x3FC ? */
-    s32 field_0x400;                 /* 0x400 */
-    s32 field_0x404;                 /* 0x404 */
-    s32 field_0x408;                 /* 0x408 */
-    s32 field_0x40c;                 /* 0x40C */
-    s32 field_0x410;                 /* 0x410 */
-    s32 field_0x414;                 /* 0x414 ? */
-    s32 field_0x418;                 /* 0x418 ? */
-    u8 field_0x41c[0x4];             /* 0x41C */
-    Vec field_0x420;                 /* 0x420 */
-    Vec field_0x430;                 /* 0x430 */
-    s32 field_0x440;                 /* 0x440 ? */
-    float field_0x444;               /* 0x444 */
-    float field_0x448;               /* 0x448 */
-    u8 field_0x44c[0x4];             /* 0x44C */
-    s32 field_0x450;                 /* 0x450 */
-    cSat* field_0x454;               /* 0x454 */
-    u8 field_0x458;                  /* 0x458 */
-    /* size 0x460 or more */
+    PILLAR_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
-    void setMotion(u32);
+    void setMotion(u32 motion);
     int ckSet();
-    void setBreak(tagVec*, u32, u32);
-    void setThrow(u32, u32, u32, u32, u32);
-    void setFall(u32, u32);
+    void setBreak(tagVec* em_pos, u32 pl_motion, u32 pl_seq);
+    void setThrow(u32 lift, u32 fly, u32 stop, u32 pl_motion, u32 pl_seq);
+    void setFall(u32 fall, u32 land);
 };
 
-cObjPillar* SetPillar(u32, u32, tagVec*, tagVec*);
+cObjPillar* SetPillar(u32 model, u32 tpl, tagVec* pos, tagVec* ang);
 
 #endif
