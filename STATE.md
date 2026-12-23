@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 24.31% in matching C/C++ (2,357 functions, 2026-12-23 02:16). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C9, D14, D3, G3, D5, D13, W1, D15, D2, D7, D12, G2, C3, G1, D16, G12, T2 in lanes
+**Where we are: 24.64% in matching C/C++ (2,392 functions, 2026-12-23 02:17). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C9, D14, D3, G3, D5, D13, W1, D15, D2, D7, D12, G2, C3, G1, D16, G12, T2, A3 in lanes
 1 to 17. Then
 the open parts of phase 1, and the other module files.**
 
@@ -56,10 +56,10 @@ the open parts of phase 1, and the other module files.**
   against 53,149 `addiu`, 127 of them its line; a named function in em40), `ABSF`, the `abs.s` macro,
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   Two sister forms of the packet helper are allowed since 2026-12-23: `sd, sw, sw, addiu` (18 functions) and
-  `sw x4, addiu` (2). **Asked on 2026-12-23,
-  not allowed until a yes** (evidence in `process/notes/S2_helpers.md`): `LIMIT_ANGLE` with `"$f4"` named as
-  destroyed (0 lost, 6 gained); `ABSF` with `"memory"` and without `volatile` (0 lost, at least 6 gained); the texture
-  coordinate helper `lw, lw, sw, sw, sd, addiu` (90 places in 21 functions, 38,600 bytes; ten plain C++ forms failed).
+  `sw x4, addiu` (2). **Also allowed on 2026-12-23**
+  (evidence in `process/notes/S2_helpers.md`; part A3 builds them in): `LIMIT_ANGLE` with `"$f4"` named as destroyed;
+  `ABSF` with `"memory"` and without `volatile`; the texture coordinate helper `lw, lw, sw, sw, sd, addiu` (90 places in
+  21 functions, 38,600 bytes; ten plain C++ forms failed).
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
 - **The compiler's alias rule: the changed copy is allowed** (user, 2026-12-23), disclosed in the README. The game's
   compiler does not have a rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"):
@@ -76,7 +76,8 @@ the open parts of phase 1, and the other module files.**
 | Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | yes, 2026-12-22 |
 | `decomp-permuter` (public tool, for nearly finished functions only) | yes, 2026-12-22 (`simonlindholm/decomp-permuter`) |
 | Six asm helpers of the original, exact text fixed in the checker | yes, 2026-12-22 |
-| Two sister forms of the packet helper (`sd, sw, sw, addiu 16`; `sw x4, addiu 16`) | yes, 2026-12-23; no others |
+| Two sister forms of the packet helper (`sd, sw, sw, addiu 16`; `sw x4, addiu 16`) | yes, 2026-12-23 |
+| Corrected compiler notes for `LIMIT_ANGLE` (`"$f4"`) and `ABSF` (`"memory"`, no `volatile`); the texture coordinate helper (`lw, lw, sw, sw, sd, addiu 16`) | yes, 2026-12-23; no others |
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 

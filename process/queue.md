@@ -32,6 +32,10 @@ phase, so parts F2, F3, F4 and F6 may change protected files: they land with `AL
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
 
+### Part A3 (lane 18): two corrected helper texts and the texture coordinate helper
+Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
+`ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
+
 ### Parts E1 to E9: the stretches of `em10`
 `em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. E1 now: the rest of stretch 1
 (functions 2-10, 12-14, the parked 19). The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
