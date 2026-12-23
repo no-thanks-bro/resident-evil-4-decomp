@@ -9,7 +9,11 @@
    Numbers of .lreg: the constant 3 has 5 uses / 142 long (0.0704), `start` 7 / 201 (0.0697): the loop must be 2 instructions longer before the
    registers are dealt out, or what stands in front of it 3 shorter (8 uses of `start` are too many: it then passes a third value). About 60 forms
    compiled: inline tests for every condition of the loop (`if (em->id == 3 && ...) { return true; } return false;` gives the right registers, but 2
-   instructions too many), order of the tests, forms of `max`, `part`, `norm` and of the part with the water. */
+   instructions too many), order of the tests, forms of `max`, `part`, `norm` and of the part with the water.
+   Third session: `tools/permute.py` needs a line `void checkWaterHit(Vec* start, Vec* end, u8 no);` in front of this text; 12 minutes brought nothing.
+   No effect on the registers: the clamp as `?:`, `>= 21` or with an `else`, `part` in front of the clamp, `norm` cleared in front of the clamp, `max` of case 1 with
+   if/else, the last two tests of the loop joined or nested, `cEm* em` in a variable. Blocks written twice that are not joined again (longer code): the
+   part from `!(dmg->flag & 1)` on in case 20, the effect on the wall in both branches of GetWaterHeight, the last tests behind EmDmBloodSet2 and without it. */
 /* Hits what is on the line of a shot, or near the start with the weapons that explode; returns how many.
    kind: bit 0 = no effect at the wall, bit 1 = does not count as a shot, bit 2 = not all enemies */
 int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float range)
