@@ -127,7 +127,37 @@ void FILTER::draw_scrn(OTW* otw, int u, int v, BUFFTYPE src, BUFFTYPE dst, u32 z
     }
 }
 
-INCLUDE_ASM(draw_scrn__6FILTERP3OTWffffQ26FILTER8BUFFTYPE);
+/* The same with the part of the picture given by its corners, from 0 to 1. */
+void FILTER::draw_scrn(OTW* otw, f32 s0, f32 t0, f32 s1, f32 t1, BUFFTYPE dst)
+{
+    u16 w, h, top, bottom, fbw;
+    if (dst < BUFF_SCREEN) {
+        w = mEnv.width;
+        h = mEnv.height;
+        top = 0;
+        bottom = h;
+        fbw = mEnv.fbw;
+    } else {
+        w = 512;
+        h = 448;
+        top = mEnv.y;
+        bottom = mEnv.h;
+        fbw = 8;
+    }
+    u16 x = 0x700;
+    u16 y = 0x720;
+    for (u32 i = 0; i < fbw; i++) {
+        PutQuad(otw->vif1_ptr, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, top, bottom - 1), SCE_GS_SCISSOR_2);
+        AddST(otw->vif1_ptr, s0, t0);
+        PutQuad(otw->vif1_ptr, SCE_GS_SET_XYZ(x << 4, y << 4, 0), SCE_GS_XYZ3);
+        AddST(otw->vif1_ptr, s1, t0);
+        PutQuad(otw->vif1_ptr, SCE_GS_SET_XYZ((x + w) << 4, y << 4, 0), SCE_GS_XYZ3);
+        AddST(otw->vif1_ptr, s0, t1);
+        PutQuad(otw->vif1_ptr, SCE_GS_SET_XYZ(x << 4, (y + h) << 4, 0), SCE_GS_XYZ2);
+        AddST(otw->vif1_ptr, s1, t1);
+        PutQuad(otw->vif1_ptr, SCE_GS_SET_XYZ((x + w) << 4, (y + h) << 4, 0), SCE_GS_XYZ2);
+    }
+}
 
 void FILTER::filer_setting(OTW* otw)
 {

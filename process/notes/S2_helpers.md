@@ -1,8 +1,8 @@
 # Three asm helpers: does another text fit the game better?
 
 Measured on 2026-12-23 by changing the one macro in a lane, compiling everything that uses it, and comparing with
-`progress.py --done` (7,305 functions, copies counted, before) and `check_files.py`. Nothing of it is in the source:
-the texts are fixed in `tools/check_rules.py`, and only the user can allow another one.
+`progress.py --done` (7,305 functions, copies counted, before) and `check_files.py`. All three are in the headers
+and in `tools/check_rules.py` since the user allowed them the same day; the third is `AddST` in `vu0packet.h`.
 
 | helper | today | text tried | lost | files the same | parked drafts that become MATCH |
 | --- | --- | --- | --- | --- | --- |

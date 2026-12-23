@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the eight helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
+      in the nine helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -58,8 +58,8 @@ ORDINARY = {
         'asm volatile("lwc1 $f6, 0(%2)\\n" "mfc1 $8, %1\\n" "slt $8, $0, $8\\n" "mul.s $f7, %1, $f6\\n" '
         '"cvt.w.s $f8, $f7\\n" "lwc1 $f6, 0(%3)\\n" "mfc1 $9, $f8\\n" "addi $10, $0, -2\\n" "add $9, $9, $8\\n" '
         '"and $9, $9, $10\\n" "mtc1 $9, $f8\\n" "cvt.s.w $f7, $f8\\n" "mul.s $f8, $f7, $f6\\n" "sub.s %0, %1, $f8" '
-        ': "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f6", "$f7", "$f8")'),
-    "ABSF": ("include/vu0math.h", 'asm volatile("abs.s %0, %1" : "=&f"(x) : "f"(x))'),
+        ': "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f4", "$f6", "$f7", "$f8")'),
+    "ABSF": ("include/vu0math.h", 'asm("abs.s %0, %1" : "=&f"(x) : "f"(x) : "memory")'),
     "FpuSqrt": ("include/vu0math.h", 'asm volatile("sqrt.s %0, %1" : "=f"(r) : "f"(x))'),
     "MAKE_ABS": ("include/vu0ps2mtx.h", 'asm volatile("abs.s %0, %0" : "=f"(x) : "0"(x))'),   # a macro
     "MTXClear": ("include/vu0ps2mtx.h",
@@ -72,6 +72,9 @@ ORDINARY = {
     "AddWords": ("include/vu0packet.h",
         'asm("sw %1, 0(%0)\\n" "sw %2, 4(%0)\\n" "sw %3, 8(%0)\\n" "sw %4, 12(%0)\\n" "addiu %0, %0, 16" '
         ': "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory")'),
+    "AddST": ("include/vu0packet.h",
+        'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(p) : "0"(p), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)

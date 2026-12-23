@@ -161,13 +161,13 @@ inline f32 LIMIT_ANGLE(register f32 ang)
         "cvt.s.w $f7, $f8\n"
         "mul.s $f8, $f7, $f6\n"
         "sub.s %0, %1, $f8"
-        : "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f6", "$f7", "$f8");
+        : "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f4", "$f6", "$f7", "$f8");
     return ret;
 }
 
 inline f32 ABSF(register f32 x)
 {
-    asm volatile("abs.s %0, %1" : "=&f"(x) : "f"(x));
+    asm("abs.s %0, %1" : "=&f"(x) : "f"(x) : "memory");
     return x;
 }
 

@@ -66,6 +66,18 @@ inline void AddWords(u64*& p, u32 x, u32 y, u32 z, u32 w)
         : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory");
 }
 
+/* Texture coordinates and their register number: two words, copied from where the numbers lie, and a doubleword. */
+inline void AddST(u128*& p, f32 s, f32 t)
+{
+    asm("lw $8, 0(%3)\n"
+        "lw $9, 0(%4)\n"
+        "sw $8, 0(%0)\n"
+        "sw $9, 4(%0)\n"
+        "sd %2, 8(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(p) : "0"(p), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory");
+}
+
 /* Four words. */
 inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
 {
