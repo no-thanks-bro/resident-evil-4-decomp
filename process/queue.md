@@ -128,12 +128,13 @@ relatives; the next agent goes on where the last one stopped.
 | G16 | done | rooms of the village, all but the four of G27 |
 | G27 | done | the big rooms of the village |
 | G29 | lane 14 | `r209` (30 KB) |
-| G30 | lane 3 | `r318` (18 KB); what is known: `process/notes/`, the notes of G18 |
+| G30 | done | the room `r318` |
+| G32 | lane 3 | parked functions of the castle: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%); then `keyTask` of `r306` (about 70%) |
 | G31 | lane 4 | `r513` (37 KB); what is known: the notes of G26 |
-| G17 | lane 13, 4th session | rooms of the castle, first half, what is left: `r20d` (15 KB), then `r208` (24 KB) (`r209` is part G29); then the parked ones: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%) |
+| G17 | lane 13, 4th session | rooms of the castle, first half, what is left: `r20d` (15 KB), then `r208` (24 KB) (`r209` is part G29); the parked ones are part G32 |
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
-| G28 | lane 12, 2nd session (`r221` `r226` complete) | `r22c`: written, two things open, see step 1 of `STATE.md` |
-| G18 | lane 10, 4th session | rooms of the island, first half, what is left: `r300` (21 KB) (`r318` is part G30), then `keyTask` of `r306` (parked, about 70%). An empty draft means a wrong `.rodata` start in `config/module_sections.csv` |
+| G28 | done | rooms `r22c` `r221` `r226` |
+| G18 | done | rooms of the island, first half (`mirror0Task` of `r300` waits for part S4, `keyTask` of `r306` is in G32) |
 | G23 | done | rooms of the island, second half |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
@@ -155,7 +156,8 @@ off and why; `selftest.py` and `verify.sh --clean` pass; land that first, alone.
 | H1 | done (left: `Em31DamageCk2`, `Em3fNextAct`, registers only: `tools/lreg.py`; the data of `em10_light`) | enemies |
 | H2 | lane 1, 2nd session | effects, all but `esp_sub`. Not begun: `Esp08_Trans` first (3,920 bytes; model: `func_00289970`, matched). Parked with causes: `Esp18_Trans` 98.6%, `SetFreeWork` of `esp1a` 98.4%, `DrawTexture` of `main_sub` 91.5%, `Esp04_Trans` 82.6%. `tools/gcse.py` helps |
 | H8 | lane 6 | `esp_sub` only. Not begun: `EspSeqSet` (5,000 bytes) first, `EspCommonTransVu1` (1,812). Parked with causes: `EspCalcVertexScissor` 98.0%, `EspEstSetSelect` 94.4%, `EspCommonTrans` 94.3%, `EspCalcVertexScr` 91.5%. `tools/gcse.py` helps. `CommonMove` `EspCalcVertex2D` `EspCalcVertex3D`: their three helpers are allowed since 2026-12-23, build in the exact parked texts |
-| H3 | open, 2nd session, next free lane ( `rnd` `cdataswap` `ps2gx` complete) | system. Not begun: `sub` `main` `tv_mode` `ps2_dealtim2` `ps2sofdec`, `SndCall` of `ps2snd` (99.7%, two instructions). Parked with causes: `PadRead` of `pad`, `draw` of `fade`, `cons` (one quick try only) |
+| H3 | lane 12, 2nd session ( `rnd` `cdataswap` `ps2gx` complete) | system. Not begun: `sub` `main` `tv_mode` `ps2_dealtim2` `ps2sofdec`, `SndCall` of `ps2snd` (99.7%, two instructions). Parked with causes: `PadRead` of `pad`, `draw` of `fade`, `cons` (one quick try only) |
+| H9 | lane 10 | enemies and one helper text: `r1_fly` (97.1%) and `setBomb` (97.2%) of `em_mine`; `Em31DamageCk2`, `Em3fNextAct` (91.4%), registers: `tools/lreg.py`; then write out, not build in, the exact helper text with which `InsCLT` and `InsCLTNonTexture` of `ps2otw` match in a try (`lq, dsll32, or, sq, addiu 0x80`), into `process/parked/ps2otw/`: it is shown to the user, who decides |
 | H7 | lane 15 | `ps2trans`, 5 functions, a part of its own: first `InsertPacketSCR` (89.7%; its Thermo sister is the same function); `process/leads.md`, `process/parked/ps2trans/` |
 | H4 | lane 5 | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7, 2nd session ( `id_sys` complete, filler data marked) | items, player, screens, 11 functions parked. First the six without a fresh attempt: `PutInCase`, `SubScreenExit`, `examine` `move` and `idSet`, `MercSysMoveStart`, `BuyItemNum::move`. Then those tried again without a match: `PlSetLockPitch` (96.4%, only with an unnatural `do while`), `PlWepHitCheck2`, `searchEm`, `combine`, `move` of `cActionButton`. Also `SubScreenExec`: six more forms without gain, its parked text uses old member names and must be brought up to date first |
