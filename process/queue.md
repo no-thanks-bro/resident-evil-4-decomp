@@ -80,11 +80,11 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | units |
 | --- | --- | --- |
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
-| D2 | lane 9 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D2 | lane 9 (7 functions left), then D6 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | lane 3 | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | lane 5, with D5 | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | lane 5 | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
-| D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
+| D6 | lane 9 | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | lane 10 | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | lane 10, after D7 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
