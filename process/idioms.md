@@ -263,3 +263,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] a `return 0;` that keeps a block of its own (`bnez; b end; v0 = 0`) while another condition goes straight to the end -> only that other one sets a result variable
   (`else { ret = 0; }`), the block is a plain `return` (EspEstSetSelect).
 - [code] `mtc1 $zero, $f21` where ours copies an equal constant from another register (`mov.s $f21, $f22`; the same with `li` / `daddu`): a label stood between the two and is gone in the finished code -> an `if` in front that sets the same variable to a value that is overwritten at once, `if (p->target) { ang = 1.0f; } ang = 0.0f;` (throwLantern, r20d, FAKE).
+- [flow] a short inner loop ends with `slt ptr, ptr_end` where ours counts down (`addiu -1; bgez`) -> one element address is a variable at the top of the body, `f32* from = &back[j];`, used in the
+  branches below; the array pointer itself is a variable in front of the loop. `i + 1` made at the head of the outer loop and copied at its end: `for (int i ...)` of its own per loop (PathGetMatEm).
+- [regs] `only stack offsets differ` at `-O2`: calculate which table size of `gcse.py` gives the game's order, then list the size of many harmless forms at once (`gcse.py SRC FUNC --variants v.cpp`) and compile only those.

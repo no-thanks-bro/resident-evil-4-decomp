@@ -121,7 +121,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `li 1; movz v, zero, flag; beql v` for a test of a flag in a loop: `bool isUsed() { if (be_flag & 1) return true; return false; }`, inline (datactrl).
 - `ld: Segmentation fault` = the linker wants to report an error in a unit with `-g`: link again with `objcopy -R .mdebug` of that object to read it (usually a wrong start of `.bss` in `config/sections.csv`).
 - `ARAM_FREE_BASE` is in `ps2snd.h`, `Aram` / `Dvd` in `dvd.h`, `DC` in `datactrl.h`.
-- path: all but `PathGetMatEm` (parked, 81%, a loop). A pointer in front of the current one written out each time, `(p - dir)->length`, matched where a variable `prev = p - dir` gave another order of the loads (PathGetPos, PathGetPosEm).
+- path: complete. A pointer in front of the current one written out each time, `(p - dir)->length`, matched where a variable `prev = p - dir` gave another order of the loads (PathGetPos, PathGetPosEm).
 - `MTXClear` of two local matrices with the address of the second made before the first is cleared -> a small inline that clears both, `ClearMatrices(world, inverse)` (path).
 - `mult a0, n, (n * 4)` in the size of `mem_alloc` -> `sizeof(f32) * n * n` (FuncPathParametrize).
 - `MtxNormalize(m)` of `math.h` fits where the three vectors lie in the block of the matrix (obj_missile). In obj00 and obj1d they are variables of the whole function, so these have `MtxNormalizeXYZ(m, x, y, z)`.
