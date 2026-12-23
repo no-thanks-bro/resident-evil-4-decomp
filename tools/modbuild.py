@@ -36,7 +36,7 @@ rule modsplit
   restat = 1
   description = split $module
 rule modld
-  command = %s -T $script -Map $map -o $out $in
+  command = %s $in -T $script -Map $map -o $out
   description = ld $out
 rule mkrel
   command = python3 tools/mkrel.py $in -o $out
@@ -181,8 +181,10 @@ def ninja(write, manifest):
             u, here.get(u, 'asm'), ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
             for u, d in us))
         write('build/modules/%s.places' % m, ''.join('%s %s\n' % (u, d) for u, d in us))     # all that the assembly depends on
+        # in the order of the units, and in front of the script, which would load them section by section:
+        # of the copies of a virtual table the first one counts
         n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
-                 % (m, ' '.join([*objs.values(), *data.values()]), m, m, m))
+                 % (m, ' '.join(o for u in objs for o in (objs[u], data.get(u)) if o), m, m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))

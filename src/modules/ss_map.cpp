@@ -1,9 +1,9 @@
 #include "at_check.h"
-#include "atari.h"
 #include "cam_ctrl.h"
 #include "camera.h"
 #include "dvd.h"
 #include "fade.h"
+#include "fade_white.h"
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
@@ -22,6 +22,7 @@
 #include "ps2snd.h"
 #include "roomdata.h"
 #include "ss_lib.h"
+#include "atari.h"
 #include "ss_main.h"
 #include "ss_map.h"
 #include "sscrn.h"
@@ -89,6 +90,15 @@ struct SS_MAP_WORK {
     Mtx sub_mat;                     /* 0x1410: where the partner stands on the map */
 };
 
+/* A door on the map */
+struct MAP_DOOR_INFO {
+    s8 parts;                        /* 0x00: of the map, where it stands; negative = no model of the map */
+    u8 ang;                          /* 0x01: in degrees */
+    u8 flag_type;                    /* 0x02: 1 = scenario_flag, 2 = door_flag tells that it is open */
+    u8 flag;                         /* 0x03 */
+    u8 key;                          /* 0x04: the item that opens it */
+};
+
 /* The doors of an area */
 struct MAP_DOOR_TBL {
     MAP_DOOR_INFO* info;             /* 0x00 */
@@ -108,6 +118,292 @@ struct MAP_MARK_TBL {
     int treasure;                    /* 0x08 */
     int coin;                        /* 0x0C */
     int save;                        /* 0x10 */
+};
+
+/* The doors of every area; the first one of each is no door */
+MAP_DOOR_INFO St0_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+};
+MAP_DOOR_INFO St1_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 2, 0x18, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+    { 2, 105, 2, 0x0C, 0x8B },
+    { 3, 90, 2, 0x0F, 0xFF },
+    { 4, 64, 2, 0x02, 0x3B },
+    { 5, 0, 0, 0x00, 0xFF },
+    { 6, 124, 2, 0x1E, 0xFF },
+    { 7, 110, 2, 0x03, 0x3C },
+    { 8, 90, 2, 0x20, 0xFF },
+    { 9, 164, 0, 0x00, 0xFF },
+    { 10, 114, 2, 0x22, 0xFF },
+    { 11, 90, 2, 0x04, 0xFF },
+    { 12, 43, 2, 0x23, 0xFF },
+    { 13, 100, 0, 0x00, 0xFF },
+    { 14, 90, 2, 0x25, 0xFF },
+    { 15, 90, 0, 0x00, 0xFF },
+    { 16, 0, 0, 0x00, 0xFF },
+    { 17, 0, 0, 0x00, 0xFF },
+    { 18, 105, 2, 0x09, 0xA6 },
+    { 19, 90, 2, 0x08, 0x3D },
+    { 20, 0, 2, 0x0B, 0x8C },
+    { 21, 90, 2, 0x2C, 0xFF },
+    { 22, 90, 2, 0x2D, 0xFF },
+    { 23, 110, 2, 0x27, 0xFF },
+    { 24, 110, 2, 0x07, 0xFF },
+    { 25, 139, 1, 0x27, 0xFF },
+    { 26, 90, 2, 0x2E, 0xFF },
+    { 27, 0, 2, 0x2F, 0xFF },
+    { 28, 20, 2, 0x30, 0xFF },
+    { 29, 0, 2, 0x31, 0xFF },
+};
+MAP_DOOR_INFO St2A_door_info[] = {
+    { -1, 90, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 0, 0, 0x00, 0xFF },
+    { 2, 0, 2, 0x42, 0xFF },
+    { 3, 0, 0, 0x00, 0xFF },
+    { 4, 0, 0, 0x00, 0xFF },
+    { 5, 0, 2, 0x42, 0xFF },
+    { 6, 90, 0, 0x00, 0xFF },
+    { 7, 90, 2, 0x44, 0xFF },
+    { 8, 90, 2, 0x41, 0xFF },
+    { 9, 90, 0, 0x00, 0xFF },
+    { 10, 0, 0, 0x00, 0xFF },
+    { 11, 135, 2, 0x53, 0xFF },
+    { 12, 0, 2, 0x36, 0xFF },
+    { 13, 0, 0, 0x00, 0xFF },
+    { 14, 90, 2, 0x0A, 0xFF },
+    { 15, 90, 0, 0x00, 0xFF },
+    { 16, 90, 2, 0x41, 0xFF },
+    { 17, 90, 0, 0x00, 0xFF },
+    { 18, 90, 2, 0x11, 0xFF },
+    { 19, 0, 2, 0x0E, 0xA7 },
+    { 20, 90, 0, 0x00, 0xFF },
+    { 21, 0, 0, 0x00, 0xFF },
+    { 22, 0, 0, 0x00, 0xFF },
+    { 23, 90, 0, 0x00, 0xFF },
+    { 24, 90, 0, 0x00, 0xFF },
+    { 25, 0, 2, 0x3D, 0xFF },
+    { 26, 90, 0, 0x00, 0xFF },
+    { 27, 0, 1, 0x57, 0xFF },
+    { 28, 90, 0, 0x00, 0xFF },
+    { 29, 90, 2, 0x3C, 0xFF },
+    { 30, 90, 0, 0x00, 0xFF },
+    { 31, 90, 2, 0x3B, 0xFF },
+    { 32, 0, 2, 0x32, 0xFF },
+    { 33, 0, 2, 0x34, 0xFF },
+    { 34, 0, 2, 0x43, 0xC3 },
+    { 35, 90, 2, 0x4E, 0xFF },
+    { 36, 90, 2, 0x35, 0xA3 },
+    { 37, 90, 2, 0x40, 0xFF },
+    { 38, 0, 2, 0x4F, 0xFF },
+    { 39, 45, 2, 0x37, 0x7A },
+    { 40, 90, 2, 0x3F, 0xFF },
+    { 41, 90, 2, 0x3E, 0xFF },
+    { 42, 0, 2, 0x3A, 0xFF },
+    { 43, 90, 2, 0x4D, 0xFF },
+    { 44, 0, 2, 0x39, 0xFF },
+    { 45, 90, 2, 0x56, 0xFF },
+    { 46, 0, 2, 0x4C, 0xFF },
+    { 47, 90, 2, 0x38, 0xFF },
+    { 48, 90, 2, 0x57, 0xFF },
+    { 49, 90, 2, 0x54, 0xFF },
+    { 50, 0, 2, 0x55, 0xFF },
+};
+MAP_DOOR_INFO St2B_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 90, 2, 0x45, 0xFF },
+    { 1, 90, 2, 0x50, 0xFF },
+    { 2, 0, 2, 0x46, 0xFF },
+    { 3, 90, 2, 0x52, 0xFF },
+    { 4, 90, 2, 0x47, 0x82 },
+    { 5, 90, 0, 0x00, 0xFF },
+    { 6, 90, 2, 0x4B, 0xFF },
+    { 7, 67, 0, 0x00, 0xFF },
+    { 8, 67, 2, 0x4A, 0xFF },
+    { 9, 109, 2, 0x4B, 0xFF },
+    { 10, 0, 2, 0x49, 0xFF },
+    { 11, 144, 2, 0x58, 0xFF },
+};
+MAP_DOOR_INFO St2C_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 90, 2, 0x48, 0x7B },
+    { 1, 0, 0, 0x00, 0xFF },
+    { 2, 90, 2, 0x51, 0xFF },
+    { 3, 90, 2, 0x59, 0xFF },
+};
+MAP_DOOR_INFO St3A_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 90, 2, 0x5A, 0xFF },
+};
+MAP_DOOR_INFO St3B_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 0, 0, 0x00, 0xFF },
+    { 2, 90, 2, 0x14, 0xFF },
+    { 3, 0, 0, 0x00, 0xFF },
+    { 4, 90, 0, 0x00, 0xFF },
+    { 5, 90, 2, 0x5B, 0xFF },
+};
+MAP_DOOR_INFO St3C_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 90, 0, 0x00, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+    { 2, 0, 0, 0x00, 0xFF },
+    { 3, 0, 2, 0x12, 0x84 },
+    { 4, 0, 2, 0x17, 0x92 },
+    { 5, 90, 0, 0x00, 0xFF },
+    { 6, 0, 0, 0x00, 0xFF },
+    { 7, 90, 2, 0x61, 0xFF },
+    { 8, 90, 2, 0x60, 0xFF },
+    { 9, 90, 2, 0x13, 0x83 },
+};
+MAP_DOOR_INFO St3D_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 90, 2, 0x64, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+    { 2, 0, 2, 0x62, 0xFF },
+    { 3, 90, 0, 0x00, 0xFF },
+    { 4, 0, 2, 0x63, 0xFF },
+};
+MAP_DOOR_INFO St3E_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 45, 2, 0x6C, 0xFF },
+    { 1, 0, 2, 0x6F, 0xFF },
+    { 2, 0, 0, 0x00, 0xFF },
+    { 3, 90, 0, 0x00, 0xFF },
+    { 4, 90, 0, 0x00, 0xFF },
+    { 5, 0, 2, 0x74, 0xFF },
+    { 6, 90, 2, 0x6A, 0xFF },
+    { 7, 90, 0, 0x00, 0xFF },
+    { 8, 90, 0, 0x00, 0xFF },
+    { 9, 90, 0, 0x00, 0xFF },
+    { 10, 0, 0, 0x00, 0xFF },
+    { 11, 0, 0, 0x00, 0xFF },
+    { 11, 0, 0, 0x00, 0xFF },
+    { 12, 90, 2, 0x65, 0xFF },
+    { 13, 90, 2, 0x66, 0xFF },
+    { 14, 90, 2, 0x67, 0xFF },
+    { 15, 135, 0, 0x00, 0xFF },
+    { 16, 51, 2, 0x69, 0xFF },
+    { 17, 0, 2, 0x70, 0xFF },
+    { 18, 90, 2, 0x75, 0xFF },
+    { 19, 90, 2, 0x71, 0xFF },
+    { 20, 21, 2, 0x6E, 0xFF },
+    { 21, 83, 2, 0x6D, 0xFF },
+    { 22, 0, 2, 0x6B, 0xFF },
+    { 23, 90, 2, 0x79, 0xFF },
+    { 24, 90, 2, 0x78, 0xFF },
+    { 25, 0, 2, 0x7A, 0xFF },
+    { 26, 90, 2, 0x7B, 0xFF },
+};
+MAP_DOOR_INFO St3F_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 135, 0, 0x00, 0xFF },
+    { 2, 90, 0, 0x00, 0xFF },
+    { 3, 90, 0, 0x00, 0xFF },
+    { 4, 90, 2, 0x74, 0xFF },
+    { 5, 0, 2, 0x7C, 0xFF },
+};
+MAP_DOOR_INFO St4G_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 2, 0x7D, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+    { 2, 90, 0, 0x00, 0xFF },
+    { 3, 0, 0, 0x00, 0xFF },
+    { 4, 0, 0, 0x00, 0xFF },
+    { 5, 90, 0, 0x00, 0xFF },
+    { 6, 0, 0, 0x00, 0xFF },
+    { 7, 90, 2, 0x7E, 0xFF },
+    { 8, 0, 2, 0x7F, 0xFF },
+    { 9, 90, 2, 0x80, 0xFF },
+};
+MAP_DOOR_INFO St5A_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 1, 0x57, 0xFF },
+    { 1, 64, 2, 0x81, 0x3B },
+    { 2, 124, 1, 0x57, 0xFF },
+    { 3, 110, 2, 0x82, 0x3C },
+    { 4, 90, 1, 0x57, 0xFF },
+    { 5, 114, 1, 0x57, 0xFF },
+    { 6, 110, 1, 0x57, 0xFF },
+};
+MAP_DOOR_INFO St5B_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 90, 2, 0x83, 0x81 },
+    { 2, 105, 1, 0x57, 0xFF },
+    { 3, 90, 1, 0x57, 0xFF },
+    { 4, 64, 1, 0x57, 0xFF },
+    { 5, 124, 1, 0x57, 0xFF },
+    { 6, 164, 0, 0x00, 0xFF },
+    { 7, 114, 0, 0x00, 0xFF },
+    { 8, 90, 1, 0x57, 0xFF },
+    { 9, 43, 0, 0x00, 0xFF },
+    { 10, 100, 1, 0x57, 0xFF },
+    { 11, 90, 1, 0x57, 0xFF },
+    { 12, 90, 0, 0x00, 0xFF },
+    { 13, 0, 0, 0x00, 0xFF },
+    { 14, 20, 0, 0x00, 0xFF },
+    { 15, 0, 0, 0x00, 0xFF },
+    { 16, 105, 0, 0x00, 0xFF },
+};
+MAP_DOOR_INFO St5C_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 0, 0, 0x00, 0xFF },
+    { 2, 0, 0, 0x00, 0xFF },
+    { 3, 90, 0, 0x00, 0xFF },
+    { 4, 0, 1, 0x57, 0xFF },
+    { 5, 135, 1, 0x57, 0xFF },
+    { 6, 0, 1, 0x57, 0xFF },
+    { 7, 90, 1, 0x57, 0xFF },
+    { 8, 90, 2, 0x84, 0xFF },
+    { 9, 0, 1, 0x57, 0xFF },
+    { 10, 45, 0, 0x00, 0xFF },
+    { 11, 0, 0, 0x00, 0xFF },
+    { 12, 0, 1, 0x57, 0xFF },
+};
+MAP_DOOR_INFO St5D_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+    { 2, 90, 0, 0x00, 0xFF },
+    { 3, 90, 2, 0x97, 0xFF },
+};
+MAP_DOOR_INFO St5E_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 90, 0, 0x00, 0xFF },
+};
+MAP_DOOR_INFO St5F_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 0, 0x00, 0xFF },
+    { 1, 0, 0, 0x00, 0xFF },
+    { 2, 90, 0, 0x00, 0xFF },
+};
+MAP_DOOR_INFO St5G_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 1, 0x57, 0xFF },
+    { 1, 21, 2, 0x95, 0xFF },
+    { 2, 83, 2, 0x96, 0xFF },
+    { 3, 45, 2, 0x98, 0xFF },
+    { 4, 90, 0, 0x00, 0xFF },
+    { 5, 90, 0, 0x00, 0xFF },
+    { 6, 0, 0, 0x00, 0xFF },
+    { 7, 0, 0, 0x00, 0xFF },
+    { 8, 90, 0, 0x00, 0xFF },
+};
+MAP_DOOR_INFO St5H_door_info[] = {
+    { -1, 0, 0, 0x00, 0xFF },
+    { 0, 0, 1, 0x57, 0xFF },
+    { 1, 90, 1, 0x57, 0xFF },
+    { 2, 90, 0, 0x00, 0xFF },
+    { 3, 0, 0, 0x00, 0xFF },
+    { 4, 135, 0, 0x00, 0xFF },
+    { 5, 90, 0, 0x00, 0xFF },
 };
 
 MAP_DOOR_TBL Door_info_tbl[AREA_NUM] = {
@@ -191,6 +487,8 @@ static Vec focus_size_st4 = { 320.0f, 0.0f, 240.0f };
 static Vec focus_size = { 9600.0f, 0.0f, 6400.0f };
 static float focus_near_rate = 2.0f;
 static int init_wait = 0;
+static int unused_0 = 0;
+static int unused_1 = 0;
 int g_pl_flag = 0;
 int g_wp_flag = 0;
 int g_bl_flag = 0;
@@ -1307,9 +1605,315 @@ MAP_DISP_FLAG* searchMapDispFlag(u16 room, MAP_DISP_FLAG* tbl, int num)
     return NULL;
 }
 
+#define DISP_TBL(name)                      \
+    num = sizeof(name) / sizeof(name[0]);   \
+    tbl = name;                             \
+    break
+
 /* How a room is shown now */
-int getRoomState(u16 room);
-INCLUDE_ASM(getRoomState__FUs);
+static int getRoomState(u16 room)
+{
+    MAP_DISP_FLAG st1[] = {
+        { 0x100, 0x0, 0x1D, 0x1C },
+        { 0x101, 0x0, 0x1D, 0x0 },
+        { 0x102, 0x0, 0x1D, 0x0 },
+        { 0x103, 0x0, 0x1D, 0x0 },
+        { 0x104, 0x0, 0x1D, 0x1C },
+        { 0x105, 0x0, 0x1D, 0x1C },
+        { 0x106, 0x0, 0x1D, 0x1C },
+        { 0x107, 0x0, 0x1D, 0x1C },
+        { 0x108, 0x0, 0x1D, 0x0 },
+        { 0x109, 0x0, 0x1D, 0xB },
+        { 0x10A, 0x0, 0x1D, 0xB },
+        { 0x10B, 0x0, 0x1D, 0xB },
+        { 0x10C, 0x0, 0x1D, 0xB },
+        { 0x10D, 0x0, 0x1D, 0xB },
+        { 0x10E, 0x0, 0x1D, 0xB },
+        { 0x10F, 0x0, 0x1D, 0x0 },
+        { 0x117, 0x0, 0x1D, 0x0 },
+        { 0x11C, 0x0, 0x1D, 0x0 },
+        { 0x11D, 0x0, 0x1D, 0x0 },
+        { 0x11E, 0x0, 0x1D, 0x0 },
+        { 0x11F, 0x0, 0x1D, 0x0 },
+        { 0x200, 0x0, 0x1D, 0x0 },
+    };
+    MAP_DISP_FLAG st2a[] = {
+        { 0x200, 0x0, 0x28, 0x0 },
+        { 0x201, 0x0, 0x28, 0x0 },
+        { 0x202, 0x0, 0x28, 0x0 },
+        { 0x203, 0x0, 0x28, 0x0 },
+        { 0x204, 0x0, 0x28, 0x0 },
+        { 0x205, 0x0, 0x28, 0x0 },
+        { 0x206, 0x0, 0x28, 0x0 },
+        { 0x207, 0x0, 0x28, 0x0 },
+        { 0x208, 0x0, 0x28, 0x0 },
+        { 0x209, 0x0, 0x28, 0x0 },
+        { 0x20A, 0x0, 0x28, 0x0 },
+        { 0x20B, 0x0, 0x28, 0x0 },
+        { 0x20C, 0x0, 0x28, 0x0 },
+        { 0x20D, 0x0, 0x28, 0x0 },
+        { 0x20E, 0x0, 0x28, 0x0 },
+        { 0x20F, 0x0, 0x28, 0x0 },
+        { 0x210, 0x0, 0x28, 0x0 },
+        { 0x211, 0x0, 0x28, 0x0 },
+        { 0x212, 0x0, 0x28, 0x0 },
+        { 0x213, 0x0, 0x28, 0x0 },
+        { 0x214, 0x21, 0x28, 0x0 },
+        { 0x215, 0x0, 0x28, 0x0 },
+        { 0x216, 0x0, 0x28, 0x0 },
+        { 0x217, 0x0, 0x28, 0x0 },
+        { 0x218, 0x0, 0x28, 0x0 },
+        { 0x219, 0x0, 0x28, 0x0 },
+        { 0x222, 0x0, 0x28, 0x0 },
+        { 0x814, 0x0, 0x21, 0x0 },
+    };
+    MAP_DISP_FLAG st2b[] = {
+        { 0x21D, 0x0, 0x28, 0x0 },
+        { 0x220, 0x0, 0x28, 0x0 },
+        { 0x221, 0x0, 0x28, 0x0 },
+        { 0x223, 0x0, 0x28, 0x0 },
+        { 0x224, 0x0, 0x28, 0x0 },
+        { 0x225, 0x0, 0x28, 0x0 },
+        { 0x226, 0x0, 0x28, 0x0 },
+        { 0x227, 0x0, 0x28, 0x0 },
+        { 0x228, 0x0, 0x28, 0x0 },
+        { 0x229, 0x0, 0x28, 0x0 },
+        { 0x22A, 0x0, 0x28, 0x0 },
+    };
+    MAP_DISP_FLAG st2c[] = {
+        { 0x21A, 0x0, 0x28, 0x0 },
+        { 0x21B, 0x0, 0x28, 0x0 },
+    };
+    MAP_DISP_FLAG st3a[] = {
+        { 0x300, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st3b[] = {
+        { 0x301, 0x0, 0x2F, 0x0 },
+        { 0x303, 0x0, 0x2F, 0x0 },
+        { 0x304, 0x0, 0x2F, 0x0 },
+        { 0x305, 0x0, 0x2F, 0x0 },
+        { 0x306, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st3c[] = {
+        { 0x306, 0x0, 0x2F, 0x0 },
+        { 0x307, 0x0, 0x2F, 0x0 },
+        { 0x308, 0x0, 0x2F, 0x0 },
+        { 0x309, 0x0, 0x2F, 0x0 },
+        { 0x30A, 0x0, 0x2F, 0x0 },
+        { 0x30B, 0x0, 0x2F, 0x0 },
+        { 0x30C, 0x0, 0x2F, 0x0 },
+        { 0x30E, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st3d[] = {
+        { 0x310, 0x0, 0x2F, 0x0 },
+        { 0x311, 0x0, 0x2F, 0x0 },
+        { 0x312, 0x0, 0x2F, 0x0 },
+        { 0x30D, 0x0, 0x2F, 0x0 },
+        { 0x30F, 0x0, 0x2F, 0x0 },
+        { 0x334, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st3e[] = {
+        { 0x315, 0x0, 0x2F, 0x0 },
+        { 0x316, 0x0, 0x2F, 0x0 },
+        { 0x317, 0x0, 0x2F, 0x0 },
+        { 0x318, 0x0, 0x2F, 0x0 },
+        { 0x31A, 0x0, 0x2F, 0x0 },
+        { 0x31B, 0x0, 0x2F, 0x0 },
+        { 0x31D, 0x0, 0x2F, 0x0 },
+        { 0x31C, 0x0, 0x2F, 0x0 },
+        { 0x320, 0x0, 0x2F, 0x0 },
+        { 0x321, 0x0, 0x2F, 0x0 },
+        { 0x325, 0x0, 0x2F, 0x0 },
+        { 0x326, 0x0, 0x2F, 0x0 },
+        { 0x327, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st3f[] = {
+        { 0x329, 0x0, 0x2F, 0x0 },
+        { 0x330, 0x0, 0x2F, 0x0 },
+        { 0x331, 0x0, 0x2F, 0x0 },
+        { 0x332, 0x0, 0x2F, 0x0 },
+        { 0x333, 0x0, 0x2F, 0x0 },
+    };
+    MAP_DISP_FLAG st4a[] = {
+        { 0x400, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4b[] = {
+        { 0x402, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4c[] = {
+        { 0x403, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4d[] = {
+        { 0x404, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4e[] = {
+        { 0x405, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4f[] = {
+        { 0x406, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st4g[] = {
+        { 0x40A, 0x0, 0x59, 0x0 },
+        { 0x40B, 0x0, 0x59, 0x0 },
+        { 0x40C, 0x0, 0x59, 0x0 },
+        { 0x40D, 0x0, 0x59, 0x0 },
+        { 0x40E, 0x0, 0x59, 0x0 },
+        { 0x40F, 0x0, 0x59, 0x0 },
+        { 0x410, 0x0, 0x59, 0x0 },
+        { 0x411, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5a[] = {
+        { 0x500, 0x0, 0x59, 0x0 },
+        { 0x501, 0x0, 0x59, 0x0 },
+        { 0x502, 0x0, 0x59, 0x0 },
+        { 0x503, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5b[] = {
+        { 0x504, 0x0, 0x59, 0x0 },
+        { 0x505, 0x0, 0x59, 0x0 },
+        { 0x506, 0x0, 0x59, 0x0 },
+        { 0x507, 0x0, 0x59, 0x0 },
+        { 0x508, 0x0, 0x59, 0x0 },
+        { 0x509, 0x0, 0x59, 0x0 },
+        { 0x50A, 0x0, 0x59, 0x0 },
+        { 0x50B, 0x0, 0x59, 0x0 },
+        { 0x520, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5c[] = {
+        { 0x50C, 0x0, 0x59, 0x0 },
+        { 0x50D, 0x0, 0x59, 0x0 },
+        { 0x50E, 0x0, 0x59, 0x0 },
+        { 0x50F, 0x0, 0x59, 0x0 },
+        { 0x510, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5d[] = {
+        { 0x512, 0x0, 0x59, 0x0 },
+        { 0x514, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5e[] = {
+        { 0x513, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5f[] = {
+        { 0x515, 0x0, 0x59, 0x0 },
+        { 0x516, 0x0, 0x59, 0x0 },
+        { 0x517, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5g[] = {
+        { 0x518, 0x0, 0x59, 0x0 },
+        { 0x519, 0x0, 0x59, 0x0 },
+        { 0x51A, 0x0, 0x59, 0x0 },
+        { 0x51B, 0x0, 0x59, 0x0 },
+        { 0x51C, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG st5h[] = {
+        { 0x51D, 0x0, 0x59, 0x0 },
+        { 0x51E, 0x0, 0x59, 0x0 },
+        { 0x51F, 0x0, 0x59, 0x0 },
+    };
+    MAP_DISP_FLAG* tbl = NULL;
+    MAP_DISP_FLAG* flag;
+    int num = 0;
+    u32 no;
+    int passed;
+
+    switch (getAreaNo(room)) {
+    case AREA_NONE:
+    case AREA_1: DISP_TBL(st1);
+    case AREA_2A: DISP_TBL(st2a);
+    case AREA_2B: DISP_TBL(st2b);
+    case AREA_2C: DISP_TBL(st2c);
+    case AREA_3A: DISP_TBL(st3a);
+    case AREA_3B: DISP_TBL(st3b);
+    case AREA_3C: DISP_TBL(st3c);
+    case AREA_3D: DISP_TBL(st3d);
+    case AREA_3E: DISP_TBL(st3e);
+    case AREA_3F: DISP_TBL(st3f);
+    case AREA_4A: DISP_TBL(st4a);
+    case AREA_4B: DISP_TBL(st4b);
+    case AREA_4C: DISP_TBL(st4c);
+    case AREA_4D: DISP_TBL(st4d);
+    case AREA_4E: DISP_TBL(st4e);
+    case AREA_4F: DISP_TBL(st4f);
+    case AREA_4G: DISP_TBL(st4g);
+    case AREA_5A: DISP_TBL(st5a);
+    case AREA_5B: DISP_TBL(st5b);
+    case AREA_5C: DISP_TBL(st5c);
+    case AREA_5D: DISP_TBL(st5d);
+    case AREA_5E: DISP_TBL(st5e);
+    case AREA_5F: DISP_TBL(st5f);
+    case AREA_5G: DISP_TBL(st5g);
+    case AREA_5H: DISP_TBL(st5h);
+    }
+    flag = searchMapDispFlag(room, tbl, num);
+    if (flag == NULL) {
+        return ROOM_HIDDEN;
+    }
+    switch (room) {
+    case 0x217:
+        return room == SubScreenWk.field_0x222 ? ROOM_NOW : ROOM_HIDDEN;
+    case 0x227:
+        if (SubScreenWk.field_0x222 == 0x228) {
+            return ROOM_HIDDEN;
+        }
+        break;
+    case 0x228:
+        if (SubScreenWk.field_0x222 == 0x227) {
+            return ROOM_HIDDEN;
+        }
+        break;
+    case 0x30F:
+        if (SubScreenWk.field_0x222 == 0x334) {
+            return ROOM_NOW;
+        }
+        break;
+    case 0x334:
+        if (SubScreenWk.field_0x222 == 0x30F) {
+            return ROOM_NOW;
+        }
+        break;
+    case 0x509:
+        if (SubScreenWk.field_0x222 == 0x507) {
+            if (SubScreenWk.field_0x322 == 1) {
+                return ROOM_NOW;
+            }
+            return !RoomData.checkPassed(0x509, 0) ? ROOM_NOT_PASSED : ROOM_PASSED;
+        }
+        break;
+    case 0x507:
+        break;
+    }
+    if (SCF_CK((SCENARIO_FLAG)flag->field_0x04)) {
+        return ROOM_HIDDEN;
+    }
+    /* The village has two rooms with the same number in the map. */
+    if (SubScreenWk.field_0x222 == 0x214) {
+        if (SCF_CK(SCENARIO_FLAG_21)) {
+            if (room == 0x814) {
+                return ROOM_NOW;
+            }
+        } else if (room == 0x214) {
+            return ROOM_NOW;
+        }
+    } else if (room == SubScreenWk.field_0x222) {
+        return ROOM_NOW;
+    }
+    if (room == 0x814) {
+        no = SCF_CK(SCENARIO_FLAG_21) ? 0x214 : 0x814;
+    } else {
+        no = room;
+    }
+    passed = RoomData.checkPassed(no, 0);
+    if (SCF_CK((SCENARIO_FLAG)flag->field_0x08) || passed) {
+        if (SCF_CK((SCENARIO_FLAG)flag->field_0x0c)) {
+            return ROOM_CLEARED;
+        } else if (passed) {
+            return ROOM_PASSED;
+        } else {
+            return ROOM_NOT_PASSED;
+        }
+    }
+    return ROOM_HIDDEN;
+}
 
 /* The file of a room begins with the number of its offsets, two of them are the hit models. */
 static int getMapModelNum(MAP_DATA* map)
@@ -2084,8 +2688,125 @@ inline int RoundFloat(float x)
 }
 
 /* Makes the models of the rooms and gives them their colors. */
-void mapModelInit(SUB_SCREEN* wk);
-INCLUDE_ASM(mapModelInit__FP10SUB_SCREEN);
+static void mapModelInit(SUB_SCREEN* wk)
+{
+    ID_UNIT* color[11];
+    cSatHeader* room_sat;
+    cSatHeader* map_sat;
+    cMap* model;
+    u32 no;
+    int i;
+    int j;
+
+    mapDataInit(wk);
+    color[0] = IdSub.unitPtr(0, ID_MAP_COLOR);
+    color[1] = IdSub.unitPtr(1, ID_MAP_COLOR);
+    color[2] = IdSub.unitPtr(2, ID_MAP_COLOR);
+    color[3] = IdSub.unitPtr(3, ID_MAP_COLOR);
+    color[4] = IdSub.unitPtr(4, ID_MAP_COLOR);
+    color[5] = IdSub.unitPtr(5, ID_MAP_COLOR);
+    color[6] = IdSub.unitPtr(6, ID_MAP_COLOR);
+    color[7] = IdSub.unitPtr(7, ID_MAP_COLOR);
+    color[8] = IdSub.unitPtr(8, ID_MAP_COLOR);
+    color[9] = IdSub.unitPtr(9, ID_MAP_COLOR);
+    color[10] = IdSub.unitPtr(10, ID_MAP_COLOR);
+
+    no = 0;
+    for (i = 0; i < g_data_num; i++) {
+        int num = getMapModelNum(&g_map_data[i]);
+
+        for (j = 0; j < num; j++) {
+            MapMgr.create(i, no);
+            model = MapMgr.at(no);
+            model->modelInit(getMapModel(&g_map_data[i], j), DataAdr(wk->field_0x264, 14));
+            if (g_map_data[i].room == 0x10E) {
+                model->sca.x = 10.0f;
+                model->sca.y = 10.0f;
+                model->sca.z = 10.0f;
+                RotMatrix(model->field_0x10, model->ang);
+                TransMatrix(model->field_0x10, model->pos);
+                ScaleMatrix(model->field_0x10, model->sca);
+            }
+            model->partsMatCalc();
+            model->partsWorldCalc();
+            model->be_flag |= 0x40000000;
+            SetMapLight(model);
+            no++;
+        }
+    }
+
+    if (wk->map->room_idx == -1) {
+        PSMTXIdentity(wk->field_0x2e0);
+    } else {
+        u32 wide;
+
+        map_sat = getMapSat(&g_map_data[wk->map->room_idx], 0);
+        room_sat = getMapSat(&g_map_data[wk->map->room_idx], 1);
+        switch (g_map_data[wk->map->room_idx].room) {
+        case 0x107:
+        case 0x10F:
+        case 0x217:
+        case 0x320:
+        case 0x508:
+        case 0x51C:
+            wide = 1;
+            break;
+        default:
+            wide = 0;
+            break;
+        }
+        mapPositionCheck(room_sat, map_sat, wk->field_0x1a0,
+            MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->field_0x10, wk->field_0x2e0,
+            g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
+        if (pSUB && pSUB->id == 3) {
+            mapPositionCheck(room_sat, map_sat, wk->field_0x1e0,
+                MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->field_0x10, wk->map->sub_mat,
+                g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
+        }
+    }
+    wk->field_0x322 = RoundFloat(wk->field_0x2e0[3][1] / 100.0f);
+
+    no = 0;
+    for (i = 0; i < g_data_num; i++) {
+        int num = getMapModelNum(&g_map_data[i]);
+
+        for (j = 0; j < num; j++) {
+            ID_UNIT* unit;
+            cModelInfo* info;
+
+            model = MapMgr.at(no);
+            int state = getRoomState(g_map_data[i].room);
+            if (state == ROOM_NOW && num >= 2) {
+                /* A room with several floors: the others have paler colors. */
+                cParts* parts = model->getPartsPtr(0);
+                s8 floor = (int)(parts->field_0x10[3][1] / 100.0f + 0.5f);
+
+                if (floor == wk->field_0x322) {
+                    state = 0;
+                } else {
+                    state = floor + 5;
+                }
+            }
+            unit = color[state];
+            info = model->model_info;
+            if (info->be_flag & 2) {
+                info->be_flag &= ~2;
+            }
+            for (; info; info = info->next_info) {
+                info->color.r = unit->field_0x130;
+                info->color.g = unit->field_0x131;
+                info->color.b = unit->field_0x132;
+                info->color.a = unit->field_0x133;
+            }
+            if (state == ROOM_HIDDEN) {
+                model->be_flag &= ~2;
+            } else {
+                model->be_flag |= 2;
+            }
+            no++;
+        }
+    }
+}
 
 /* The part of the ground that the camera sees */
 static void setGridRange()
