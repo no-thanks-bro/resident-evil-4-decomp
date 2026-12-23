@@ -46,9 +46,17 @@ How a part goes, the tool, and what was left out on purpose: `process/notes/N1_n
 | N2 | done | `EM10_WORK` below 0x300: 129 members named, 4 left on purpose. For N3 to N6: `..._ang_dir` carries the sign, `..._ang` does not (`em30` `em34` have it the other way round: do not swap them); `_bin` model, `_tpl` textures, `_mot` motion; work space with changing meaning is `work0`, `work_f0`, `work_vec0` |
 | N3 | done | `EM10_WORK` from 0x300 on; 164 uses without a name left in the class |
 | N4 | done | `em39` `em32` `em38` `em31`: 14 uses without a name left; hit areas are arrays `yarare[n]` |
-| N5 | lane 16 | `EM2C_WORK` `EM2D_WORK` `EM2B_WORK` |
+| N5 | done | `em2b` `em2c` `em2d`: 16 uses without a name left |
 | N6 | lane 13 | `EM35_WORK` `EM36_WORK` `EM3C_WORK` `EM3F_WORK` `EM_SHIELD_WORK`, the other `cEm..` and `EM.._WORK` |
 | N7 | lane 4 | `SUB_SCREEN` `ID_UNIT` (rest) `IDSystem` `ID_DATA_1` `ID_DATA_2` `OptionScreen` `Message`, the `ss_...` classes |
 | N8 | lane 15 | `GLOBAL_WORK` `SYSTEM_SAVE` `SAVE_ITEM` `RESET_KEEP` `EMI_POINT` `cSceSys` `SCE_AT_...` |
 | N9 | lane 14 | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep`, the other `cObj...` |
 | N10 | lane 10 | `cLight...` `AtEffInfo` `TEX...`, cameras, effects (`cEsp...`, their work classes), filters, sound, and every class no other row names (`tools/members.py --top`) |
+
+## The finish
+
+At the end `process/`, `CLAUDE.md`, `STATE.md` and `.claude/` are deleted; then the repository must stand on its own.
+
+| part | state | what |
+| --- | --- | --- |
+| Z1 | lane 16 | (a) every reference to the process outside those four: `src/`, `include/`, `docs/`, `config/`, `tools/`, `README.md`, `.gitignore`, hooks (lanes, parts, parked, agents, notes, `process/`, dates of sessions, "the user"): corrected so that it speaks only about the game and its source. (b) a list of the tools that only serve the process (`land.sh`, `lane.sh`, `push.sh`, `agent_cost.py`, ...) and what the others need from them, so that they can go in one step at the end; what is useful to a later contributor stays and says so. Nothing is deleted yet: lanes still use them. (c) the way of a stranger: a fresh clone in a temporary folder, only `README.md` as guide, the disc image given: does it build and verify? What is missing or wrong is corrected. (d) knowledge in `process/notes/` that explains the source or the compiler and is worth keeping: a short `docs/` text from it. The final steps as a checklist in `process/notes/Z1_finish.md` |

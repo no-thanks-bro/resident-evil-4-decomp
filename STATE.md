@@ -1,11 +1,11 @@
 # State
 
-**Where we are: 98.96% in matching C/C++ (10,156 of 10,194 functions, 2026-12-23, fourth session running). All rooms are written; 38 single functions are left.**
+**Where we are: 99.66% in matching C/C++ (10,186 of 10,194 functions, 2026-12-23, fourth session running). 8 functions and the data of `ps2_dealtim2` are left, each has its own lane.**
 
 ## Next steps (for the new chat)
 
-1. "The tail" in `process/queue.md`: every function left belongs to a part there. A running part names its lane; after a cut-off look at `tools/lane.sh status` first.
-2. H6: the `FAKE` places; then "Names of members" at the end of the queue (the big job after 100%).
+1. The K parts in `process/queue.md` (the last functions), beside them the names of members (N), the `FAKE` places (H6) and the finish (Z1). After a cut-off look at `tools/lane.sh status` first.
+2. The user wants the end as soon as possible: the last functions first, then `process/notes/Z1_finish.md`.
 3. Lanes: 12 when the 5-hour limit is fresh. Look at the limit (`get_usage`) every hour: 12 lanes use about 0.7% a minute, 9 about 0.4%; do not refill when it would run out.
    Never the same file in two parts; when a part is split, tell the running agent at once (`SendMessage`), and agents take on only files that their part names.
 4. Docker Desktop was found stopped once in this session, cause not known; several agents started it (that starts the user's other containers too: leave them alone).
