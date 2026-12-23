@@ -116,6 +116,8 @@ void Em2bCameraInit(cEm2b* em, float ang);
 void Em2bPlCatch(cPlayer* pl);
 void Em2bPlSqueeze(cPlayer* pl);
 void Em2bPlBlown(cPlayer* pl);
+void Em2bPlHouseBreak(cPlayer* pl);
+void Em2bHouseRush(cEm2b* em);
 void Em2bSubCatch();
 void Em2bSubSqueeze();
 void Em2bSubDrop();
@@ -1359,9 +1361,154 @@ void Em2b_R1_0F(cEm2b* em)
 /* The rock that it throws. */
 static ATK_INFO Em2b_rock_atk = { 1000.0f, 8, 800, 0, 10 };
 
-INCLUDE_ASM(Em2b_R1_10__FP5cEm2b);
+void Em2b_R1_10(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    ATK_INFO* atk;
+    Mtx m;
+    Vec speed;
+    float ang;
 
-INCLUDE_ASM(Em2b_R1_11__FP5cEm2b);
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 84), EmMotion(em, 161), 10, 1, 0);
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (MotionMove(em, NULL)) {
+            Em2bNextAct(em);
+            break;
+        }
+        if (em->motion.field_0xcc & 1) {
+            em->field_0x4ac |= 4;
+            if (wk->rock) {
+                parts = em->getPartsPtr(0xA);
+                if ((wk->flag & 4) && wk->dog) {
+                    ang = GetXZAngle(&parts->world, &wk->dog->pos);
+                } else {
+                    ang = GetXZAngle(&parts->world, &pPL->pos);
+                }
+                ang = Muku2(em->ang.y, ang, RAD(45.0f)) + em->ang.y;
+                ang = LIMIT_ANGLE(ang);
+                PSMTXRotRad(m, 'y', ang);
+                speed.x = 0.0f;
+                speed.y = 100.0f;
+                speed.z = 400.0f;
+                PSMTXMultVecSR(m, &speed, &speed);
+                atk = &Em2b_rock_atk;
+                if (pG->pl_life > 1) {
+                    atk->field_0x0a |= 4;
+                } else {
+                    atk->field_0x0a &= ~4;
+                }
+                wk->rock->setThrow(&speed, atk);
+                wk->rock->setSeFall(8, 0xA, em->id);
+                wk->rock->setEffFall(1, 7);
+                wk->rock = NULL;
+            }
+        }
+        break;
+    }
+}
+
+void Em2b_R1_11(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    Vec pos;
+    u32 flag;
+    float dist;
+
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        wk->foot = 1;
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        if (Em2bBehindCk(em) && wk->goal_dist < 4000.0f * 4000.0f) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 80), EmMotion(em, 158), 10, flag, 0);
+        } else if (wk->goal_ang < RAD(90.0f)) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 56), EmMotion(em, 123), 10, flag, 0);
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 80), EmMotion(em, 158), 10, flag, 0);
+        }
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (MotionMove(em, NULL)) {
+            Em2bNextAct(em);
+            break;
+        }
+        em->partsWorldCalc();
+        if (em->motion.field_0xcc & 1) {
+            em->field_0x4ac |= 4;
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+            } else {
+                parts = em->getPartsPtr(0xA);
+            }
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+            if (wk->atk_hit == 0) {
+                pos = pPL->pos;
+                pos.y += 1000.0f;
+                dist = SQ_DIST(&parts->world, &pos);
+                if (dist < 2000.0f * 2000.0f && !pPL->dmg_info.isDamage()) {
+                    PlSetFace(1);
+                    pPL->dmg_info.time = 2;
+                    SetPlDamage(em, Em2bPlCatch);
+                    SndCall(8, 0x24, &parts->world, em->id, 0, em);
+                    VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+                    wk->atk_hit = 1;
+                }
+                if (wk->atk_hit == 0 && pSUB && pG->sub_life > 0) {
+                    pos = pSUB->pos;
+                    pos.y += 1000.0f;
+                    dist = SQ_DIST(&parts->world, &pos);
+                    if (dist < 2000.0f * 2000.0f) {
+                        SubCharSetFace(1);
+                        SetSubDamage(em, Em2bSubCatch);
+                        LifeDownSet2(pSUB, 300, 0, 1);
+                        SndCall(8, 0x24, &parts->world, em->id, 0, em);
+                        wk->atk_hit = 2;
+                    }
+                }
+            }
+        }
+        if (em->motion.field_0xcc & 0x20) {
+            if (wk->atk_hit == 1) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x12;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            if (wk->atk_hit == 2) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x13;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        if ((em->motion.field_0xcc & 4) && wk->atk_hit == 0) {
+            Em2bNextAct(em);
+            break;
+        }
+        break;
+    }
+    if (wk->atk_hit) {
+        em->field_0x4ac |= 8;
+    }
+}
 
 void Em2b_R1_12(cEm2b* em)
 {
@@ -2100,7 +2247,77 @@ void Em2bClothMove(cEm2b* em)
     }
 }
 
-INCLUDE_ASM(Em2bAtkHitCk__FP5cEm2bP6tagVecT1Ui);
+/* The blows, by their number (Em2bAtkHitCk). */
+static ATK_INFO Em2b_atk[] = {
+    /* 0 */ { 1000.0f, 8, 800, 0, 10 },
+    /* 1 */ { 1100.0f, 8, 800, 0, 10 },
+    /* 2 */ { 1500.0f, 8, 800, 0, 10 },
+    /* 3 */ { 1500.0f, 8, 800, 0, 10 },
+    /* 4 */ { 1000.0f, 8, 400, 0, 10 },
+    /* 5 */ { 2000.0f, 8, 800, 0, 10 },
+};
+
+int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type)
+{
+    EM2B_WORK* wk = &em->wk;
+    ATK_INFO* atk;
+    int hit;
+
+    em->field_0x4ac |= 4;
+    if (wk->atk_hit) {
+        return 0;
+    }
+    atk = &Em2b_atk[type];
+    if (pG->pl_life > 1) {
+        atk->field_0x0a |= 4;
+    } else {
+        atk->field_0x0a &= ~4;
+    }
+    hit = EmAtkHitCk(atk, pos0, pos1, 0);
+    if (hit) {
+        if (hit & 1) {
+            wk->atk_hit = 1;
+            switch (type) {
+            case 0:
+            case 1:
+                pPL->pos.x = pos0->x;
+                pPL->pos.z = pos0->z;
+                PlSetFace(1);
+                SetPlDamage(em, Em2bPlDamage_00);
+                break;
+            case 2:
+            case 3:
+                pPL->ang.y = GetXZAngle(pos0, pos1);
+                PlSetFace(1);
+                SetPlDamage(em, Em2bPlBlown);
+                break;
+            case 5:
+                pPL->ang.y = GetXZAngle(&pPL->pos, pos1);
+                PlSetFace(1);
+                SetPlDamage(em, Em2bPlBlown);
+                break;
+            case 4:
+                pPL->ang.y = em->ang.y + PI;
+                pPL->ang.y = LIMIT_ANGLE(pPL->ang.y);
+                PlSetFace(1);
+                SetPlDamage(em, Em2bPlDamage_02);
+                break;
+            }
+            QuakeExec(0, 0, 5, 22.0f, 2);
+            SndCall(8, 0x32, &em->pos, em->id, 0, em);
+            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            return 1;
+        }
+        if (hit & 2) {
+            wk->atk_hit = 1;
+            QuakeExec(0, 0, 5, 22.0f, 2);
+            SndCall(8, 0x32, &em->pos, em->id, 0, em);
+            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void Em2bPlDamage_00(cPlayer* pl)
 {
@@ -2189,7 +2406,60 @@ void Em2bActEscape(cEm* em)
     GameAddPoint(LVADD_9);
 }
 
-INCLUDE_ASM(Em2bPlEscape__FP7cPlayer);
+void Em2bPlEscape(cPlayer* pl)
+{
+    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->dmg_info.time = 2;
+    if (pSUB) {
+        pSUB->dmg_info.time = 2;
+    }
+    switch (pl->r_no[2]) {
+    case 0:
+        if (Muku(&pl->pos, &pl->field_0x490->pos, pl->ang.y, PI) < 0.0f) {
+            MotionSetCore(pl, &pl->motion, EmMotion(pl, 193), EmMotion(pl, 194), 3, 1, 0);
+        } else {
+            MotionSetCore(pl, &pl->motion, EmMotion(pl, 193), EmMotion(pl, 194), 3, 0x41, 0);
+        }
+        pl->atari_info.offOba();
+        if (pSUB) {
+            pSUB->atari_info.offOba();
+        }
+        GameAddPoint(LVADD_11);
+        if (pSUB) {
+            pSUB->be_flag &= ~2;
+        }
+        SndCall(1, 0x48, &pl->pos, 0, 0, pl);
+        SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
+        pl->field_0x4d0 = 50;
+        pl->field_0x4d4 = 15;
+        pl->r_no[2]++;
+    case 1:
+        Em2bEscapeCamera((cEm2b*)pl->field_0x490);
+        if (pl->field_0x4d4) {
+            pl->ang.y += Muku(&pl->pos, &pl->field_0x490->pos, pl->ang.y, RAD(11.25f));
+            pl->ang.y = LIMIT_ANGLE(pl->ang.y);
+        }
+        MotionMove(pl, NULL);
+        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+            EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+            SndCall(5, 5, &pl->pos, 0, 0, pl);
+        }
+        if (pl->field_0x4d0) {
+            pl->field_0x4d0--;
+            break;
+        }
+        pl->atari_info.onOba();
+        if (pSUB) {
+            pSUB->atari_info.onOba();
+        }
+        EndPlDamage();
+        if (pSUB) {
+            pSUB->be_flag |= 2;
+        }
+        break;
+    }
+    pl->field_0x480 = pl->field_0x484;
+}
 
 /* The camera while the player jumps out of the way. */
 void Em2bEscapeCamera(cEm2b* em)
@@ -2347,7 +2617,67 @@ int Em2bHouseCk(cEm2b* em)
     return 0;
 }
 
-INCLUDE_ASM(Em2bTreeCk__FP5cEm2b);
+int Em2bTreeCk(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    float ang;
+    cEmTree* tree;
+
+    if (wk->tree) {
+        return 0;
+    }
+    if (wk->near_tree) {
+        return 0;
+    }
+    if (wk->rock) {
+        return 0;
+    }
+    if (wk->rock_point) {
+        return 0;
+    }
+    if (wk->house_point) {
+        return 0;
+    }
+    if (wk->field_0x734) {
+        return 0;
+    }
+    if (wk->flag & 0x80) {
+        return 0;
+    }
+    if (wk->flag & 4) {
+        return 0;
+    }
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        tree = (cEmTree*)EmMgr.fastAt(i);
+        if (!tree->isAlive()) {
+            continue;
+        }
+        if (tree->id != 0x59) {
+            continue;
+        }
+        if (tree->hp <= 0) {
+            continue;
+        }
+        if (!tree->ckCatch()) {
+            continue;
+        }
+        if (SQ_DIST(&em->pos, &tree->pos) > 6000.0f * 6000.0f) {
+            continue;
+        }
+        ang = Muku(&em->pos, &tree->pos, em->ang.y, PI);
+        ang = ABSF(ang);
+        if (ang > RAD(45.0f)) {
+            continue;
+        }
+        wk->near_tree = tree;
+        RouteCkToPos(em, &tree->pos, &wk->goal, 0, NULL);
+        wk->goal_ang_dir = Muku(&em->pos, &wk->goal, em->ang.y, PI);
+        wk->goal_ang = ABSF(wk->goal_ang_dir);
+        wk->goal_dist = SQ_DIST_XZ(&em->pos, &wk->near_tree->pos);
+        return 1;
+    }
+    return 0;
+}
 
 int Em2bTreeGetCk(cEm2b* em)
 {
@@ -2447,17 +2777,75 @@ int Em2bRockGetCk(cEm2b* em)
     return 1;
 }
 
-INCLUDE_ASM(Em2bTreeHitPl__FP5cEm2b);
+/* The tree in the hand hits the player. */
+int Em2bTreeHitPl(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cEmTree* tree = wk->tree;
+    cParts* parts;
+    Vec pos0;
+    Vec pos1;
+    float ang;
+    float ang_abs;
+
+    if (tree == NULL) {
+        return 0;
+    }
+    if (wk->atk_hit) {
+        return 0;
+    }
+    if (pPL->dmg_info.isDamage()) {
+        return 0;
+    }
+    if (pG->pl_life <= 0) {
+        return 0;
+    }
+    parts = tree->getPartsPtr(0);
+    pos0.x = 0.0f;
+    pos0.y = 0.0f;
+    pos0.z = 0.0f;
+    pos1.x = 0.0f;
+    pos1.y = 15000.0f;
+    pos1.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+    PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+    ang = GetXZAngle(&pos0, &pos1);
+    ang = Muku(&pos0, &pPL->pos, ang, PI);
+    ang_abs = ABSF(ang);
+    if (SQ_DIST(&pos0, &pPL->pos) > 15000.0f * 15000.0f) {
+        return 0;
+    }
+    if (ang > RAD(15.0f)) {
+        return 0;
+    }
+    if (ang_abs > RAD(30.0f)) {
+        return 0;
+    }
+    wk->atk_hit = 1;
+    if (pG->pl_life > 1) {
+        LifeDownSet2(pPL, 800, 0, 1);
+    } else {
+        LifeDownSet(pPL, 800, 0);
+    }
+    em->ang.y = ang + RAD(90.0f);
+    em->ang.y = LIMIT_ANGLE(em->ang.y);
+    SndCall(8, 0xF, &pPL->pos, em->id, 0, pPL);
+    SndCall(8, 0x32, &pPL->pos, em->id, 0, pPL);
+    VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+    PlSetFace(1);
+    SetPlDamage(em, Em2bPlBlown);
+    return 1;
+}
 
 INCLUDE_ASM(Em2bTreeHitHouse__FP5cEm2b);
 
 INCLUDE_ASM(Em2bBreakCk__FP5cEm2bP6tagVecf);
 
-INCLUDE_ASM(func_0000E2B0);
+INCLUDE_ASM(Em2bHouseRush__FP5cEm2b);
 
 INCLUDE_ASM(Em2bHouseBreak__FP5cEm2bP6tagVecf);
 
-INCLUDE_ASM(func_0000E658);
+INCLUDE_ASM(Em2bPlHouseBreak__FP7cPlayer);
 
 void Em2bActEscape2(cEm* em)
 {
@@ -2504,7 +2892,62 @@ void Em2bPlEscape2(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-INCLUDE_ASM(Em2bPlBlown__FP7cPlayer);
+/* The player is blown away. */
+void Em2bPlBlown(cPlayer* pl)
+{
+    cEm2b* em = (cEm2b*)pl->field_0x490;
+    EM2B_WORK* wk = &em->wk;
+
+    pl->field_0x480 = em->field_0x480;
+    pl->dmg_info.set(0, 30);
+    switch (pl->r_no[2]) {
+    case 0:
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 180), NULL, 5, 1, 0);
+        pl->field_0x4d0 = 1;
+        pl->r_no[2]++;
+    case 1:
+        Em2bCameraInit((cEm2b*)pl->field_0x490, 0.3f);
+        if (MotionMove(pl, NULL)) {
+            pl->r_no[2]++;
+            break;
+        }
+        Em2bPlHouseBreak(pl);
+        if (pl->field_0x4d0) {
+            pl->field_0x4d0--;
+            break;
+        }
+        if (pl->field_0x140.x != 0.0f || pl->field_0x140.y != 0.0f || pl->field_0x140.z != 0.0f) {
+            pl->r_no[2]++;
+        }
+        break;
+    case 2:
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 181), NULL, 5, 1, 0);
+        EstSet(pl, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 6, 0, 0, pl, NULL);
+        SndCall(8, 0x1A, &pl->pos, pl->field_0x490->id, 0, pl);
+        SndCall(1, 9, &pl->pos, 0, 0, pl);
+        VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+        pl->r_no[2]++;
+    case 3:
+        Em2bCameraInit((cEm2b*)pl->field_0x490, 0.3f);
+        if (MotionMove(pl, NULL)) {
+            if (pG->pl_life > 0) {
+                pl->r_no[2]++;
+            }
+        }
+        break;
+    case 4:
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 182), EmMotion(pl, 183), 5, 1, 0);
+        SndCall(1, 0x29, &pl->getPartsPtr(0)->world, 0, 0, pPL);
+        SndCall(1, 4, &pl->getPartsPtr(0)->world, 0, 0, pPL);
+        pl->r_no[2]++;
+    case 5:
+        if (MotionMove(pl, NULL)) {
+            EndPlDamage();
+        }
+        break;
+    }
+    pl->field_0x480 = pl->field_0x484;
+}
 
 void Em2bCameraInit(cEm2b* em, float ang)
 {
@@ -2847,7 +3290,51 @@ int Em2bDownHitCkSub(cEm2b* em)
     return 0;
 }
 
-INCLUDE_ASM(Em2bCatchPos__FP5cEm2b);
+/* Where the giant stands while it holds the player. */
+void Em2bCatchPos(cEm2b* em)
+{
+    EMI_POINT* emi;
+    Vec pos;
+    float min;
+    float dist;
+    float ang;
+    int i;
+
+    if (pG->room_no == 0x119) {
+        em->pos.x = 114800.0f;
+        em->pos.y = 2230.0f;
+        em->pos.z = 8000.0f;
+        return;
+    }
+    if (pG->emi == NULL) {
+        return;
+    }
+    min = 1.0e16f;
+    ang = em->ang.y;
+    pos = em->pos;
+    for (i = 0; i < pG->emi->num; i++) {
+        emi = &pG->emi->point[i];
+        if (emi->type != 0xD) {
+            continue;
+        }
+        dist = SQ_DIST_XZ(&pPL->pos, &emi->pos);
+        if (dist > min) {
+            continue;
+        }
+        min = dist;
+        ang = emi->ang;
+        if (emi->kind == 1) {
+            pos = emi->pos;
+        }
+    }
+    if (ABSF(Muku2(em->ang.y, ang, PI)) < RAD(90.0f)) {
+        em->ang.y = ang;
+    } else {
+        em->ang.y = ang + PI;
+    }
+    em->ang.y = LIMIT_ANGLE(em->ang.y);
+    em->pos = pos;
+}
 
 INCLUDE_ASM(Em2bBloodSet__FP5cEm2bUi);
 
