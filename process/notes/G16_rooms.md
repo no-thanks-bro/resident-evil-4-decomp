@@ -206,19 +206,16 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A function that `EvtMgr.SetFunc` gets is `static` when the module's symbols do not name it (r50e).
 - Dead enemies of the first visit: `SetEmDie(no)` of `global.h`, one line each (r504 to r507).
 
-### r502, read but not begun
+### Found with r502
 
-- Work memory 0x1C4: `u8` at 0 (which music plays), float 0x14 (height of object 200), `cEmWrap em[35]` at 0x18 (loops go to 0x23),
-  `cEmWrap` 0x1B0 behind it (index 34), `u32` sound id 0x1BC, `cEmHit*` 0x1C0.
-- The dial puzzle (0xB860 to 0xC4B8) has its own statics behind `pWork`: `u8` 0x3ED0C (position 0 to 6), `u8` 0x3ED0D (first message),
-  `cObj*` 0x3ED10, 0x3ED14, 0x3ED18 (dial, two doors). Its table at 0x3BFA0 is 7 times 4 bytes: number of the `RMF` flag, effect, must it
-  be on, kind of the effect (filled in with `EspPullCoreKind()`).
-- `.data`: 0x3BFBC and 0x3BFE0 are the 1000.0f of a function that asks whether an enemy is in the picture (`tagGEOM_SPHERE`, `y += 1000`,
-  `collision_sphere_hexahedron`), used in 0xD5B8 and 0xE6A0: probably an inline with a `static float`. `FS_WP` (index in `em`) and `FS_NO`
-  (number in the list) between them have 4 numbers each.
-- The square of the distance in both calls `getPtr()` six times: a macro whose arguments are `em->getPtr()->pos`.
-- `.rodata` order: `fade_white.h`, `new.h`, (`"c"`, 8 bytes), `flag_rsf.h`.
-- 0xD990 is the `Init` of the second visit; it uses the same tasks. `moveLever`-like sliding of the doors: 0xBD68, 10 per frame up to 220.
+- Written, 43 of 44 functions; `itemTask` is parked (`process/parked/r502/`).
+- `mtc1 $zero; swc1` three times for `x = y = z = 0.0f` where ours has `sw $zero`: the lines stand in the function itself, not in an inline helper.
+- Something `static` is set before a comparison with 1 in both branches of an `if` (`found = 1;` twice, one per branch): then `r_no[0] == 1` compares with it.
+- `lui; addiu` of an address made anew at each place in a loop although it is a constant: it was taken out of the loop and got no `s` register. Which one gets it
+  is a question of the number of uses (`-da`, the numbers of `f.lreg`).
+- `EmFarDelete` of `em_wrap.cpp` has near-copies in r502 (`deleteFarEm`): `static float radius = 1000.0f;` inside the block, never in an inline function
+  (that gives the function a copy of its own).
+- `cObj*` static that is filled from `SmdGetObjPtr` with its `lui` in front of the call: `static cModel*`.
 
 ## Found with the island
 
