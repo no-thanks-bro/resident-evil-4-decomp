@@ -44,7 +44,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 12 | done | lane 2 | done (`Em10_R1_33` parked) | lane 14 | lane 10 | lane 4 | lane 3 | lane 16 |
+| state | lane 12 | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | lane 10 | lane 4 | lane 3 | lane 16 |
 
 ## Gate before the mass work
 
@@ -100,5 +100,28 @@ relatives; the next agent goes on where the last one stopped.
 | D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
 | D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
 
-Module files: `em10` first (E1 cuts it into stretches), then the enemies of their own (`em39` `em2d` `em2c` `em2b`
-`em32` `em36` `em31` `em35` `em3f` `em22` `em38` ...), the other screens (`ss_…`), the stages (`r…`).
+### Module files (290 open, `config/module_units.csv`; sizes in KB)
+
+`em10` has its own table above. A part is more than one session where it is over 30 KB. Near-copies go together: write once, adapt.
+
+| part | state | files |
+| --- | --- | --- |
+| G1 | lane 14 | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
+| G2 | open | `em2d` 76, `em2c` 72 (76% alike) |
+| G3 | open | `em2b` 70 |
+| G4 | open | `em32` 63 |
+| G5 | open | `em31` 58 |
+| G6 | open | `em36` 58 |
+| G7 | open | `em35` 57 |
+| G8 | open | `em3f` 50 |
+| G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
+| G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
+| G11 | open | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G12 | open | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
+| G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
+| G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
+| G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
+| G16 | open | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
+| G17 | open | rooms of the castle `r200` to `r22c`, small ones first |
+| G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
+| G19 | open | rooms `r400` to `r40f`, `r500` to `r532` |
