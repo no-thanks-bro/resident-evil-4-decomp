@@ -276,3 +276,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] a border for the scheduler in the middle of straight code, behind an `if` (loads of saved registers earlier than ours, a `lui` held back) -> the statements in front of the border stand at the
   end of both arms: the arms are scheduled first and joined after that. Try each number of statements in the arms, the rest once behind them (PlSetLockPitch).
 - [regs] a variable needs more uses in `lreg.py` than the code shows -> compute the numbers with the piece one loop deeper (each use counts its depth + 1); `do { } while (0)` around it, FAKE (searchEm of pl_wep).
+- [order] constants in front of a loop in another order, or one too many / too few moved out of it: `-dL` prints it (`.loop`: "N real insns", "life", "not desirable"). At `-O2` in a loop with a call a
+  constant used at once (life 1) is moved while N <= 64 - 3 * (those moved before it in the same pass); there are two passes. So the count of instructions decides: `a -= x; a *= y; a += x;`
+  in steps and `v[i].x` instead of a pointer make N larger and vanish later; a constant in a local (`float ofs_x = 1792.0f;`) is moved in the first pass (EspCalcVertexScr).

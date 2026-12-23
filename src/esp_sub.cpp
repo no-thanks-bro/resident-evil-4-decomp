@@ -1236,7 +1236,40 @@ int EspCalcVertex2D(int (*scr)[4], tagVec* poly, float ((*m)[4])[4], int num)
 }
 
 /* The same for effects that lie on the screen itself; wide: for a picture of 4:3 */
-INCLUDE_ASM(EspCalcVertexScr__FPA3_iP6tagVecPA3_A3_fib);
+int EspCalcVertexScr(int (*scr)[4], tagVec* poly, float ((*m)[4])[4], int num, bool wide)
+{
+    Vec v[4];
+
+    if (num > 4) {
+        num = 4;
+    }
+    EspCalcViewPos(poly, v, m, num);
+    for (int i = 0; i < num; i++) {
+        if (wide) {
+            v[i].y -= 224.0f;
+            v[i].y *= 4.0f / 3.0f;
+            v[i].y += 224.0f;
+        }
+        float ofs_x = 1792.0f;
+        float ofs_y = 1824.0f;
+        v[i].x += ofs_x;
+        v[i].y += ofs_y;
+        if (v[i].x < 0.0f) {
+            v[i].x = 0.0f;
+        } else if (v[i].x > 4095.0f) {
+            v[i].x = 4095.0f;
+        }
+        if (v[i].y < 0.0f) {
+            v[i].y = 0.0f;
+        } else if (v[i].y > 4095.0f) {
+            v[i].y = 4095.0f;
+        }
+        scr[i][0] = (u32)v[i].x << 4;
+        scr[i][1] = (u32)v[i].y << 4;
+        scr[i][2] = 0xFFFFFF - ((u32)v[i].z << 4);
+    }
+    return 1;
+}
 
 void EspTrans3D(cEsp* esp, int (*scr)[4], tagVec* st, _GXColor color, u16 tex)
 {
