@@ -40,7 +40,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 12 | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | lane 10 | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
+| state | done (`Em10_R1_01` parked) | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
 
 ## Gate before the mass work
 
@@ -78,15 +78,15 @@ relatives; the next agent goes on where the last one stopped.
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
 | D2 | lane 9 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | lane 3 | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
-::| D4 | lane 5, with D5 | `obj41` `obj1b` `obj09` are left of the objects::: `obj01` `obj15` `obj12` `obj41` `obj1b` `obj09` |
+| D4 | lane 5, with D5 | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | lane 5 | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
 | D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
-| D7 | open | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
-| D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
+| D7 | lane 10 | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
+| D8 | lane 10, after D7 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open | `pl_npc` |
-:| D12 | lane 11 | the rest of C11, then camera and movement:: `cam_qfps` `cam_app` `cam_ctrl` |
+| D12 | lane 11, 2nd session | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | lane 6, 2nd session | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | open | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
@@ -103,7 +103,7 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | files |
 | --- | --- | --- |
 | G1 | lane 14 | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
-| G2 | open | `em2d` 76, `em2c` 72 (76% alike) |
+| G2 | lane 12 | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | open | `em2b` 70 |
 | G4 | open | `em32` 63 |
 | G5 | open | `em31` 58 |

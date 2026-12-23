@@ -63,6 +63,7 @@ same text, look for an existing decompilation of this game.
 - `.lanes/N/tools/land.sh "<unit>: <what was matched>"` (it adds the credit line of `process/coauthor.txt` itself), run in the background
   without a timeout of your own. **Land after every matched function of size, or every small
   group**, at the latest every 30 minutes: what is not landed does not count and helps no one.
+- One landing at a time in a lane: wait for its RESULT line before you start the next.
 - Edit nothing in the lane while the first check of a landing runs (a few seconds): it would be refused.
 - `RESULT: NOT LANDED - ...`: read the reason, fix it, run it again. Never work around it.
 - Landing also brings the other lanes' finished work into yours.
