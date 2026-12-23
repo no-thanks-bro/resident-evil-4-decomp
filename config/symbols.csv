@@ -923,3 +923,4 @@ main,0x1f1278,EspTransCommon__FP4cEsp
 main,0x322bf0,poly_pos
 main,0x322c30,poly_st
 main,0x1f4888,func_001F4888__FPC13SCISSOR_POINTT0iP13SCISSOR_POINTf
+main,0x14cf10,SubWep_SpeedSet__FP6tagVecf
