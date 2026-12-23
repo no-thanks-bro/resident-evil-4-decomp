@@ -113,3 +113,17 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `RSF_CK` with a number from a table (`tbl[i]`) where the table is read before `pG->room_no`: a helper with the number first,
   `ckRoomFlag(no, pG->room_no)` (r332).
 - Values of a `const float` table that are loaded in front of a loop: the formula is a macro (`LERP`), not an inline function (r332).
+
+
+## Found with the island
+
+- `.rodata` of a file with a jump table (or a table of 16 bytes) starts on 16 bytes: 8 zero bytes in front of such a room are the gap, not `noname.h`.
+- A room without anything in `.rodata` hardly exists: when the column is empty, its "HALT ... flag_rsf.h" was counted to a neighbour. `st3` begins with
+  `ff ff ff ff 0 0 0 0` and `""` (`fade_white.h`, `noname.h`).
+- A copy `v1 = v0` of a pointer in front of a virtual call = one variable for several such places, declared at the top of the function.
+- `(x != 0) == true` with an `sltu` in between = `bool ok = f() != 0; if (ok == true)`.
+- An index of a table `state + no * 4`: the order of the two in the text decides which is loaded first; if both loads come before the address of another
+  argument, they are variables (r307).
+- A value of a table of answers is read in front of the inner loop = a pointer to the element in the loop, `const X* p = &tbl[i].lamp[j];` (r307).
+- `switch` over four values with a jump table although two or three ranges would do: a `case 0: break;` is missing.
+- The enemy of a room by its number: `((cEm10*)em.getPtr())->ckR305BomberEnable()`, `((cEm36*)em.getPtr())->setR307Appear()`: the table entry names the class.
