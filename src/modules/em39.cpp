@@ -360,10 +360,10 @@ static void Em39DamageCk(cEm39* em)
 
     if (em->hp > 0 && !em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->fire_wait == 0) {
                 if (wk->flag & 0x100) {
                     return;
@@ -3427,9 +3427,9 @@ static void Em39_R1_1B(cEm39* em)
             PlGachaMove();
         } else if (wk->avoid == 0) {
             if (wk->work2) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (EmCatchMotionMove(em, 0.3f, 0.2f)) {
@@ -3616,11 +3616,11 @@ static void Em39_R1_1C(cEm39* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)3,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_L_R,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)4,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_A_B,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
@@ -3670,11 +3670,11 @@ static void Em39_R1_1C(cEm39* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)3,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_L_R,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)4,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_A_B,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
@@ -3728,11 +3728,11 @@ static void Em39_R1_1C(cEm39* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)3,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_L_R,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)4,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_A_B,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
@@ -3786,11 +3786,11 @@ static void Em39_R1_1C(cEm39* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)3,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_L_R,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, (ActionButton::DISP_FLAG)4,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 2, ActionButton::BTN_A_B,
                            ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
@@ -5311,10 +5311,10 @@ static void Em39_R1_27(cEm39* em)
         switch (wk->work2) {
         case 0:
         default:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         case 1:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         }
     }
@@ -5397,10 +5397,10 @@ static void Em39_R1_28(cEm39* em)
         switch (wk->work2) {
         case 0:
         default:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         case 1:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         }
     }
@@ -5522,10 +5522,10 @@ static void Em39_R1_29(cEm39* em)
         switch (wk->work2) {
         case 0:
         default:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         case 1:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         }
     }
@@ -5636,10 +5636,10 @@ static void Em39_R1_2A(cEm39* em)
         switch (wk->work2) {
         case 0:
         default:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         case 1:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActAvoid2, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         }
     }
@@ -6140,9 +6140,9 @@ static void Em39_R1_2D(cEm39* em)
         }
         if (wk->avoid == 0 && wk->work3 == 0) {
             if (wk->work2) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em39ActCatch, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -6324,7 +6324,7 @@ static void Em39_R1_2E(cEm39* em)
             pG->pl_life = 0;
         }
         if (em->motion.seq_flag & 4) {
-            ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CLIMB, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
             if (Key.trg & (1UL << 40)) {
                 if (wk->work2 == 0) {
                     em->r_no[2]++;

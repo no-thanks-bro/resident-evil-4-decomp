@@ -346,7 +346,7 @@ static void Klauser_transform(cPlayer* pl)
         STA_ON(STATUS_FLAG_68);
         klauser->parasite_time = -1;
         pl->neck->mot = 0;
-        DmgMgr.set((DMG_TYPE)3, 30, &pl->pos, 1000.0f, 2000.0f);
+        DmgMgr.set(DMG_TYPE_FALL, 30, &pl->pos, 1000.0f, 2000.0f);
         EffectEspDelete(0, 0x3f, pl, NULL);
         EffectEspgenDelete(0, 0x3f, pl);
         EffectEfmDelete(0, 0x3f, pl);

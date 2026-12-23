@@ -217,7 +217,7 @@ void R300Init()
         pWork->ship = SetObjSmd(DataAdr(pG->room_data, 42), DataAdr(pG->room_data, 43), pos, ang, 0x10, true);
         pWork->ship->setNoSuspend(0);
     }
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     if (!RSF_CK(pG->room_no, RSF_LIGHT_BROKEN)) {
         EstSet(SmdGetObjPtr(0x37), 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 2, NULL, NULL);
         pWork->light_hit =
@@ -565,7 +565,7 @@ static void startTask()
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(1);
-    EvtMgr.EvtReadMram("event/evd/r300s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+    EvtMgr.EvtReadMram("event/evd/r300s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     STA_ON(STATUS_FLAG_34);
     SceSleep(1);
     SceSleep(1);
@@ -829,7 +829,7 @@ static void mirror0Task()
         RMF_OFF(RMF_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_ROTATE_2, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {
@@ -920,7 +920,7 @@ static void mirror1Task()
         RMF_OFF(RMF_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_ROTATE_2, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {

@@ -66,8 +66,8 @@ void R304Init()
     }
     SceSetItemEvent(4, 0x81, RSF_LOCKER_OPEN, 2, (void*)setLockerOpen, (void*)openLocker, (void*)0x17, false);
     SceSetItemEvent(5, 0x82, RSF_BOX_OPEN, 1, (void*)setBoxOpen, (void*)openBox, (void*)0x20, false);
-    TexRenderInit(&pWork->tex[0], 0, (RTX_REPTYPE)1);
-    TexRenderInit(&pWork->tex[1], 0, (RTX_REPTYPE)1);
+    TexRenderInit(&pWork->tex[0], 0, RTX_REPTYPE_1);
+    TexRenderInit(&pWork->tex[1], 0, RTX_REPTYPE_1);
 }
 
 void R304Main()
@@ -103,7 +103,7 @@ void R304EventS00()
     EstSet(NULL, -1, NULL, NULL, 1, 1, 0x800, 0, NULL, NULL);
     EvtMgr.EvtReadExec("event/evd/r304s00.evd", 0, 0x200);
     EvtMgr.EvtPosSet(3353.23f, 0.00109f, -3010.35f, -2.89014f);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     SndRoomStrStart(1, 0, true);
     SceExit();
 }

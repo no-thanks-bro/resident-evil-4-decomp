@@ -161,7 +161,7 @@ void R105Init()
         SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
     }
     SceExec(SCE_TASK_ANY, (void*)emptyTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
     if (!Flg_ck(pG->door_flag, 6)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
     } else {
@@ -181,7 +181,7 @@ void R105Init()
     }
     if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
-            EvtMgr.EvtReadMram("event/evd/r105s10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+            EvtMgr.EvtReadMram("event/evd/r105s10.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         }
         SceAtSetEnable(0x17, false);
     } else {
@@ -192,7 +192,7 @@ void R105Init()
     }
     if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EmReadSearch(GetEmIdFromList(0x64), NULL, 0);
-        EvtMgr.EvtReadMram("event/evd/r105s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r105s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     } else {
         setEnemy();
         if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
@@ -201,7 +201,7 @@ void R105Init()
     }
     if (getRoomEtcWindow(5, &window, 1) != 0) {
         window->SetEnableDamage(false);
-        window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        window->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
     }
     SceAtSetEnable(8, false);
     if (getRoomEtcDoor(1, &door, 1) != 0) {
@@ -604,7 +604,7 @@ static void eventTask()
     SYS_OFF(SYSTEM_FLAG_15);
     SceEventEnd(0);
     if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
-        SceSetChapterEnd((CHAPTER_NO)1, -1);
+        SceSetChapterEnd(CHAPTER_1_2, -1);
         setOpenTerm();
     }
     SceExit();

@@ -137,7 +137,7 @@ void PlayerLifeReset()
         break;
     case 2:
         pG->pl_life = pG->pl_life_max = 1560;
-        if (SYS_CK((SYSTEM_FLAG)19)) {
+        if (SYS_CK(SYSTEM_FLAG_13)) {
             pG->pl_life = pG->pl_life_max = 1200;
         }
         break;
@@ -239,23 +239,23 @@ void cPlayer::move()
     int moved;
     float water;
 
-    STA_OFF((STATUS_FLAG)0x3D);
-    STA_OFF((STATUS_FLAG)0x08);
-    STA_OFF((STATUS_FLAG)0x21);
-    STA_OFF((STATUS_FLAG)0x28);
-    STA_OFF((STATUS_FLAG)0x29);
-    STA_OFF((STATUS_FLAG)0x2A);
-    STA_OFF((STATUS_FLAG)0x2C);
-    STA_OFF((STATUS_FLAG)0x30);
-    STA_OFF((STATUS_FLAG)0x32);
-    STA_OFF((STATUS_FLAG)0x41);
-    STA_OFF((STATUS_FLAG)0x47);
-    STA_OFF((STATUS_FLAG)0x2D);
-    STA_OFF((STATUS_FLAG)0x52);
+    STA_OFF(STATUS_FLAG_3D);
+    STA_OFF(STATUS_FLAG_08);
+    STA_OFF(STATUS_FLAG_21);
+    STA_OFF(STATUS_FLAG_28);
+    STA_OFF(STATUS_FLAG_29);
+    STA_OFF(STATUS_FLAG_2A);
+    STA_OFF(STATUS_FLAG_2C);
+    STA_OFF(STATUS_FLAG_30);
+    STA_OFF(STATUS_FLAG_32);
+    STA_OFF(STATUS_FLAG_41);
+    STA_OFF(STATUS_FLAG_47);
+    STA_OFF(STATUS_FLAG_2D);
+    STA_OFF(STATUS_FLAG_52);
     clearStatus(EM_STATUS_3);
     Flg_off(&pl_flag, 24);
     Flg_off(&pl_flag, 23);
-    STA_OFF((STATUS_FLAG)0x40);
+    STA_OFF(STATUS_FLAG_40);
     if (pG->room_no == 0x100) {
         dontFireCheck();
     }
@@ -273,7 +273,7 @@ void cPlayer::move()
         moved = 1;
     } else {
         moved = 1;
-        if (r_no[0] == 0 && r_no[1] == 0 && r_no[2] == 1 && !STA_CK((STATUS_FLAG)0x1A)) {
+        if (r_no[0] == 0 && r_no[1] == 0 && r_no[2] == 1 && !STA_CK(STATUS_FLAG_1A)) {
             moved = 0;
         }
     }
@@ -281,7 +281,7 @@ void cPlayer::move()
     case 0:
     case 2:
     case 4:
-        if (pG->pl_type != 2 || SYS_CK((SYSTEM_FLAG)19)) {
+        if (pG->pl_type != 2 || SYS_CK(SYSTEM_FLAG_13)) {
             if (!(Key.on & 0x10)) {
                 Flg_off(&pl_flag, 19);
             }
@@ -669,7 +669,7 @@ static void armorSe(cPlayer* pl)
 
 static void moveLadder(cPlayer* pl)
 {
-    STA_ON((STATUS_FLAG)0x2D);
+    STA_ON(STATUS_FLAG_2D);
     switch (pl->r_no[2]) {
     case 0:
         pl->work_f = pl->pos.y;
@@ -893,7 +893,7 @@ static void moveCall(cPlayer* pl)
     case 1:
         if (MotionCheckCrossFrame(&pl->motion, 20.0f)) {
             SndCall(1, 0xE, &pl->parts->world, 0, 0, NULL);
-            STA_ON((STATUS_FLAG)0x08);
+            STA_ON(STATUS_FLAG_08);
         }
         if (pl->motionMove()) {
             pl->setRno(0, 0, 0, 0);

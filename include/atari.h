@@ -17,7 +17,10 @@ class cSatFile;
 class cSatMgr;
 struct tagVec;
 
-enum EAT_EFFECT_TYPE { EAT_EFFECT_TYPE_0 };
+/* What a shot at a floor or a wall gives; EatGetEffectType() */
+enum EAT_EFFECT_TYPE {
+    EAT_EFFECT_TYPE_0, EAT_EFFECT_TYPE_1, EAT_EFFECT_TYPE_WATER, EAT_EFFECT_TYPE_3, EAT_EFFECT_TYPE_4, EAT_EFFECT_TYPE_5
+};
 
 /* A corner, a direction or an edge in the data of a hit model. */
 struct SAT_VEC {

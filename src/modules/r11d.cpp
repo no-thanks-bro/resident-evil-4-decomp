@@ -313,7 +313,7 @@ static void keyTask()
         SceSleep(1);
     }
     Flg_on(pG->door_flag, 11);
-    SceUpCut(2, -1, 2, (UP_CUT_ATTR)0);
+    SceUpCut(2, -1, 2, UP_CUT_ATTR_NONE);
     SceAtSetEnable(8, false);
     GameSave.save(pSaveData, -1);
     closeExit();
@@ -323,11 +323,11 @@ static void keyTask()
 static void lockTask()
 {
     if (ItemMgr.num(0x8C) == 0) {
-        SceUpCut(1, -1, 3, (UP_CUT_ATTR)4);
+        SceUpCut(1, -1, 3, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
     } else {
         SndCall(6, 3, NULL, 0, 0, NULL);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

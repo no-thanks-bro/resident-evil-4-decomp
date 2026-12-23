@@ -180,10 +180,10 @@ void Em22DamageCk(cEm22* em)
 
     if (em->hp > 0 && !em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             EmSetDie(em);
             EmReserveDropItem(em);
             em->hp = 0;

@@ -1508,21 +1508,21 @@ static void Pl0fRideCk(cPl0f* em)
     switch (em->type) {
     case 0:
     default:
-        ActBtn.set((ACTION_TYPE)0x23, SCE_PRIORITY_5, (void*)Pl0fActRide, em, 0, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_GET_ON, SCE_PRIORITY_5, (void*)Pl0fActRide, em, 0, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 1:
-        ActBtn.set((ACTION_TYPE)0x23, SCE_PRIORITY_5, (void*)Pl0fActRide1, em, 0, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_GET_ON, SCE_PRIORITY_5, (void*)Pl0fActRide1, em, 0, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 2:
     case 3:
-        ActBtn.set((ACTION_TYPE)0x23, SCE_PRIORITY_5, (void*)Pl0fActRide2, em, 0, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_GET_ON, SCE_PRIORITY_5, (void*)Pl0fActRide2, em, 0, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 4:
     case 5:
-        ActBtn.set((ACTION_TYPE)0x23, SCE_PRIORITY_5, (void*)Pl0fActRide4, em, 0, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_GET_ON, SCE_PRIORITY_5, (void*)Pl0fActRide4, em, 0, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_CALL, NULL);
         break;
     }
@@ -1552,7 +1552,7 @@ static void Pl0fLandCk(cPl0f* em)
             if (SQ_DIST_XZ(&pPL->pos, &area_pos[i]) < 7000.0f * 7000.0f) {
                 wk->land_ang = land_ang[i];
                 wk->land_pos = land_pos[i];
-                ActBtn.set((ACTION_TYPE)0x24, SCE_PRIORITY_5, (void*)Pl0fActLand, em, 0, (ActionButton::DISP_FLAG)1,
+                ActBtn.set(ACTION_TYPE_GET_OFF, SCE_PRIORITY_5, (void*)Pl0fActLand, em, 0, ActionButton::BTN_A,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -2164,7 +2164,7 @@ static void PlBoat_0A(cPlayer* pl)
         PlBoatSpearSet(pl);
         pl->r_no[3]++;
     case 3:
-        ActBtn.set((ACTION_TYPE)0x17, SCE_PRIORITY_5, NULL, NULL, 0, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_THROW, SCE_PRIORITY_5, NULL, NULL, 0, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_CALL, NULL);
         PlBoatMotionSet(pl, EmMotion(pl, 14), EmMotion(pl, 15), EmMotion(pl, 13), NULL, NULL, NULL);
         PlBoatAimY(pl);
@@ -2208,7 +2208,7 @@ static void PlBoat_0A(cPlayer* pl)
 
 static void PlBoat_0B(cPlayer* pl)
 {
-    ActBtn.set((ACTION_TYPE)0x17, SCE_PRIORITY_5, NULL, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL,
+    ActBtn.set(ACTION_TYPE_THROW, SCE_PRIORITY_5, NULL, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL,
                NULL);
     switch (pl->r_no[3]) {
     case 0:
@@ -2544,7 +2544,7 @@ static void PlBoat_06(cPlayer* pl)
     } else {
         PlSwimCam(pl);
     }
-    ActBtn.set((ACTION_TYPE)0x11, SCE_PRIORITY_5, NULL, NULL, 0, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL,
+    ActBtn.set(ACTION_TYPE_SWIM, SCE_PRIORITY_5, NULL, NULL, 0, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL,
                NULL);
 }
 

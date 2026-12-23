@@ -44,31 +44,31 @@ void Render_done()
     CAMERA camera;
 
     CameraCurrentProjection();
-    OTW::ExecOt((OT_TYPE)0x0);
-    OTW::ExecOt((OT_TYPE)0x1);
-    OTW::ExecOt((OT_TYPE)0x2);
-    OTW::ExecOt((OT_TYPE)0x3);
-    OTW::ExecOt((OT_TYPE)0x4);
+    OTW::ExecOt(OT_TYPE_0);
+    OTW::ExecOt(OT_TYPE_01);
+    OTW::ExecOt(OT_TYPE_02);
+    OTW::ExecOt(OT_TYPE_03);
+    OTW::ExecOt(OT_TYPE_04);
     OTW::ExecOt((OT_TYPE)0x5);
-    OTW::ExecOt((OT_TYPE)0x6);
+    OTW::ExecOt(OT_TYPE_06);
     OTW::ExecOt((OT_TYPE)0x7);
     OTW::ExecOt((OT_TYPE)0x8);
-    OTW::ExecOt((OT_TYPE)0x9);
-    OTW::ExecOt((OT_TYPE)0xA);
+    OTW::ExecOt(OT_TYPE_09);
+    OTW::ExecOt(OT_TYPE_0A);
     if (!DPF_CK(DISP_FLAG_0B)) {
         if (FogStatus() == 1) {
             FILTER0C::Render(NULL);
         }
     }
-    OTW::ExecOt((OT_TYPE)0xB);
-    OTW::ExecOt((OT_TYPE)0xC);
+    OTW::ExecOt(OT_TYPE_0B);
+    OTW::ExecOt(OT_TYPE_0C);
     STA_OFF(STATUS_FLAG_63);
     SetScissorState();
     OTW::ExecOt((OT_TYPE)0xD);
     camera = pG->camera;
     pG->camera = itemCamera;
     UpdateMtx();
-    OTW::ExecOt((OT_TYPE)0xE);
+    OTW::ExecOt(OT_TYPE_0E);
     pG->camera = camera;
     UpdateMtx();
     OTW::ExecOt((OT_TYPE)0xF);

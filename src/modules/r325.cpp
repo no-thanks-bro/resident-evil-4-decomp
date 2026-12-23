@@ -31,8 +31,8 @@ void R325Init()
     if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R325EventS00, NULL, 1);
     }
-    TexRenderInit(&pWork->tex_render[0], 0xE0, (RTX_REPTYPE)2);
-    TexRenderInit(&pWork->tex_render[1], 0xE0, (RTX_REPTYPE)2);
+    TexRenderInit(&pWork->tex_render[0], 0xE0, RTX_REPTYPE_2);
+    TexRenderInit(&pWork->tex_render[1], 0xE0, RTX_REPTYPE_2);
 }
 
 void R325Main()

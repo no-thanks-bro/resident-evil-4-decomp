@@ -31,7 +31,7 @@ void FILTER0D::Trans()
 {
     if (use_blur != 1 && Render_checkBlurPermission()) {
         OTW otw;
-        otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 0);
+        otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 0);
     }
 }
 

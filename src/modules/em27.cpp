@@ -757,7 +757,7 @@ static void Em27_R1_Die_00(cEm27* em)
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 28), NULL, 15, attr, 0);
         }
-        Ctrl12CntAdd(wk->ctrl12, (CTRL12_ID_CNT)1, 1);
+        Ctrl12CntAdd(wk->ctrl12, CTRL12_ID_CNT_1, 1);
         em->atari_info.flag &= ~0x300;
         wk->timer = 120;
         wk->speed.y = fRand1_1() * PI;

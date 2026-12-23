@@ -279,7 +279,7 @@ static void titleLoad(TITLE_WORK* work)
             if (pRK->title_done) {
                 STA_ON(STATUS_FLAG_72);
                 IdTexRoomInit();
-                IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
+                IdTexDataLoad(DataAdr(pG->option_data, 4), TEX_OWNER_OPTION);
                 IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 15), 0xFF, (ID_CLASS)ID_TITLE_LOAD, 15, 0, 0);
             }
         }
@@ -294,7 +294,7 @@ static void titleLoad(TITLE_WORK* work)
             primInit();
             IdTexRoomInit();
             IdSys.roomInit();
-            IdTexDataLoad(TitleData(4), (TEX_OWNER)7);
+            IdTexDataLoad(TitleData(4), TEX_OWNER_7);
             work->r_no_1 = 0;
             work->r_no_0 = TITLE_LOGO;
             work->time = 0;
@@ -943,14 +943,14 @@ static void titleMain(TITLE_WORK* work)
             titleSe(4);
             break;
         case 3:
-            IdTexRelease((TEX_OWNER)7);
+            IdTexRelease(TEX_OWNER_7);
             IdSys.kill(0xFF, (ID_CLASS)ID_TITLE);
             IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_MENU);
             MesData.adr[2] = DataAdr(pG->core_data, 10);
             MesData.single[2] = 0;
             OptScrn.init(1);
-            IdTexDataLoad(DataAdr(pG->core_data, 29), (TEX_OWNER)4);
-            IdTexDataLoad(TitleData(12), (TEX_OWNER)6);
+            IdTexDataLoad(DataAdr(pG->core_data, 29), TEX_OWNER_COCKPIT);
+            IdTexDataLoad(TitleData(12), TEX_OWNER_6);
             IdSys.set((_ID_FILE_HEADER*)TitleData(13), 0xFF, (ID_CLASS)ID_TITLE_OPTION, 13, 5, 0);
             work->r_no_1 = 5;
             work->old_time = work->time;
@@ -1039,11 +1039,11 @@ static void titleMain(TITLE_WORK* work)
         break;
     case 5:
         if (OptScrn.move() == 1) {
-            IdTexRelease((TEX_OWNER)4);
-            IdTexRelease((TEX_OWNER)6);
+            IdTexRelease(TEX_OWNER_COCKPIT);
+            IdTexRelease(TEX_OWNER_6);
             IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_OPTION);
             OptScrn.quit();
-            IdTexDataLoad(TitleData(4), (TEX_OWNER)7);
+            IdTexDataLoad(TitleData(4), TEX_OWNER_7);
             backInit(work, work->time);
             mainInit(work, 1);
             work->r_no_0 = TITLE_MAIN;
@@ -1389,7 +1389,7 @@ static void titleExtra(TITLE_WORK* work)
         break;
     case 3:
         FadeIn(0, 5);
-        IdTexDataLoad(DataAdr(extra_data, 4), (TEX_OWNER)6);
+        IdTexDataLoad(DataAdr(extra_data, 4), TEX_OWNER_6);
         IdSys.kill(0xFF, (ID_CLASS)ID_TITLE);
         IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_MENU);
         IdSys.set((_ID_FILE_HEADER*)DataAdr(extra_data, 5), 0xFF, (ID_CLASS)ID_EXTRA, 13, 5, 0);
@@ -1470,7 +1470,7 @@ static void titleExtra(TITLE_WORK* work)
         break;
     case 5:
         if (!FadeCheck(0)) {
-            IdTexRelease((TEX_OWNER)6);
+            IdTexRelease(TEX_OWNER_6);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA_STAGE);
             Mem_free(work->extra_data);
@@ -1483,7 +1483,7 @@ static void titleExtra(TITLE_WORK* work)
         break;
     case 6:
         if (!FadeCheck(0)) {
-            IdTexRelease((TEX_OWNER)6);
+            IdTexRelease(TEX_OWNER_6);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA_STAGE);
             work->r_no_1++;
@@ -1491,7 +1491,7 @@ static void titleExtra(TITLE_WORK* work)
         break;
     case 7:
         FadeIn(0, 5);
-        IdTexDataLoad(DataAdr(extra_data, 4), (TEX_OWNER)6);
+        IdTexDataLoad(DataAdr(extra_data, 4), TEX_OWNER_6);
         IdSys.set((_ID_FILE_HEADER*)DataAdr(extra_data, 7), 0xFF, (ID_CLASS)ID_EXTRA_STAGE, 13, 4, 0);
         for (int i = 0; i < 5; i++) {
             ID_UNIT* unit = IdSys.unitPtr(i, (ID_CLASS)ID_EXTRA_STAGE);
@@ -1573,7 +1573,7 @@ static void titleExtra(TITLE_WORK* work)
     }
     case 9:
         if (!FadeCheck(0)) {
-            IdTexRelease((TEX_OWNER)6);
+            IdTexRelease(TEX_OWNER_6);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA_STAGE);
             work->r_no_1 = 3;
@@ -1844,8 +1844,8 @@ static void titleEnd(TITLE_WORK* work)
         }
     }
 
-    IdTexRelease((TEX_OWNER)7);
-    IdTexRelease((TEX_OWNER)6);
+    IdTexRelease(TEX_OWNER_7);
+    IdTexRelease(TEX_OWNER_6);
     IdSys.roomInit();
     primFree();
     if (work->data) {
@@ -1898,7 +1898,7 @@ static void titleAda(TITLE_WORK* work)
         break;
     case 3:
         FadeIn(0, 5);
-        IdTexDataLoad(DataAdr(ada_data, 4), (TEX_OWNER)6);
+        IdTexDataLoad(DataAdr(ada_data, 4), TEX_OWNER_6);
         IdSys.kill(0xFF, (ID_CLASS)ID_TITLE);
         IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_MENU);
         IdSys.set((_ID_FILE_HEADER*)DataAdr(ada_data, 5), 0xFF, (ID_CLASS)ID_EXTRA, 13, 5, 0);
@@ -1974,7 +1974,7 @@ static void titleAda(TITLE_WORK* work)
         break;
     case 6:
         if (!FadeCheck(0)) {
-            IdTexRelease((TEX_OWNER)6);
+            IdTexRelease(TEX_OWNER_6);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA);
             IdSys.kill(0xFF, (ID_CLASS)ID_EXTRA_STAGE);
             Mem_free(work->extra_data);

@@ -75,7 +75,7 @@ static void evt00Task()
     FadeOut(1, 0);
     Vec pos = { -11093.0f, -8769.1f, 38613.0f };
     setPosAng(pPL, pos, -1.67305f);
-    SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
+    SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
     setEm(0x4C, -1, true, true, true);
     SceExit();
 }

@@ -46,7 +46,7 @@ void R50cInit()
     EvtMgr.SetFunc("evt_r60cs00_func", (u32)Evt_R60cS00_Func);
     EvtMgr.SetFunc("evt_r60cs01_func", (u32)Evt_R60cS01_Func);
     SubCharInit(1, pos, -3.14f);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 5, 0);
     pSUB->dmg_info.time = 128;
     pSUB->setPos(pos);
@@ -72,7 +72,7 @@ static void missionEnd()
     if (!RSF_CK(pG->room_no, RSF_CANCEL_END)) {
         EvtMgr.EvtReadExec("event/evd/r50cs01.evd", 0, 0x10);
     }
-    SceSetMissionEnd((CHAPTER_NO)22, 20);
+    SceSetMissionEnd(CHAPTER_ADA_3, 20);
     SceSleep(1);
     SceExit();
 }

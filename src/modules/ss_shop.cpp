@@ -388,7 +388,7 @@ static void clearZ(SUB_SCREEN* wk)
     OTW otw;
 
     otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, (OT_TYPE)8, 2);
-    otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, (OT_TYPE)14, 2);
+    otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, OT_TYPE_0E, 2);
 }
 
 /* The texts that stay on the screen get a queue of their own. */
@@ -488,7 +488,7 @@ void SsShopInit::move(SUB_SCREEN* wk)
             break;
         }
         IdSub.kill(0xFF, ID_SHOP_BACK);
-        IdTexRelease((TEX_OWNER)9);
+        IdTexRelease(TEX_OWNER_SS);
         step++;
     case 3:
         if (Dvd.ReadCheck(read_id, &size, &adr, NULL) != 1) {
@@ -562,8 +562,8 @@ void SsShopMain::init(SUB_SCREEN* wk)
     }
     setShopMsgQueue(true);
     puzzleCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->pzzl_data, 410), (TEX_OWNER)9);
-    IdTexDataLoad(DataAdr(wk->shop_data, 4), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->pzzl_data, 410), TEX_OWNER_SS);
+    IdTexDataLoad(DataAdr(wk->shop_data, 4), TEX_OWNER_SS);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_SHOP_BACK, 5, 6, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->pzzl_data, 411), 0xFF, ID_SHOP_CASE, 8, 0, 0);
     tempSpaceDisp(false);
@@ -1022,7 +1022,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
-            cMes.setLayout(no, (MessageControl::LAYOUT_TYPE)6);
+            cMes.setLayout(no, MessageControl::LAYOUT_TYPE_SHOP);
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
@@ -1169,7 +1169,7 @@ void SellItemNum::move(SUB_SCREEN* wk)
         ID_UNIT* unit = IdSub.unitPtr(0xFC, ID_SHOP_ITEM);
         int x = (int)((unit->pos.x + 320.0f) * 0.8f);
         int y = (int)((240.0f - unit->pos.y) * 0.8f);
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
         cMes.MesSet(shop->item->id, x, y, 0x20088, 0, 0, 4);
     }
     int value = 0;
@@ -1297,7 +1297,7 @@ void SellConfirm::move(SUB_SCREEN* wk)
         ID_UNIT* unit = IdSub.unitPtr(0xFC, ID_SHOP_ITEM);
         int x = (int)((unit->pos.x + 320.0f) * 0.8f);
         int y = (int)((240.0f - unit->pos.y) * 0.8f);
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
         cMes.MesSet(shop->item->id, x, y, 0x20088, 0, 0, 4);
     }
     if (Key.trg & KEY_CANCEL) {
@@ -1397,7 +1397,7 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
-            cMes.setLayout(no, (MessageControl::LAYOUT_TYPE)6);
+            cMes.setLayout(no, MessageControl::LAYOUT_TYPE_SHOP);
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
@@ -1911,7 +1911,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
-            cMes.setLayout(no, (MessageControl::LAYOUT_TYPE)6);
+            cMes.setLayout(no, MessageControl::LAYOUT_TYPE_SHOP);
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
@@ -1978,7 +1978,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             int no = kind + 8;
-            cMes.setLayout(no, (MessageControl::LAYOUT_TYPE)6);
+            cMes.setLayout(no, MessageControl::LAYOUT_TYPE_SHOP);
             cMes.MesSet(kind + 6, x, y, 0x200A1, no, 0, 3);
             cMes.setOt(no, 13, 6);
         }
@@ -2117,7 +2117,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
             PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
-            cMes.setLayout(12, (MessageControl::LAYOUT_TYPE)6);
+            cMes.setLayout(12, MessageControl::LAYOUT_TYPE_SHOP);
             cMes.MesSet(0x28, x, y, 0x200A1, 12, 0, 3);
             cMes.setOt(12, 13, 6);
         }
@@ -2274,7 +2274,7 @@ void LvUpItemSelect::move(SUB_SCREEN* wk)
         ID_UNIT* unit = IdSub.unitPtr(0xFC, ID_SHOP_ITEM);
         int x = (int)((unit->pos.x + 320.0f) * 0.8f);
         int y = (int)((240.0f - unit->pos.y) * 0.8f);
-        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)2);
+        cMes.setLayout(1, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
         if (shop->kind == KIND_SPECIAL) {
             cMes.MesSet(getSpecialMesNo(item->id), x, y, 0x20081, 1, 0, 3);
         } else {

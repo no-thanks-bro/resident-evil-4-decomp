@@ -2274,7 +2274,7 @@ static void lookGateTask()
     if (pWork->gatling[4]) {
         pWork->gatling[4]->be_flag &= ~BE_MOVE;
     }
-    SceUpCut(1, 0x1F, -1, (UP_CUT_ATTR)0);
+    SceUpCut(1, 0x1F, -1, UP_CUT_ATTR_NONE);
     if (pWork->gatling[2]) {
         pWork->gatling[2]->be_flag |= BE_MOVE;
     }

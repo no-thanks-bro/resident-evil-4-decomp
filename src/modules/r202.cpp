@@ -464,7 +464,7 @@ static void ambushTask()
     EmListSetAlive(0x30, true);
     if (RMF_CK(RMF_ASHLEY_APART)) {
         SubCharInit(1, pPL->pos, pPL->ang.y);
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     CamCtrl.Comeback(0);
     SceAtSetEnable(3, false);
@@ -483,7 +483,7 @@ static void ambushTask()
             } else {
                 pSUB->setPos(3215.0f, 9032.0f, -27553.0f);
             }
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
     }
     SceSleep(30);
@@ -617,7 +617,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_ROTATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();

@@ -238,7 +238,7 @@ static void setRoom()
     if (!RSF_CK(pG->room_no, RSF_BOSS_MET)) {
         EmReadSearch(GetEmIdFromList(0x2C), NULL, 0);
         EmReadSearch(GetEmIdFromList(0x2E), NULL, 0);
-        EvtMgr.EvtReadMram("event/evd/r228s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r228s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
         SceAtSetEnable(8, false);
         cObj* obj = SmdGetObjPtr(1);
@@ -373,7 +373,7 @@ static void setTexBlend()
         blend0->field_0x01 = 0;
         blend0->tex[0].no = 0xF7;
         blend0->tex[0].render_no = pWork->tex_render[0]->no;
-        pWork->tex_render[0]->type = (RTX_REPTYPE)1;
+        pWork->tex_render[0]->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     if (GetTexRenderMgr(&pWork->tex_render[1])) {
@@ -381,7 +381,7 @@ static void setTexBlend()
         blend1->field_0x01 = 0;
         blend1->tex[0].no = 0xF7;
         blend1->tex[0].render_no = pWork->tex_render[1]->no;
-        pWork->tex_render[1]->type = (RTX_REPTYPE)1;
+        pWork->tex_render[1]->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(2);

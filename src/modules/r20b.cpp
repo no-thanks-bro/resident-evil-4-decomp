@@ -542,9 +542,9 @@ static void lockTask()
     if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceExit();
     }
-    SceUpCut(1, 4, 2, (UP_CUT_ATTR)4);
+    SceUpCut(1, 4, 2, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0x7A) || (ItemMgr.num(0x3A) && ItemMgr.num(0x69))) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
         SceExit();
@@ -610,7 +610,7 @@ static void eventTask()
     SceSleep(1);
     EvtMgr.EvtReadExec("event/evd/r20bs00.evd", 0, 0);
     EvtMgr.EvtPosSet(32128.6f, 3999.99f, 1743.32f, -2.86485f);
-    SceSetChapterEnd((CHAPTER_NO)7, -1);
+    SceSetChapterEnd(CHAPTER_3_2, -1);
     SceExit();
 }
 

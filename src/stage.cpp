@@ -345,9 +345,9 @@ static void checkSubMission1()
             }
         }
     }
-    if (GetFree(SAVE_FREE_WORK_0) != num) {
+    if (GetFree(SAVE_FREE_WORK_MEDALLIONS) != num) {
         dispTime = 300;
-        SetFree(SAVE_FREE_WORK_0, num);
+        SetFree(SAVE_FREE_WORK_MEDALLIONS, num);
         if (num == 10) {
             SCF_ON(SCENARIO_FLAG_0D);
             dispTime = 600;
@@ -362,10 +362,10 @@ static void checkSubMission1()
         int value = 0;
         u32 id = 0;
 
-        IdSys.kill(0xFF, (ID_CLASS)0x33);
-        IdSys.set((_ID_FILE_HEADER*)(DataAdr(pG->core_data, 0x27)), 0xFF, (ID_CLASS)0x33, 13, 5, 0);
+        IdSys.kill(0xFF, ID_MEDALLION);
+        IdSys.set((_ID_FILE_HEADER*)(DataAdr(pG->core_data, 0x27)), 0xFF, ID_MEDALLION, 13, 5, 0);
 
-        ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)0x33);
+        ID_UNIT* unit = IdSys.unitPtr(0, ID_MEDALLION);
         Vec scr;
         Vec pos = pG->pl_pos;
 
@@ -395,7 +395,7 @@ static void checkSubMission1()
                 value /= 10;
             }
             for (int j = 0; j < 2; j++) {
-                unit = IdSys.unitPtr(id + j, (ID_CLASS)0x33);
+                unit = IdSys.unitPtr(id + j, ID_MEDALLION);
                 unit->be_flag |= ID_BE_TRANS;
                 unit->anm_flag |= 2;
                 unit->ptn_no = digit[j];
@@ -405,7 +405,7 @@ static void checkSubMission1()
     if (dispTime > 0) {
         dispTime--;
         if (dispTime == 0) {
-            IdSys.kill(0xFF, (ID_CLASS)0x33);
+            IdSys.kill(0xFF, ID_MEDALLION);
         }
     }
 }

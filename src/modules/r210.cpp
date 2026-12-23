@@ -56,7 +56,7 @@ static Vec arrive_pos[2] = { { -38271.953f, -2200.0f, -10559.35f }, { -79771.914
 
 static void waitHere()
 {
-    SubCharCtrl((SCC_MODE)7, 0);
+    SubCharCtrl(SCC_MODE_STAY, 0);
     SceAtSetEnable(10, true);
     SceAtSetEnable(9, false);
     SceExit();
@@ -64,7 +64,7 @@ static void waitHere()
 
 static void comeAlong()
 {
-    SubCharCtrl(SCC_MODE_1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SceAtSetEnable(10, false);
     SceAtSetEnable(9, true);
     SceExit();
@@ -75,7 +75,7 @@ void R210Init()
     pWork = (R210_WORK*)mem_calloc(sizeof(R210_WORK), NULL, 0, true, 13, 16);
     if (STA_CK(STATUS_FLAG_65)) {
         SubCharInit(1, pPL->pos, pPL->ang.y);
-        SubCharCtrl(SCC_MODE_1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
         SCF_OFF(SCENARIO_FLAG_18);
     }
     if (!SYS_CK(SYSTEM_FLAG_17) && pG->room_no_old == 0x222) {
@@ -85,7 +85,7 @@ void R210Init()
             if (pSUB) {
                 pSUB->setPos(0.0f, 0.0f, -14875.0f);
                 pSUB->setAng(0.0f, 3.14f, 0.0f);
-                SubCharCtrl((SCC_MODE)7, 0);
+                SubCharCtrl(SCC_MODE_STAY, 0);
             }
             SCF_ON(SCENARIO_FLAG_18);
         }
@@ -122,7 +122,7 @@ void R210Init()
 void R210Main()
 {
     if (pPL->pos.z < -20000.0f) {
-        SubCharCtrl((SCC_MODE)7, 0);
+        SubCharCtrl(SCC_MODE_STAY, 0);
         SCF_ON(SCENARIO_FLAG_18);
     }
     if (pPL->pos.y > -1.0f) {
@@ -173,7 +173,7 @@ static void jumpMove(cSubChar* sub)
         sub->motion.seq_speed = 1.0f;
         sub->setRno(0, 0, 0, 0);
         pSUB->atari_info.on();
-        SubCharCtrl(SCC_MODE_1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
 }
 
@@ -187,7 +187,7 @@ static void liftDown()
     if (pSUB) {
         pSUB->setNoSuspend(1);
         pSUB->atari_info.on();
-        SubCharCtrl((SCC_MODE)7, 0);
+        SubCharCtrl(SCC_MODE_STAY, 0);
         SCF_ON(SCENARIO_FLAG_18);
     }
     if (!SCF_CK(SCENARIO_FLAG_39) && CheckDoorJumpWithAshley() == true) {
@@ -250,7 +250,7 @@ static void liftUp()
     if (pSUB) {
         pSUB->setNoSuspend(1);
         pSUB->atari_info.on();
-        SubCharCtrl((SCC_MODE)7, 0);
+        SubCharCtrl(SCC_MODE_STAY, 0);
         SCF_ON(SCENARIO_FLAG_18);
     }
     SceAtSetEnable(5, false);
@@ -303,7 +303,7 @@ static void doorPush(int no)
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     setPosAng(pPL, pos, vecZero);
     if (pSUB) {
         setPosAng(pSUB, pos, vecZero);
@@ -389,7 +389,7 @@ static void doorArrive(int no)
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     SceSleep(1);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     setPosAng(pPL, pos, ang);
     if (pSUB) {
         setPosAng(pSUB, pos, ang);
@@ -427,7 +427,7 @@ static void doorArrive(int no)
     if (pSUB) {
         pSUB->setNoSuspend(0);
     }
-    SubCharCtrl(SCC_MODE_1, 1);
+    SubCharCtrl(SCC_MODE_FOLLOW, 1);
     ObjMgr.destroy(door);
     SmdGetObjPtr(0x1E)->be_flag |= BE_TRANS;
     SmdGetObjPtr(0x1F)->be_flag |= BE_TRANS;

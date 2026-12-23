@@ -47,10 +47,10 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->type = type;
     switch (em->type) {
     default:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)0);
+        EtcSetAddAmb(em, ETC_AMB_KIND_TORCH);
         break;
     case 5:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)0xC);
+        EtcSetAddAmb(em, ETC_AMB_KIND_TORCH_5);
         break;
     }
     wk->eff = 0xFF;
@@ -400,7 +400,7 @@ static void r1_fall(cEmTorch* em)
             EffectEfmDelete(1, wk->eff_id, em);
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff, 2, 0, 0, NULL, NULL);
             SndCall(6, 0x58, &em->pos, 0, 0, em);
-            DmgMgr.set((DMG_TYPE)5, 0x4B, &em->pos, 2500.0f, 1500.0f);
+            DmgMgr.set(DMG_TYPE_FIRE_5, 0x4B, &em->pos, 2500.0f, 1500.0f);
             em->be_flag &= ~BE_TRANS;
             em->r_no[2]++;
             break;

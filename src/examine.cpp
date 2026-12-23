@@ -334,7 +334,7 @@ void ItemExamine::idSet()
     }
     switch (mode) {
     case 1: {
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 15), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 15), 0xFF, ID_EXAMINE_INFO, 0xF, 3, 0);
         if (itemType(id) == ITEM_TYPE_WEAPON && id != 0x52 && id != 0x41) {
             int num = 0;
             int lamp_no = 0;
@@ -376,7 +376,7 @@ void ItemExamine::idSet()
                 }
                 int shown = 0;
                 for (int j = 2; j >= 0; j--) {
-                    unit = id_sys->unitPtr(num_no + j, (ID_CLASS)0x27);
+                    unit = id_sys->unitPtr(num_no + j, ID_EXAMINE_INFO);
                     unit->anm_flag |= 2;
                     unit->ptn_no = digit[j];
                     if (i == 3) {
@@ -393,15 +393,15 @@ void ItemExamine::idSet()
                     }
                 }
                 for (int j = 0; j < 6; j++) {
-                    ID_UNIT* unit = id_sys->unitPtr(lamp_no + j, (ID_CLASS)0x27);
+                    ID_UNIT* unit = id_sys->unitPtr(lamp_no + j, ID_EXAMINE_INFO);
                     if (j < WeaponId2MaxLevel(id, i)) {
                         unit->be_flag |= ID_BE_TRANS;
                     } else {
                         unit->be_flag &= ~ID_BE_TRANS;
                     }
-                    ID_UNIT* over = IdSub.unitPtr(1, (ID_CLASS)0x27);
-                    ID_UNIT* on = IdSub.unitPtr(2, (ID_CLASS)0x27);
-                    ID_UNIT* color = IdSub.unitPtr(3, (ID_CLASS)0x27);
+                    ID_UNIT* over = IdSub.unitPtr(1, ID_EXAMINE_INFO);
+                    ID_UNIT* on = IdSub.unitPtr(2, ID_EXAMINE_INFO);
+                    ID_UNIT* color = IdSub.unitPtr(3, ID_EXAMINE_INFO);
                     int level = level_no[i];
                     if (j < level) {
                         color = WeaponId2MaxLevel(id, i) < level ? over : on;
@@ -413,24 +413,24 @@ void ItemExamine::idSet()
                 }
             }
         } else {
-            unit = id_sys->unitPtr(0, (ID_CLASS)0x27);
+            unit = id_sys->unitPtr(0, ID_EXAMINE_INFO);
             unit->be_flag &= ~ID_BE_TRANS;
             unit->stop_flag |= 0xF;
         }
         break;
     }
     case 2:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 8), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 9), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 8), 0xFF, ID_EXAMINE_INFO, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 9), 0xFF, ID_EXAMINE_INFO, 0xF, 3, 0);
         break;
     }
     switch (mode) {
     case 0:
     case 1:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 30), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 30), 0xFF, ID_EXAMINE, 0xD, 0, 0);
         break;
     case 2:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 7), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 7), 0xFF, ID_EXAMINE, 0xD, 0, 0);
         break;
     }
 }
@@ -697,8 +697,8 @@ void ItemExamine::move()
         if (data) {
             size /= data->scale;
         }
-        Vec top = id_sys->unitPtr(0xF2, (ID_CLASS)0x26)->pos;
-        Vec bottom = id_sys->unitPtr(0xF3, (ID_CLASS)0x26)->pos;
+        Vec top = id_sys->unitPtr(0xF2, ID_EXAMINE)->pos;
+        Vec bottom = id_sys->unitPtr(0xF3, ID_EXAMINE)->pos;
         Vec center;
         PSVECAdd(&top, &bottom, &center);
         PSVECScale(&center, &center, 0.5f);
@@ -733,8 +733,8 @@ void ItemExamine::quit()
     EffectEspDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model, NULL);
     EffectEspgenDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model);
     EffectEfmDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model);
-    id_sys->kill(0xFF, (ID_CLASS)0x26);
-    id_sys->kill(0xFF, (ID_CLASS)0x27);
+    id_sys->kill(0xFF, ID_EXAMINE);
+    id_sys->kill(0xFF, ID_EXAMINE_INFO);
     for (int i = 0; i < 3; i++) {
         LightMgr.destroy(light[i]);
     }

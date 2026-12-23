@@ -124,8 +124,8 @@ void tvModeWide(TV_MODE_WORK* wk)
     case 0:
         MesData.adr[0] = DataAdr(pG->core_data, 28);
         MesData.single[0] = 0;
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
-        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)3);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SYSTEM);
+        cMes.setLayout(1, MessageControl::LAYOUT_TYPE_SYSTEM);
         cMes.getMes(0)->setLineSpace(mes_space);
         cMes.MesSet(8, 100, 60, 0x1800000 | MES_ATTR, 0, 0, 1);
         time = 0;
@@ -200,7 +200,7 @@ void tvModeWide(TV_MODE_WORK* wk)
             }
         }
         FadeIn(0, 5);
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SYSTEM);
         cMes.MesSet(12, 100, 120, 0x1000000 | MES_ATTR, 0, 0, 1);
         time = 0;
         select = 0;
@@ -226,7 +226,7 @@ void tvModeWide(TV_MODE_WORK* wk)
             }
             TaskSleep(1);
         }
-        FadeKill((FADE_NO)0);
+        FadeKill(FADE_NO_0);
         if (request) {
             Mem_free((void*)adr);
         }
@@ -272,7 +272,7 @@ void tvModeProgressive(TV_MODE_WORK* wk)
     case 0: {
         MesData.adr[0] = DataAdr(pG->core_data, 28);
         MesData.single[0] = 0;
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SYSTEM);
         cMes.MesSet(0, 100, 60, 0x1400000 | MES_ATTR, 0, 0, 1);
         time = 0;
         while ((select = cMes.getSelect(0)) == 0) {
@@ -326,7 +326,7 @@ void tvModeProgressive(TV_MODE_WORK* wk)
                 }
             }
             FadeIn(0, 5);
-            cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
+            cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SYSTEM);
             cMes.MesSet(6, 100, 100, 0x1400000 | MES_ATTR, 0, 0, 1);
             time = 0;
             select = cMes.getSelect(0);
@@ -351,7 +351,7 @@ void tvModeProgressive(TV_MODE_WORK* wk)
                 }
                 TaskSleep(1);
             }
-            FadeKill((FADE_NO)0);
+            FadeKill(FADE_NO_0);
             if (request) {
                 Mem_free((void*)adr);
             }

@@ -239,7 +239,7 @@ static void rideTask(int side)
     setPosAng(pPL, pl_pos[side], PI / 2.0f);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 39), 0, 0, 0x201, 0);
     if (pSUB) {
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         pSUB->setNoSuspend(1);
         setPosAng(pSUB, sub_pos[side], PI / 2.0f);
         pSUB->cModel::motionSet(DataAdr(pG->room_data, 40), 0, 0, 1, 0);
@@ -332,7 +332,7 @@ static void rideTask(int side)
     if (RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         getOff(side == 0);
     }
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SceExit();
 }
 
@@ -361,7 +361,7 @@ static void getOff(int side)
     setPosAng(pPL, pl_pos[side], -PI / 2.0f);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 42), 0, 0, 0x201, 0);
     if (pSUB) {
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         pSUB->setNoSuspend(1);
         setPosAng(pSUB, sub_pos[side], -PI / 2.0f);
         pSUB->cModel::motionSet(DataAdr(pG->room_data, 43), 0, 0, 1, 0);
@@ -397,7 +397,7 @@ static void getOff(int side)
         pPL->setAng(0.0f, -0.35f, 0.0f);
     }
     SceEventEnd(0);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     pWork->gondola[pWork->ride_no]->setGetOffPL();
     if (!RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         RSF_ON(pG->room_no, RSF_RIDE_DONE);
@@ -546,7 +546,7 @@ static void lockTask(u32 room)
     if (room == 0) {
         if (ItemMgr.num(0x3D)) {
             SceMesSet(0, 0, 1, 100, mesBottom());
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
             SceExit();
         }
     }

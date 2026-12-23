@@ -55,7 +55,7 @@ void R316Init()
     STA_OFF(STATUS_FLAG_65);
     EvtMgr.SetFunc("evt_r316s00_func", (u32)Evt_R316S00_Func);
     if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
-        EvtMgr.EvtReadMram("event/evd/r316s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)1, 0);
+        EvtMgr.EvtReadMram("event/evd/r316s00.evd", 0, NULL, EventMgr::EvtReadBlockType_1, 0);
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 2, SCE_PRIORITY_2, NULL);
     } else if (!RSF_CK(pG->room_no, RSF_ROOM_LEFT)) {
         SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -227,10 +227,10 @@ static void startEvent()
     SceSleep(1);
     EvtMgr.EvtReadExec("event/evd/r316s00.evd", 0, 0);
     EvtMgr.EvtPosSet(764.56f, 34.8707f, -3105.97f, -0.86099f);
-    SceSetChapterEnd((CHAPTER_NO)15, -1);
+    SceSetChapterEnd(CHAPTER_5_2, -1);
     SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
     FadeOut(1, 0);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)0);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_NONE);
     SceExit();
 }
 
@@ -251,7 +251,7 @@ static void exitTask()
     {
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
-        SceAtExecRoomJump(0x30A, pos, ang, 1, (DOOR_EFF_TYPE)0);
+        SceAtExecRoomJump(0x30A, pos, ang, 1, DOOR_EFF_BLUR);
     }
     SYS_ON(SYSTEM_FLAG_15);
     SceExit();

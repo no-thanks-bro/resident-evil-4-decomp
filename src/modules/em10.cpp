@@ -802,10 +802,10 @@ static void Em10DamageCk(cEm10* em)
         switch (kind) {
         default:
             break;
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->area_dmg_wait == 0) {
                 if (wk->gatling) {
                     wk->area_dmg_wait = 120;
@@ -7974,7 +7974,7 @@ static void Em10_R1_11(cEm10* em)
     Em10CallVoiceRnd(em);
     Em10BattleVoice(em);
     if (em->type == 0xA || em->type == 0xD) {
-        DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, 1000.0f);
+        DmgMgr.set(DMG_TYPE_FALL, 2, &em->pos, 1500.0f, 1000.0f);
     }
 }
 
@@ -10676,7 +10676,7 @@ static void Em10_R1_46(cEm10* em)
         }
         break;
     case 2:
-        if (SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0) != 0) {
+        if (SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE) != 0) {
             em->r_no[2]++;
         }
         break;
@@ -17508,7 +17508,7 @@ static void Em10_R1_Dm_12(cEm10* em)
                 break;
             }
         }
-        DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, 800.0f);
+        DmgMgr.set(DMG_TYPE_FALL, 2, &em->pos, 1500.0f, 800.0f);
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 694), NULL, 3, 1, 0);
@@ -18221,7 +18221,7 @@ static void Em10_R1_Dm_06(cEm10* em)
         wk->timer = 0;
         Em10DownEffSet(em, 1);
         SndStop(wk->wep_se_id, 0);
-        GameAddPoint((LVADD)9);
+        GameAddPoint(LVADD_9);
         wk->work4 = 0;
         em->r_no[2]++;
     case 1:
@@ -18609,7 +18609,7 @@ static void Em10_R1_Dm_08(cEm10* em)
         }
         Em10DownEffSet(em, 0);
         SndStop(wk->wep_se_id, 0);
-        GameAddPoint((LVADD)9);
+        GameAddPoint(LVADD_9);
         wk->work2 = 0xA;
         em->r_no[2]++;
     case 1:
@@ -22326,7 +22326,7 @@ static u32 Em10GetWindowType(cEm10* em)
     end.z = 1000.0f;
     PSMTXMultVec(em->mat, &start, &start);
     PSMTXMultVec(em->mat, &end, &end);
-    if (!ChkWindow(em, &start, &end, (FIELD_ID)1, &attr, &norm, &cross, &wk->window)) {
+    if (!ChkWindow(em, &start, &end, FIELD_ID_WINDOW, &attr, &norm, &cross, &wk->window)) {
         return 0;
     }
     if (!wk->window->ChkEnableDamage()) {
@@ -27927,38 +27927,38 @@ static void Em10ActBtnCk(cEm10* em)
     switch (pG->pl_type) {
     default:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 5:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)0x3D, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CHIKYO_CHAGI, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x3C, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_THRUST_PUNCH, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 2:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)0x39, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_BACK_KICK, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x38, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_FAN_KICK, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 3:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             if (wk->parasite || wk->parasite_em || (wk->flag & 0x80)) {
-                ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em10ActSuplex, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x3B, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_NECK_BREAKER, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
     case 4:
-        ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em10ActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     }
 }
@@ -28256,9 +28256,9 @@ static void Em10ActBtnCk2(cEm10* em)
         return;
     }
     if (pG->pl_type == 4) {
-        ActBtn.set((ACTION_TYPE)0x3A, SCE_PRIORITY_11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_KNEE, SCE_PRIORITY_11, (void*)Em10ActKnife, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0x2C, SCE_PRIORITY_11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_SUPLEX, SCE_PRIORITY_11, (void*)Em10ActKnife, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -28386,7 +28386,7 @@ static void Em10PlAct_02(cPlayer* pl)
         if (pl->work0) {
             pl->work0--;
             end = EmCatchMotionMove(pl, 1.0f, 1.0f);
-            DmgMgr.set((DMG_TYPE)3, 2, &pl->pos, 1500.0f, 1500.0f);
+            DmgMgr.set(DMG_TYPE_FALL, 2, &pl->pos, 1500.0f, 1500.0f);
         } else {
             end = MotionMove(pl, NULL);
         }
@@ -28601,7 +28601,7 @@ static void Em10ActBtnCk3(cEm10* em)
             }
         }
     }
-    ActBtn.set((ACTION_TYPE)0, SCE_PRIORITY_2, (void*)Em10ActShop, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_TALK, SCE_PRIORITY_2, (void*)Em10ActShop, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 /* Opens the shop; the first time the merchant greets the player instead. */
@@ -28613,7 +28613,7 @@ static void Em10ActShop(cEm* p)
     switch (pG->room_no) {
     default:
         if (wk->shop_greet) {
-            SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0);
+            SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
             pPL->dmg_info.time = 30;
             if (pSUB && !pSUB->dmg_info.isDamage()) {
                 pSUB->dmg_info.time = 30;
@@ -28636,7 +28636,7 @@ static void Em10ActShop(cEm* p)
         if (pSUB && !pSUB->dmg_info.isDamage()) {
             pSUB->dmg_info.time = 30;
         }
-        SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0);
+        SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
         break;
     }
 }
@@ -28694,7 +28694,7 @@ static void Em10PlDamageCamera(cPlayer* pl, u32 type)
 static void Em10DmgAreaSet(cEm10* em, float r)
 {
     if (em->motion.seq_flag & 0x10) {
-        DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, r);
+        DmgMgr.set(DMG_TYPE_FALL, 2, &em->pos, 1500.0f, r);
     }
 }
 

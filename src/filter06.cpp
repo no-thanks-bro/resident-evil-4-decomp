@@ -170,7 +170,7 @@ void FILTER06::Trans()
     }
 
     OTW otw;
-    otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 7);
+    otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 7);
 }
 
 void FILTER06::Draw()

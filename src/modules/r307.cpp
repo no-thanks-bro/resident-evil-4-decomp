@@ -97,10 +97,10 @@ void R307Init()
 
     pWork = (R307_WORK*)mem_calloc(sizeof(R307_WORK), NULL, 0, true, 13, 16);
     if (getRoomEtcWindow(10, &window, 1)) {
-        window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        window->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
     }
     if (getRoomEtcWindow(11, &window, 1)) {
-        window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        window->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
     }
     if (!RSF_CK(pG->room_no, RSF_EM_SEEN)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emEvent, NULL, 1);

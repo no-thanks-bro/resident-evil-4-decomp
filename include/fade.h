@@ -4,7 +4,7 @@
 #include "types.h"
 #include "gx.h"
 
-enum FADE_NO { FADE_NO_0 };
+enum FADE_NO { FADE_NO_0, FADE_NO_1, FADE_NO_2 };
 
 enum {
     FADE_ON = 0x1,

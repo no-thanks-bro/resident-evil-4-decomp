@@ -252,8 +252,8 @@ void R208Init()
     pWork = (R208_WORK*)mem_calloc(sizeof(R208_WORK), NULL, 0, true, 13, 16);
     pWork->goto_wait = 900;
     pWork->set_num = 0;
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info0);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)5, &eff_info1);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info0);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_5, &eff_info1);
     if (pG->rank >= 7) {
         pWork->em[1].setEm(3, 2, false, true, true);
         pWork->em[3].setEm(0x5F, 2, false, true, true);
@@ -668,7 +668,7 @@ static void ashleyHandle(cSubChar* sub)
                     SceExec(SCE_TASK_ANY, (void*)bridgeEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(RMF_AT_BRIDGE);
                     sub->setRno(0, 0, 0, 0);
-                    SubCharCtrl((SCC_MODE)1, 0);
+                    SubCharCtrl(SCC_MODE_FOLLOW, 0);
                 }
             } else if (RMF_CK(RMF_AT_DOOR_0)) {
                 pWork->door_time[0]++;
@@ -677,7 +677,7 @@ static void ashleyHandle(cSubChar* sub)
                     SceExec(SCE_TASK_ANY, (void*)door0Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(RMF_AT_DOOR_0);
                     sub->setRno(0, 0, 0, 0);
-                    SubCharCtrl((SCC_MODE)1, 0);
+                    SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     if (RMF_CK(RMF_DOOR_DONE_1)) {
                         RSF_ON(pG->room_no, RSF_DOORS_OPEN);
                         Vec pos;
@@ -695,7 +695,7 @@ static void ashleyHandle(cSubChar* sub)
                     SceExec(SCE_TASK_ANY, (void*)door1Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_ON(RMF_AT_DOOR_0);
                     sub->setRno(0, 0, 0, 0);
-                    SubCharCtrl((SCC_MODE)1, 0);
+                    SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     if (RMF_CK(RMF_DOOR_DONE_0)) {
                         RSF_ON(pG->room_no, RSF_DOORS_OPEN);
                         Vec pos;
@@ -732,7 +732,7 @@ static void ashleyLook(cSubChar* sub)
         sub->setRno(0, 0, 0, 0);
         pSUB->dmg_info.clear();
         pSUB->atari_info.on();
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
 }
 
@@ -754,7 +754,7 @@ static void ashleyPoint(cSubChar* sub)
         sub->setRno(0, 0, 0, 0);
         pSUB->atari_info.on();
         SubCharSetHand(0);
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
 }
 
@@ -1225,7 +1225,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_ROTATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();
@@ -1473,7 +1473,7 @@ static void throwEvent()
 
         SndStrReq(1, 0x31, 0x80000003, 0, 0, 0.0f);
         SceEventStart(false);
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         pPL->setNoSuspend(1);
         pSUB->setNoSuspend(1);
         if (pPL->pos.x > 0.0f) {
@@ -1559,7 +1559,7 @@ static void throwEvent()
         pPL->setNoSuspend(0);
         pSUB->setNoSuspend(0);
         setPosAng(pSUB, pos_up, pPL->ang);
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
         SceEventEnd(0);
         SubCharIgnorePants(240);
     }
@@ -1703,7 +1703,7 @@ static void ashleyTask()
                 continue;
             } else if (!(SubCharGetStatus() & 0x1000000)) {
                 if (is_there) {
-                    SubCharCtrl((SCC_MODE)1, 0);
+                    SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     break;
                 }
                 SubCharMoveTo(pos.x, pos.y, pos.z, 193.0f, 0);

@@ -69,7 +69,7 @@ void R20aInit()
     } else {
         SceAtSetEnable(0, false);
         SceAtSetEnable(0xD, true);
-        SceAtSetActColor(0xD, (SCEAT_ACT_COL)1);
+        SceAtSetActColor(0xD, SCEAT_ACT_COL_GREEN);
     }
 }
 
@@ -85,7 +85,7 @@ static void doorEvent()
     SceSleep(1);
     SceEventStart(false);
     SceSetEventCancel(true, (void*)doorEventEnd, NULL, -1, true);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     SndStrReq(1, 0x27, 0x80000003, 0, 0, 0.0f);
     pPL->setNoSuspend(1);
     pSUB->setNoSuspend(1);
@@ -160,7 +160,7 @@ static void doorEventEnd()
     pPL->setNoSuspend(0);
     pSUB->setNoSuspend(0);
     setPosAng(pSUB, pos, pPL->ang);
-    SubCharCtrl(SCC_MODE_0, 0);
+    SubCharCtrl(SCC_MODE_WAIT, 0);
     SceEventEnd(0);
     if (pWork->door) {
         pWork->door->setNormal();
@@ -174,14 +174,14 @@ static void doorEventEnd()
 static void doorButton()
 {
     if (PSVECSquareDistance(&pPL->pos, &pSUB->pos) < 25000000.0f) {
-        ActBtn.set((ACTION_TYPE)0x16, SCE_PRIORITY_5, (void*)doorEvent, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_TASK, NULL);
+        ActBtn.set(ACTION_TYPE_PIGGYBACK, SCE_PRIORITY_5, (void*)doorEvent, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_TASK, NULL);
     }
     SceExit();
 }
 
 static void doorLook()
 {
-    SceUpCut(0, 6, 3, (UP_CUT_ATTR)0);
+    SceUpCut(0, 6, 3, UP_CUT_ATTR_NONE);
     if (STA_CK(STATUS_FLAG_65)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)doorButton, NULL, 1);
     }

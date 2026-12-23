@@ -58,7 +58,7 @@ u16 cap_tbl[CAP_NUM] = {
 
 void SsCapInit::init(SUB_SCREEN* wk)
 {
-    if (wk->open_flag == 0x100) {
+    if (wk->open_flag == SS_OPEN_CAP) {
         step = 2;
     } else {
         step = 0;
@@ -81,11 +81,11 @@ void SsCapInit::move(SUB_SCREEN* wk)
         }
         step++;
     case 2:
-        IdSys.dispSw((ID_CLASS)0x21, false);
-        IdSys.dispSw((ID_CLASS)0x32, false);
-        IdSub.dispSw((ID_CLASS)2, false);
-        IdSub.dispSw((ID_CLASS)0, false);
-        IdSys.dispSw((ID_CLASS)0x34, false);
+        IdSys.dispSw(ID_LIFE_METER, false);
+        IdSys.dispSw(ID_WEAPON, false);
+        IdSub.dispSw(ID_SS_MONEY, false);
+        IdSub.dispSw(ID_SS_MENU, false);
+        IdSys.dispSw(ID_LASER, false);
         sscrnDataFilename(wk, "ss_cap.dat");
         read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x71);
         if (read_id <= 0) {
@@ -118,7 +118,7 @@ void SsCapMain::init(SUB_SCREEN* wk)
     examine = new SsItemExamine;
     select->setChild(0, examine);
     examine->setChild(0, select);
-    IdTexDataLoad(DataAdr(wk->cap_data, 5), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->cap_data, 5), TEX_OWNER_SS);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 6), 0xFF, ID_CAP, 5, 6, 0);
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 20));
     MesData.setAddr(DataAdr(wk->cap_data, 4), 2, 1);
@@ -128,7 +128,7 @@ void SsCapMain::init(SUB_SCREEN* wk)
     wk->cap->x = 0;
     wk->cap->y = 0;
     wk->cap->no = 0;
-    if (wk->open_flag == 0x100) {
+    if (wk->open_flag == SS_OPEN_CAP) {
         now = examine;
     } else {
         now = select;
@@ -137,7 +137,7 @@ void SsCapMain::init(SUB_SCREEN* wk)
 
 void SsCapMain::move(SUB_SCREEN* wk)
 {
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
     switch (step) {
     case 0:
         after = now->exec(wk);
@@ -183,7 +183,7 @@ static void capFadeOut(SUB_SCREEN* wk)
 static int capExit(SUB_SCREEN* wk)
 {
     if (!FadeCheck(0)) {
-        IdSub.dispSw((ID_CLASS)0, true);
+        IdSub.dispSw(ID_SS_MENU, true);
         wk->pl_fade_out = 0;
         wk->pl_fade_time = 0;
         Cckpt.life_meter.fix(0);

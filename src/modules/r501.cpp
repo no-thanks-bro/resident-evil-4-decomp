@@ -43,7 +43,7 @@ void R501Init()
 {
     pWork = (R501_WORK*)mem_calloc(sizeof(R501_WORK), NULL, 0, true, 13, 16);
     EmReadSearch(0x16, NULL, 0);
-    SceAtSetActColor(0, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(0, SCEAT_ACT_COL_GREEN);
     Espgen42SetNoWater(1);
     if (!RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);

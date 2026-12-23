@@ -66,7 +66,7 @@ void cObjRocket::move()
         motionMove();
         if (GetWaterHeight(pos, &height) && pos.y <= height) {
             pos.y = height;
-            AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            AtEffInfo* info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             EstSet(NULL, -1, &pos, NULL, info->rocket_file, info->rocket_no, 0, 0, NULL, NULL);
             if (info->rocket_file == 0 && info->rocket_no == 0x15) {
                 /* only where it is flat */

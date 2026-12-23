@@ -1040,7 +1040,7 @@ int Message::code01()
                 pG->stop_flag[0] = old_stop_flag;
             }
         }
-        if (IdSys.setCk((ID_CLASS)0x21) && !STA_CK(STATUS_FLAG_0D)) {
+        if (IdSys.setCk(ID_LIFE_METER) && !STA_CK(STATUS_FLAG_0D)) {
             Cckpt.lifeMeterDisp(true);
         }
         break;

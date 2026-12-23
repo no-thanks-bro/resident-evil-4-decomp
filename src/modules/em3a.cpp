@@ -133,10 +133,10 @@ static void Em3aDamageCk(cEm3a* em)
 
     if (em->hp > 0 && em->type == 2) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             em->hp = 0;
             em->r_no[0] = 1;
             em->r_no[1] = 13;

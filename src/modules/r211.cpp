@@ -115,7 +115,7 @@ void R211Main()
 
 static void doorLook()
 {
-    SceUpCut(3, -1, 2, (UP_CUT_ATTR)0);
+    SceUpCut(3, -1, 2, UP_CUT_ATTR_NONE);
     SceExit();
 }
 
@@ -124,15 +124,15 @@ static void grailLook(int no)
 {
     switch (no) {
     case 0:
-        SceUpCut(0, 8, -1, (UP_CUT_ATTR)0);
+        SceUpCut(0, 8, -1, UP_CUT_ATTR_NONE);
         if (ItemMgr.num(0x6E)) {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         break;
     case 1:
-        SceUpCut(0, 7, -1, (UP_CUT_ATTR)0);
+        SceUpCut(0, 7, -1, UP_CUT_ATTR_NONE);
         if (ItemMgr.num(0x6F)) {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         break;
     }
@@ -155,7 +155,7 @@ static void grailTask(int no)
         obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), seihai_pos[0], seihai_ang, 0x10, true);
         obj->be_flag |= 0x4000;
         obj->setNoSuspend(1);
-        SceUpCut(1, 10, 7, (UP_CUT_ATTR)0);
+        SceUpCut(1, 10, 7, UP_CUT_ATTR_NONE);
         break;
     case 1:
         SceAtSetEnable(5, false);
@@ -163,7 +163,7 @@ static void grailTask(int no)
         obj = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), seihai_pos[1], seihai_ang, 0x10, true);
         obj->be_flag |= 0x4000;
         obj->setNoSuspend(1);
-        SceUpCut(2, 9, 7, (UP_CUT_ATTR)0);
+        SceUpCut(2, 9, 7, UP_CUT_ATTR_NONE);
         break;
     }
     if (RSF_CK(pG->room_no, RSF_GRAIL_SET_0) && RSF_CK(pG->room_no, RSF_GRAIL_SET_1)) {

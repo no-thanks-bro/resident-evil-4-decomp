@@ -134,7 +134,7 @@ void R506Init()
     SceSetItemEvent(14, 0x88, RSF_BOX3_OPEN, 11, (void*)openBox, (void*)setOpenedBox, (void*)0x88, false);
     SceSetItemEvent(15, 0x8B, RSF_BOX4_OPEN, 10, (void*)openBox, (void*)setOpenedBox, (void*)0x8B, false);
     SceExec(SCE_TASK_ANY, (void*)initCesspit, NULL, 0, SCE_PRIORITY_2, NULL);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
 }
 
 void R506Main()
@@ -164,7 +164,7 @@ static void initPlaces()
     SmdSetTrans(0x32, 0);
     if (getRoomEtcWindow(5, &window, 1)) {
         window->SetEnableDamage(false);
-        window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        window->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
         window->SetAtariOff();
     }
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
@@ -179,12 +179,12 @@ static void initPlaces()
     if (getRoomEtcDoor(0, &door, 1)) {
         door->setCloseLock();
     }
-    if (getRoomEtc(6, (ETCMODEL_ID)0x1F, (void**)&em, 0)) {
+    if (getRoomEtc(6, ETCMODEL_BOX_1F, (void**)&em, 0)) {
         em->be_flag &= ~BE_TRANS;
         em->be_flag &= ~BE_MOVE;
         em->hp = 0;
     }
-    if (getRoomEtc(7, (ETCMODEL_ID)0x1F, (void**)&em, 0)) {
+    if (getRoomEtc(7, ETCMODEL_BOX_1F, (void**)&em, 0)) {
         em->be_flag &= ~BE_TRANS;
         em->be_flag &= ~BE_MOVE;
         em->hp = 0;
@@ -488,7 +488,7 @@ static void startTask()
     SceSleep(1);
     RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(false);
-    pWork->start->init((CHAPTER_NO)21);
+    pWork->start->init(CHAPTER_ADA_2);
     while (pWork->start->move()) {
         SceSleep(1);
     }
@@ -497,7 +497,7 @@ static void startTask()
     pWork->start->quit();
     pWork->start->dump();
     delete pWork->start;
-    FadeKill((FADE_NO)1);
+    FadeKill(FADE_NO_1);
     SceEventEnd(0);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r506s00.evd", 0, 0);
@@ -507,7 +507,7 @@ static void startTask()
     SceSleep(1);
     FadeOut(1, 0);
     SndBgmTblSet(0x506, 1);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     SceExit();
 }
 

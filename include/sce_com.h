@@ -7,7 +7,12 @@
 class cEm;
 struct tagVec;
 
-enum CHAPTER_NO { CHAPTER_NO_0 };
+/* As getChapterSection() has them; the last ones are the missions of Ada. */
+enum CHAPTER_NO {
+    CHAPTER_1_1, CHAPTER_1_2, CHAPTER_1_3, CHAPTER_2_1, CHAPTER_2_2, CHAPTER_2_3, CHAPTER_3_1, CHAPTER_3_2, CHAPTER_3_3,
+    CHAPTER_3_4, CHAPTER_4_1, CHAPTER_4_2, CHAPTER_4_3, CHAPTER_4_4, CHAPTER_5_1, CHAPTER_5_2, CHAPTER_5_3, CHAPTER_5_4,
+    CHAPTER_6_1, CHAPTER_ADA_1 = 20, CHAPTER_ADA_2, CHAPTER_ADA_3, CHAPTER_ADA_4, CHAPTER_ADA_5
+};
 
 /* How something opens: a door around y, a lid or its first part around x or z, or it slides or falls.
    DOORS: two doors, one to each side; WIDE: 160 instead of 110 degrees; LID90: 90 instead of 97 degrees. */
@@ -40,9 +45,15 @@ enum OpenBoxType {
     OPEN_BOX_DOOR_WIDE_Y_PLUS
 };
 
-enum SAVE_FREE_WORK { SAVE_FREE_WORK_0 };
+enum SAVE_FREE_WORK { SAVE_FREE_WORK_MEDALLIONS, SAVE_FREE_WORK_ST4_TIME, SAVE_FREE_WORK_ST3_TIME };
 
-enum UP_CUT_ATTR { UP_CUT_ATTR_0 };
+/* 0x1 and 0x2: SCE_AT_DATA_MES::room_mes and se_bank are 1 */
+enum UP_CUT_ATTR {
+    UP_CUT_ATTR_NONE = 0x0,
+    UP_CUT_ATTR_ROOM_MES = 0x1,
+    UP_CUT_ATTR_SE_BANK = 0x2,
+    UP_CUT_ATTR_CAMERA_STAYS = 0x4   /* it does not go back behind the player */
+};
 
 /* A lift: a part of the room that the player rides on */
 struct ElevatorParam {

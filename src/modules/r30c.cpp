@@ -82,7 +82,7 @@ void R30cInit()
     if (!RSF_CK(pG->room_no, RSF_ASHLEY_MET)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)meetEvent, NULL, 1);
         SubCharInit(1, pPL->pos, pPL->ang.y);
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         if (ItemMgr.num(0x83) || Flg_ck(pG->door_flag, 19)) {
             Vec pos = { 3725.0f, 0.0f, -2625.0f };
             setPosAng(pSUB, pos, 0.0f);
@@ -136,18 +136,18 @@ static void keyTask()
     }
     Flg_on(pG->door_flag, 19);
     SceAtSetEnable(3, false);
-    SceUpCut(1, -1, 1, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, 1, UP_CUT_ATTR_NONE);
     SceExit();
 }
 
 static void lookLock()
 {
     if (ItemMgr.num(0x83) == 0) {
-        SceUpCut(0, -1, 0, (UP_CUT_ATTR)4);
+        SceUpCut(0, -1, 0, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
     } else {
-        SceUpCut(3, -1, 0, (UP_CUT_ATTR)4);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SceUpCut(3, -1, 0, UP_CUT_ATTR_CAMERA_STAYS);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }
@@ -170,10 +170,10 @@ static void meetEvent()
     MotionClear(pSUB, 1);
     pSUB->be_flag |= BE_CLOTH_RESET;
     pSUB->dmg_info.time = 0;
-    SubCharCtrl((SCC_MODE)4, 0);
+    SubCharCtrl(SCC_MODE_WARP, 0);
     SndBgmTblSet(0x30C, 1);
     SCF_ON(SCENARIO_FLAG_4E);
-    SceSetChapterEnd((CHAPTER_NO)14, -1);
+    SceSetChapterEnd(CHAPTER_5_1, -1);
     if (pWork->em[0].isActive()) {
         pWork->em[0].destroy();
         setEm(0x56, 6, true, true, true);
@@ -236,7 +236,7 @@ static void ashleyTask()
     if (pWork->ashley) {
         do {
             pSUB = pWork->ashley;
-            SubCharCtrl((SCC_MODE)5, 0);
+            SubCharCtrl(SCC_MODE_EVENT, 0);
             pSUB = NULL;
             pWork->ashley->setPos(pos);
             pWork->ashley->ang = ang;
@@ -278,7 +278,7 @@ static void ashleyTask()
         } while (1);
         for (;;) {
             pSUB = pWork->ashley;
-            SubCharCtrl((SCC_MODE)5, 0);
+            SubCharCtrl(SCC_MODE_EVENT, 0);
             pSUB = NULL;
             pWork->ashley->setPos(pos);
             pWork->ashley->setAng(ang);

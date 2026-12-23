@@ -343,7 +343,7 @@ static void lockedTask()
 
 static void upCut()
 {
-    SceUpCut(1, 14, 40, (UP_CUT_ATTR)4);
+    SceUpCut(1, 14, 40, UP_CUT_ATTR_CAMERA_STAYS);
     CamCtrl.Comeback(0);
     SceExit();
 }

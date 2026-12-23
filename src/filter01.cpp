@@ -73,7 +73,7 @@ void FILTER01::Trans()
     free->use = 0;
 
     OTW otw;
-    otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 7);
+    otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 7);
 }
 
 void FILTER01::Draw()

@@ -1871,7 +1871,7 @@ static void Em2b_R1_0A(cEm2b* em)
         break;
     }
     if (Em2bFootHitCk(em)) {
-        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em2bActEscape, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -2270,7 +2270,7 @@ static void Em2b_R1_0E(cEm2b* em)
             em->em_flag |= 4;
         }
         if (em->motion.seq_flag & 4) {
-            ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2bActEscape2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CROUCH, SCE_PRIORITY_11, (void*)Em2bActEscape2, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (wk->timer) {
             wk->timer--;
@@ -3066,11 +3066,11 @@ static void Em2b_R1_16(cEm2b* em)
             if (wk->tex_render) {
                 em->model_info->setTexBlendTbl(tbl);
                 em->model_info->setBlendRatio(0xFF);
-                em->model_info->setBlendType((TEXANM_BLND_TYPE)2);
+                em->model_info->setBlendType(TEXANM_BLND_TYPE_2);
                 if (wk->add_model) {
                     wk->add_model->setTexBlendTbl(tbl);
                     wk->add_model->setBlendRatio(0xFF);
-                    wk->add_model->setBlendType((TEXANM_BLND_TYPE)2);
+                    wk->add_model->setBlendType(TEXANM_BLND_TYPE_2);
                 }
             }
         }
@@ -3302,7 +3302,7 @@ static void Em2b_R1_Dm_00(cEm2b* em)
             break;
         }
         if (em->pl_dist < 5000.0f * 5000.0f) {
-            ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_11, (void*)Em2bActClimb, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CLIMB, SCE_PRIORITY_11, (void*)Em2bActClimb, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 4:
@@ -3441,12 +3441,12 @@ static void Em2b_R1_Dm_02(cEm2b* em)
             if (Key.trg & (1UL << 42)) {
                 wk->work1++;
             }
-            ActBtn.set((ACTION_TYPE)0x29, SCE_PRIORITY_11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CUT, SCE_PRIORITY_11, NULL, NULL, 2, ActionButton::BTN_13, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             if (Key.trg & (1UL << 40)) {
                 wk->work1++;
             }
-            ActBtn.set((ACTION_TYPE)0x29, SCE_PRIORITY_11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CUT, SCE_PRIORITY_11, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (MotionMove(em, NULL)) {
             em->atari_info.on();
@@ -3471,9 +3471,9 @@ static void Em2b_R1_Dm_02(cEm2b* em)
     case 5:
         em->em_flag |= 8;
         if (wk->climb_btn) {
-            ActBtn.set((ACTION_TYPE)0x29, SCE_PRIORITY_11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CUT, SCE_PRIORITY_11, NULL, NULL, 2, ActionButton::BTN_13, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x29, SCE_PRIORITY_11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CUT, SCE_PRIORITY_11, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         MotionMove(em, NULL);
         if (wk->timer) {
@@ -4073,7 +4073,7 @@ static void Em2b_R1_Die_00(cEm2b* em)
             PSMTXInverse(em->mat, m);
             PSMTXMultVec(m, &pPL->pos, &pos);
             if (pos.x > -3000.0f && pos.x < 3000.0f && pos.y > -2000.0f && pos.y < 2000.0f && pos.z > 0.0f && pos.z < 12000.0f) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em2bActEscape, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -6707,7 +6707,7 @@ static void Em2bTexRenderSet(cEm2b* em)
             tbl->field_0x01 = 0;
             tbl->tex[0].no = 0xF7;
             tbl->tex[0].render_no = wk->tex_render->no;
-            wk->tex_render->type = (RTX_REPTYPE)1;
+            wk->tex_render->type = RTX_REPTYPE_1;
             tex = wk->tex_render;
             tex->width = 64;
             tex->height = 64;

@@ -13,9 +13,15 @@ class cObj;
 class cSat;
 struct tagVec;
 
-enum DOOR_EFF_TYPE { DOOR_EFF_TYPE_0 };
+/* How the picture goes away between two rooms */
+enum DOOR_EFF_TYPE {
+    DOOR_EFF_BLUR,                   /* what moves leaves a trail while the picture gets dark */
+    DOOR_EFF_FADE,
+    DOOR_EFF_CUT                     /* black at once */
+};
 
-enum SCEAT_ACT_COL { SCEAT_ACT_COL_0 };
+/* The color of the text beside the button */
+enum SCEAT_ACT_COL { SCEAT_ACT_COL_NORMAL, SCEAT_ACT_COL_GREEN, SCEAT_ACT_COL_RED };
 
 /* The task in which the function of a place runs, as for SceExec() */
 enum SCE_LEVEL { SCE_LEVEL_0, SCE_LEVEL_ANY = 20 };
@@ -75,7 +81,7 @@ struct SCE_AT_DATA_MES {
     u8 cut_no;                       /* 0x04: the camera looks there meanwhile */
     u8 se_bank;                      /* 0x05 */
     u16 se_no;                       /* 0x06 */
-    u8 flag;                         /* 0x08 */
+    u8 flag;                         /* 0x08: UP_CUT_ATTR */
     u8 field_0x09[0x3];              /* 0x09 */
 };
 

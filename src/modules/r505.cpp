@@ -78,7 +78,7 @@ void R505Init()
         setEnemy();
     }
     SceExec(SCE_TASK_ANY, (void*)initCesspit, NULL, 0, SCE_PRIORITY_2, NULL);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
     }
@@ -133,7 +133,7 @@ static void setLadderMotion(u32 no)
 
 static void initPlaces()
 {
-    SceAtSetActColor(2, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(2, SCEAT_ACT_COL_GREEN);
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
         SceAtSetEnable(0xA8, false);
         SceAtSetEnable(0xA9, false);

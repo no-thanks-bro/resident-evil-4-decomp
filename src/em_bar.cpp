@@ -46,7 +46,7 @@ cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
         EmMgr.destroy(em);
         return NULL;
     }
-    EtcSetAddAmb(em, (ETC_AMB_KIND)0xD);
+    EtcSetAddAmb(em, ETC_AMB_KIND_BAR);
     wk->eff = 0xFF;
     wk->w = 3500.0f;
     wk->h = 400.0f;
@@ -220,7 +220,7 @@ static void r1_stand(cEmBar* em)
     em->be_flag |= 0x4000;
     if (em->pl_dist < 25000000.0f && wk->used == 0) {
         if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) < PI / 2) {
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)pushButton, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
         }
     }
     checkBomb(em);

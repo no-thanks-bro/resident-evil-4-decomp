@@ -201,7 +201,7 @@ static void startTask()
 {
     SceSleep(1);
     SceEventStart(false);
-    pWork->start->init((CHAPTER_NO)22);
+    pWork->start->init(CHAPTER_ADA_3);
     while (pWork->start->move()) {
         SceSleep(1);
     }
@@ -210,7 +210,7 @@ static void startTask()
     pWork->start->quit();
     pWork->start->dump();
     delete pWork->start;
-    FadeKill((FADE_NO)1);
+    FadeKill(FADE_NO_1);
     SceEventEnd(0);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r50es00.evd", 0, 0);
@@ -226,7 +226,7 @@ static void startTask()
     SndBgmTblSet(0x50E, 1);
     SndRoomBgmStart(0, 0);
     SndRoomBgmStart(1, 0);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     SceSleep(1);
     while (!STA_CK(STATUS_FLAG_06)) {
         SceSleep(1);

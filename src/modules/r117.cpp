@@ -321,7 +321,7 @@ static void event00Task()
     STA_OFF(STATUS_FLAG_73);
     STA_ON(STATUS_FLAG_65);
     SubCharInit(1, pPL->pos, pPL->ang.y);
-    SubCharCtrl((SCC_MODE)4, 0);
+    SubCharCtrl(SCC_MODE_WARP, 0);
     SceSleep(2);
     OpeOwTypeSet(3);
     OpeSetOpenTerm((OpeMdtNo)10, 0, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -356,10 +356,10 @@ static void event10Task()
     STA_ON(STATUS_FLAG_65);
     setPosAng(pPL, pos, -0.46134f);
     SubCharInit(1, pPL->pos, pPL->ang.y);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SndBgmTblSet(0x117, 1);
     pG->part = 1;
-    SceSetChapterEnd((CHAPTER_NO)3, -1);
+    SceSetChapterEnd(CHAPTER_2_1, -1);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 0x26, 0x800, 0, NULL, NULL);
     SceAtSetEnable(2, false);
@@ -622,7 +622,7 @@ static void jumpTask()
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
         if (can_jump) {
-            ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_JUMP_3, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             if (Key.trg & 0x10000000000) {
                 if (pPL->pos.z >= -1000.0f) {
                     x = -606.0f;

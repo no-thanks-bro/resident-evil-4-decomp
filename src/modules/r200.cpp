@@ -67,7 +67,7 @@ void R200Init()
     }
     if (!RSF_CK(pG->room_no, RSF_BRIDGE_UP)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bridgeEvent, NULL, 1);
-        EvtMgr.EvtReadMram("event/evd/r200s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r200s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         EmReadSearch(3, NULL, 0);
         EmReadSearch(0x12, NULL, 0);
         EmReadSearch(0x3B, NULL, 0);
@@ -194,13 +194,13 @@ static void bridgeEvent()
     SceAtInitSaveItem();
     levelDataAdd(merchantData, level_r200, 0);
     stockDataAdd(merchantData, stock_2st_first, 0);
-    SceSetChapterEnd((CHAPTER_NO)5, 9);
+    SceSetChapterEnd(CHAPTER_2_3, 9);
     SceExit();
 }
 
 static void gateLook()
 {
-    SceUpCut(0, -1, 0, (UP_CUT_ATTR)0);
+    SceUpCut(0, -1, 0, UP_CUT_ATTR_NONE);
     SceExit();
 }
 

@@ -10,15 +10,6 @@
 #include "pl_wep.h"
 #include "player.h"
 
-enum {
-    ID_BUTTON = 0x20,
-    ID_LIFE_METER = 0x21,
-    ID_COUNT_DOWN = 0x23,
-    ID_MSG_WINDOW = 0x2F,
-    ID_WEAPON = 0x32,
-    ID_LASER = 0x34
-};
-
 #define PL_LIFE 1200    /* the greatest life at the start */
 #define SUB_LIFE 600
 #define WEAPON_NONE 0xFF
@@ -41,8 +32,8 @@ void Cockpit::roomInit()
 {
     IdSys.roomInit();
     IdTexRoomInit();
-    IdTexDataLoad(DataAdr(pG->core_data, 29), (TEX_OWNER)4);
-    IdSys.kill(0xFF, (ID_CLASS)ID_MSG_WINDOW);
+    IdTexDataLoad(DataAdr(pG->core_data, 29), TEX_OWNER_COCKPIT);
+    IdSys.kill(0xFF, ID_MSG_WINDOW);
     action_button.roomInit();
     life_meter.roomInit();
     bullet_info.roomInit();
@@ -51,7 +42,7 @@ void Cockpit::roomInit()
 
 void Cockpit::move()
 {
-    if (IdSys.setCk((ID_CLASS)ID_LIFE_METER)) {
+    if (IdSys.setCk(ID_LIFE_METER)) {
         life_meter.move();
         bullet_info.move();
         action_button.move();
@@ -63,12 +54,12 @@ void Cockpit::msgWindow(bool on)
 {
     switch (on) {
     case true:
-        if (!IdSys.setCk((ID_CLASS)ID_MSG_WINDOW)) {
-            IdSys.set(IdData(37), 0xFF, (ID_CLASS)ID_MSG_WINDOW, 13, 0, 0);
+        if (!IdSys.setCk(ID_MSG_WINDOW)) {
+            IdSys.set(IdData(37), 0xFF, ID_MSG_WINDOW, 13, 0, 0);
         }
         break;
     case false:
-        IdSys.kill(0xFF, (ID_CLASS)ID_MSG_WINDOW);
+        IdSys.kill(0xFF, ID_MSG_WINDOW);
         break;
     }
 }
@@ -77,14 +68,14 @@ void Cockpit::lifeMeterDisp(bool on)
 {
     switch (on) {
     case true:
-        if (IdSys.setCk((ID_CLASS)ID_LIFE_METER)) {
+        if (IdSys.setCk(ID_LIFE_METER)) {
             life_meter.disp(true);
         } else {
             roomInit();
         }
         break;
     case false:
-        if (IdSys.setCk((ID_CLASS)ID_LIFE_METER)) {
+        if (IdSys.setCk(ID_LIFE_METER)) {
             life_meter.disp(false);
         }
         break;
@@ -95,37 +86,37 @@ void LifeMeter::roomInit()
 {
     ID_UNIT* unit;
 
-    IdSys.set(IdData(31), 0xFF, (ID_CLASS)ID_LIFE_METER, 13, 5, 0);
-    IdSys.unitPtr(0x40, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x41, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x42, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x43, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x44, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x45, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.set(IdData(31), 0xFF, ID_LIFE_METER, 13, 5, 0);
+    IdSys.unitPtr(0x40, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x41, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x42, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x43, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x44, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x45, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
     switch (pG->pl_type) {
     case 0:
-        IdSys.unitPtr(0x40, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x40, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     case 1:
-        IdSys.unitPtr(0x41, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x41, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     case 2:
-        IdSys.unitPtr(0x42, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x42, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     case 4:
-        IdSys.unitPtr(0x43, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x43, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     case 5:
-        IdSys.unitPtr(0x44, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x44, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     case 3:
-        IdSys.unitPtr(0x45, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x45, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
         break;
     }
     disp(true);
     life = pG->pl_life;
     sub_life = pG->sub_life;
-    unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_LIFE_METER);
+    unit = IdSys.unitPtr(0x11, ID_LIFE_METER);
     good_color[0] = unit->r0;
     good_color[1] = unit->g0;
     good_color[2] = unit->b0;
@@ -134,7 +125,7 @@ void LifeMeter::roomInit()
     good_color2[1] = unit->g1;
     good_color2[2] = unit->b1;
     good_color2[3] = unit->a1;
-    unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_LIFE_METER);
+    unit = IdSys.unitPtr(0x10, ID_LIFE_METER);
     caution_color[0] = unit->r0;
     caution_color[1] = unit->g0;
     caution_color[2] = unit->b0;
@@ -143,7 +134,7 @@ void LifeMeter::roomInit()
     caution_color2[1] = unit->g1;
     caution_color2[2] = unit->b1;
     caution_color2[3] = unit->a1;
-    unit = IdSys.unitPtr(0xF, (ID_CLASS)ID_LIFE_METER);
+    unit = IdSys.unitPtr(0xF, ID_LIFE_METER);
     danger_color[0] = unit->r0;
     danger_color[1] = unit->g0;
     danger_color[2] = unit->b0;
@@ -186,14 +177,14 @@ void LifeMeter::move()
     ID_UNIT *a, *b, *c;
 
     if (pSUB != NULL && pSUB->id == 3 && pG->stage != 5) {
-        unit = IdSys.unitPtr(1, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(1, ID_LIFE_METER);
         unit->be_flag |= ID_BE_TRANS;
-        unit = IdSys.unitPtr(3, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(3, ID_LIFE_METER);
         unit->be_flag |= ID_BE_TRANS;
     } else {
-        unit = IdSys.unitPtr(1, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(1, ID_LIFE_METER);
         unit->be_flag &= ~ID_BE_TRANS;
-        unit = IdSys.unitPtr(3, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(3, ID_LIFE_METER);
         unit->be_flag &= ~ID_BE_TRANS;
     }
     if (pG->pl_type == 1) {
@@ -206,16 +197,16 @@ void LifeMeter::move()
     level = lifeLevel(step, pG->pl_life_max, base);
     sub_level = lifeLevel(5, pG->sub_life_max, SUB_LIFE);
     ang = level * (-180.0f - -45.0f) / step + -45.0f;
-    IdSys.unitPtr(0xFE, (ID_CLASS)ID_LIFE_METER)->ang.z = ang;
+    IdSys.unitPtr(0xFE, ID_LIFE_METER)->ang.z = ang;
     ang = sub_level * (90.0f - 0.0f) / 5.0f + 0.0f;
-    IdSys.unitPtr(2, (ID_CLASS)ID_LIFE_METER)->ang.z = ang;
+    IdSys.unitPtr(2, ID_LIFE_METER)->ang.z = ang;
     life = smooth_rate * life + (1.0f - smooth_rate) * pG->pl_life;
     sub_life = smooth_rate * sub_life + (1.0f - smooth_rate) * pG->sub_life;
 
     /* The ring of the player: three parts */
-    a = IdSys.unitPtr(7, (ID_CLASS)ID_LIFE_METER);
-    b = IdSys.unitPtr(8, (ID_CLASS)ID_LIFE_METER);
-    c = IdSys.unitPtr(9, (ID_CLASS)ID_LIFE_METER);
+    a = IdSys.unitPtr(7, ID_LIFE_METER);
+    b = IdSys.unitPtr(8, ID_LIFE_METER);
+    c = IdSys.unitPtr(9, ID_LIFE_METER);
     a->be_flag &= ~ID_BE_TRANS;
     b->be_flag &= ~ID_BE_TRANS;
     c->be_flag &= ~ID_BE_TRANS;
@@ -238,8 +229,8 @@ void LifeMeter::move()
     }
 
     /* The ring of the partner: two parts */
-    a = IdSys.unitPtr(4, (ID_CLASS)ID_LIFE_METER);
-    b = IdSys.unitPtr(5, (ID_CLASS)ID_LIFE_METER);
+    a = IdSys.unitPtr(4, ID_LIFE_METER);
+    b = IdSys.unitPtr(5, ID_LIFE_METER);
     a->be_flag &= ~ID_BE_TRANS;
     b->be_flag &= ~ID_BE_TRANS;
     rate = sub_life / (SUB_LIFE / 3.0f);
@@ -307,17 +298,17 @@ void LifeMeter::move()
 
     switch (pl->getLifeLevel()) {
     case 0:
-        pl_color = IdSys.unitPtr(0x11, (ID_CLASS)ID_LIFE_METER);
+        pl_color = IdSys.unitPtr(0x11, ID_LIFE_METER);
         break;
     case 1:
-        pl_color = IdSys.unitPtr(0x10, (ID_CLASS)ID_LIFE_METER);
+        pl_color = IdSys.unitPtr(0x10, ID_LIFE_METER);
         break;
     case 2:
-        pl_color = IdSys.unitPtr(0xF, (ID_CLASS)ID_LIFE_METER);
+        pl_color = IdSys.unitPtr(0xF, ID_LIFE_METER);
         break;
     }
     {
-        ID_UNIT* wave = IdSys.unitPtr(0x12, (ID_CLASS)ID_LIFE_METER);
+        ID_UNIT* wave = IdSys.unitPtr(0x12, ID_LIFE_METER);
 
         wave->r0 = (u8)color[0];
         wave->g0 = (u8)color[1];
@@ -332,17 +323,17 @@ void LifeMeter::move()
     }
     switch (getSubLifeLevel()) {
     case 0:
-        sub_color_unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_LIFE_METER);
+        sub_color_unit = IdSys.unitPtr(0x11, ID_LIFE_METER);
         break;
     case 1:
-        sub_color_unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_LIFE_METER);
+        sub_color_unit = IdSys.unitPtr(0x10, ID_LIFE_METER);
         break;
     case 2:
-        sub_color_unit = IdSys.unitPtr(0xF, (ID_CLASS)ID_LIFE_METER);
+        sub_color_unit = IdSys.unitPtr(0xF, ID_LIFE_METER);
         break;
     }
     {
-        ID_UNIT* wave = IdSys.unitPtr(3, (ID_CLASS)ID_LIFE_METER);
+        ID_UNIT* wave = IdSys.unitPtr(3, ID_LIFE_METER);
 
         wave->r0 = (u8)sub_color[0];
         wave->g0 = (u8)sub_color[1];
@@ -357,8 +348,8 @@ void LifeMeter::move()
     }
 
     {
-        ID_UNIT* caution = IdSys.unitPtr(0x13, (ID_CLASS)ID_LIFE_METER);
-        ID_UNIT* danger = IdSys.unitPtr(0x14, (ID_CLASS)ID_LIFE_METER);
+        ID_UNIT* caution = IdSys.unitPtr(0x13, ID_LIFE_METER);
+        ID_UNIT* danger = IdSys.unitPtr(0x14, ID_LIFE_METER);
 
         switch (pl->getLifeLevel()) {
         case 0:
@@ -376,8 +367,8 @@ void LifeMeter::move()
         }
     }
     {
-        ID_UNIT* caution = IdSys.unitPtr(0x18, (ID_CLASS)ID_LIFE_METER);
-        ID_UNIT* danger = IdSys.unitPtr(0x19, (ID_CLASS)ID_LIFE_METER);
+        ID_UNIT* caution = IdSys.unitPtr(0x18, ID_LIFE_METER);
+        ID_UNIT* danger = IdSys.unitPtr(0x19, ID_LIFE_METER);
 
         switch (getSubLifeLevel()) {
         case 0:
@@ -397,27 +388,27 @@ void LifeMeter::move()
 
     /* What the partner does */
     if (pSUB != NULL) {
-        IdSys.unitPtr(0x1A, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-        IdSys.unitPtr(0x1B, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-        IdSys.unitPtr(0x1C, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-        IdSys.unitPtr(0x1D, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
-        IdSys.unitPtr(0x1E, (ID_CLASS)ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1A, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1B, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1C, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1D, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1E, ID_LIFE_METER)->be_flag &= ~ID_BE_TRANS;
         if (pSUB->id == 3) {
             int cond = SubCharGetCondition();
 
             if (cond & 8) {
-                IdSys.unitPtr(0x1C, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+                IdSys.unitPtr(0x1C, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
             } else {
                 if (cond & 1) {
-                    IdSys.unitPtr(0x1E, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(0x1E, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
                 } else if (cond & 2) {
-                    IdSys.unitPtr(0x1A, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(0x1A, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
                 }
                 if (cond & 0x10) {
-                    IdSys.unitPtr(0x1D, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(0x1D, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
                 }
                 if (cond & 0x24) {
-                    IdSys.unitPtr(0x1B, (ID_CLASS)ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(0x1B, ID_LIFE_METER)->be_flag |= ID_BE_TRANS;
                 }
             }
         }
@@ -426,7 +417,7 @@ void LifeMeter::move()
 
 void LifeMeter::fix(u32 in)
 {
-    ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_LIFE_METER);
+    ID_UNIT* unit = IdSys.unitPtr(0, ID_LIFE_METER);
 
     unit->be_flag |= ID_BE_TRANS;
     if (in == 0) {
@@ -447,12 +438,12 @@ void LifeMeter::disp(bool on)
 
     switch (on) {
     case true:
-        unit = IdSys.unitPtr(0, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(0, ID_LIFE_METER);
         unit->stop_flag |= 0xF;
         unit->be_flag |= ID_BE_TRANS;
         break;
     case false:
-        unit = IdSys.unitPtr(0, (ID_CLASS)ID_LIFE_METER);
+        unit = IdSys.unitPtr(0, ID_LIFE_METER);
         unit->stop_flag &= 0xF0;
         unit->be_flag &= ~ID_BE_TRANS;
         break;
@@ -461,7 +452,7 @@ void LifeMeter::disp(bool on)
 
 void LifeMeter::frameOut()
 {
-    ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_LIFE_METER);
+    ID_UNIT* unit = IdSys.unitPtr(0, ID_LIFE_METER);
 
     unit->stop_flag &= 0xF0;
     unit->be_flag |= ID_BE_TRANS;
@@ -469,7 +460,7 @@ void LifeMeter::frameOut()
 
 void LifeMeter::frameIn()
 {
-    ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_LIFE_METER);
+    ID_UNIT* unit = IdSys.unitPtr(0, ID_LIFE_METER);
 
     unit->stop_flag |= 0xF;
     unit->be_flag |= ID_BE_TRANS;
@@ -477,8 +468,8 @@ void LifeMeter::frameIn()
 
 void ActionButton::roomInit()
 {
-    IdSys.set(IdData(32), 1, (ID_CLASS)ID_BUTTON, 13, 5, 0);
-    IdSys.set(IdData(32), 0xF0, (ID_CLASS)ID_BUTTON, 13, 5, 0);
+    IdSys.set(IdData(32), 1, ID_BUTTON, 13, 5, 0);
+    IdSys.set(IdData(32), 0xF0, ID_BUTTON, 13, 5, 0);
     btn_old = 0;
     btn = 0;
     key_type = pSys->key_type;
@@ -491,10 +482,10 @@ void ActionButton::move()
 
     if (btn != btn_old || pSys->key_type != key_type) {
         switch (btn) {
-        case 1:
+        case BTN_A:
             no = 0x14;
             break;
-        case 6:
+        case BTN_SUB:
             switch (pSys->key_type) {
             case 0:
             default:
@@ -505,51 +496,51 @@ void ActionButton::move()
                 break;
             }
             break;
-        case 2:
+        case BTN_A_2:
             no = 0xC;
             break;
-        case 3:
+        case BTN_L_R:
             no = 3;
             break;
-        case 4:
+        case BTN_A_B:
             no = 4;
             break;
-        case 12:
+        case BTN_12:
             no = 5;
             break;
-        case 11:
+        case BTN_11:
             no = 6;
             break;
-        case 5:
+        case BTN_B:
             no = 7;
             break;
-        case 9:
+        case BTN_9:
             no = 0xA;
             break;
-        case 10:
+        case BTN_10:
             no = 0xB;
             break;
-        case 13:
+        case BTN_13:
             no = 2;
             break;
-        case 14:
+        case BTN_A_14:
             no = 0x15;
             break;
-        case 15:
+        case BTN_15:
             no = 0x16;
             break;
-        case 16:
+        case BTN_16:
             no = 0xE;
             break;
         default:
             no = 0;
             break;
         }
-        IdSys.kill(0xFF, (ID_CLASS)ID_BUTTON);
-        IdSys.set(IdData(32), 1, (ID_CLASS)ID_BUTTON, 13, 5, 0);
-        IdSys.set(IdData(32), 0xF0, (ID_CLASS)ID_BUTTON, 13, 5, 0);
+        IdSys.kill(0xFF, ID_BUTTON);
+        IdSys.set(IdData(32), 1, ID_BUTTON, 13, 5, 0);
+        IdSys.set(IdData(32), 0xF0, ID_BUTTON, 13, 5, 0);
         if (btn != 0) {
-            IdSys.set(IdData(32), no, (ID_CLASS)ID_BUTTON, 13, 5, 0);
+            IdSys.set(IdData(32), no, ID_BUTTON, 13, 5, 0);
             switch (no) {
             case 5:
                 text = 0xF;
@@ -571,7 +562,7 @@ void ActionButton::move()
                 break;
             }
             if (text != 0xFF) {
-                ID_UNIT* unit = IdSys.unitPtr(text, (ID_CLASS)ID_BUTTON);
+                ID_UNIT* unit = IdSys.unitPtr(text, ID_BUTTON);
 
                 setLanguageAnm(unit);
                 if (no == 14) {
@@ -594,12 +585,12 @@ void ActionButton::move()
 void BulletInfo::roomInit()
 {
     icon = -1;
-    IdSys.kill(0xFF, (ID_CLASS)ID_WEAPON);
-    IdSys.set(IdData(40), 0xFF, (ID_CLASS)ID_LASER, 13, 5, 0);
+    IdSys.kill(0xFF, ID_WEAPON);
+    IdSys.set(IdData(40), 0xFF, ID_LASER, 13, 5, 0);
 
-    ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_LASER);
+    ID_UNIT* unit = IdSys.unitPtr(0, ID_LASER);
 
-    IdSys.unitParent(IdSys.unitPtr(0x30, (ID_CLASS)ID_LIFE_METER), unit);
+    IdSys.unitParent(IdSys.unitPtr(0x30, ID_LIFE_METER), unit);
     unit->be_flag &= ~ID_BE_TRANS;
 }
 
@@ -652,34 +643,34 @@ void BulletInfo::move()
         }
     }
 
-    ID_UNIT* none = IdSys.unitPtr(0x3F, (ID_CLASS)ID_LIFE_METER);
+    ID_UNIT* none = IdSys.unitPtr(0x3F, ID_LIFE_METER);
 
     none->be_flag &= ~ID_BE_TRANS;
-    num[0] = IdSys.unitPtr(0xB, (ID_CLASS)ID_LIFE_METER);
+    num[0] = IdSys.unitPtr(0xB, ID_LIFE_METER);
     num[0]->anm_flag |= 2;
     num[0]->ptn_no = digit[0];
-    num[1] = IdSys.unitPtr(0xA, (ID_CLASS)ID_LIFE_METER);
+    num[1] = IdSys.unitPtr(0xA, ID_LIFE_METER);
     num[1]->anm_flag |= 2;
     num[1]->ptn_no = digit[1];
-    num[2] = IdSys.unitPtr(0x17, (ID_CLASS)ID_LIFE_METER);
+    num[2] = IdSys.unitPtr(0x17, ID_LIFE_METER);
     num[2]->anm_flag |= 2;
     num[2]->ptn_no = digit[2];
 
     u8 now = getWeaponIcon(no);
 
     if (now == WEAPON_LASER || now == WEAPON_NONE) {
-        IdSys.kill(0xFF, (ID_CLASS)ID_WEAPON);
+        IdSys.kill(0xFF, ID_WEAPON);
     }
     if (icon != now) {
         if (now == WEAPON_NONE || now == WEAPON_LASER) {
-            IdSys.kill(0xFF, (ID_CLASS)ID_WEAPON);
+            IdSys.kill(0xFF, ID_WEAPON);
         } else {
-            IdSys.kill(0xFF, (ID_CLASS)ID_WEAPON);
-            IdSys.set(IdData(38), now, (ID_CLASS)ID_WEAPON, 13, 5, 0);
+            IdSys.kill(0xFF, ID_WEAPON);
+            IdSys.set(IdData(38), now, ID_WEAPON, 13, 5, 0);
 
-            ID_UNIT* wep = IdSys.unitPtr(now, (ID_CLASS)ID_WEAPON);
+            ID_UNIT* wep = IdSys.unitPtr(now, ID_WEAPON);
 
-            IdSys.unitParent(IdSys.unitPtr(0x30, (ID_CLASS)ID_LIFE_METER), wep);
+            IdSys.unitParent(IdSys.unitPtr(0x30, ID_LIFE_METER), wep);
         }
     }
     icon = now;
@@ -712,7 +703,7 @@ void BulletInfo::move()
                 break;
             }
         }
-        unit = IdSys.unitPtr(now, (ID_CLASS)ID_WEAPON);
+        unit = IdSys.unitPtr(now, ID_WEAPON);
         if (!empty) {
             unit->be_flag |= ID_BE_TRANS;
         } else {
@@ -744,65 +735,65 @@ void BulletInfo::move()
         } else {
             state = 0;
         }
-        IdSys.unitPtr(0, (ID_CLASS)ID_LASER)->be_flag |= ID_BE_TRANS;
-        unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_LASER);
+        IdSys.unitPtr(0, ID_LASER)->be_flag |= ID_BE_TRANS;
+        unit = IdSys.unitPtr(0x11, ID_LASER);
         unit->be_flag &= ~ID_BE_TRANS;
-        unit = IdSys.unitPtr(0x12, (ID_CLASS)ID_LASER);
+        unit = IdSys.unitPtr(0x12, ID_LASER);
         unit->be_flag &= ~ID_BE_TRANS;
-        unit = IdSys.unitPtr(0x13, (ID_CLASS)ID_LASER);
+        unit = IdSys.unitPtr(0x13, ID_LASER);
         unit->be_flag &= ~ID_BE_TRANS;
         switch (state) {
         case 4:
-            unit = IdSys.unitPtr(0x13, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x13, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             break;
         case 3:
-            unit = IdSys.unitPtr(0x12, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x12, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             break;
         case 2:
-            unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x11, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             break;
         }
         if (state == 0) {
-            unit = IdSys.unitPtr(0x21, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x21, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
-            unit = IdSys.unitPtr(0x22, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x22, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
-            unit = IdSys.unitPtr(0x23, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x23, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
         } else if (laser->wait < laser->wait_max) {
-            unit = IdSys.unitPtr(0x22, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x22, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
-            unit = IdSys.unitPtr(0x23, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x23, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
-            unit = IdSys.unitPtr(0x21, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x21, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z = 180.0f - laser->wait * 90.0f / laser->wait_max;
         } else if (laser->charge < laser->charge_max * 0.5f) {
-            unit = IdSys.unitPtr(0x23, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x23, ID_LASER);
             unit->be_flag &= ~ID_BE_TRANS;
-            unit = IdSys.unitPtr(0x21, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x21, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z = 90.0f;
-            unit = IdSys.unitPtr(0x22, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x22, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z = 90.0f - laser->charge * 90.0f / (laser->charge_max * 0.5f);
         } else {
-            unit = IdSys.unitPtr(0x21, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x21, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z = 90.0f;
-            unit = IdSys.unitPtr(0x22, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x22, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z = 0.0f;
-            unit = IdSys.unitPtr(0x23, (ID_CLASS)ID_LASER);
+            unit = IdSys.unitPtr(0x23, ID_LASER);
             unit->be_flag |= ID_BE_TRANS;
             unit->ang.z =
                 0.0f - (laser->charge - laser->charge_max * 0.5f) * 90.0f / (laser->charge_max * 0.5f);
         }
     } else {
-        IdSys.unitPtr(0, (ID_CLASS)ID_LASER)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0, ID_LASER)->be_flag &= ~ID_BE_TRANS;
     }
 }
 
@@ -916,9 +907,9 @@ static u8 getWeaponIcon(u8 no)
 
 void CountDown::roomInit()
 {
-    IdSys.set(IdData(33), 0xFF, (ID_CLASS)ID_COUNT_DOWN, 13, 5, 0);
-    IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN)->stop_flag &= 0xF0;
+    IdSys.set(IdData(33), 0xFF, ID_COUNT_DOWN, 13, 5, 0);
+    IdSys.unitPtr(0x10, ID_COUNT_DOWN)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x10, ID_COUNT_DOWN)->stop_flag &= 0xF0;
     flag = 0;
     initTime(0, 0, 0);
     warnTime(0, 0, 0);
@@ -949,8 +940,8 @@ void CountDown::move()
             }
         }
         if (frame < warn_frame) {
-            ID_UNIT* clock = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
-            ID_UNIT* warn = IdSys.unitPtr(8, (ID_CLASS)ID_COUNT_DOWN);
+            ID_UNIT* clock = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
+            ID_UNIT* warn = IdSys.unitPtr(8, ID_COUNT_DOWN);
 
             clock->r0 = (u8)warn->r;
             clock->g0 = (u8)warn->g;
@@ -972,31 +963,31 @@ void CountDown::move()
             count++;
             count %= 6;
         }
-        unit = IdSys.unitPtr(6, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(6, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = 11;
-        unit = IdSys.unitPtr(7, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(7, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = 12;
         digit[0] = min / 10;
         digit[1] = min % 10;
-        unit = IdSys.unitPtr(0, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(0, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[0];
-        unit = IdSys.unitPtr(1, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(1, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[1];
         digit[0] = sec / 10;
         digit[1] = sec % 10;
-        unit = IdSys.unitPtr(2, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(2, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[0];
-        unit = IdSys.unitPtr(3, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(3, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[1];
         digit[0] = csec / 10;
         digit[1] = csec % 10;
-        unit = IdSys.unitPtr(4, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(4, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[0];
         /* The hundredths would always show the same: they are shaken */
@@ -1008,7 +999,7 @@ void CountDown::move()
             digit[1] = (u8)(time + shake[count]);
             digit[1] = digit[1] % 10;
         }
-        unit = IdSys.unitPtr(5, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(5, ID_COUNT_DOWN);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[1];
         if (frame == 0) {
@@ -1025,13 +1016,13 @@ void CountDown::disp(bool on)
 
     switch (on) {
     case true:
-        unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
         unit->stop_flag |= 0xF;
         unit->be_flag |= ID_BE_TRANS;
         flagOff(FLAG_HIDE);
         break;
     case false:
-        unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+        unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
         unit->stop_flag &= 0xF0;
         unit->be_flag &= ~ID_BE_TRANS;
         flagOn(FLAG_HIDE);
@@ -1041,7 +1032,7 @@ void CountDown::disp(bool on)
 
 void CountDown::frameIn()
 {
-    ID_UNIT* unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+    ID_UNIT* unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
 
     unit->be_flag |= ID_BE_TRANS;
     unit->stop_flag &= 0xF0;
@@ -1050,7 +1041,7 @@ void CountDown::frameIn()
 
 void CountDown::frameOut()
 {
-    IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN)->stop_flag |= 0xF;
+    IdSys.unitPtr(0x10, ID_COUNT_DOWN)->stop_flag |= 0xF;
 }
 
 void CountDown::initTime(int m, int s, int cs)
@@ -1061,7 +1052,7 @@ void CountDown::initTime(int m, int s, int cs)
     csec = cs;
     count = 0;
 
-    ID_UNIT* unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+    ID_UNIT* unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
 
     unit->r0 = 0xFF;
     unit->g0 = 0xFF;
@@ -1098,7 +1089,7 @@ void CountDown::save(COUNT_DOWN_SAVE* save)
     save->is_disp = 0;
     save->warn_frame = warn_frame;
     if (flag & FLAG_USE) {
-        ID_UNIT* unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+        ID_UNIT* unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
 
         if (unit->be_flag & ID_BE_TRANS) {
             save->is_disp = 1;
@@ -1115,7 +1106,7 @@ void CountDown::load(COUNT_DOWN_SAVE* save)
     frame = save->frame;
     warn_frame = save->warn_frame;
     if (flag & FLAG_USE) {
-        ID_UNIT* unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_COUNT_DOWN);
+        ID_UNIT* unit = IdSys.unitPtr(0x10, ID_COUNT_DOWN);
 
         if (save->is_disp) {
             disp(true);

@@ -60,7 +60,7 @@ void R50dInit()
     SceSetItemEvent(12, 0x8A, RSF_BOX2_OPEN, 11, (void*)openBox, (void*)setOpenedBox, (void*)38, false);
     SceSetItemEvent(11, 0x80, RSF_BOX3_OPEN, 12, (void*)openBox, (void*)setOpenedBox, (void*)39, false);
     SceSetItemEvent(14, 0x91, RSF_BOX4_OPEN, 13, (void*)openBox, (void*)setOpenedBox, (void*)42, false);
-    SceAtSetActColor(13, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(13, SCEAT_ACT_COL_GREEN);
     if (pG->room_no_old == 0x50E) {
         setEnemies();
     } else if (pG->room_no_old == 0x50F) {

@@ -118,7 +118,7 @@ void R508Init()
         }
     }
     SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceAtSetActColor(20, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(20, SCEAT_ACT_COL_GREEN);
     SceAtSetEnable(25, false);
     SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)atWaitTask, NULL, 1);
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
@@ -398,9 +398,9 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
             if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                 evt->ActBtnInit();
                 if (!RMF_CK(RMF_OTHER_BUTTON)) {
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else {
                 evt->CancelSet();
@@ -520,7 +520,7 @@ static void askGondolaKey()
     SceMesSet(1, 0, 1, 100, mesBottom());
     if (ItemMgr.num(0x8E) == 1) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }
@@ -531,7 +531,7 @@ static void askDoorKey()
     SceMesSet(2, 0, 1, 100, mesBottom());
     if (ItemMgr.num(0x81) == 1) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

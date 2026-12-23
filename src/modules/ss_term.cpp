@@ -318,7 +318,7 @@ int SsTermMain::OpeSeqMove(OpeMesSeq* seq)
 void SsTermMain::OpeMesSet(int mes_no, int disp_time)
 {
     ope.speaker = -1;
-    DPF_OFF((DISP_FLAG)20);
+    DPF_OFF(DISP_FLAG_14);
     if (mes_no == -1) {
         cMes.WaitEnd(0);
     } else {
@@ -368,7 +368,7 @@ void SsTermMain::OpeMesClear()
         ope.disp_time--;
         if (ope.disp_time <= 0) {
             ope.disp_time = 0;
-            DPF_ON((DISP_FLAG)20);
+            DPF_ON(DISP_FLAG_14);
         }
     }
 }
@@ -455,9 +455,9 @@ void SsTermInit::move(SUB_SCREEN* wk)
     case 0:
     case 1:
     case 2:
-        IdSys.dispSw((ID_CLASS)0x21, false);
-        IdSys.dispSw((ID_CLASS)0x32, false);
-        IdSub.dispSw((ID_CLASS)2, false);
+        IdSys.dispSw(ID_LIFE_METER, false);
+        IdSys.dispSw(ID_WEAPON, false);
+        IdSub.dispSw(ID_SS_MONEY, false);
         sscrnModelFree(wk);
         sscrnLightClear(wk);
         wk->term_data = (u32*)(wk->pzzl_ofs + wk->data_adr);
@@ -489,7 +489,7 @@ void SsTermInit::move(SUB_SCREEN* wk)
         step++;
     }
     case 6:
-        if (wk->open_flag == 0x20) {
+        if (wk->open_flag == SS_OPEN_TERM) {
             FadeIn(0, 5);
         }
         change(0, wk);
@@ -535,7 +535,7 @@ void SsTermMain::init(SUB_SCREEN* wk)
 {
     ID_UNIT* unit;
 
-    IdTexDataLoad(DataAdr(wk->term_data, 5), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->term_data, 5), TEX_OWNER_SS);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 8), 0xFF, ID_TERM_BACK, 5, 5, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 9), 0xFF, ID_TERM, 8, 2, 0);
     unit = IdSub.unitPtr(0x12, ID_TERM);
@@ -563,8 +563,8 @@ void SsTermMain::init(SUB_SCREEN* wk)
     if (pSys->language == 0) {
         cMes.setupFont(28, 28, (u8*)DataAdr(wk->term_data, 4), 2);
     }
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)4);
-    cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)4);
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_TALK);
+    cMes.setLayout(1, MessageControl::LAYOUT_TYPE_TALK);
     memset(&ope, 0, sizeof(ope));
     OpeMesTblInit(wk);
     ope.start_time = 30;

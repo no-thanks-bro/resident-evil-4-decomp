@@ -77,7 +77,7 @@ void R103Init()
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)r103_initCesspit, &cesspit, 0, SCE_PRIORITY_2, NULL);
     r103_setSubMissionTarget(8);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
     }
@@ -89,7 +89,7 @@ void R103Init()
         EstSet(NULL, -1, NULL, NULL, 1, 6, 1, pWork->core_kind, NULL, NULL);
         SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)treasureTask, NULL, 1);
     }
-    SceAtSetActColor(2, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(2, SCEAT_ACT_COL_GREEN);
 }
 
 void R103Main()

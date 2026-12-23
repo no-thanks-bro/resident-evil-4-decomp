@@ -97,7 +97,7 @@ void st3_setCountDownTimer(int frame)
     clock->flagOn(CountDown::FLAG_USE);
     clock->initTimeFrame(frame);
     clock->warnTime(0, 10, 0);
-    SetFree((SAVE_FREE_WORK)2, clock->getFrame());
+    SetFree(SAVE_FREE_WORK_ST3_TIME, clock->getFrame());
 }
 
 int st3_getCountDownTimer()
@@ -110,14 +110,14 @@ void st3_startCountDown()
     SCF_OFF(SCENARIO_FLAG_56);
     if (!SCF_CK(SCENARIO_FLAG_38)) {
         SCF_ON(SCENARIO_FLAG_38);
-        int frame = GetFree((SAVE_FREE_WORK)2);
+        int frame = GetFree(SAVE_FREE_WORK_ST3_TIME);
         CountDown* clock = Cckpt.getCountDown();
         clock->flagOn(CountDown::FLAG_USE);
         clock->initTimeFrame(frame);
         clock->warnTime(0, 10, 0);
         clock->frameIn();
     } else {
-        int frame = GetFree((SAVE_FREE_WORK)2);
+        int frame = GetFree(SAVE_FREE_WORK_ST3_TIME);
         CountDown* clock = Cckpt.getCountDown();
         clock->flagOn(CountDown::FLAG_USE);
         clock->initTimeFrame(frame);
@@ -132,7 +132,7 @@ void st3_checkCountDown()
     if (SCF_CK(SCENARIO_FLAG_38)) {
         CountDown* clock = Cckpt.getCountDown();
 
-        SetFree((SAVE_FREE_WORK)2, clock->getFrame());
+        SetFree(SAVE_FREE_WORK_ST3_TIME, clock->getFrame());
         if (clock->isEnd() == true) {
             if (!SCF_CK(SCENARIO_FLAG_56)) {
                 SCF_ON(SCENARIO_FLAG_56);
@@ -161,7 +161,7 @@ void st3_dieDemoEvent()
     for (int i = 0; i < 5; i++) {
         SceSleep(1);
     }
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     Sofdec.Initialize("movie/r333_ev.sfd", 0x2000);
     SceSleep(1);
     st3_endCountDown();

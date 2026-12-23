@@ -234,7 +234,7 @@ void MovieBrowserExec(int no)
         }
     }
     for (i = 0; i < num; i++) {
-        EvtMgr.EvtReadMram(MovieBrowserEventTbl[no][i], 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram(MovieBrowserEventTbl[no][i], 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     }
     if (MovieBrowserEtcTbl[no].no_div == 0) {
         EvtMgr.DivEvent(true);

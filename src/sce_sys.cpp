@@ -90,7 +90,7 @@ void ScenarioRoomInit()
     }
     if (STA_CK(STATUS_FLAG_65)) {
         SubCharInit(1, pG->start_pos, pG->start_ang);
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     EmSetFromList();
     SceAtSetSaveItem();

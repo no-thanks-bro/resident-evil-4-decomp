@@ -129,7 +129,7 @@ static void endEnemyEvent()
 /* Five enemies come in while the camera flies. */
 static void enemyEvent()
 {
-    SceUpCut(0, -1, 0, (UP_CUT_ATTR)0);
+    SceUpCut(0, -1, 0, UP_CUT_ATTR_NONE);
     RSF_ON(pG->room_no, RSF_EM_SEEN);
 
     cEmWrap em0;

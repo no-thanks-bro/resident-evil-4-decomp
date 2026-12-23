@@ -732,9 +732,9 @@ int cLightMgr::setEnv(cLightEnv* cut, s8 time)
     setTune(cut);
     cut->wind.set();
     if (pG->room_no == 0x20E) {
-        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)14, (MPGSETTING)0);
+        PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_R20EORG, MPGSETTING_SET);
     } else {
-        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)cut->mpg_type, (MPGSETTING)0);
+        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)cut->mpg_type, MPGSETTING_SET);
     }
     gxCsScale[0] = cut->cs_scale[0];
     gxCsScale[1] = cut->cs_scale[1];

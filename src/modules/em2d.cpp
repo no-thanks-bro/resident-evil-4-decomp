@@ -290,10 +290,10 @@ static void Em2dDamageCk(cEm2d* em)
     }
     if (em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->area_dmg_wait == 0) {
                 wk->area_dmg_wait = 120;
                 LifeDownSet2(em, 500, 0, 0);
@@ -2455,7 +2455,7 @@ static void Em2dKickBtnSet(cEm2d* em, u32 no)
     if (ABSF(em->pos.y - pPL->pos.y) > 700.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_KICK, SCE_PRIORITY_11, (void*)Em2dActKick, em, 1, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Em2dActKick(cEm* em)
@@ -6042,7 +6042,7 @@ static bool Em2dFlyNearCk(cEm2d* em)
 
 static void Em2dDmgSet(cEm2d* em, float rad)
 {
-    DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, rad);
+    DmgMgr.set(DMG_TYPE_FALL, 2, &em->pos, 1500.0f, rad);
 }
 
 static bool Em2dDmgHitCk(cEm2d* em)

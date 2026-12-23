@@ -955,7 +955,7 @@ void IDSystem::unitTrans(ID_UNIT* u)
     } else if (type != 2) {
         if (Flg_ck(hide_flag, u->id_class)) {
             disp = 0;
-        } else if (DPF_CK((DISP_FLAG)0xF) && u->ot_type == 13) {
+        } else if (DPF_CK(DISP_FLAG_0F) && u->ot_type == 13) {
             disp = 0;
         }
         if (disp) {

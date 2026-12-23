@@ -89,7 +89,7 @@ void R405Init()
     if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     if (pG->pl_type == 2) {
         PlRegistMotion(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35),
                        DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38), 0, 0, 0, 0, 0, 0);

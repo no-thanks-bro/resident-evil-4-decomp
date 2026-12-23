@@ -69,7 +69,7 @@ static void subCharTask()
 
 static void subCharLook()
 {
-    SceUpCut(1, -1, -1, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, -1, UP_CUT_ATTR_NONE);
     SceExit();
 }
 

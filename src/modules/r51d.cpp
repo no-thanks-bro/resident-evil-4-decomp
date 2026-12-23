@@ -58,8 +58,8 @@ void R51dInit()
     CamCtrl.AreaOnOff(1, 2, 0);
     CamCtrl.AreaOnOff(1, 3, 0);
     EmReadSearch(GetEmIdFromList(0), NULL, 0);
-    SceAtSetActColor(6, (SCEAT_ACT_COL)1);
-    SceAtSetActColor(7, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(6, SCEAT_ACT_COL_GREEN);
+    SceAtSetActColor(7, SCEAT_ACT_COL_GREEN);
     SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
@@ -184,7 +184,7 @@ static void endTask()
 
     Vec pos = { -18576.0f, 23311.0f, 41248.0f };
     Vec ang = { 0.0f, -0.93f, 0.0f };
-    SceAtExecRoomJump(0x51E, pos, ang, 0, (DOOR_EFF_TYPE)1);
+    SceAtExecRoomJump(0x51E, pos, ang, 0, DOOR_EFF_FADE);
     SceExit();
 }
 

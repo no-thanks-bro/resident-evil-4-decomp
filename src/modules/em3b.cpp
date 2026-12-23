@@ -167,10 +167,10 @@ static void Em3bDamageCk1(cEm3b* em)
 
     if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->fire_timer == 0) {
                 wk->fire_timer = 150;
                 em->r_no[0] = 1;
@@ -262,10 +262,10 @@ static void Em3bDamageCk2(cEm3b* em)
 
     if ((em->be_flag & BE_TRANS) && !em->dmg_info.isDamage() && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->fire_timer == 0) {
                 em->hp = 0;
                 em->r_no[0] = 1;

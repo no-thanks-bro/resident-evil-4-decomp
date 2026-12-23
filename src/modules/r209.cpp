@@ -865,9 +865,9 @@ static void liftWallEnd()
 
 static void keyDoorTask()
 {
-    SceUpCut(0, -1, 1, (UP_CUT_ATTR)4);
+    SceUpCut(0, -1, 1, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0xA3)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
     }
@@ -883,7 +883,7 @@ static void keyTask()
     Flg_on(pG->door_flag, 0x35);
     SceAtSetEnable(2, false);
     pWork->key_door->setNormal();
-    SceUpCut(1, -1, 2, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, 2, UP_CUT_ATTR_NONE);
     SceExit();
 }
 
@@ -1870,7 +1870,7 @@ static void lookPanel(int no)
 {
     const int cut[PANEL_NUM][2] = { { 8, 9 }, { 10, 11 }, { 12, 13 }, { 14, 15 } };
 
-    SceUpCut(cut[no][pWork->panel_rev[no]], -1, -1, (UP_CUT_ATTR)0);
+    SceUpCut(cut[no][pWork->panel_rev[no]], -1, -1, UP_CUT_ATTR_NONE);
     SceExit();
 }
 

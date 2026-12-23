@@ -229,7 +229,7 @@ static void itemTask()
 
 static void doorTask()
 {
-    SceUpCut(0, 9, 7, (UP_CUT_ATTR)4);
+    SceUpCut(0, 9, 7, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0x3C) == 0) {
         CamCtrl.Comeback(0);
         if (!SCF_CK(SCENARIO_FLAG_2C)) {
@@ -237,7 +237,7 @@ static void doorTask()
             OpeSetOpenTerm((OpeMdtNo)7, 0, 22600.0f, 11775.0f, -26200.0f, 1.6f);
         }
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

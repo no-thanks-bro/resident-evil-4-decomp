@@ -487,12 +487,12 @@ static void lookSlot()
         num++;
     }
     if (num) {
-        SceUpCut(1, 0x17, -1, (UP_CUT_ATTR)4);
+        SceUpCut(1, 0x17, -1, UP_CUT_ATTR_CAMERA_STAYS);
     } else {
-        SceUpCut(0, 0x17, -1, (UP_CUT_ATTR)4);
+        SceUpCut(0, 0x17, -1, UP_CUT_ATTR_CAMERA_STAYS);
     }
     if (ItemMgr.num(0x85) || ItemMgr.num(0x86) || ItemMgr.num(0x87)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
     }
@@ -760,7 +760,7 @@ static void talkScene(int no)
             break;
         }
         if (button == 1) {
-            ActBtn.set((ACTION_TYPE)0x36, SCE_PRIORITY_5, (void*)talkSkip, NULL, 6, (ActionButton::DISP_FLAG)1,
+            ActBtn.set(ACTION_TYPE_RESPOND, SCE_PRIORITY_5, (void*)talkSkip, NULL, 6, ActionButton::BTN_A,
                        ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
@@ -1539,7 +1539,7 @@ static void chapterEndTask()
         while (FadeCheck(1)) {
             SceSleep(1);
         }
-        SceSetChapterEnd((CHAPTER_NO)0x10, 0);
+        SceSetChapterEnd(CHAPTER_5_3, 0);
         SceSleep(1);
     }
     SceExit();
@@ -1749,7 +1749,7 @@ static void evt_r31cs01_func(Event* evt, int)
             evt->CancelSet();
         } else {
             evt->ActBtnInit();
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x46, (ActionButton::DISP_FLAG)disp,
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x46, (ActionButton::DISP_FLAG)disp,
                        ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }

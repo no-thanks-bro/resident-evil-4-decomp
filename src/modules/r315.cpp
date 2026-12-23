@@ -88,7 +88,7 @@ static void ashleyLand(cSubChar* sub)
             sub->r_no[2] = 0;
             sub->r_no[3] = 0;
             pSUB->atari_info.on();
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
         break;
     }

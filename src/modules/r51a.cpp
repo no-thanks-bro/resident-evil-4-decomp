@@ -38,8 +38,8 @@ void R51aInit()
         SceAtSetEnable(4, true);
         closeDoor();
     }
-    TexRenderInit(&pWork->tex_render[0], 0xE0, (RTX_REPTYPE)2);
-    TexRenderInit(&pWork->tex_render[1], 0xE0, (RTX_REPTYPE)2);
+    TexRenderInit(&pWork->tex_render[0], 0xE0, RTX_REPTYPE_2);
+    TexRenderInit(&pWork->tex_render[1], 0xE0, RTX_REPTYPE_2);
 }
 
 void R51aMain()

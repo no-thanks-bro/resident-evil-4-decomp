@@ -745,7 +745,7 @@ static void liftLeave()
         RSF_ON(pG->room_no, RSF_LEFT);
         SubScreenWait(20);
         SceSleep(16);
-        SceSetChapterEnd((CHAPTER_NO)11, 0xC);
+        SceSetChapterEnd(CHAPTER_4_2, 0xC);
     } else {
         SceAtExecute(0xC);
     }
@@ -939,12 +939,12 @@ static void setTexBlend()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         EstSet(NULL, -1, NULL, NULL, 1, 0x12, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(4);
     obj->model_info->alpha_type = 1;
     obj->model_info->setTexBlendTbl(tbl);
     obj->model_info->setBlendRatio(0xFF);
-    obj->model_info->setBlendType((TEXANM_BLND_TYPE)1);
+    obj->model_info->setBlendType(TEXANM_BLND_TYPE_1);
 }

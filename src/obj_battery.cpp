@@ -174,7 +174,7 @@ static void Battery_Fire(cObjBattery* obj)
             SndCall(6, 0x10, &obj->pos, 0, 0, NULL);
             obj->r_no[2] = 2;
         }
-        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xF,
+        ActBtn.set(ACTION_TYPE_FIRE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_15,
                    ACTION_FUNC_TYPE_CALL, NULL);
         SPF_OFF(STOP_FLAG_17);
     }
@@ -273,7 +273,7 @@ static void Battery_FireOnce(cObjBattery* obj)
             EstSet(obj, -1, NULL, NULL, EST_ROOM, 4, 0, 0, obj, NULL);
             obj->r_no[2]++;
         }
-        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xF,
+        ActBtn.set(ACTION_TYPE_FIRE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_15,
                    ACTION_FUNC_TYPE_CALL, NULL);
         SPF_OFF(STOP_FLAG_17);
         break;

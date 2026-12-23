@@ -122,7 +122,7 @@ void R201Init()
     } else {
         SceAtSetEnable(7, false);
         SceAtSetEnable(0x25, true);
-        SceAtSetActColor(0x25, (SCEAT_ACT_COL)1);
+        SceAtSetActColor(0x25, SCEAT_ACT_COL_GREEN);
     }
     if (!SceAtItemFlgCk(0x80)) {
         SceAtDataSet_exec(0x20, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
@@ -216,8 +216,8 @@ void R201Init()
     SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(0x26, 0x8F, RSF_BOX_OPEN_0, 0x10, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     SceSetItemEvent(0x27, 0x90, RSF_BOX_OPEN_1, 0x11, (void*)openBoxTask, (void*)setOpenedBox, (void*)1, false);
-    SceAtPtr(0x26)->act_type = 1;
-    SceAtPtr(0x27)->act_type = 1;
+    SceAtPtr(0x26)->act_type = ACTION_TYPE_CHECK;
+    SceAtPtr(0x27)->act_type = ACTION_TYPE_CHECK;
 }
 
 void R201Main()
@@ -598,7 +598,7 @@ static void lookPieces()
         SceSleep(1);
     }
     if (ItemMgr.num(0x1E) || ItemMgr.num(0x1F) || ItemMgr.num(0x39)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceEventEnd(0);
     SceExit();
@@ -617,7 +617,7 @@ static void keyTask()
     }
     Flg_on(pG->door_flag, 16);
     SceAtSetEnable(0xB, false);
-    SceUpCut(1, -1, 1, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, 1, UP_CUT_ATTR_NONE);
     pPL->setNoSuspend(0);
     if (pSUB) {
         pSUB->setNoSuspend(0);
@@ -633,11 +633,11 @@ static void keyTask()
 
 static void lookGate()
 {
-    SceUpCut(0, -1, 0, (UP_CUT_ATTR)4);
+    SceUpCut(0, -1, 0, UP_CUT_ATTR_CAMERA_STAYS);
     if (!ItemMgr.num(0xC3)) {
         CamCtrl.Comeback(0);
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

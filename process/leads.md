@@ -3,6 +3,7 @@
 One line each: `unit or symptom | the fact | from which function`. Delete a line once it is
 used up or has become an entry in `process/idioms.md`. This file merges by itself.
 
+- Names: the texts of the game can be read, `process/notes/Z2_messages.py` (an image, a file, a part); part 10 of `Core.dat` has the texts of the actions, the chapters and the questions.
 - Sound library `cselib` (C): all 12 units done, headers `CseApi.h` (what the game calls), `emlSe.h` (`SE_PARAM`, its flags), `emlTsb.h` (`TSB_REQUEST`). `eekernel.h`, `sif.h`, `libc.h` are read by C files too: declare there with `typedef struct X X;` and inside the `#ifdef __cplusplus` / `extern "C"`.
 - Sections: every unit has one block in `.rodata`, in the order of the units (`tools/units.py --csv`); the pieces of removed inline functions stand at the end of its `.text`.
 - Optimisation level: about 150 units of the boot ELF are `-O2`, about 90 `-O1`; list and test in `process/notes/F3_rebuild.md`. An "order" miss everywhere in a unit = the other level.

@@ -300,13 +300,13 @@ static void roomSetup()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x18);
     obj->model_info->setTexBlendTbl(tbl);
     obj->model_info->setBlendRatio(0xFF);
-    obj->model_info->setBlendType((TEXANM_BLND_TYPE)2);
+    obj->model_info->setBlendType(TEXANM_BLND_TYPE_2);
     SceAtLinkEtcDead(8, 0x2B, 1);
     SceAtLinkEtcDead(0x16, 2, 1);
     SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_0, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
@@ -769,7 +769,7 @@ static void rope0()
         if (MotionGetState(pPL) & 1) {
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
-        ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_JUMP_3, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         u32 frame = (u32)MotionGetCurrentFrame(&pPL->motion);
         if (Key.trg & 0x10000000000) {
             if (frame < 5 || frame > 70) {
@@ -865,7 +865,7 @@ static void rope1()
         if (MotionGetState(pPL) & 1) {
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
-        ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_JUMP_3, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         u32 frame = (u32)MotionGetCurrentFrame(&pPL->motion);
         if (Key.trg & 0x10000000000) {
             if (frame < 5 || frame > 70) {
@@ -933,7 +933,7 @@ static void eventTask()
             EmMgr.destroy((cEm*)pSUB);
             STA_OFF(STATUS_FLAG_65);
         }
-        SceSetChapterEnd((CHAPTER_NO)6, -1);
+        SceSetChapterEnd(CHAPTER_3_1, -1);
         operatorTask();
     }
     SceExit();

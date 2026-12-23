@@ -91,7 +91,7 @@ void R40eInit()
     if (!RSF_CK(pG->room_no, RSF_ESCAPED)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)escape, NULL, 1);
     }
-    TexRenderInit(&pWork->rnd, 0, (RTX_REPTYPE)1);
+    TexRenderInit(&pWork->rnd, 0, RTX_REPTYPE_1);
     if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -355,7 +355,7 @@ static void endingTask()
     SceSleep(2);
     RMF_OFF(2);
     systemVISetBlack(1);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     ScreenReSize(512, 448);
     Sofdec.Initialize("movie/adaend_m.sfd", 0);
     SceSleep(1);

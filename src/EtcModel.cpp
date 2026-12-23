@@ -1856,91 +1856,91 @@ int getRoomEtcOnLight(u32 no, cEm** out, int log)
 
 int getRoomEtcWindow(u32 no, cEmWindow** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x00, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_00, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x07, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_07, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_1D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x25, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_25, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x29, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_29, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_2C, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x35, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_35, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x36, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_36, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x44, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_44, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x48, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_48, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_4A, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x50, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_50, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x51, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_51, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x52, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_52, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x53, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_53, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x54, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_54, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x55, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_55, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x56, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_56, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x57, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_57, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x58, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_58, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5A, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5C, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5E, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x5F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_5F, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x60, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_60, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x64, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_64, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x65, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_WINDOW_65, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -1951,25 +1951,25 @@ int getRoomEtcWindow(u32 no, cEmWindow** out, int log)
 
 int getRoomEtcBox(u32 no, cEmBox** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x01, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_01, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x02, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_02, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x11, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_11, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_1E, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_1F, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_2E, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BOX_2F, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -1980,118 +1980,118 @@ int getRoomEtcBox(u32 no, cEmBox** out, int log)
 
 int getRoomEtcDoor(u32 no, cEmDoor** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x03, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_03, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x13, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_13, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x18, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_18, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x20, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_20, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x22, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_22, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_3D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x40, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_40, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_0D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x16, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_16, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x17, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_17, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x21, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_21, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x24, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_24, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x27, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_27, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_2A, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_2B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x39, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_39, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_3B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x32, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_32, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x33, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_33, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x34, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_34, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_3E, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_3F, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x41, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_41, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x45, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_45, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x46, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_46, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x47, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_47, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x49, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_49, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_4D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x59, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_59, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x63, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_63, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x62, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_62, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x23, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_23, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x37, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_37, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x31, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_31, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_4E, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x09, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_09, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x68, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_68, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x69, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DOOR_69, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2102,19 +2102,19 @@ int getRoomEtcDoor(u32 no, cEmDoor** out, int log)
 
 int getRoomEtcRack(u32 no, cEmRack** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x04, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_RACK_04, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x05, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_RACK_05, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x15, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_RACK_15, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x30, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_RACK_30, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x66, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_RACK_66, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2125,10 +2125,10 @@ int getRoomEtcRack(u32 no, cEmRack** out, int log)
 
 int getRoomEtcLadder(u32 no, cObjLadder** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x06, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_LADDER_06, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x08, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_LADDER_08, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2139,28 +2139,28 @@ int getRoomEtcLadder(u32 no, cObjLadder** out, int log)
 
 int getRoomEtcTorch(u32 no, cEmTorch** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x14, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_14, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_0A, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x19, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_19, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_0B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x10, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_10, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_0C, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_1C, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x38, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_TORCH_38, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2171,7 +2171,7 @@ int getRoomEtcTorch(u32 no, cEmTorch** out, int log)
 
 int getRoomEtcSwitch(u32 no, cEmSwitch** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0E, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_SWITCH_0E, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2182,37 +2182,37 @@ int getRoomEtcSwitch(u32 no, cEmSwitch** out, int log)
 
 int getRoomEtcBarred(u32 no, cEmBarred** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x0F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_0F, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_1B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x26, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_26, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x28, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_28, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_3A, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_4C, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x43, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_43, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4B, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_4B, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x4F, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_4F, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x61, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_61, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x67, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_BARRED_67, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2223,13 +2223,13 @@ int getRoomEtcBarred(u32 no, cEmBarred** out, int log)
 
 int getRoomEtcDram(u32 no, cEmBarrel** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x12, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DRUM_12, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x2D, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DRUM_2D, (void**)out, 0) == 1) {
         return 1;
     }
-    if (getRoomEtc(no, (ETCMODEL_ID)0x3C, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_DRUM_3C, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {
@@ -2240,7 +2240,7 @@ int getRoomEtcDram(u32 no, cEmBarrel** out, int log)
 
 int getRoomEtcItem(u32 no, cEmItem** out, int log)
 {
-    if (getRoomEtc(no, (ETCMODEL_ID)0x1A, (void**)out, 0) == 1) {
+    if (getRoomEtc(no, ETCMODEL_ITEM_1A, (void**)out, 0) == 1) {
         return 1;
     }
     if (log) {

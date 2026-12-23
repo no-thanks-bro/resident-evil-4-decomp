@@ -849,8 +849,8 @@ static void startScene()
     if (SmdGetObjPtr(0x9A)) {
         SmdGetObjPtr(0x9A)->be_flag |= BE_TRANS;
     }
-    pWork->evd[1]->setCommand((DATA_COMMAND)4, NULL, 0);
-    pWork->evd[2]->setCommand((DATA_COMMAND)4, NULL, 0);
+    pWork->evd[1]->setCommand(DATA_COMMAND_DELETE, NULL, 0);
+    pWork->evd[2]->setCommand(DATA_COMMAND_DELETE, NULL, 0);
     EvtMgr.DivEvent(false);
     SceEventEnd(0);
     setEnemyEvent();
@@ -885,9 +885,9 @@ static void evtFunc00(Event* evt, u32 arg)
                 if (evt->frame >= 16) {
                     evt->ActBtnInit();
                     if (!RMF_CK(RMF_BUTTON_KIND)) {
-                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 }
             } else {

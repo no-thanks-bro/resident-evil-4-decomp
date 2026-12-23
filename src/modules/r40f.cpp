@@ -115,7 +115,7 @@ static void gateClose()
     EffectEspgenDelete(0x2001, 2, NULL);
     EffectEfmDelete(0x2001, 2, NULL);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
-    SceMesCamSndSet(9, 8, 5, (UP_CUT_ATTR)4);
+    SceMesCamSndSet(9, 8, 5, UP_CUT_ATTR_CAMERA_STAYS);
     SceSetEventCancel(false, NULL, NULL, -1, true);
     gateCloseEnd();
 }
@@ -139,11 +139,11 @@ static void useSwitch()
     int i;
 
     if (!RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
-        SceUpCut(6, -1, -1, (UP_CUT_ATTR)4);
+        SceUpCut(6, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
         SceExit();
     }
     SceEventStart(true);
-    SceMesCamSndSet(5, -1, -1, (UP_CUT_ATTR)4);
+    SceMesCamSndSet(5, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
     if (SceMesGetSelection() != 1) {
         CamCtrl.Comeback(0);
         SceEventEnd(0);
@@ -155,7 +155,7 @@ static void useSwitch()
     EffectEfmDelete(0x2001, 2, NULL);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
     SndCall(6, 7, NULL, 0, 0, NULL);
-    SceMesCamSndSet(0xA, 8, 6, (UP_CUT_ATTR)4);
+    SceMesCamSndSet(0xA, 8, 6, UP_CUT_ATTR_CAMERA_STAYS);
     pWork->em[13].destroy();
     pWork->em[14].destroy();
     pWork->em[6].destroy();

@@ -101,7 +101,7 @@ void R311Init()
     pWork = (R311_WORK*)mem_calloc(sizeof(R311_WORK), NULL, 0, true, 13, 16);
     SubCharInit(1, pPL->pos, pPL->ang.y);
     STA_ON(STATUS_FLAG_65);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     initShutter();
     initBall();
@@ -193,7 +193,7 @@ static int ashleyWarn()
             SceEventStart(true);
             CamCtrl.CutCall(7);
             pSUB->setNoSuspend(1);
-            SubCharCtrl((SCC_MODE)5, 0);
+            SubCharCtrl(SCC_MODE_EVENT, 0);
             Vec target;
             Vec pos = pSUB->pos;
             pSUB->setPos(5043.0f, 0.0f, -1564.0f);
@@ -211,7 +211,7 @@ static int ashleyWarn()
                 SceSleep(1);
             }
             cMes.DeleteAll();
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
             pSUB->setNoSuspend(0);
             pSUB->setPos(pos);
             pSUB->dmg_info.clear();
@@ -664,8 +664,8 @@ static void ashleyLeverTask()
         setPosAng(pSUB, pos, pSUB->ang);
     }
     int wait = 0;
-    SubCharCtrl((SCC_MODE)0, 0);
-    SubCharCtrl((SCC_MODE)5, 2);
+    SubCharCtrl(SCC_MODE_WAIT, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 2);
     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     pSUB->atari_info.set(100.0f, 200.0f, 0);
     pSUB->atari_info.on();
@@ -713,7 +713,7 @@ static void ashleyLeverTask()
         }
         SceSleep(1);
     }
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     pSUB->atari_info.on();
     pWork->ashley_task = NULL;
@@ -728,17 +728,17 @@ static void leverEvent()
         SceExit();
     }
     if (pSUB && RouteCkPosToPosDis(&pPL->pos, &pSUB->pos) < 4000.0f && !STA_CK(STATUS_FLAG_42)) {
-        SceUpCut(1, 9, -1, (UP_CUT_ATTR)0);
+        SceUpCut(1, 9, -1, UP_CUT_ATTR_NONE);
         int sel = SceMesGetSelection();
         switch (sel) {
         case 1:
             if (pWork->is_move == 1) {
-                SceUpCut(2, 9, -1, (UP_CUT_ATTR)0);
+                SceUpCut(2, 9, -1, UP_CUT_ATTR_NONE);
             } else {
                 if (pWork->ashley_task) {
                     SceKill(pWork->ashley_task);
                     pWork->ashley_task = NULL;
-                    SubCharCtrl((SCC_MODE)1, 0);
+                    SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
                 }
                 SceExec(SCE_TASK_ANY, (void*)ballTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -756,9 +756,9 @@ static void leverEvent()
             break;
         }
     } else if (pWork->is_move == 1) {
-        SceUpCut(2, 9, -1, (UP_CUT_ATTR)0);
+        SceUpCut(2, 9, -1, UP_CUT_ATTR_NONE);
     } else {
-        SceUpCut(0, 9, -1, (UP_CUT_ATTR)0);
+        SceUpCut(0, 9, -1, UP_CUT_ATTR_NONE);
         int sel = SceMesGetSelection();
         switch (sel) {
         case 1:

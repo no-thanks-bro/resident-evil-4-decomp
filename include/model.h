@@ -25,7 +25,7 @@ class cParts;
 class cPartsMgr;
 class cModInfoMgr;
 
-enum TEXANM_BLND_TYPE { TEXANM_BLND_TYPE_0 };
+enum TEXANM_BLND_TYPE { TEXANM_BLND_TYPE_0, TEXANM_BLND_TYPE_1, TEXANM_BLND_TYPE_2 };
 
 /* A texture that is replaced by one that the game draws itself */
 struct TEXBLEND_TEX {

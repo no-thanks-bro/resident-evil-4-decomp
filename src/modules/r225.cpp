@@ -286,7 +286,7 @@ static void turnWheel()
                 power = WHEEL_POWER_MAX - 1;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_ROTATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->wheel->motionPause();
@@ -351,9 +351,9 @@ static void waitKey()
 
 static void lookWall()
 {
-    SceUpCut(0, -1, 6, UP_CUT_ATTR_0);
+    SceUpCut(0, -1, 6, UP_CUT_ATTR_NONE);
     if (ItemMgr.num(0x82)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }
@@ -506,12 +506,12 @@ void SceElevator_r225(ElevatorParam* param)
             SndSeStopDoor();
             SndBlkStop(3);
             SndBlkStop(4);
-            SceSetChapterEnd((CHAPTER_NO)12, 1);
+            SceSetChapterEnd(CHAPTER_4_3, 1);
             while (1) {
                 SceSleep(1);
             }
         }
-        SceAtExecRoomJump(param->next_room, param->next_pos, param->next_ang, 0, (DOOR_EFF_TYPE)1);
+        SceAtExecRoomJump(param->next_room, param->next_pos, param->next_ang, 0, DOOR_EFF_FADE);
     }
     if (param->type == 0 || param->type == 2) {
         speed = speed_max;

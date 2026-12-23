@@ -25,6 +25,8 @@
 #include "scr_smd.h"
 #include "se_at.h"
 
+#define ID_MONITOR ((ID_CLASS)0x2C)          /* the picture on the screen in the room */
+
 /* What the game remembers of this room. */
 enum R330_SAVE_FLAG {
     RSF_EVENT_DONE = 0,
@@ -74,8 +76,8 @@ void R330Init()
             em2->setLockMode(1);
         }
     }
-    TexRenderInit(&pWork->tex_render[0], 0, (RTX_REPTYPE)1);
-    TexRenderInit(&pWork->tex_render[1], 0, (RTX_REPTYPE)1);
+    TexRenderInit(&pWork->tex_render[0], 0, RTX_REPTYPE_1);
+    TexRenderInit(&pWork->tex_render[1], 0, RTX_REPTYPE_1);
     SmdSetTrans(0x28, 0);
     SmdSetTrans(0x29, 0);
 }
@@ -165,7 +167,7 @@ void R330EventS00End()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SCF_ON(SCENARIO_FLAG_54);
-    SceSetChapterEnd((CHAPTER_NO)0x11, -1);
+    SceSetChapterEnd(CHAPTER_5_4, -1);
     SeAtSndCall(0);
     SceExit();
 }
@@ -177,18 +179,18 @@ void Evt_R330S00_Func(Event* evt, u32 arg)
 void idR330::init(u32 no)
 {
     type = no;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(pG->room_data, 31), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(pG->room_data, 31), TEX_OWNER_7);
     switch (type) {
     case 0:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 34), 0xFF, (ID_CLASS)0x2C, 5, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 34), 0xFF, ID_MONITOR, 5, 6, 0);
         break;
     case 1:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 32), 0xFF, (ID_CLASS)0x2C, 5, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 32), 0xFF, ID_MONITOR, 5, 6, 0);
         break;
     case 2:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 33), 0xFF, (ID_CLASS)0x2C, 5, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->room_data, 33), 0xFF, ID_MONITOR, 5, 6, 0);
         break;
     }
     count = 0;
@@ -223,7 +225,7 @@ void idR330::move()
             no = 19;
             break;
         }
-        unit = IdSys.unitPtr(no, (ID_CLASS)0x2C);
+        unit = IdSys.unitPtr(no, ID_MONITOR);
         float v = (float)(count % line_time[i]) / line_time[i];
         unit->v0 = v;
         unit->v1 = v + 1.0f;
@@ -237,9 +239,9 @@ void idR330::move()
         num2 = (int)(count * 0.8f) + 15;
         break;
     case 1: {
-        ID_UNIT* unit = IdSys.unitPtr(20, (ID_CLASS)0x2C);
+        ID_UNIT* unit = IdSys.unitPtr(20, ID_MONITOR);
         num = (int)(Hermite_1CurveCalc(unit->scale_time, unit->scale_frame) * 100.0f);
-        unit = IdSys.unitPtr(21, (ID_CLASS)0x2C);
+        unit = IdSys.unitPtr(21, ID_MONITOR);
         num2 = (int)(Hermite_1CurveCalc(unit->scale_time, unit->scale_frame) * 100.0f);
         break;
     }
@@ -261,7 +263,7 @@ void idR330::move()
     }
     on = false;
     for (int i = 2; i >= 0; i--) {
-        unit = IdSys.unitPtr(3 - i, (ID_CLASS)0x2C);
+        unit = IdSys.unitPtr(3 - i, ID_MONITOR);
         if (!on && digit[i] == 0 && i != 0) {
             unit->be_flag &= ~ID_BE_TRANS;
         } else {
@@ -271,7 +273,7 @@ void idR330::move()
             unit->ptn_no = digit[i];
         }
     }
-    unit = IdSys.unitPtr(4, (ID_CLASS)0x2C);
+    unit = IdSys.unitPtr(4, ID_MONITOR);
     unit->anm_flag |= 2;
     unit->ptn_no = 10;
 
@@ -282,7 +284,7 @@ void idR330::move()
     }
     on = false;
     for (int i = 2; i >= 0; i--) {
-        unit = IdSys.unitPtr(7 - i, (ID_CLASS)0x2C);
+        unit = IdSys.unitPtr(7 - i, ID_MONITOR);
         if (!on && digit[i] == 0 && i != 0) {
             unit->be_flag &= ~ID_BE_TRANS;
         } else {
@@ -292,7 +294,7 @@ void idR330::move()
             unit->ptn_no = digit[i];
         }
     }
-    unit = IdSys.unitPtr(8, (ID_CLASS)0x2C);
+    unit = IdSys.unitPtr(8, ID_MONITOR);
     unit->anm_flag |= 2;
     unit->ptn_no = 10;
 }
@@ -301,6 +303,6 @@ void idR330::quit()
 {
     Cckpt.roomInit();
     Cckpt.move();
-    IdSys.dispSw((ID_CLASS)0x21, false);
-    IdSys.dispSw((ID_CLASS)0x32, false);
+    IdSys.dispSw(ID_LIFE_METER, false);
+    IdSys.dispSw(ID_WEAPON, false);
 }

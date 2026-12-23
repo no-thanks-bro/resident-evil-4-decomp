@@ -837,10 +837,10 @@ static void r1_drop2(cEmRock* em)
                 switch (wk->button) {
                 case 0:
                 default:
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 case 1:
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 }
             }
@@ -876,7 +876,7 @@ static void plLook(cPlayer* pl)
             cameraDrop((cEmRock*)pl->catch_em);
         }
         if (MotionMove(pl, NULL)) {
-            SPF_OFF((STOP_FLAG)0);
+            SPF_OFF(STOP_FLAG_00);
             EndPlDamage();
         }
         break;
@@ -905,7 +905,7 @@ static void plAvoid(cPlayer* pl)
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
-            SPF_OFF((STOP_FLAG)0);
+            SPF_OFF(STOP_FLAG_00);
             EndPlDamage();
         }
         break;
@@ -1324,7 +1324,7 @@ static void plRun(cPlayer* pl)
             MotionMove(pl, NULL);
         } else {
             cameraStart((cEmRock*)pl->catch_em);
-            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_SPRINT, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
             if (MotionMove(pl, NULL)) {
                 pl->r_no[2]++;
             }
@@ -1430,12 +1430,12 @@ static void plRun(cPlayer* pl)
         }
         if (pl->work6 && wk->pushed == 0) {
             if (pl->work7) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else {
-            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_SPRINT, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -1458,7 +1458,7 @@ static void plRun(cPlayer* pl)
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
-            SPF_OFF((STOP_FLAG)0);
+            SPF_OFF(STOP_FLAG_00);
             Cckpt.lifeMeterDisp(true);
             pl->wep->setTrans(true, 0);
             GameSave.save(pSaveData, -1);

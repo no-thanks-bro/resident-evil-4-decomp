@@ -160,7 +160,7 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
         break;
     }
     em->parts_tbl = (s32)door_mirror;
-    EtcSetAddAmb(em, (ETC_AMB_KIND)2);
+    EtcSetAddAmb(em, ETC_AMB_KIND_DOOR);
     wk->eff = 0xFF;
     em->atari_info.init(-wk->width, wk->height * 0.5f, 0.0f, wk->width + 50.0f, 150.0f, 150.0f, wk->height * 0.5f + 50.0f);
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
@@ -247,10 +247,10 @@ static void checkDamage(cEmDoor* em)
         v.z = 0.0f;
         PSMTXMultVec(wk->mat, &v, &v);
         switch (DmgMgr.hitCheck(&v, &hit)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             em->setBreak(&hit);
             return;
         }
@@ -3037,9 +3037,9 @@ static void setActBtn(cEmDoor* em)
         return;
     }
     if (wk->pair && v.x < -250.0f && wk->pair->ckOpen() == 0) {
-        ActBtn.set((ACTION_TYPE)0x10, SCE_PRIORITY_5, (void*)pushButtonPair, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_OPEN, SCE_PRIORITY_5, (void*)pushButtonPair, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0x10, SCE_PRIORITY_5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_OPEN, SCE_PRIORITY_5, (void*)pushButton, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

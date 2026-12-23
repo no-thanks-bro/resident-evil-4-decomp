@@ -48,7 +48,7 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         EmMgr.destroy(em);
         return NULL;
     }
-    EtcSetAddAmb(em, (ETC_AMB_KIND)8);
+    EtcSetAddAmb(em, ETC_AMB_KIND_RACK);
     wk->eff = 0xFF;
     em->type = type;
     switch (em->type) {
@@ -132,10 +132,10 @@ static void checkDamage(cEmRack* em)
         case 0:
         case 1:
             switch (DmgMgr.hitCheck(&em->pos, &pos)) {
-            case 1:
-            case 4:
-            case 5:
-            case 7:
+            case DMG_TYPE_FIRE:
+            case DMG_TYPE_FIRE_4:
+            case DMG_TYPE_FIRE_5:
+            case DMG_TYPE_FIRE_7:
                 em->hp = 0;
                 em->setRno(1, 2, 0, 0);
                 return;

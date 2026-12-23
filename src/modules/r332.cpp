@@ -172,7 +172,7 @@ void R332Init()
     pWork->hatch_task[0] = NULL;
     pWork->hatch_task[1] = NULL;
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)SceElevator, &lift, 1);
-    SceAtSetActColor(0, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(0, SCEAT_ACT_COL_GREEN);
     EvtMgr.SetFunc("evt_r332s00_func", (u32)Evt_R332S00_Func);
     EvtMgr.SetFunc("evt_r332s10_func", (u32)Evt_R332S10_Func);
     EvtMgr.SetFunc("evt_r332s20_func", (u32)Evt_R332S20_Func);
@@ -451,7 +451,7 @@ static void jumpMove(cPlayer* pl)
             if (Key.trg & 0x10000000000) {
                 pWork->push_count++;
             }
-            ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_CLIMB, SCE_PRIORITY_12, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
@@ -479,7 +479,7 @@ static void jumpMove(cPlayer* pl)
         if (Key.trg & 0x10000000000) {
             pWork->push_count++;
         }
-        ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CLIMB, SCE_PRIORITY_12, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         MotionMove(pl, NULL);
         pWork->hang_time++;
         if (pWork->hang_time > 90) {
@@ -753,7 +753,7 @@ static void hatchTask(int no)
             if (RMF_CK(on_flag) && pWork->hatch[no].timer >= 120) {
                 pWork->side = getHatchSide();
                 if (pWork->side != 4) {
-                    ActBtn.set((ACTION_TYPE)12, SCE_PRIORITY_12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                    ActBtn.set(ACTION_TYPE_JUMP, SCE_PRIORITY_12, NULL, NULL, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_TASK, NULL);
                     if (((Key.trg & 0x400000) && (Key.on & 0x800000)) || ((Key.on & 0x400000) && (Key.trg & 0x800000))) {
                         SetPlDamage(NULL, jumpMove);
                         RMF_ON(RMF_JUMPS);
@@ -850,7 +850,7 @@ static void dieTask(int type)
     if (!RSF_CK(pG->room_no, RSF_ROCKET_SEEN)) {
         EvtMgr.EvtFree("event/evd/r332s20.evd");
     }
-    EvtMgr.EvtReadMram("event/evd/r332s10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+    EvtMgr.EvtReadMram("event/evd/r332s10.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     STA_ON(STATUS_FLAG_46);
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
@@ -1093,7 +1093,7 @@ static void craneTask(int no)
             }
             break;
         case 2: {
-            ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             CAMERA* cam = &pWork->camera;
             float turn = 0.0f;
             Vec dir;
@@ -1241,7 +1241,7 @@ static void eventS00End()
     pPL->setPos(-32900.0f, 15811.0f, 47140.0f);
     pPL->setAng(0.0f, 0.766f, 0.0f);
     pPL->endEvent(0);
-    EvtMgr.EvtReadMram("event/evd/r332s20.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+    EvtMgr.EvtReadMram("event/evd/r332s20.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     em = (cEm31*)pWork->saddler.getPtr();
     if (em) {
         Cckpt.life_meter.boss = em;
@@ -1251,10 +1251,10 @@ static void eventS00End()
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 11, 1, 5, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
-    SceUpCut(2, 6, 8, (UP_CUT_ATTR)0);
+    SceUpCut(2, 6, 8, UP_CUT_ATTR_NONE);
     Cckpt.lifeMeterDisp(true);
-    IdSys.dispSw((ID_CLASS)0x21, true);
-    IdSys.dispSw((ID_CLASS)0x32, true);
+    IdSys.dispSw(ID_LIFE_METER, true);
+    IdSys.dispSw(ID_WEAPON, true);
     SceExit();
 }
 
@@ -1298,7 +1298,7 @@ static void eventS10()
     while (!SceAtItemFlgCk(0x85)) {
         SceSleep(1);
     }
-    SceUpCut(3, 6, 8, (UP_CUT_ATTR)0);
+    SceUpCut(3, 6, 8, UP_CUT_ATTR_NONE);
     SndBgmTblSet(0x332, 1);
     SndRoomStrStart(1, 0, true);
     SndRoomBgmStart(1, 0);

@@ -133,7 +133,7 @@ static void initParts()
     SceAtSetEnable(3, false);
     SmdSetTrans(35, 0);
     SmdSetTrans(36, 0);
-    SceAtSetActColor(6, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(6, SCEAT_ACT_COL_GREEN);
 }
 
 static void breakTask()
@@ -326,7 +326,7 @@ static void bgmTask()
 
 static void upCut()
 {
-    SceUpCut(0, -1, 4, (UP_CUT_ATTR)0);
+    SceUpCut(0, -1, 4, UP_CUT_ATTR_NONE);
     SceExit();
 }
 

@@ -1684,7 +1684,7 @@ static void gondolaEnd(int no)
 {
     cObj* obj = SmdGetObjPtr(GONDOLA_OBJ);
 
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     if (obj) {
         obj->setPos(gondolaPos[1][no].x, gondolaPos[1][no].y, gondolaPos[1][no].z);
         obj->setAng(0.0f, 0.0f, 0.0f);

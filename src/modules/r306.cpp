@@ -171,9 +171,9 @@ static void keyTask()
 static void keyLook()
 {
     SndCall(6, 5, NULL, 0, 0, NULL);
-    SceUpCut(3, 5, -1, (UP_CUT_ATTR)0);
+    SceUpCut(3, 5, -1, UP_CUT_ATTR_NONE);
     if (ItemMgr.num(0x84)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }
@@ -194,9 +194,9 @@ static void cardTask()
 static void cardLook()
 {
     SndCall(6, 5, NULL, 0, 0, NULL);
-    SceUpCut(0, 6, -1, (UP_CUT_ATTR)0);
+    SceUpCut(0, 6, -1, UP_CUT_ATTR_NONE);
     if (ItemMgr.num(0x84) || ItemMgr.num(0x92)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

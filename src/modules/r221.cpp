@@ -504,7 +504,7 @@ static void moveLift(u32 mode)
     if (leave == 1) {
         if (!RSF_CK(pG->room_no, RSF_LEFT)) {
             RSF_ON(pG->room_no, RSF_LEFT);
-            SceAtExecRoomJump(0x22B, vecZero, vecZero, 0, (DOOR_EFF_TYPE)1);
+            SceAtExecRoomJump(0x22B, vecZero, vecZero, 0, DOOR_EFF_FADE);
         } else {
             SceAtExecute(15);
         }
@@ -752,10 +752,10 @@ static void appearBoss()
         EffectEspgenDelete(1, 2, boss.getPtr());
         EffectEfmDelete(1, 2, boss.getPtr());
     }
-    SceAtPtr(1)->act_type = 0x35;
-    SceAtPtr(2)->act_type = 0x35;
-    SceAtPtr(3)->act_type = 0x35;
-    SceAtPtr(0x10)->act_type = 0x35;
+    SceAtPtr(1)->act_type = ACTION_TYPE_KNOCK_OVER;
+    SceAtPtr(2)->act_type = ACTION_TYPE_KNOCK_OVER;
+    SceAtPtr(3)->act_type = ACTION_TYPE_KNOCK_OVER;
+    SceAtPtr(0x10)->act_type = ACTION_TYPE_KNOCK_OVER;
     SceAtPtr(1)->hit_type |= 0x80;
     SceAtPtr(2)->hit_type |= 0x80;
     SceAtPtr(3)->hit_type |= 0x80;
@@ -1048,7 +1048,7 @@ static void initLift()
         setLiftLamp(8);
     }
     SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)rideLift, NULL, 1);
-    SceAtSetActColor(0x16, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(0x16, SCEAT_ACT_COL_GREEN);
     if (!RSF_CK(pG->room_no, RSF_CHASE_STARTED)) {
         SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
         SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)enterCorridor, NULL, 1);
@@ -1093,15 +1093,15 @@ static void initTanks()
     SceAtSetEnable(6, false);
     SceAtSetEnable(0x11, false);
     if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
-        SceAtPtr(1)->act_type = 1;
-        SceAtPtr(2)->act_type = 1;
-        SceAtPtr(3)->act_type = 1;
-        SceAtPtr(0x10)->act_type = 1;
+        SceAtPtr(1)->act_type = ACTION_TYPE_CHECK;
+        SceAtPtr(2)->act_type = ACTION_TYPE_CHECK;
+        SceAtPtr(3)->act_type = ACTION_TYPE_CHECK;
+        SceAtPtr(0x10)->act_type = ACTION_TYPE_CHECK;
     } else {
-        SceAtPtr(1)->act_type = 0x35;
-        SceAtPtr(2)->act_type = 0x35;
-        SceAtPtr(3)->act_type = 0x35;
-        SceAtPtr(0x10)->act_type = 0x35;
+        SceAtPtr(1)->act_type = ACTION_TYPE_KNOCK_OVER;
+        SceAtPtr(2)->act_type = ACTION_TYPE_KNOCK_OVER;
+        SceAtPtr(3)->act_type = ACTION_TYPE_KNOCK_OVER;
+        SceAtPtr(0x10)->act_type = ACTION_TYPE_KNOCK_OVER;
         SceAtPtr(1)->hit_type |= 0x80;
         SceAtPtr(2)->hit_type |= 0x80;
         SceAtPtr(3)->hit_type |= 0x80;
@@ -1333,7 +1333,7 @@ static void initWater()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         EstSet(NULL, -1, NULL, NULL, 1, 0x1F, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* water = SmdGetObjPtr(0x28);

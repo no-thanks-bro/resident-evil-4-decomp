@@ -76,7 +76,7 @@ void R106Init()
     pWork = (R106_WORK*)mem_calloc(sizeof(R106_WORK), NULL, 0, true, 13, 16);
     SCF_ON(SCENARIO_FLAG_14);
     EvtMgr.SetFunc("evt_r106s00_func", (u32)Evt_R106S00_Func);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
     if (getRoomEtcDoor(8, &door, 1)) {
         door->setLock(DataAdr(pG->room_data, 50), DataAdr(pG->room_data, 51), 0, 0);
     }
@@ -332,7 +332,7 @@ static void chapterEndTask()
     EvtMgr.EvtPosSet(157938.0f, -9244.99f, -43587.7f, 0.50596f);
     PlSetCostume();
     SceEventEnd(0);
-    SceSetChapterEnd((CHAPTER_NO)0, 3);
+    SceSetChapterEnd(CHAPTER_1_1, 3);
     SceExit();
 }
 

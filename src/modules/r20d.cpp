@@ -227,7 +227,7 @@ void R20dInit()
     SceSetItemEvent(0x16, 0x83, RSF_DRAWER_OPEN_1, 7, (void*)openDrawer, (void*)setDrawerOpen, (void*)1, false);
     SceSetItemEvent(0x17, 0x86, RSF_DRAWER_OPEN_2, 8, (void*)openDrawer, (void*)setDrawerOpen, (void*)2, false);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceAtSetActColor(0x1B, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(0x1B, SCEAT_ACT_COL_GREEN);
     Flg_on(pG->door_flag, 83);
 }
 
@@ -365,8 +365,8 @@ static void changePlayer()
         SCF_ON(SCENARIO_FLAG_26);
         PlSelect(0);
         Cckpt.lifeMeterDisp(false);
-        IdSys.dispSw((ID_CLASS)0x21, false);
-        IdSys.dispSw((ID_CLASS)0x32, false);
+        IdSys.dispSw(ID_LIFE_METER, false);
+        IdSys.dispSw(ID_WEAPON, false);
         ItemMgr.roomInit();
         SceAtExecute(0x10);
     }
@@ -624,7 +624,7 @@ static void handleTask(u32 no)
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_ROTATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     FadeIn(1, 5);
@@ -780,11 +780,11 @@ static void itemTask()
 static void turnStatue()
 {
     if (!RSF_CK(pG->room_no, RSF_ITEM_PUT)) {
-        SceUpCut(1, 0x3C, -1, (UP_CUT_ATTR)4);
+        SceUpCut(1, 0x3C, -1, UP_CUT_ATTR_CAMERA_STAYS);
         if (ItemMgr.num(0xF) == 0) {
             CamCtrl.Comeback(0);
         } else {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         SceExit();
     }
@@ -946,14 +946,14 @@ void cLantern::initLantern(u32 eff_data, u32 motion0, u32 motion1, u32 motion2, 
 
     num = 0;
     for (i = 0; i < 0x40; i++) {
-        if (getRoomEtc(i, (ETCMODEL_ID)0xB, &em, 0) == 1 || getRoomEtc(i, (ETCMODEL_ID)0x10, &em, 0) == 1) {
+        if (getRoomEtc(i, ETCMODEL_TORCH_0B, &em, 0) == 1 || getRoomEtc(i, ETCMODEL_TORCH_10, &em, 0) == 1) {
             num++;
         }
     }
     unit = (cLanternUnit*)mem_alloc(num * sizeof(cLanternUnit), NULL, 0, true, 13, 16);
     num = 0;
     for (i = 0; i < 0x40; i++) {
-        if (getRoomEtc(i, (ETCMODEL_ID)0xB, &em, 0) == 1 || getRoomEtc(i, (ETCMODEL_ID)0x10, &em, 0) == 1) {
+        if (getRoomEtc(i, ETCMODEL_TORCH_0B, &em, 0) == 1 || getRoomEtc(i, ETCMODEL_TORCH_10, &em, 0) == 1) {
             unit[num].em = (cEmTorch*)em;
             unit[num].is_alive = true;
             unit[num].state = cLanternUnit::STATE_WAIT;
@@ -1011,7 +1011,7 @@ void cLanternUnit::check()
     pl_pos.y = pos.y;
     if (PSVECSquareDistance(&pl_pos, &pos) < 1000000.0f) {
         if (!EatMgr.hitCheck(pos, pl_pos, NULL, NULL, 0, 0)) {
-            ActBtn.set((ACTION_TYPE)0x17, SCE_PRIORITY_5, (void*)throwLantern, this, 0, (ActionButton::DISP_FLAG)1,
+            ActBtn.set(ACTION_TYPE_THROW, SCE_PRIORITY_5, (void*)throwLantern, this, 0, ActionButton::BTN_A,
                        ACTION_FUNC_TYPE_TASK, NULL);
         }
     }

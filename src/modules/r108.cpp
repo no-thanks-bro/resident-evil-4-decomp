@@ -98,7 +98,7 @@ void R108Init()
     if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
         SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
-    SceAtSetActColor(4, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(4, SCEAT_ACT_COL_GREEN);
 }
 
 void R108Main()
@@ -272,7 +272,7 @@ void r108_initPuzzle(u32 dial, u32 left, u32 right, u32 mes)
         pDoorR->pos.x -= 220.0f;
         if (!Flg_ck(pG->item_flag, 1)) {
             SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
-            SceAtPtr(10)->act_type = 0x28;
+            SceAtPtr(10)->act_type = ACTION_TYPE_TAKE;
         }
     }
 }
@@ -375,7 +375,7 @@ static void puzzleTask()
             openDoor();
             SCF_ON(SCENARIO_FLAG_10);
             SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
-            SceAtPtr(10)->act_type = 0x28;
+            SceAtPtr(10)->act_type = ACTION_TYPE_TAKE;
             break;
         }
         SceSleep(1);

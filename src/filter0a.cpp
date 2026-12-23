@@ -27,7 +27,7 @@ void FILTER0A::Trans()
 {
     if (use_filter0a && !STA_CK(STATUS_FLAG_25) && Render_checkBlurPermission()) {
         OTW otw;
-        otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 7);
+        otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 7);
     }
 }
 

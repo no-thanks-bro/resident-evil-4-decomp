@@ -349,10 +349,10 @@ static void Em36DamageCk(cEm36* em)
     }
     if (em->hp > 0 && !em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->area_dmg_wait == 0) {
                 wk->area_dmg_wait = 120;
                 wk->flag |= 0x200;

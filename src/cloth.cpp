@@ -237,9 +237,9 @@ void ClothDraw()
     for (int i = 0; i < 8; i++, cloth++) {
         if (cloth->be_flag & CLOTH_BE_TRANS) {
             if (pG->room_no == 0x100) {
-                cloth->otw.Append(cloth, clothTrans, (OT_TYPE)0xB, 0);
+                cloth->otw.Append(cloth, clothTrans, OT_TYPE_0B, 0);
             } else {
-                cloth->otw.Append(cloth, clothTrans, (OT_TYPE)6, 0);
+                cloth->otw.Append(cloth, clothTrans, OT_TYPE_06, 0);
             }
         }
     }

@@ -143,7 +143,7 @@ void R206Init()
 {
     pWork = (R206_WORK*)mem_calloc(sizeof(R206_WORK), NULL, 0, true, 13, 16);
     SceSetItemEvent(9, 0x80, RSF_BOX_OPEN, 10, (void*)boxFirst, (void*)boxOpen, NULL, false);
-    SceAtPtr(9)->act_type = 1;
+    SceAtPtr(9)->act_type = ACTION_TYPE_CHECK;
     EmReadSearch(GetEmIdFromList(0x60), NULL, 0);
     SceAtSetEnable(0xB, false);
     if (!RSF_CK(pG->room_no, RSF_ASHLEY_AWAY)) {
@@ -183,7 +183,7 @@ void R206Init()
     if (!RSF_CK(pG->room_no, RSF_CALL_DONE)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)ashleyCall, NULL, 1);
     }
-    TexRenderInit(&pWork->tex_render, 0, (RTX_REPTYPE)2);
+    TexRenderInit(&pWork->tex_render, 0, RTX_REPTYPE_2);
 }
 
 void R206Main()
@@ -194,7 +194,7 @@ static void event00()
 {
     EvtMgr.EvtReadExec("event/evd/r206s00.evd", 0, 0);
     EvtMgr.EvtPosSet(-8693.65f, 7999.99f, -9546.19f, 0.81035f);
-    SceSetChapterEnd((CHAPTER_NO)8, -1);
+    SceSetChapterEnd(CHAPTER_3_3, -1);
 }
 
 static void event20Task()
@@ -204,7 +204,7 @@ static void event20Task()
     SceSleep(1);
     EvtMgr.EvtReadExec("event/evd/r206s20.evd", 0, 0);
     EvtMgr.EvtPosSet(-129.028f, 8000.0f, -19090.3f, 1.2882f);
-    SceSetChapterEnd((CHAPTER_NO)9, -1);
+    SceSetChapterEnd(CHAPTER_3_4, -1);
     FadeOut(1, 0);
     SceExec(SCE_TASK_ANY, (void*)changePlayer, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
@@ -222,7 +222,7 @@ static void changePlayer()
     pG->money += pG->other_money;
     pG->other_money = 0;
     if (ItemMgr.takeOver()) {
-        SubScreenOpen((SS_OPEN_FLAG)1, (SS_ATTR_FLAG)4);
+        SubScreenOpen(SS_OPEN_CASE, SS_ATTR_MESSAGE);
         SceSleep(1);
     } else {
         FadeKillAll();
@@ -348,7 +348,7 @@ static void ashleyDoor(cSubChar* pl)
         if (pl->motionMove()) {
             pl->setRno(0, 0, 0, 0);
             pSUB->atari_info.on();
-            SubCharCtrl((SCC_MODE)7, 0);
+            SubCharCtrl(SCC_MODE_STAY, 0);
         }
         break;
     }
@@ -369,7 +369,7 @@ static void ashleyLook(cSubChar* pl)
     if (pl->motionMove()) {
         pl->setRno(0, 0, 0, 0);
         pSUB->atari_info.on();
-        SubCharCtrl((SCC_MODE)7, 0);
+        SubCharCtrl(SCC_MODE_STAY, 0);
     }
 }
 
@@ -396,7 +396,7 @@ static void ashleyTake(cSubChar* pl)
     default:
         pl->setRno(0, 0, 0, 0);
         pSUB->atari_info.on();
-        SubCharCtrl((SCC_MODE)7, 0);
+        SubCharCtrl(SCC_MODE_STAY, 0);
         break;
     }
 }
@@ -486,7 +486,7 @@ static void ashleyTask()
         event00();
     }
     shackleSet();
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 5, 0);
     pSUB->dmg_info.time = 0x80;
     {

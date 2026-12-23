@@ -181,13 +181,13 @@ static void Ladder_Fall(cObjLadder* obj)
     pos.z = 0.0f;
     PSMTXMultVec(obj->mat, &pos, &pos);
     pos.y = obj->pos.y;
-    DmgMgr.set((DMG_TYPE)3, 2, &pos, 1500.0f, 1000.0f);
+    DmgMgr.set(DMG_TYPE_FALL, 2, &pos, 1500.0f, 1000.0f);
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 2000.0f;
     PSMTXMultVec(obj->mat, &pos, &pos);
     pos.y = obj->pos.y;
-    DmgMgr.set((DMG_TYPE)3, 2, &pos, 1500.0f, 1000.0f);
+    DmgMgr.set(DMG_TYPE_FALL, 2, &pos, 1500.0f, 1000.0f);
     Ladder_AtariCk(obj);
     obj->atari_info.offOba();
     if (wk->other) {
@@ -515,7 +515,7 @@ static void Ladder_ClimbCk(cObjLadder* obj)
     if (ABSF(vec.y) > 500.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_5, (void*)Ladder_ClimbAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_CLIMB_UP, SCE_PRIORITY_5, (void*)Ladder_ClimbAct, obj, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Ladder_ClimbAct(cObjLadder* obj)
@@ -964,9 +964,9 @@ static void Ladder_PushCk(cObjLadder* obj)
         return;
     }
     if (wk->flag & 4) {
-        ActBtn.set((ACTION_TYPE)0xA, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0x20, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_KNOCK_DOWN, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0x20, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0xA, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_KNOCK_DOWN, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -1085,7 +1085,7 @@ static void Ladder_ResetCk(cObjLadder* obj)
     if (ABSF(obj->pos.y - pPL->pos.y) > 500.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)0xB, SCE_PRIORITY_5, (void*)Ladder_ResetAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_RAISE_UP, SCE_PRIORITY_5, (void*)Ladder_ResetAct, obj, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Ladder_ResetAct(cObjLadder* obj)

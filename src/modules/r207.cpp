@@ -608,10 +608,10 @@ static void lockTask(int at)
         break;
     }
     if (isJapanese() == true) {
-        SceUpCut(cut, -1, -1, (UP_CUT_ATTR)4);
+        SceUpCut(cut, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
     }
     if (ItemMgr.num(0x80) || ItemMgr.num(0xC4)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
     }

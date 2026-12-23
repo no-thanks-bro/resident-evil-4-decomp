@@ -126,7 +126,7 @@ void R205Init()
         SetSstDispFlag(0xC, 1);
         SetSstDispFlag(0xD, 0);
         SceAtSetEnable(0x11, false);
-        EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+        EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     } else {
         SceAtSetEnable(8, false);
         SceAtSetEnable(7, false);

@@ -448,7 +448,7 @@ static void fileCameraInit(SUB_SCREEN* wk, CAMERA* camera) { sscrnCameraInit(wk,
 
 void SsFileInit::init(SUB_SCREEN* wk)
 {
-    if (wk->open_flag == 0x40) {
+    if (wk->open_flag == SS_OPEN_FILE) {
         step = 2;
     } else {
         step = 0;
@@ -483,15 +483,15 @@ void SsFileInit::move(SUB_SCREEN* wk)
         }
         break;
     case 2:
-        IdSys.dispSw((ID_CLASS)0x21, true);
-        IdSys.dispSw((ID_CLASS)0x32, true);
-        IdSub.dispSw((ID_CLASS)2, true);
+        IdSys.dispSw(ID_LIFE_METER, true);
+        IdSys.dispSw(ID_WEAPON, true);
+        IdSub.dispSw(ID_SS_MONEY, true);
         sscrnDataFilename(wk, "ss_file.dat");
         read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x269);
         if (read_id <= 0) {
             break;
         }
-        if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
+        if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_FILE) {
             sscrnModelFree(wk);
             generalModelAlloc(wk);
             playerModelInit();
@@ -511,13 +511,13 @@ void SsFileInit::move(SUB_SCREEN* wk)
         wk->file_data = wk->read_buff;
         step++;
     case 4:
-        if (wk->open_flag == 0x40) {
+        if (wk->open_flag == SS_OPEN_FILE) {
             FadeIn(0, 5);
         }
         change(0, wk);
         break;
     }
-    if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
+    if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_FILE) {
         if (g_pPl) {
             g_pPl->alpha2 = 0.0f;
         }
@@ -600,7 +600,7 @@ void SsFileMain::init(SUB_SCREEN* wk)
     select->setChild(0, display);
     display->setChild(0, select);
     fileCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->file_data, 6), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->file_data, 6), TEX_OWNER_SS);
     if (!IdSub.setCk((ID_CLASS)0x14)) {
         IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, (ID_CLASS)0x14, 5, 6, 0);
     }
@@ -612,7 +612,7 @@ void SsFileMain::init(SUB_SCREEN* wk)
     IdSub.unitPtr(0, ID_PAGE)->stop_flag |= 0xF;
     IdSub.unitPtr(4, ID_PAGE)->be_flag &= ~ID_BE_TRANS;
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
-    if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
+    if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_FILE) {
         wk->pl_fade_out = 0;
         wk->pl_fade_time = 10;
     }
@@ -629,8 +629,8 @@ void SsFileMain::init(SUB_SCREEN* wk)
     wk->file->is_found = 0;
     wk->file->is_ex = 0;
     wk->file_tpl = (s32)mem_alloc(0x20800, NULL, 0, true, 13, 16);
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
-    if (wk->open_flag == 0x40) {
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
+    if (wk->open_flag == SS_OPEN_FILE) {
         int no = fileNo(wk->get_id);
 
         ItemMgr.get(wk->get_id, 0);
@@ -904,7 +904,7 @@ void FileSelect::move(SUB_SCREEN* wk)
         switch (file->step) {
         case 0:
             if (Key.trg & (KEY_CANCEL | KEY_LIST_LEFT)) {
-                if (wk->open_flag != 0x40) {
+                if (wk->open_flag != SS_OPEN_FILE) {
                     file->step = 2;
                     result = 2;
                 }
@@ -1081,14 +1081,14 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     }
     switch (wk->file->layout) {
     case 0:
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)7);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_FILE_0);
         break;
     case 1:
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)8);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_FILE_1);
         break;
     case 2:
-        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)4);
-        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)4);
+        cMes.setLayout(0, MessageControl::LAYOUT_TYPE_TALK);
+        cMes.setLayout(1, MessageControl::LAYOUT_TYPE_TALK);
         wk->speaker = -1;
         cMes.setSpeaker(0, -1);
         break;

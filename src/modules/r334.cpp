@@ -804,7 +804,7 @@ static void bullTask()
         pl->setRightHand(1);
         pl->wep->setTrans(false, 0);
         PlSetHand(1, 0);
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         Vec pos = pWork->bull->parts->pos;
         Vec ang;
         Matrix2AxisAngle(pWork->bull->parts->next_parts->mat, ang);

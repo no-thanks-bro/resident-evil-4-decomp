@@ -8,7 +8,17 @@
 #include "unit.h"
 #include "vec.h"
 
-enum DMG_TYPE { DMG_TYPE_0 };
+enum DMG_TYPE {
+    DMG_TYPE_0,
+    DMG_TYPE_FIRE,                   /* the fire that a weapon leaves */
+    DMG_TYPE_2,
+    DMG_TYPE_FALL,                   /* throws the villagers down */
+    DMG_TYPE_FIRE_4,                 /* 4, 5, 7: burn as DMG_TYPE_FIRE does */
+    DMG_TYPE_FIRE_5,
+    DMG_TYPE_6,
+    DMG_TYPE_FIRE_7,
+    DMG_TYPE_8
+};
 
 /* A place that hurts who stands in it, for some frames. */
 class cDmg : public cUnit {

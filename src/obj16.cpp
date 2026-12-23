@@ -997,7 +997,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 2) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x10, 0x6D);
             }
-            Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
+            Ctrl12Set(wk->ctrl, CTRL12_ID_9, 30);
             if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
@@ -1035,7 +1035,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 2) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x10, 0x6E);
             }
-            Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
+            Ctrl12Set(wk->ctrl, CTRL12_ID_9, 30);
             if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
@@ -1056,7 +1056,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 11) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x31, 7);
             }
-            Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
+            Ctrl12Set(wk->ctrl, CTRL12_ID_9, 30);
             if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
@@ -1079,7 +1079,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
     }
     if (hit & 2) {
         if (kind != 3) {
-            Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
+            Ctrl12Set(wk->ctrl, CTRL12_ID_9, 30);
         } else if (pSUB->id & 3) {
             LifeDownSet(pSUB, 9999, 0);
         }

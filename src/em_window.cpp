@@ -341,10 +341,10 @@ void cEmWindow::DmCk()
     if (hp > 0) {
         hit = DmgMgr.hitCheck(&pos, NULL);
         switch (hit) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             is_hit = 1;
             break;
         }

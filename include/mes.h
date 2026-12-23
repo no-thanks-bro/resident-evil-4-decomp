@@ -199,7 +199,18 @@ public:
     /* 0x101C: virtual table */
     /* size 0x1020 */
 
-    enum LAYOUT_TYPE { LAYOUT_TYPE_0 };
+    /* Size and distance of the letters */
+    enum LAYOUT_TYPE {
+        LAYOUT_TYPE_0,
+        LAYOUT_TYPE_BUTTON,          /* the text beside a button */
+        LAYOUT_TYPE_SUB_SCREEN,
+        LAYOUT_TYPE_SYSTEM,          /* memory card, television */
+        LAYOUT_TYPE_TALK,            /* who speaks and what he says */
+        LAYOUT_TYPE_DISC_ERROR,
+        LAYOUT_TYPE_SHOP,
+        LAYOUT_TYPE_FILE_0,          /* a file with this layout */
+        LAYOUT_TYPE_FILE_1
+    };
     enum STATE_FLAG { STATE_FLAG_1 = 1 /* the font of an event is loaded */ };
 
     virtual ~MessageControl() {}

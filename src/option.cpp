@@ -168,13 +168,13 @@ void OptionScreen::init(u32 t)
         mes_attr = 0x91;
         mes_color = 4;
     }
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)0);
-    IdSys.dispSw((ID_CLASS)0x21, false);
-    IdSys.dispSw((ID_CLASS)0x20, false);
-    IdSys.dispSw((ID_CLASS)0x23, false);
-    IdSys.dispSw((ID_CLASS)0x32, false);
-    IdSys.dispSw((ID_CLASS)0x34, false);
-    IdTexDataLoad(OptData(8), (TEX_OWNER)10);
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_0);
+    IdSys.dispSw(ID_LIFE_METER, false);
+    IdSys.dispSw(ID_BUTTON, false);
+    IdSys.dispSw(ID_COUNT_DOWN, false);
+    IdSys.dispSw(ID_WEAPON, false);
+    IdSys.dispSw(ID_LASER, false);
+    IdTexDataLoad(OptData(8), TEX_OWNER_OPTION);
     IdSys.set((_ID_FILE_HEADER*)OptData(9), 0xFF, (ID_CLASS)ID_OPTION_BACK, 13, 4, 0);
     if (type) {
         ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK);
@@ -230,12 +230,12 @@ int OptionScreen::move()
 
 void OptionScreen::quit()
 {
-    IdSys.dispSw((ID_CLASS)0x21, true);
-    IdSys.dispSw((ID_CLASS)0x20, true);
-    IdSys.dispSw((ID_CLASS)0x23, true);
-    IdSys.dispSw((ID_CLASS)0x32, true);
-    IdSys.dispSw((ID_CLASS)0x34, true);
-    IdTexRelease((TEX_OWNER)10);
+    IdSys.dispSw(ID_LIFE_METER, true);
+    IdSys.dispSw(ID_BUTTON, true);
+    IdSys.dispSw(ID_COUNT_DOWN, true);
+    IdSys.dispSw(ID_WEAPON, true);
+    IdSys.dispSw(ID_LASER, true);
+    IdTexRelease(TEX_OWNER_OPTION);
     IdSys.kill(0xFF, (ID_CLASS)ID_OPTION_BACK);
     IdSys.kill(0xFF, (ID_CLASS)ID_OPTION);
     Cckpt.loadCountDown();
@@ -428,7 +428,7 @@ static int retryMove(OptionScreen* opt)
                 opt->step = 2;
                 optionSe(0x36);
                 if (pG->room_no == 0x22C && IdSys.setCk((ID_CLASS)0x2C)) {
-                    IdTexRelease((TEX_OWNER)6);
+                    IdTexRelease(TEX_OWNER_6);
                     IdSys.kill(0xFF, (ID_CLASS)0x2C);
                 }
                 break;
@@ -525,13 +525,13 @@ static int retryMove(OptionScreen* opt)
             if (opt->type != 1) {
                 Cckpt.roomInit();
                 Cckpt.move();
-                IdSys.dispSw((ID_CLASS)0x21, false);
-                IdSys.dispSw((ID_CLASS)0x20, false);
-                IdSys.dispSw((ID_CLASS)0x23, false);
-                IdSys.dispSw((ID_CLASS)0x32, false);
-                IdSys.dispSw((ID_CLASS)0x34, false);
+                IdSys.dispSw(ID_LIFE_METER, false);
+                IdSys.dispSw(ID_BUTTON, false);
+                IdSys.dispSw(ID_COUNT_DOWN, false);
+                IdSys.dispSw(ID_WEAPON, false);
+                IdSys.dispSw(ID_LASER, false);
             }
-            IdTexDataLoad(OptData(8), (TEX_OWNER)10);
+            IdTexDataLoad(OptData(8), TEX_OWNER_OPTION);
             IdSys.set((_ID_FILE_HEADER*)OptData(9), 0xFF, (ID_CLASS)ID_OPTION_BACK, 13, 4, 0);
 
             ID_UNIT* back = IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK);
@@ -1304,9 +1304,9 @@ static void dispNumber(int num, int keta, int zero, u8 id, ID_CLASS cls, int lef
 void GameResult::init(u32* file)
 {
     data = file;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     field_0x04[0] = 0;
     field_0x04[1] = 0;
@@ -1369,10 +1369,10 @@ void GameResult::quit()
 void GameResult::omake_init(u32* file, bool off)
 {
     data = file;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexRelease((TEX_OWNER)7);
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexRelease(TEX_OWNER_7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     if (off == true) {
         IdSys.unitPtr(0x20, (ID_CLASS)ID_RESULT)->be_flag &= ~ID_BE_TRANS;
@@ -1399,9 +1399,9 @@ int GameResult::omake_move()
 void ChapterEnd::init(u32* file, CHAPTER_NO no)
 {
     data = file;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     chapter = no;
 }
@@ -1542,11 +1542,11 @@ void omakeGet::init()
     id = DvdReadN(omake_name, 0, 0, 0, 0, DVD_MODE_BLOCK | DVD_MODE_ALLOC, SOURCE_FILE, 0x921);
     Dvd.ReadCheck(id, NULL, NULL, &addr);
     data = (u32*)addr;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
     tex = DataAdr(data, 4);
     this->id = (_ID_FILE_HEADER*)DataAdr(data, 5);
-    IdTexDataLoad(tex, (TEX_OWNER)7);
+    IdTexDataLoad(tex, TEX_OWNER_7);
     IdSys.set(this->id, 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     step = 0;
     time = 0;

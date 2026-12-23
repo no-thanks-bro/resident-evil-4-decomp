@@ -74,9 +74,9 @@ void cObj01::move00()
                 SndCall(1, 0x15, &pos, 0, 0, NULL);
                 SndCall(1, 0x16, &pos, 0, 0, NULL);
                 if (w->kind == 2) {
-                    dmgSet(4);
+                    dmgSet(DMG_TYPE_FIRE_4);
                 } else {
-                    dmgSet(5);
+                    dmgSet(DMG_TYPE_FIRE_5);
                 }
                 r_no[0] = 1;
                 return;
@@ -90,9 +90,9 @@ void cObj01::move00()
                 }
                 SndCall(6, 0, &pos, 0, 0, NULL);
                 if (w->kind == 2) {
-                    dmgSet(4);
+                    dmgSet(DMG_TYPE_FIRE_4);
                 } else {
-                    dmgSet(5);
+                    dmgSet(DMG_TYPE_FIRE_5);
                 }
                 r_no[0] = 1;
                 return;
@@ -184,14 +184,14 @@ void cObj01::move01()
 void cObj01::dmgSet(u32 type)
 {
     switch (type) {
-    case 8:
-        DmgMgr.set((DMG_TYPE)2, 2, &pos, 3000.0f, 3000.0f);
-        DmgMgr.set((DMG_TYPE)8, 2, &pos, 15000.0f, 3000.0f);
+    case DMG_TYPE_8:
+        DmgMgr.set(DMG_TYPE_2, 2, &pos, 3000.0f, 3000.0f);
+        DmgMgr.set(DMG_TYPE_8, 2, &pos, 15000.0f, 3000.0f);
         break;
-    case 4:
+    case DMG_TYPE_FIRE_4:
         DmgMgr.set((DMG_TYPE)type, 90, &pos, 1500.0f, 3000.0f);
         break;
-    case 5:
+    case DMG_TYPE_FIRE_5:
         DmgMgr.set((DMG_TYPE)type, 90, &pos, 1500.0f, 3000.0f);
         break;
     }
@@ -258,7 +258,7 @@ static int Obj01_Fall(cObj01* obj)
             }
             break;
         case 2:
-            obj->dmgSet(4);
+            obj->dmgSet(DMG_TYPE_FIRE_4);
             if (wk->est.id != 0xFFFFFFFF && wk->est.no != 0xFFFFFFFF) {
                 EstSet(NULL, -1, &obj->pos, NULL, wk->est.id, wk->est.no, 0, 0, NULL, NULL);
             }
@@ -275,7 +275,7 @@ static int Obj01_Fall(cObj01* obj)
             obj->r_no[0] = 1;
             return 0;
         case 3:
-            obj->dmgSet(4);
+            obj->dmgSet(DMG_TYPE_FIRE_4);
             if (wk->est.id != 0xFFFFFFFF && wk->est.no != 0xFFFFFFFF) {
                 EstSet(NULL, -1, &obj->pos, NULL, wk->est.id, wk->est.no, 0, 0, NULL, NULL);
             }

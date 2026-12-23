@@ -86,7 +86,15 @@ public:
     u8 field_0xa40[0x10];            /* 0xA40 */
     /* size 0xA50 or more */
 
-    enum MODE { MODE_0, MODE_1, MODE_2, MODE_3, MODE_4, MODE_5, MODE_6 };
+    enum MODE {
+        MODE_STOP,                   /* does nothing at all */
+        MODE_WAIT,
+        MODE_FOLLOW,
+        MODE_WARP,                   /* to the player, and follows him */
+        MODE_GO,                     /* to go_pos */
+        MODE_INIT,
+        MODE_STAY                    /* waits, and the player can not call her */
+    };
 
     cSubChar();
     virtual ~cSubChar();

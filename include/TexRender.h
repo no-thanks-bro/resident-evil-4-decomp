@@ -5,7 +5,7 @@
 #include "libgraph.h"
 #include "vec.h"
 
-enum RTX_REPTYPE { RTX_REPTYPE_0 };
+enum RTX_REPTYPE { RTX_REPTYPE_0, RTX_REPTYPE_1, RTX_REPTYPE_2 };
 
 /* A texture that the game draws itself, every frame before the picture. */
 class TexRenderMng {

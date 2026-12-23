@@ -27,7 +27,7 @@ void R22bInit()
     EvtMgr.SetFunc("evt_r22bs00_func", (u32)Evt_R22bS00_Func);
     if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)R22bEventS00, NULL, 2, SCE_PRIORITY_2, NULL);
-        EvtMgr.EvtReadMram("event/evd/r22bs00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r22bs00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     }
 }
 
@@ -44,7 +44,7 @@ void R22bEventS00()
     RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     EvtMgr.EvtReadExec("event/evd/r22bs00.evd", 0, 0);
-    SceSetChapterEnd((CHAPTER_NO)0xA, 0);
+    SceSetChapterEnd(CHAPTER_4_1, 0);
     SYS_ON(SYSTEM_FLAG_15);
     SceExit();
 }

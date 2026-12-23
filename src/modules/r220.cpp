@@ -155,5 +155,5 @@ static void initLift()
         moveDoor(1, 1);
     }
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)liftStart, NULL, 1);
-    SceAtSetActColor(3, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(3, SCEAT_ACT_COL_GREEN);
 }

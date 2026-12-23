@@ -352,11 +352,11 @@ static void lookKeyDoor()
         SceExit();
     }
     if (ItemMgr.num(0x7B) == 0) {
-        SceUpCut(1, -1, 8, (UP_CUT_ATTR)4);
+        SceUpCut(1, -1, 8, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
         SceExit();
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

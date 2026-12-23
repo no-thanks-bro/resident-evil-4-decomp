@@ -298,7 +298,7 @@ void R400Main()
             deleteEnemies();
         }
         if (!isJapanese()) {
-            GameAddPoint((LVADD)14);
+            GameAddPoint(LVADD_14);
         }
         pWork->time++;
         if (pWork->time > 450) {

@@ -10,18 +10,6 @@
 #include "sce_sys.h"
 #include "libgpu.h"
 
-/* The button of an action, ActionButton::DISP_FLAG */
-enum {
-    BTN_NONE,
-    BTN_A,
-    BTN_A_2,
-    BTN_L_R,
-    BTN_A_B,
-    BTN_B,
-    BTN_SUB,
-    BTN_A_14 = 14
-};
-
 /* ACT_WORK::flag */
 enum {
     ACT_FLAG_SET_STATUS = 0x1,
@@ -127,14 +115,14 @@ void cActionButton::disp(ACT_WORK* wk)
     } else {
         color = 0;
     }
-    cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)1);
+    cMes.setLayout(1, MessageControl::LAYOUT_TYPE_BUTTON);
     switch (btn) {
-    case 1:
-    case 6:
-    case 12:
-    case 15:
-    case 16: {
-        unit = IdSys.unitPtr(1, (ID_CLASS)0x20);
+    case ActionButton::BTN_A:
+    case ActionButton::BTN_SUB:
+    case ActionButton::BTN_12:
+    case ActionButton::BTN_15:
+    case ActionButton::BTN_16: {
+        unit = IdSys.unitPtr(1, ID_BUTTON);
         x = (s16)unit->pos.x;
         y = (s16)unit->pos.y;
         s8 h = cMes.getFontHeight(1);
@@ -145,7 +133,7 @@ void cActionButton::disp(ACT_WORK* wk)
         break;
     }
     default: {
-        unit = IdSys.unitPtr(0xF0, (ID_CLASS)0x20);
+        unit = IdSys.unitPtr(0xF0, ID_BUTTON);
         x = (s16)unit->pos.x;
         y = (s16)unit->pos.y;
         s8 h = cMes.getFontHeight(1);
@@ -165,9 +153,9 @@ bool cActionButton::checkButton(ACT_WORK* wk)
     u64 trg = Key.trg & KEY_ALL;
 
     switch (wk->disp_flag) {
-    case BTN_A:
-    case BTN_A_2:
-    case BTN_A_14:
+    case ActionButton::BTN_A:
+    case ActionButton::BTN_A_2:
+    case ActionButton::BTN_A_14:
         if (!(wk->flag & ACT_FLAG_ONLY)) {
             if (!(wk->flag & ACT_FLAG_TRG)) {
                 if (wk->flag & ACT_FLAG_ON) {
@@ -206,7 +194,7 @@ bool cActionButton::checkButton(ACT_WORK* wk)
             }
         }
         break;
-    case BTN_L_R:
+    case ActionButton::BTN_L_R:
         if ((trg & (KEY_L | KEY_R)) == (KEY_L | KEY_R) || (on & KEY_L && trg & KEY_R) || (trg & KEY_L && on & KEY_R)) {
             if (wk->flag & ACT_FLAG_ONLY) {
                 if ((on & (KEY_A | KEY_B)) != (KEY_A | KEY_B)) {
@@ -217,7 +205,7 @@ bool cActionButton::checkButton(ACT_WORK* wk)
             return true;
         }
         break;
-    case BTN_A_B:
+    case ActionButton::BTN_A_B:
         if ((trg & (KEY_A | KEY_B)) == (KEY_A | KEY_B) || (on & KEY_A && trg & KEY_B) || (trg & KEY_A && on & KEY_B)) {
             if (wk->flag & ACT_FLAG_ONLY) {
                 if ((on & (KEY_L | KEY_R)) != (KEY_L | KEY_R)) {
@@ -228,7 +216,7 @@ bool cActionButton::checkButton(ACT_WORK* wk)
             return true;
         }
         break;
-    case BTN_B:
+    case ActionButton::BTN_B:
         if (trg & KEY_B) {
             if (wk->flag & ACT_FLAG_ONLY) {
                 if (!(on & ~KEY_B)) {
@@ -239,7 +227,7 @@ bool cActionButton::checkButton(ACT_WORK* wk)
             }
         }
         break;
-    case BTN_SUB:
+    case ActionButton::BTN_SUB:
         if (trg & KEY_SUB) {
             if (wk->flag & ACT_FLAG_ONLY) {
                 if (!(on & ~KEY_SUB)) {
@@ -263,10 +251,10 @@ bool cActionButton::checkPLStatus(ACT_WORK* wk)
         return false;
     }
     switch (wk->disp_flag) {
-    case BTN_A:
-    case BTN_A_2:
-    case BTN_A_B:
-    case BTN_A_14:
+    case ActionButton::BTN_A:
+    case ActionButton::BTN_A_2:
+    case ActionButton::BTN_A_B:
+    case ActionButton::BTN_A_14:
         if (PlGetStatus() & 0x10) {
             if (wk->flag & ACT_FLAG_SET_STATUS) {
                 STA_ON(STATUS_FLAG_0A);
@@ -308,10 +296,10 @@ void cActionButton::set(ACTION_TYPE type, SCE_PRIORITY prio, void* func, void* a
         wk->model = (cModel*)model;
         AddPrim(&ot[prio], &wk->tag);
         switch (wk->disp_flag) {
-        case BTN_A:
-        case BTN_A_2:
-        case BTN_A_B:
-        case BTN_A_14:
+        case ActionButton::BTN_A:
+        case ActionButton::BTN_A_2:
+        case ActionButton::BTN_A_B:
+        case ActionButton::BTN_A_14:
             if (wk->flag & ACT_FLAG_SET_STATUS) {
                 STA_ON(STATUS_FLAG_0A);
             }

@@ -173,12 +173,12 @@ static void lookLock()
     if (RSF_CK(pG->room_no, RSF_LOCK_OPEN)) {
         SceExit();
     }
-    SceUpCut(8, 8, -1, (UP_CUT_ATTR)4);
+    SceUpCut(8, 8, -1, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0x84) == 0) {
         CamCtrl.Comeback(0);
         SceExit();
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     CamCtrl.Comeback(0);
     SceExit();
@@ -193,7 +193,7 @@ static void lockTask()
     while (ItemMgr.check(0x84) != 1) {
         SceSleep(1);
     }
-    SceUpCut(9, 8, 11, (UP_CUT_ATTR)4);
+    SceUpCut(9, 8, 11, UP_CUT_ATTR_CAMERA_STAYS);
     ItemMgr.dump(0x84);
     RSF_ON(pG->room_no, RSF_LOCK_OPEN);
     SceAtSetEnable(4, false);
@@ -228,7 +228,7 @@ static void emTask()
     STA_ON(STATUS_FLAG_46);
     pWork->time = 0;
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookDoor, NULL, 1);
-    SceMesCamSndSet(5, 4, 6, (UP_CUT_ATTR)0);
+    SceMesCamSndSet(5, 4, 6, UP_CUT_ATTR_NONE);
     SceSetEventCancel(true, (void*)endEm, NULL, -1, true);
     CamCtrl.CutCall(5);
     pWork->em.setEm(0x58, -1, false, true, true);
@@ -302,9 +302,9 @@ static void talkTask()
     }
     SceEventStart(true);
     if (pWork->time >= 1800) {
-        SceMesCamSndSet(7, 4, 7, (UP_CUT_ATTR)0);
+        SceMesCamSndSet(7, 4, 7, UP_CUT_ATTR_NONE);
     } else {
-        SceMesCamSndSet(6, 4, 7, (UP_CUT_ATTR)0);
+        SceMesCamSndSet(6, 4, 7, UP_CUT_ATTR_NONE);
     }
     endTalk();
 }
@@ -401,7 +401,7 @@ static void endSwitch()
 
 static void lookDoor()
 {
-    SceUpCut(4, 4, 8, (UP_CUT_ATTR)0);
+    SceUpCut(4, 4, 8, UP_CUT_ATTR_NONE);
     SceExit();
 }
 

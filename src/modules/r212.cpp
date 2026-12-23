@@ -212,7 +212,7 @@ static void initRoom()
         if (!STA_CK(STATUS_FLAG_65)) {
             STA_ON(STATUS_FLAG_65);
             SubCharInit(1, pPL->pos, pPL->ang.y);
-            SubCharCtrl(SCC_MODE_1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
     }
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -393,7 +393,7 @@ static void startEvent()
     setPosAng(pPL, pos, -2.68f);
     if (pSUB) {
         setPosAng(pSUB, pos, -2.68f);
-        SubCharCtrl(SCC_MODE_1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     pWork->entrance.setClosed();
     SceExec(SCE_TASK_ANY, (void*)ceilingTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -663,7 +663,7 @@ static void drillEventEnd()
     if (SceAtHitCheck(0xE)) {
         setPosAng(pPL, -15140.0f, 0.0f, 19300.0f, 3.09f);
     }
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     setPosAng(pSUB, -15000.0f, 0.0f, 16160.0f, 0.0f);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 36), 0, 0, 5, 0);
     pWork->em[0].setNoSuspend(false);
@@ -702,7 +702,7 @@ static void drillStopTask()
         SceSleep(1);
     }
     SceSleep(5);
-    SubCharCtrl(SCC_MODE_1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SceAtDataReset(0);
     SceExit();
 }
@@ -795,7 +795,7 @@ static void ashleyStep(cSubChar* sub)
 
 static void lookCeiling()
 {
-    SceUpCut(0x76, -1, -1, (UP_CUT_ATTR)1);
+    SceUpCut(0x76, -1, -1, UP_CUT_ATTR_ROOM_MES);
     SceExit();
 }
 

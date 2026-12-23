@@ -406,7 +406,7 @@ static void moneyMes()
         SceSleep(1);
     }
     cMes.DeleteAll();
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
 }
 
 /* The bell rings and all go to church. */
@@ -746,11 +746,11 @@ static void keyTask()
 
 static void keyDoorTask()
 {
-    SceUpCut(1, 0xE, 0x28, (UP_CUT_ATTR)4);
+    SceUpCut(1, 0xE, 0x28, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0x3B) == 0) {
         CamCtrl.Comeback(0);
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

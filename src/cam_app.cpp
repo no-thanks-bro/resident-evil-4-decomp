@@ -18,12 +18,6 @@
 #include "rnd.h"
 #include "vu0math.h"
 
-enum {
-    ID_SCOPE = 0x25,
-    ID_BINOCULAR = 0x24,
-    ID_BATTERY = 0x35
-};
-
 u8 focus_start_time = 30;
 u8 focus_start_alpha = 0xFF;
 f32 focus_time = 5.0f;
@@ -412,20 +406,20 @@ void IdScope::init(void* p)
 {
     s8 type = *(s8*)p;
 
-    IdTexDataLoad(DataAdr(pG->wep_data, 4), (TEX_OWNER)11);
+    IdTexDataLoad(DataAdr(pG->wep_data, 4), TEX_OWNER_SCOPE);
     switch (type) {
     case 0:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 5), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 5), 0xFF, ID_SCOPE, 13, 6, 0);
         break;
     case 1:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 6), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 6), 0xFF, ID_SCOPE, 13, 6, 0);
         break;
     case 2:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 7), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 7), 0xFF, ID_SCOPE, 13, 6, 0);
         break;
     }
     on = 1;
-    setLanguageAnm(IdSys.unitPtr(4, (ID_CLASS)ID_SCOPE));
+    setLanguageAnm(IdSys.unitPtr(4, ID_SCOPE));
 }
 
 void IdScope::move(void* p)
@@ -437,8 +431,8 @@ void IdScope::move(void* p)
         f32 x = s + *rate;
         f32 c = COSF((f32)(pG->frame_cnt[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
         f32 y = c + *rate;
-        ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_SCOPE);
-        ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_SCOPE);
+        ID_UNIT* unit0 = IdSys.unitPtr(1, ID_SCOPE);
+        ID_UNIT* unit1 = IdSys.unitPtr(2, ID_SCOPE);
 
         unit0->ang_time = NULL;
         unit1->ang_time = NULL;
@@ -451,7 +445,7 @@ void IdScope::move(void* p)
         cMes.setFontSize(2, scope_font_w, scope_font_h);
         cMes.setCharSpace(2, scope_space_x);
         cMes.setLineSpace(2, scope_space_y);
-        ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_SCOPE);
+        ID_UNIT* unit = IdSys.unitPtr(0xFE, ID_SCOPE);
         s16 x = unit->pos.x;
         s16 y = unit->pos.y;
         x = (x + 320.0f) * 0.8f;
@@ -463,23 +457,23 @@ void IdScope::move(void* p)
 
 void IdScope::save(void*)
 {
-    zoom = IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->path_frame;
-    number = IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->scale_frame;
+    zoom = IdSys.unitPtr(0, ID_SCOPE)->path_frame;
+    number = IdSys.unitPtr(0x10, ID_SCOPE)->scale_frame;
 }
 
 void IdScope::load(void*)
 {
-    IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->path_frame = zoom;
-    IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->scale_frame = number;
-    IdSys.unitPtr(0x11, (ID_CLASS)ID_SCOPE)->scale_frame = number;
-    IdSys.unitPtr(0x12, (ID_CLASS)ID_SCOPE)->scale_frame = number;
-    IdSys.unitPtr(0x13, (ID_CLASS)ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0, ID_SCOPE)->path_frame = zoom;
+    IdSys.unitPtr(0x10, ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x11, ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x12, ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x13, ID_SCOPE)->scale_frame = number;
 }
 
 void IdScope::quit(void*)
 {
-    IdTexRelease((TEX_OWNER)11);
-    IdSys.kill(0xFF, (ID_CLASS)ID_SCOPE);
+    IdTexRelease(TEX_OWNER_SCOPE);
+    IdSys.kill(0xFF, ID_SCOPE);
     cMes.Delete(2);
 }
 
@@ -632,26 +626,26 @@ void CameraBinocular::move()
 
 void IdBinocular::init(void* p, u32 tex, u32 file)
 {
-    IdSys.kill(0xFF, (ID_CLASS)0x21);
-    IdSys.kill(0xFF, (ID_CLASS)0x20);
-    IdSys.kill(0xFF, (ID_CLASS)0x23);
+    IdSys.kill(0xFF, ID_LIFE_METER);
+    IdSys.kill(0xFF, ID_BUTTON);
+    IdSys.kill(0xFF, ID_COUNT_DOWN);
     IdSys.kill(0xFF, (ID_CLASS)0x30);
-    SPF_ON((STOP_FLAG)0x17);
-    IdTexRelease((TEX_OWNER)4);
-    IdTexDataLoad(tex, (TEX_OWNER)4);
-    IdSys.set((_ID_FILE_HEADER*)file, 0xFF, (ID_CLASS)ID_BINOCULAR, 13, 5, 0);
-    compass_left = IdSys.unitPtr(1, (ID_CLASS)ID_BINOCULAR)->pos;
-    field_0x30 = IdSys.unitPtr(2, (ID_CLASS)ID_BINOCULAR)->pos;
-    compass_right = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->pos;
+    SPF_ON(STOP_FLAG_17);
+    IdTexRelease(TEX_OWNER_COCKPIT);
+    IdTexDataLoad(tex, TEX_OWNER_COCKPIT);
+    IdSys.set((_ID_FILE_HEADER*)file, 0xFF, ID_BINOCULAR, 13, 5, 0);
+    compass_left = IdSys.unitPtr(1, ID_BINOCULAR)->pos;
+    field_0x30 = IdSys.unitPtr(2, ID_BINOCULAR)->pos;
+    compass_right = IdSys.unitPtr(3, ID_BINOCULAR)->pos;
     if (STA_CK(STATUS_FLAG_13)) {
-        IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
-        IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x30, ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+        IdSys.unitPtr(0x1B, ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
-        setLanguageAnm(IdSys.unitPtr(0xD, (ID_CLASS)ID_BINOCULAR));
+        setLanguageAnm(IdSys.unitPtr(0xD, ID_BINOCULAR));
     }
     fovy = ((CameraBinocular*)p)->fovy;
-    ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
+    ID_UNIT* unit = IdSys.unitPtr(0x35, ID_BINOCULAR);
     gauge_pos = unit->pos;
     gauge_height = unit->height;
     gauge_width = unit->width;
@@ -662,7 +656,7 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
     {                                                                                           \
         f32 place = at;                                                                         \
         if (left <= place && place <= right) {                                                  \
-            unit = IdSys.unitPtr(num + 1, (ID_CLASS)ID_BINOCULAR);                              \
+            unit = IdSys.unitPtr(num + 1, ID_BINOCULAR);                              \
             unit->be_flag |= ID_BE_TRANS;                                                       \
             unit->anm_flag |= 2;                                                              \
             unit->ptn_no = letter;                                                          \
@@ -691,7 +685,7 @@ void IdBinocular::move(void* p)
 
     getAxis(dir, cam->mtx, 2);
     f32 ang = (PI * 1.5f - Vu0Atan2f(-dir.x, -dir.z)) / PI;
-    unit = IdSys.unitPtr(0, (ID_CLASS)ID_BINOCULAR);
+    unit = IdSys.unitPtr(0, ID_BINOCULAR);
     unit->u0 = ang;
     unit->u1 = ang + 1.0f;
     f32 left = ang - 0.5f;
@@ -704,18 +698,18 @@ void IdBinocular::move(void* p)
     COMPASS(2.0f, 3);
     while (num < 3) {
         num++;
-        unit = IdSys.unitPtr(num, (ID_CLASS)ID_BINOCULAR);
+        unit = IdSys.unitPtr(num, ID_BINOCULAR);
         unit->be_flag &= ~ID_BE_TRANS;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
-        unit = IdSys.unitPtr(0x36, (ID_CLASS)ID_BINOCULAR);
+        unit = IdSys.unitPtr(0x36, ID_BINOCULAR);
         s16 x = (unit->pos.x + 320.0f) * 0.8f;
         s16 y = (240.0f - unit->pos.y) * 0.8f;
-        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)1);
+        cMes.setLayout(1, MessageControl::LAYOUT_TYPE_BUTTON);
         Message* mes = cMes.getMes(1);
         y -= mes->getHeight() / 2;
         cMes.MesSet(1, x, y, 0x200A1, 1, 0, 4);
-        f32 rate = IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->a / 255.0f;
+        f32 rate = IdSys.unitPtr(0x1B, ID_BINOCULAR)->a / 255.0f;
         cMes.mes[1].color = fadeColor(mes->color, rate);
     }
     f32 power[2] = { 1.0f, 16.0f };
@@ -728,12 +722,12 @@ void IdBinocular::move(void* p)
         n /= 10;
     }
     for (i = 0; i < 4; i++) {
-        unit = IdSys.unitPtr(i + 0x20, (ID_CLASS)ID_BINOCULAR);
+        unit = IdSys.unitPtr(i + 0x20, ID_BINOCULAR);
         unit->anm_flag |= 2;
         unit->ptn_no = digit[i];
     }
     gauge_rate = 1.0f - ((f32)now - power[0]) / (power[1] - power[0]);
-    unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
+    unit = IdSys.unitPtr(0x35, ID_BINOCULAR);
     unit->v0 = gauge_rate;
     unit->v1 = 1.0f;
     unit->pos = gauge_pos;
@@ -741,32 +735,32 @@ void IdBinocular::move(void* p)
     unit->height = (1.0f - gauge_rate) * gauge_height * gauge_size;
     f32 top = (gauge_height * 0.5f * 0.5f + unit->pos.y) * 2.0f;
     for (i = 0; i < 4; i++) {
-        unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
+        unit = IdSys.unitPtr(i + 5, ID_BINOCULAR);
         if (top < unit->now_pos.y) {
             unit->be_flag &= ~ID_BE_TRANS;
         } else {
             unit->be_flag |= ID_BE_TRANS;
         }
     }
-    IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
-    IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x1C, ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
+    IdSys.unitPtr(0x1D, ID_BINOCULAR)->be_flag &= ~ID_BE_TRANS;
     if (cam->fovy > fovy) {
-        IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x1D, ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
     } else if (cam->fovy < fovy) {
-        IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
+        IdSys.unitPtr(0x1C, ID_BINOCULAR)->be_flag |= ID_BE_TRANS;
     }
     fovy = cam->fovy;
 }
 
 void IdBinocular::quit(void*)
 {
-    ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
+    ID_UNIT* unit = IdSys.unitPtr(0x35, ID_BINOCULAR);
 
     unit->pos = gauge_pos;
     unit->height = gauge_height;
     unit->width = gauge_width;
-    IdSys.kill(0xFF, (ID_CLASS)ID_BINOCULAR);
-    SPF_OFF((STOP_FLAG)0x17);
+    IdSys.kill(0xFF, ID_BINOCULAR);
+    SPF_OFF(STOP_FLAG_17);
     Cckpt.roomInit();
     if (STA_CK(STATUS_FLAG_13)) {
         Cckpt.lifeMeterDisp(false);
@@ -931,14 +925,14 @@ CameraBattery::CameraBattery(Mtx m, int point, bool disp)
     on = disp;
     move();
     if (on) {
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 41), 0xFF, (ID_CLASS)ID_BATTERY, 13, 5, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 41), 0xFF, ID_BATTERY, 13, 5, 0);
     }
 }
 
 CameraBattery::~CameraBattery()
 {
     if (on) {
-        IdSys.kill(0xFF, (ID_CLASS)ID_BATTERY);
+        IdSys.kill(0xFF, ID_BATTERY);
     }
     memset(this, 9, sizeof(CamCtrl.work));
 }

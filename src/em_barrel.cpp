@@ -58,14 +58,14 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     em->type = type;
     switch (em->type) {
     case 0:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)0xA);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BARREL_0);
         break;
     case 1:
     default:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)1);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BARREL);
         break;
     case 2:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)1);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BARREL);
         break;
     }
     wk->eff = 0xFF;
@@ -150,10 +150,10 @@ static void checkDamage(cEmBarrel* em)
 
     if (em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, &pos)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             breakBarrel(em, 2);
             return;
         }
@@ -230,10 +230,10 @@ static void checkDamageR227(cEmBarrel* em)
 
     if (em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, &pos)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             breakBarrel(em, 2);
             return;
         }

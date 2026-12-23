@@ -100,7 +100,7 @@ static void eventTask()
     }
     EvtMgr.DivEvent(false);
     SceEventEnd(0);
-    SceSetMissionEnd((CHAPTER_NO)23, 1);
+    SceSetMissionEnd(CHAPTER_ADA_4, 1);
     SceExit();
 }
 
@@ -126,9 +126,9 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
                 if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                     evt->ActBtnInit();
                     if (!RMF_CK(RMF_OTHER_BUTTON)) {
-                        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set(ACTION_TYPE_FIRE, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set(ACTION_TYPE_FIRE, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 } else {
                     evt->CancelSet();

@@ -255,10 +255,10 @@ static void Em32DamageCk(cEm32* em)
 
     if (em->hp > 0 && !em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             if (wk->fire_wait == 0) {
                 int lock;
 
@@ -1856,7 +1856,7 @@ static void Em32_R1_0E(cEm32* em)
         }
         if (wk->work0 && wk->hit == 0 && em->pl_dist < 36000000.0f) {
             wk->work0--;
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -2262,7 +2262,7 @@ static void Em32_R1_12(cEm32* em)
             PSMTXInverse(em->mat, mat);
             PSMTXMultVec(mat, &pPL->pos, &pos);
             if (pos.x > -1000.0f && pos.x < 1000.0f && pos.z > -500.0f && pos.z < 7000.0f) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid4, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid4, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -2725,10 +2725,10 @@ static void Em32_R1_16(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -2767,10 +2767,10 @@ static void Em32_R1_16(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -3130,10 +3130,10 @@ static void Em32_R1_1A(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_CROUCH, SCE_PRIORITY_11, (void*)Em32ActAvoid2, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_CROUCH, SCE_PRIORITY_11, (void*)Em32ActAvoid2, em, 1, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -3686,10 +3686,10 @@ static void Em32_R1_1F(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Em32ActAvoid3, em, 3, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }

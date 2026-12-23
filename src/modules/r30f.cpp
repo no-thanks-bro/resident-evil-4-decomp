@@ -629,7 +629,7 @@ static void nextRoomTask()
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { 22780.0f, -40523.0f, -25364.0f };
     Vec ang = { 0.0f, 1.56f, 0.0f };
-    SceAtExecRoomJump(0x334, pos, ang, 0, (DOOR_EFF_TYPE)2);
+    SceAtExecRoomJump(0x334, pos, ang, 0, DOOR_EFF_CUT);
     SceExit();
 }
 
@@ -848,7 +848,7 @@ static void bullTask()
         pl->setRightHand(1);
         pl->wep->setTrans(false, 0);
         PlSetHand(1, 0);
-        SubCharCtrl((SCC_MODE)5, 0);
+        SubCharCtrl(SCC_MODE_EVENT, 0);
         Vec pos = pWork->bull->parts->pos;
         Vec ang;
         Matrix2AxisAngle(pWork->bull->parts->next_parts->mat, ang);

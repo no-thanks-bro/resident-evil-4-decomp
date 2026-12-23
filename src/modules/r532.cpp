@@ -119,9 +119,9 @@ static void checkGondolas()
                 if (GetDistance(&pos[j], &parts->world) <= ride_dis) {
                     SceAtSetEnable(at_no[j], true);
                     if (STA_CK(STATUS_FLAG_1A)) {
-                        SceAtSetActType(at_no[j], 0x24);
+                        SceAtSetActType(at_no[j], ACTION_TYPE_GET_OFF);
                     } else {
-                        SceAtSetActType(at_no[j], 0x23);
+                        SceAtSetActType(at_no[j], ACTION_TYPE_GET_ON);
                     }
                 }
             }

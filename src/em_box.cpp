@@ -55,18 +55,18 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->type = type;
     switch (em->type) {
     default:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)3);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BOX);
         break;
     case 4:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)9);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BOX_4);
         break;
     case 6:
     case 7:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)0xB);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BOX_6);
         break;
     case 3:
     case 5:
-        EtcSetAddAmb(em, (ETC_AMB_KIND)1);
+        EtcSetAddAmb(em, ETC_AMB_KIND_BARREL);
         break;
     }
     wk->eff = 0xFF;
@@ -177,10 +177,10 @@ static void checkDamage(cEmBox* em)
 
     if (em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, &pos)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             breakBox(em, 0);
             return;
         }
@@ -525,7 +525,7 @@ static void checkAction(cEmBox* em)
         return;
     }
     if (pG->room_no == 0x100 || pG->room_no == 0x101 || pG->room_no == 0x103 || pG->room_no == 0x106) {
-        ActBtn.set((ACTION_TYPE)1, SCE_PRIORITY_5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CHECK, SCE_PRIORITY_5, (void*)pushButton, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -535,8 +535,8 @@ static int isBoxNear(cEmBox* em)
     cEm* other;
 
     for (u32 i = 0; i < 64; i++) {
-        if (getRoomEtc(i, (ETCMODEL_ID)0x11, (void**)&other, 0) == 1
-            || getRoomEtc(i, (ETCMODEL_ID)0x1E, (void**)&other, 0) == 1) {
+        if (getRoomEtc(i, ETCMODEL_BOX_11, (void**)&other, 0) == 1
+            || getRoomEtc(i, ETCMODEL_BOX_1E, (void**)&other, 0) == 1) {
             if (em != other && other->hp > 0 && PSVECSquareDistance(&em->pos, &other->pos) < 2250000.0f) {
                 return 1;
             }

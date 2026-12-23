@@ -299,7 +299,7 @@ void MovieBrowser::init()
 {
     IdTexRoomInit();
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, ID_MOVIE_BROWSER, 13, 6, 0);
     ID_UNIT* unit;
     for (int i = 0; i < PICTURE_NUM; i++) {
@@ -327,7 +327,7 @@ int MovieBrowser::move()
         break;
     case 3:
         if (!FadeCheck(0)) {
-            FadeKill((FADE_NO)0);
+            FadeKill(FADE_NO_0);
             quit();
             r_no++;
         }
@@ -337,7 +337,7 @@ int MovieBrowser::move()
         r_no++;
     case 5:
         if (!Sofdec.isPlay()) {
-            FadeKill((FADE_NO)2);
+            FadeKill(FADE_NO_2);
             r_no++;
         }
     case 6:
@@ -350,7 +350,7 @@ int MovieBrowser::move()
         break;
     case 7:
         if (!FadeCheck(0)) {
-            FadeKill((FADE_NO)0);
+            FadeKill(FADE_NO_0);
             r_no = 1;
         }
         break;

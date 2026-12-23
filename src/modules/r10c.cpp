@@ -181,7 +181,7 @@ void R10cInit()
     SceExec(SCE_TASK_ANY, (void*)boxTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
     SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)coverTask, NULL, 1);
-    SceAtPtr(0x80)->act_type = 1;
+    SceAtPtr(0x80)->act_type = ACTION_TYPE_CHECK;
     if (RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
         SceAtSetEnable(7, false);
         cObj* cover = SmdGetObjPtr(0x71);
@@ -482,7 +482,7 @@ static void setTexBlend()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         TexRenderMng* render = pWork->tex_render;
         render->width = 64;
         render->height = 64;

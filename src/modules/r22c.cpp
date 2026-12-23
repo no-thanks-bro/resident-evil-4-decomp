@@ -812,7 +812,7 @@ void R22cInit()
     SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)giveUpTask, NULL, 1);
     SceAtSetEnable(10, false);
     SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)leaveTask, NULL, 1);
-    SceAtSetActColor(2, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(2, SCEAT_ACT_COL_GREEN);
     if (getRoomEtcDoor(0, &pWork->door[0], 1) && getRoomEtcDoor(1, &pWork->door[1], 1)) {
         pWork->door[0]->setDoor(pWork->door[1]);
         pWork->door[0]->setCloseLock();
@@ -914,7 +914,7 @@ int R22C_WORK::weaponSelect(s16 no)
         ItemMgr.arm(ItemMgr.search(WeaponNo2WeaponId(weapon, 0)));
         pG->stop_flag[0] = stop_flag;
         if (ask) {
-            SubScreenOpen((SS_OPEN_FLAG)1, (SS_ATTR_FLAG)0);
+            SubScreenOpen(SS_OPEN_CASE, SS_ATTR_NONE);
         }
         break;
     case 2:
@@ -937,7 +937,7 @@ int R22C_WORK::weaponSelect(s16 no)
         ItemMgr.arm(ItemMgr.search(WeaponNo2WeaponId(weapon, 0)));
         pG->stop_flag[0] = stop_flag;
         if (ask) {
-            SubScreenOpen((SS_OPEN_FLAG)1, (SS_ATTR_FLAG)0);
+            SubScreenOpen(SS_OPEN_CASE, SS_ATTR_NONE);
         }
         break;
     default:
@@ -1783,8 +1783,8 @@ void ResultScreen::read()
 
 void ResultScreen::reloadtime()
 {
-    IdTexRelease((TEX_OWNER)6);
-    IdTexDataLoad(DataAdr(file, 8), (TEX_OWNER)6);
+    IdTexRelease(TEX_OWNER_6);
+    IdTexDataLoad(DataAdr(file, 8), TEX_OWNER_6);
     IdSys.kill(0xFF, ID_CLASS_RELOAD);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(file, 7), 0xFF, ID_CLASS_RELOAD, 13, 6, 0);
 }
@@ -1796,9 +1796,9 @@ void ResultScreen::highscore(u32 score)
     int i;
     bool is_on;
 
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(file, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(file, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(file, 6), 0xFF, ID_CLASS_RESULT, 13, 6, 0);
     num = score;
     for (int j = 0; j < 7; j++) {
@@ -1823,9 +1823,9 @@ void ResultScreen::init()
 {
     u16 se;
 
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(file, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(file, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(file, 5), 0xFF, ID_CLASS_RESULT, 13, 6, 0);
     se = 0;
     if (pWork->cap_result) {
@@ -2210,7 +2210,7 @@ static void ashleyTask()
 {
     SceSleep(1);
     if (pSUB) {
-        SubCharCtrl((SCC_MODE)7, 1);
+        SubCharCtrl(SCC_MODE_STAY, 1);
         setPosAng(pSUB, -1600.0f, 0.0f, -270.0f, 3.0f);
         pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_1);
         for (;;) {

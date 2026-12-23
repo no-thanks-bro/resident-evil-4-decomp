@@ -86,7 +86,7 @@ void R224Init()
     static const AtEffInfo eff_info = {
         1, 0xD6, 1, 1, 0x27, 0xD6, 1, 0xD6, 1, 0xD6, 1, 0xD6, 1, 1, 0x27, 1, 0x27
     };
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
     pWork->pulley = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), pos, ang, 0x10, true);
@@ -142,7 +142,7 @@ void R224Main()
 {
     if (RMF_CK(RMF_AT_WIRE)) {
         RMF_OFF(RMF_AT_WIRE);
-        ActBtn.set((ACTION_TYPE)0x1B, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_SLIDE_DOWN, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         if (Key.trg & 0x10000000000) {
             SceExec(SCE_TASK_ANY, (void*)slideDown, NULL, 0, SCE_PRIORITY_2, NULL);
         }
@@ -487,7 +487,7 @@ static void useLever()
                     pWork->cam = pG->camera;
                 }
             } else if (state == 1) {
-                ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
                 CAMERA* cam = &pWork->cam;
                 float rot = 0.0f;
                 pos.x = cam->target.x - cam->pos.x;

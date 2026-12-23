@@ -110,7 +110,7 @@ void sscrnCameraInit(SUB_SCREEN* wk, CAMERA* camera)
 /* Is a key pressed that leads back to the game? */
 bool sscrnKey2Game(SUB_SCREEN* wk)
 {
-    if (wk->open_flag == 1) {
+    if (wk->open_flag == SS_OPEN_CASE) {
         if (Key.trg & KEY_MENU) {
             return true;
         }
@@ -182,14 +182,14 @@ void SubScreenTask()
     exit_init->setChild(0, exit_main);
 
     now = NULL;
-    if (wk->open_flag & 0x10) {
+    if (wk->open_flag & SS_OPEN_SHOP) {
         shop_init = new SsShopInit;
         shop_main = new SsShopMain;
         shop_init->setChild(0, shop_main);
         shop_main->setChild(0, exit_init);
         now = shop_init;
         now->init(wk);
-    } else if (wk->open_flag & 0x20) {
+    } else if (wk->open_flag & SS_OPEN_TERM) {
         term_init = new SsTermInit;
         term_main = new SsTermMain;
         term_init->setChild(0, term_main);
@@ -243,17 +243,17 @@ void SubScreenTask()
         generalModelAlloc(wk);
         playerModelInit();
 
-        if (wk->open_flag & 2) {
+        if (wk->open_flag & SS_OPEN_MAP) {
             now = map_init;
             now->init(wk);
-        } else if (wk->open_flag & 4) {
+        } else if (wk->open_flag & SS_OPEN_CASE_GET) {
             wk->pzzl_data = wk->read_buff;
             now = pzzl_main;
             now->init(wk);
-        } else if (wk->open_flag & 0x80) {
+        } else if (wk->open_flag & SS_OPEN_ITEM) {
             now = item_init;
             now->init(wk);
-        } else if (wk->open_flag & 0x40) {
+        } else if (wk->open_flag & SS_OPEN_FILE) {
             now = file_init;
             now->init(wk);
         } else {
@@ -301,7 +301,7 @@ void SubScreenTask()
         if (pG->money >= MONEY_MAX) {
             pG->money = MONEY_MAX;
         }
-        if (IdSub.setCk((ID_CLASS)2)) {
+        if (IdSub.setCk(ID_SS_MONEY)) {
             int digit[MONEY_DIGITS];
             int money = pG->money;
             int i;
@@ -312,13 +312,13 @@ void SubScreenTask()
                 money /= 10;
             }
             for (i = 0; i < MONEY_DIGITS; i++) {
-                unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
+                unit = IdSub.unitPtr(i + 1, ID_SS_MONEY);
                 unit->be_flag |= ID_BE_TRANS;
                 unit->anm_flag |= 2;
                 unit->ptn_no = digit[i];
             }
             for (i = MONEY_DIGITS - 1; i > 0 && digit[i] == 0; i--) {
-                unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
+                unit = IdSub.unitPtr(i + 1, ID_SS_MONEY);
                 unit->be_flag &= ~ID_BE_TRANS;
             }
         }
@@ -364,7 +364,7 @@ void SsExitInit::move(SUB_SCREEN* wk)
     case 2:
         sscrnModelFree(wk);
         sscrnLightClear(wk);
-        IdTexRelease((TEX_OWNER)8);
+        IdTexRelease(TEX_OWNER_SS_COMMON);
         IdSubErase();
         IdNumErase();
         IdFreeBuffer();
@@ -532,9 +532,9 @@ void SsItemExamine::move(SUB_SCREEN* wk)
 
         examine.move();
         examine.trans();
-        unit = IdSub.unitPtr(0xFE, (ID_CLASS)0x27);
+        unit = IdSub.unitPtr(0xFE, ID_EXAMINE_INFO);
         mes = id;
-        cMes.setLayout(7, (MessageControl::LAYOUT_TYPE)2);
+        cMes.setLayout(7, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
         x = (int)((unit->pos.x + 320.0f) * 0.8f);
         y = (int)((240.0f - unit->pos.y) * 0.8f);
         if (is_special) {
@@ -638,7 +638,7 @@ int sscrnMainMenu(SUB_SCREEN* wk)
         if (Key.trg & (KEY_NEXT_SCREEN | KEY_PREV_SCREEN)) {
             bool is_change = false;
 
-            if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && wk->open_flag == 1) {
+            if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && wk->open_flag == SS_OPEN_CASE) {
                 switch (wk->screen_no) {
                 case 0:
                     if (Key.trg & KEY_NEXT_SCREEN) {
@@ -692,11 +692,11 @@ static void mainMenuDisp(SUB_SCREEN* wk, bool is_on)
     ID_UNIT* unit;
 
     for (int i = 0; i < SS_MAIN_MENU_NUM; i++) {
-        unit = IdSub.unitPtr(i, (ID_CLASS)0);
+        unit = IdSub.unitPtr(i, ID_SS_MENU);
         unit->be_flag &= ~ID_BE_TRANS;
     }
     if (is_on) {
-        unit = IdSub.unitPtr(wk->menu_cursor, (ID_CLASS)0);
+        unit = IdSub.unitPtr(wk->menu_cursor, ID_SS_MENU);
         unit->be_flag |= ID_BE_TRANS;
         IdSub.setTime(unit, 0);
     }
@@ -706,8 +706,8 @@ void idMainMenuFade(SUB_SCREEN* wk, bool is_in)
 {
     ID_UNIT* unit;
 
-    if (wk->open_flag != 0x10) {
-        unit = IdSub.unitPtr(7, (ID_CLASS)0);
+    if (wk->open_flag != SS_OPEN_SHOP) {
+        unit = IdSub.unitPtr(7, ID_SS_MENU);
         if (is_in) {
             unit->stop_flag &= 0xF0;
         } else {
@@ -737,7 +737,7 @@ void IdSubErase()
     IdSub.kill(0xFF, (ID_CLASS)0x82);
     IdSub.kill(0xFF, (ID_CLASS)0x83);
     IdSub.kill(0xFF, (ID_CLASS)0x84);
-    IdTexRelease((TEX_OWNER)9);
+    IdTexRelease(TEX_OWNER_SS);
 }
 
 void IdNumErase()

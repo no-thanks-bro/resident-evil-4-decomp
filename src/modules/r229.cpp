@@ -57,7 +57,7 @@ void R229Init()
     }
     /* GUESS: this part is switched off in the game; known are only the two texts and that it uses the two functions */
     if (0) {
-        EvtMgr.EvtReadMram("event/evd/r229s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r229s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         EvtMgr.SetFunc("evt_r229s00_func", (u32)Evt_R229S00_Func);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
     }
@@ -131,7 +131,7 @@ static void Evt_R229S00_Func(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        pWork->light = LightMgr.create((cLightMgr::LIT_TYPE)1, 7, 7, 0);
+        pWork->light = LightMgr.create(cLightMgr::LIT_TYPE_1, 7, 7, 0);
         break;
     case EVT_FUNC_MOVE:
         pWork->light->pos = pG->camera.pos;
@@ -153,7 +153,7 @@ static void setTexBlend()
         lava->field_0x01 = 0;
         lava->tex[0].no = 0xF7;
         lava->tex[0].render_no = pWork->tex_render[0]->no;
-        pWork->tex_render[0]->type = (RTX_REPTYPE)1;
+        pWork->tex_render[0]->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xA);
@@ -189,13 +189,13 @@ static void setTexBlend()
         fire->field_0x01 = 0;
         fire->tex[0].no = 0xF7;
         fire->tex[0].render_no = pWork->tex_render[1]->no;
-        pWork->tex_render[1]->type = (RTX_REPTYPE)1;
+        pWork->tex_render[1]->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xF);
     obj->model_info->setTexBlendTbl(fire);
     obj->model_info->setBlendRatio(0xFF);
-    obj->model_info->setBlendType((TEXANM_BLND_TYPE)1);
+    obj->model_info->setBlendType(TEXANM_BLND_TYPE_1);
     obj->model_info->color.a = 0xF0;
     obj->overlay_kind = 2;
     obj->field_0x15f = 8;

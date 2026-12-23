@@ -78,7 +78,7 @@ void R10bInit()
 
     pWork = (R10B_WORK*)mem_calloc(sizeof(R10B_WORK), NULL, 0, true, 13, 16);
     SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 2, SCE_PRIORITY_2, NULL);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
     }
@@ -189,7 +189,7 @@ static void bossDeadTask()
             }
             EvtMgr.DivEvent(false);
             SceEventStart(false);
-            SceSetChapterEnd((CHAPTER_NO)2, 6);
+            SceSetChapterEnd(CHAPTER_1_3, 6);
         }
         SceSleep(1);
     }
@@ -307,7 +307,7 @@ void Evt_R10BS20_Func(Event* evt, u32)
         if (evt->cut == 9) {
             evt->CancelNoSet();
             if (evt->frame == 100) {
-                evt->BeginActBtn((ACTION_TYPE)0x29);
+                evt->BeginActBtn(ACTION_TYPE_CUT);
             }
         }
         break;

@@ -40,6 +40,6 @@ static void missionEnd()
     SndBlkStop(0);
     SndBlkStop(1);
     EvtMgr.EvtReadExec("event/evd/r509s00.evd", 0, 0x10);
-    SceSetMissionEnd((CHAPTER_NO)21, 14);
+    SceSetMissionEnd(CHAPTER_ADA_2, 14);
     SceExit();
 }

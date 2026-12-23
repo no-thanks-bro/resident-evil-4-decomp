@@ -283,7 +283,7 @@ near:
         }
         SceSleep(1);
     }
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     Vec speed;
     Vec target = (Vec){ pSUB->pos.x + 500.0f, pSUB->pos.y, pSUB->pos.z };
     PSVECSubtract(&target, &pSUB->pos, &speed);
@@ -312,9 +312,9 @@ end:
     RMF_OFF(RMF_ASHLEY_PUSHES);
     pWork->ashley_task = NULL;
     if (pWork->is_wait == 1) {
-        SubCharCtrl((SCC_MODE)0, 0);
+        SubCharCtrl(SCC_MODE_WAIT, 0);
     } else {
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     SceExit();
 }
@@ -389,9 +389,9 @@ end:
         SceKill(pWork->ashley_task);
         pWork->ashley_task = NULL;
         if (pWork->is_wait == 1) {
-            SubCharCtrl((SCC_MODE)0, 0);
+            SubCharCtrl(SCC_MODE_WAIT, 0);
         } else {
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
     }
     PlSetHand(0, 0);
@@ -517,7 +517,7 @@ near:
         }
         SceSleep(1);
     }
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     Vec speed;
     Vec target = (Vec){ pSUB->pos.x - 500.0f, pSUB->pos.y, pSUB->pos.z };
     PSVECSubtract(&target, &pSUB->pos, &speed);
@@ -546,9 +546,9 @@ end:
     RMF_OFF(RMF_ASHLEY_PUSHES);
     pWork->ashley_task = NULL;
     if (pWork->is_wait == 1) {
-        SubCharCtrl((SCC_MODE)0, 0);
+        SubCharCtrl(SCC_MODE_WAIT, 0);
     } else {
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     SceExit();
 }
@@ -622,9 +622,9 @@ end:
         SceKill(pWork->ashley_task);
         pWork->ashley_task = NULL;
         if (pWork->is_wait == 1) {
-            SubCharCtrl((SCC_MODE)0, 0);
+            SubCharCtrl(SCC_MODE_WAIT, 0);
         } else {
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
     }
     PlSetHand(0, 0);

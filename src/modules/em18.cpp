@@ -86,8 +86,8 @@ static void Em18DamageCk(cEm18* em)
 {
     if (em->hp > 0 && !em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 1:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_7:
             em->hp = 0;
             EmSetDie(em);
             em->r_no[0] = 3;
@@ -290,7 +290,7 @@ static void Em18_R1_01(cEm18* em)
         }
         break;
     case 2:
-        if (SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0)) {
+        if (SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE)) {
             em->r_no[2]++;
         }
         break;
@@ -354,7 +354,7 @@ static void Em18TalkCk(cEm18* em)
         }
         break;
     }
-    ActBtn.set(ACTION_TYPE_0, SCE_PRIORITY_2, (void*)Em18ActTalk, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_TALK, SCE_PRIORITY_2, (void*)Em18ActTalk, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Em18ActTalk(cEm18* em)
@@ -363,7 +363,7 @@ static void Em18ActTalk(cEm18* em)
 
     switch (em->type) {
     case 1:
-        SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0);
+        SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
         pPL->dmg_info.time = 30;
         if (pSUB && !pSUB->dmg_info.isDamage()) {
             pSUB->dmg_info.time = 30;
@@ -381,7 +381,7 @@ static void Em18ActTalk(cEm18* em)
                 pSUB->dmg_info.time = 120;
             }
         } else {
-            SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0);
+            SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
             pPL->dmg_info.time = 30;
             if (pSUB && !pSUB->dmg_info.isDamage()) {
                 pSUB->dmg_info.time = 30;

@@ -184,11 +184,11 @@ static void Trolley_Run(cObjTrolley* obj)
         }
         if (obj->motion.seq_frame > 2865.0f) {
             if (obj->r_no[3]) {
-                ActBtn.set((ACTION_TYPE)0x1A, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
-                           (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_2, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
+                           ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x1A, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
-                           (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_2, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
+                           ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -369,7 +369,7 @@ static void Trolley_PlJump(cPlayer* pl)
         }
         pl->r_no[2]++;
     case 3:
-        ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2,
+        ActBtn.set(ACTION_TYPE_CLIMB, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2,
                    ACTION_FUNC_TYPE_CALL, NULL);
         if (Key.trg & 0x80000000 && pl->work1) {
             pl->work1--;

@@ -676,7 +676,7 @@ static void startTask()
     SceSleep(1);
     RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(false);
-    pWork->mission_start->init((CHAPTER_NO)24);
+    pWork->mission_start->init(CHAPTER_ADA_5);
     while (pWork->mission_start->move()) {
         SceSleep(1);
     }
@@ -685,7 +685,7 @@ static void startTask()
     pWork->mission_start->quit();
     pWork->mission_start->dump();
     delete pWork->mission_start;
-    FadeKill((FADE_NO)1);
+    FadeKill(FADE_NO_1);
     SceEventEnd(0);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r518s00.evd", 0, 0);
@@ -696,7 +696,7 @@ static void startTask()
     FadeOut(1, 0);
     SndBgmTblSet(0x518, 1);
     SndRoomBgmStart(0, 0);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     FadeOut(1, 0);
     SceSleep(1);
     while (!STA_CK(STATUS_FLAG_06)) {

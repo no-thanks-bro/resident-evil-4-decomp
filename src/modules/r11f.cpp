@@ -92,7 +92,7 @@ void R11fInit()
         if (!STA_CK(STATUS_FLAG_65)) {
             STA_ON(STATUS_FLAG_65);
             SubCharInit(1, pPL->pos, pPL->ang.y);
-            SubCharCtrl((SCC_MODE)1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
         SceAtSetEnable(8, false);
         if (pG->pl_costume != 4) {
@@ -109,8 +109,8 @@ void R11fInit()
     }
     if (getRoomEtcWindow(11, &pWork->window, 1)) {
         pWork->window->SetEnableDamage(false);
-        pWork->window->SetEtcFlag((cEmWindow::EtfWindow)3, true);
-        pWork->window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        pWork->window->SetEtcFlag(cEmWindow::ETF_NO_BREAK, true);
+        pWork->window->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
         pWork->window->be_flag &= ~BE_TRANS;
         pWork->window->hp = 0;
     }
@@ -191,7 +191,7 @@ static void bossTask()
     SndRoomBgmVolSet(0, 1, 600);
     SndRoomBgmVolSet(1, 1, 600);
     SceEventStart(false);
-    SubCharCtrl((SCC_MODE)2, 0);
+    SubCharCtrl(SCC_MODE_DESTROY, 0);
     SmdSetTrans(0x11, 0);
     SmdSetTrans(0xB, 0);
     SmdSetTrans(4, 0);
@@ -287,7 +287,7 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
             evt->CancelSet();
         } else {
             evt->ActBtnInit();
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x46, (ActionButton::DISP_FLAG)button,
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x46, (ActionButton::DISP_FLAG)button,
                        ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
@@ -435,7 +435,7 @@ static void endTask()
     CamCtrl.AreaOnOff(6, 0, 1);
     CamCtrl.UnsetAreaAttr(6, 0, 4);
     CamCtrl.SetAreaAttr(6, 0, 3);
-    pWork->window->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
+    pWork->window->SetEnableFence(true, cEmWindow::ENABLE_FENCE_ALL);
     while (EffGetAreaState(0) == 1) {
         SceSleep(1);
     }
@@ -456,7 +456,7 @@ static void endTask()
     SmdSetTrans(0x13, 1);
     Vec sub_pos = { 44154.0f, -8000.0f, -48080.0f };
     SubCharInit(1, sub_pos, 2.987f);
-    SubCharCtrl((SCC_MODE)0, 0);
+    SubCharCtrl(SCC_MODE_WAIT, 0);
     SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
@@ -465,7 +465,7 @@ static void ashleyTask()
 {
     SceSleep(30);
     if (!(SubCharGetStatus() & 0x20000000)) {
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     RoomSeCall(0, &pSUB->pos, 0, 0, pSUB);
     SceExit();

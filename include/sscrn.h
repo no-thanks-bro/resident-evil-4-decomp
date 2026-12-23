@@ -22,9 +22,24 @@ struct SS_SHOP_WORK;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
-enum SS_ATTR_FLAG { SS_ATTR_FLAG_0 };
+enum SS_ATTR_FLAG {
+    SS_ATTR_NONE = 0x0,
+    SS_ATTR_EVENT = 0x1,             /* the game waits as in an event */
+    SS_ATTR_IN_EVENT = 0x2,          /* STATUS_FLAG_2A was on when it was opened */
+    SS_ATTR_MESSAGE = 0x4            /* the case begins with a message */
+};
 
-enum SS_OPEN_FLAG { SS_OPEN_FLAG_0 };
+/* The screen that comes first */
+enum SS_OPEN_FLAG {
+    SS_OPEN_CASE = 0x1,
+    SS_OPEN_MAP = 0x2,
+    SS_OPEN_CASE_GET = 0x4,          /* the case, with an item that the player has found and that needs a place */
+    SS_OPEN_SHOP = 0x10,
+    SS_OPEN_TERM = 0x20,             /* a call over the radio */
+    SS_OPEN_FILE = 0x40,
+    SS_OPEN_ITEM = 0x80,
+    SS_OPEN_CAP = 0x100
+};
 
 struct SSCRN_SAVE_DATA {
     u8 mark_hidden;                  /* 0x00: a bit for each kind of mark on the map: it is not shown */
@@ -43,8 +58,8 @@ struct SUB_SCREEN {
     char path[0x28];                 /* 0x00: of the data: SS/eng/... */
     u8 is_run;                       /* 0x28: 0 = the task ends */
     u8 field_0x29[0x3];              /* 0x29 */
-    s32 open_flag;                   /* 0x2C: which screen was called: 1 = the case, 2 = the map, 0x10 = the shop ... */
-    s32 attr;                        /* 0x30: SS_ATTR_FLAG: 1 = the game waits as in an event */
+    s32 open_flag;                   /* 0x2C: SS_OPEN_FLAG */
+    s32 attr;                        /* 0x30: SS_ATTR_FLAG */
     s32 exit_flag;                   /* 0x34: which screen it was left from, 0 = still open */
     u32 model_flag;                  /* 0x38: 0x1 = the models of the screens have their memory */
     s32 wait_time;                   /* 0x3C: until it can be opened */
@@ -167,6 +182,12 @@ void SubScreenReleaseDll();
 void SubScreenExitCore(SUB_SCREEN*);
 
 extern SUB_SCREEN SubScreenWk;
+/* ID_CLASS of IdSub that all these screens share */
+#define ID_SS_MENU ID_CLASS_0        /* the main menu */
+#define ID_SS_CASE ((ID_CLASS)1)
+#define ID_SS_MONEY ((ID_CLASS)2)
+#define ID_SS_MARK ((ID_CLASS)4)
+
 extern IDSystem IdSub; /* the pictures of the screens */
 extern IDSystem IdNum; /* and those that are many of a kind: numbers, marks */
 void SubScreenExit();

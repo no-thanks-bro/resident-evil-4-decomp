@@ -507,10 +507,10 @@ static void keyTask()
 static void lockTask()
 {
     if (ItemMgr.num(0x8B) == 0) {
-        SceUpCut(0, -1, 4, (UP_CUT_ATTR)0);
+        SceUpCut(0, -1, 4, UP_CUT_ATTR_NONE);
     } else {
         SndCall(6, 4, NULL, 0, 0, NULL);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

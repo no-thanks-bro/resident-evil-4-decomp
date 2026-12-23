@@ -228,7 +228,7 @@ void R11cInit()
         stockDataAdd(merchantData, stock_r11c, 0);
     }
     merchantChar.setChar(&merchant_info_A, merchantData, g_item_price_tbl, g_item_price_tbl, level_price);
-    TexRenderInit(&pWork->tex_render, 0, (RTX_REPTYPE)2);
+    TexRenderInit(&pWork->tex_render, 0, RTX_REPTYPE_2);
     CamCtrl.AreaOnOff(1, 0, 0);
 }
 
@@ -259,7 +259,7 @@ static void subCharSet()
     EmReadSearch(4, NULL, 0);
     STA_ON(STATUS_FLAG_65);
     SubCharInit(1, pPL->pos, pPL->ang.y);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
 }
 
 /* The enemies put the ladders up again that the player threw down. */
@@ -560,7 +560,7 @@ static void fightTask()
     gateInit();
     STA_ON(STATUS_FLAG_65);
     SubCharInit(1, pPL->pos, pPL->ang.y);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     if (!CkEmDie(0xC8)) {
         pG->em_list[0xC8].flag &= ~0x2;
         EmSetFromList2(0xC8, 0);
@@ -606,7 +606,7 @@ static void fightTask()
     SmdGetObjPtr(0x3F)->setTrans(false);
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
     RMF_OFF(RMF_FIGHT_ON);
-    SceSetChapterEnd((CHAPTER_NO)4, -1);
+    SceSetChapterEnd(CHAPTER_2_2, -1);
     SceExit();
 }
 

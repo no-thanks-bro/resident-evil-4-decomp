@@ -80,7 +80,7 @@ void R113Init()
     if (!Flg_ck(pG->door_flag, 4) && STA_CK(STATUS_FLAG_65)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)doorAshleyTask, NULL, 1);
     }
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)r103_initCesspit, &cesspit, 0, SCE_PRIORITY_2, NULL);
     r103_setSubMissionTarget(8);
     if (getRoomEtcRack(6, &rack, 1)) {
@@ -222,7 +222,7 @@ static void sceneTask()
     pWork->str_id = 0xFFFFFFFF;
     SceEventStart(false);
     SceSetEventCancel(true, (void*)sceneEnd, NULL, -1, true);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     pWork->str_id = SndStrReq(1, 0x27, 0x80000003, 0, 0, 0.0f);
     pPL->setNoSuspend(1);
     pSUB->setNoSuspend(1);
@@ -305,7 +305,7 @@ static void sceneTask()
 static void doorAshleyTask()
 {
     if (CheckAshleyActive() == 1) {
-        ActBtn.set((ACTION_TYPE)0x16, SCE_PRIORITY_5, (void*)sceneTask, NULL, 0x80, (ActionButton::DISP_FLAG)1,
+        ActBtn.set(ACTION_TYPE_PIGGYBACK, SCE_PRIORITY_5, (void*)sceneTask, NULL, 0x80, ActionButton::BTN_A,
                    ACTION_FUNC_TYPE_TASK, NULL);
     }
     SceExit();
@@ -314,7 +314,7 @@ static void doorAshleyTask()
 static void doorTask()
 {
     if (!Flg_ck(pG->door_flag, 4)) {
-        SceUpCut(0, -1, 10, (UP_CUT_ATTR)0);
+        SceUpCut(0, -1, 10, UP_CUT_ATTR_NONE);
     } else {
         SceAtExecute(2);
     }

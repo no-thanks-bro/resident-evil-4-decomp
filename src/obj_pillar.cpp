@@ -149,10 +149,10 @@ static void Pillar_Break(cObjPillar* obj)
         PSMTXMultVec(inv, &pPL->pos, &v);
         if (v.x > -2000.0f && v.x < 2000.0f && v.z > -1000.0f) {
             if (wk->button) {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Pillar_BreakAct, obj, 1, (ActionButton::DISP_FLAG)3,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Pillar_BreakAct, obj, 1, ActionButton::BTN_L_R,
                            ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Pillar_BreakAct, obj, 1, (ActionButton::DISP_FLAG)4,
+                ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Pillar_BreakAct, obj, 1, ActionButton::BTN_A_B,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -280,10 +280,10 @@ static void Pillar_Throw(cObjPillar* obj)
             wk->hit = 1;
         }
         if (wk->button) {
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Pillar_ThrowAct, obj, 1, (ActionButton::DISP_FLAG)3,
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Pillar_ThrowAct, obj, 1, ActionButton::BTN_L_R,
                        ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Pillar_ThrowAct, obj, 1, (ActionButton::DISP_FLAG)4,
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)Pillar_ThrowAct, obj, 1, ActionButton::BTN_A_B,
                        ACTION_FUNC_TYPE_CALL, NULL);
         }
     }

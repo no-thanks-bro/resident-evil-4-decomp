@@ -177,7 +177,7 @@ void R502Init()
     } else if (RSF_CK(pG->room_no, RSF_DIAL_DONE)) {
         if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
             SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
-            SceAtPtr(0xA)->act_type = 0x28;
+            SceAtPtr(0xA)->act_type = ACTION_TYPE_TAKE;
             float width = DOOR_WIDTH;
             cObj* door0 = SmdGetObjPtr(0x32);
             cObj* door1 = SmdGetObjPtr(0x33);
@@ -206,7 +206,7 @@ void R502Init()
     SceExec(SCE_TASK_ANY, (void*)targetTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)scenarioTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceAtSetActColor(4, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(4, SCEAT_ACT_COL_GREEN);
     SmdGetObjPtr(200)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(200)->pos.y -= GATE_HEIGHT;
     SceAtSetEnable(0x15, false);
@@ -252,7 +252,7 @@ static void targetTask()
                 break;
             }
             SceEventStart(true);
-            SceUpCut(1, 0x15, 0, (UP_CUT_ATTR)4);
+            SceUpCut(1, 0x15, 0, UP_CUT_ATTR_CAMERA_STAYS);
             CamCtrl.Comeback(0);
             SceEventEnd(0);
         }
@@ -266,11 +266,11 @@ static void crestTask()
     if (!SceCheckEventStart()) {
         SceExit();
     }
-    SceUpCut(0, 0x16, 7, (UP_CUT_ATTR)4);
+    SceUpCut(0, 0x16, 7, UP_CUT_ATTR_CAMERA_STAYS);
     SCF_ON(SCENARIO_FLAG_BB);
     if (ItemMgr.num(ITEM_CREST) == 1) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     CamCtrl.Comeback(0);
     SceExit();
@@ -484,7 +484,7 @@ static void takeTask()
     SceAtExecute(0x82);
     SceAtSetEnable(0xA, false);
     SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)dialTask, NULL, 1);
-    SceAtPtr(0xA)->act_type = 1;
+    SceAtPtr(0xA)->act_type = ACTION_TYPE_CHECK;
     gateStart(0);
     RSF_ON(pG->room_no, RSF_TAKEN);
     SceExit();
@@ -621,7 +621,7 @@ static void dialTask()
         SceEventEnd(0);
         if (ItemMgr.num(ITEM_CREST) == 1 || ItemMgr.num(ITEM_CREST_PART) == 1) {
             FadeOut(1, 0);
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         CamCtrl.Comeback(0);
         SceExit();
@@ -632,7 +632,7 @@ static void dialTask()
         CamCtrl.CutCall(5);
         moveDoor(0);
         SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
-        SceAtPtr(0xA)->act_type = 0x28;
+        SceAtPtr(0xA)->act_type = ACTION_TYPE_TAKE;
         CamCtrl.Comeback(0);
         SceEventEnd(0);
         SceExit();
@@ -679,7 +679,7 @@ static void dialTask()
             moveDoor(0);
             SceAtSetEnable(2, true);
             SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
-            SceAtPtr(0xA)->act_type = 0x28;
+            SceAtPtr(0xA)->act_type = ACTION_TYPE_TAKE;
             break;
         }
         SceSleep(1);
@@ -1095,14 +1095,14 @@ static void initAgain()
     SceExec(SCE_TASK_ANY, (void*)targetTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)scenarioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(0x8C, false);
-    SceAtPtr(0xA)->act_type = 0x28;
+    SceAtPtr(0xA)->act_type = ACTION_TYPE_TAKE;
     SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTaskAgain, NULL, 1);
     SmdGetObjPtr(0x32)->pos.x += width;
     SmdGetObjPtr(0x33)->pos.x -= width;
     SmdGetObjPtr(0x32)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x33)->be_flag |= BE_MOVE;
     SceExec(SCE_TASK_ANY, (void*)crestTaskAgain, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceAtSetActColor(4, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(4, SCEAT_ACT_COL_GREEN);
     if (!RSF_CK(pG->room_no, RSF_CREST_SET)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)crestTask, NULL, 1);
         SceAtSetEnable(0x18, false);

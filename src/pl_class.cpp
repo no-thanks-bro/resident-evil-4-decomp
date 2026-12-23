@@ -704,48 +704,48 @@ int cPlayer::actionSelect()
     }
     wallCheck(this);
     if (push->catchCheck()) {
-        ActBtn.set((ACTION_TYPE)6, SCE_PRIORITY_2, (void*)actPush, NULL, 0x10, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_PUSH, SCE_PRIORITY_2, (void*)actPush, NULL, 0x10, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (fallCheck(this)) {
-        ActBtn.set((ACTION_TYPE)4, SCE_PRIORITY_2, (void*)actFall, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_JUMP_DOWN, SCE_PRIORITY_2, (void*)actFall, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (fanceCheck(this)) {
-        ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_JUMP_OVER, SCE_PRIORITY_2, (void*)actFance, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (jumpCheck(this)) {
-        ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actJump, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_JUMP_OVER, SCE_PRIORITY_2, (void*)actJump, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (windowCheck(this, &dir, &window)) {
         if (window->ChkStatus() & 1) {
             if (dir == 2) {
-                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_OUT, SCE_PRIORITY_2, (void*)actWindow, window, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_OVER, SCE_PRIORITY_2, (void*)actFance, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else {
             if (dir == 0) {
-                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_OUT, SCE_PRIORITY_2, (void*)actWindow, window, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             }
             if (dir == 1) {
-                ActBtn.set((ACTION_TYPE)3, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_IN, SCE_PRIORITY_2, (void*)actWindow, window, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             }
             if (dir == 2) {
-                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set(ACTION_TYPE_JUMP_OUT, SCE_PRIORITY_2, (void*)actWindow, window, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
     }
     switch (stepCheck(this)) {
     case 1:
-        ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_2, (void*)actStepUp, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CLIMB_UP, SCE_PRIORITY_2, (void*)actStepUp, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 2:
-        ActBtn.set((ACTION_TYPE)9, SCE_PRIORITY_2, (void*)actStepDown, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CLIMB_DOWN, SCE_PRIORITY_2, (void*)actStepDown, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 3:
-        ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_2, (void*)actStepUp2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CLIMB_UP, SCE_PRIORITY_2, (void*)actStepUp2, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 4:
-        ActBtn.set((ACTION_TYPE)0x40, SCE_PRIORITY_2, (void*)actStepDown2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_HOP_DOWN, SCE_PRIORITY_2, (void*)actStepDown2, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     }
     checkXbutton();
@@ -762,15 +762,15 @@ void cPlayer::dmgCheck()
         return;
     }
     switch (DmgMgr.hitCheck(&getPartsPtr(0)->world, NULL)) {
-    case 2:
-    case 8:
+    case DMG_TYPE_2:
+    case DMG_TYPE_8:
         setDamage(0, 0, 0, 8, 123.0f);
         break;
-    case 1:
-    case 5:
+    case DMG_TYPE_FIRE:
+    case DMG_TYPE_FIRE_5:
         setDamage(0, 3, 0, 25, 123.0f);
         break;
-    case 4:
+    case DMG_TYPE_FIRE_4:
         setDamage(0, 10, 0, 24, 123.0f);
         break;
     }
@@ -1290,7 +1290,7 @@ int cPlayer::endCamera()
             CameraMove();
         }
         Flg_off(&pl_flag, 29);
-        SPF_OFF((STOP_FLAG)0);
+        SPF_OFF(STOP_FLAG_00);
         ret = 1;
     }
     if (pl_flag & 0x8) {
@@ -1312,7 +1312,7 @@ void cPlayer::endEvent(u32 mode)
 void cPlayer::endEvent0(u32 mode)
 {
     if (pl_flag & 2) {
-        if (pG->pl_type == 2 && SYS_CK((SYSTEM_FLAG)19)) {
+        if (pG->pl_type == 2 && SYS_CK(SYSTEM_FLAG_13)) {
             setRightHand(1);
         }
         setTrans(true);
@@ -1592,7 +1592,7 @@ cPlNeck::cPlNeck(cModel* model)
 
 void cPlNeck::init(u32 up, u32 side, u16 frame)
 {
-    if (SYS_CK((SYSTEM_FLAG)19)) {
+    if (SYS_CK(SYSTEM_FLAG_13)) {
         up = PlData(68);
         side = PlData(69);
     }
@@ -1668,12 +1668,12 @@ void cPlNeck::move()
         }
         if (ang < 0.0f && mot_flag) {
             mot_flag &= ~1;
-            if (!SYS_CK((SYSTEM_FLAG)19)) {
+            if (!SYS_CK(SYSTEM_FLAG_13)) {
                 motSet(mot, pPL->motion.seq_frame);
             }
         } else if (ang > 0.0f && mot_flag == 0) {
             mot_flag |= 1;
-            if (!SYS_CK((SYSTEM_FLAG)19)) {
+            if (!SYS_CK(SYSTEM_FLAG_13)) {
                 motSet(mot2, pPL->motion.seq_frame);
             }
         }
@@ -1689,7 +1689,7 @@ void cPlNeck::move()
             }
         }
     }
-    if (SYS_CK((SYSTEM_FLAG)19)) {
+    if (SYS_CK(SYSTEM_FLAG_13)) {
         cParts* parts = pPL->getPartsPtr(4);
 
         parts->flag |= 0x40000000;
@@ -1705,7 +1705,7 @@ void cPlNeck::motSet(u32 mot, u16 frame)
 {
     cPlayer* pl = pPL;
 
-    if (SYS_CK((SYSTEM_FLAG)19)) {
+    if (SYS_CK(SYSTEM_FLAG_13)) {
         return;
     }
     if (IsValidAdr(mot)) {

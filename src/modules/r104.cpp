@@ -187,7 +187,7 @@ void R104Init()
     }
     if (!RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
         if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
-            EvtMgr.EvtReadMram("event/evd/r104s20.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+            EvtMgr.EvtReadMram("event/evd/r104s20.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         }
         SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)event20Task, NULL, 1);
     }
@@ -479,15 +479,15 @@ static void keyTask()
 
 static void lockTask()
 {
-    SceUpCut(0, 12, 2, (UP_CUT_ATTR)4);
+    SceUpCut(0, 12, 2, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0xA6) == 0) {
         if (ItemMgr.num(0xA4) == 1 && ItemMgr.num(0xA5) == 1) {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         } else {
             CamCtrl.Comeback(0);
         }
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }
@@ -641,7 +641,7 @@ static void event20Task()
     pWork->em.setPtr(em, true);
     setPosAng(pPL, -11843.0f, 0.0f, 12672.0f, 0.5f);
     FadeOut(1, 0);
-    SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
+    SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
     SceSleep(1);
     pWork->bgm_task = SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
@@ -710,7 +710,7 @@ static void event00Task()
     SceExec(SCE_TASK_ANY, (void*)patrolTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SndBgmTblSet(0x104, 3);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     if (!skip) {
         STA_OFF(STATUS_FLAG_73);
         OpeSetOpenTerm((OpeMdtNo)4, 0, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -754,10 +754,10 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
             if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                 evt->ActBtnInit();
                 if (!RMF_CK(RMF_BUTTON_KIND)) {
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, ActionButton::BTN_A_B,
                                ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3,
+                    ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, ActionButton::BTN_L_R,
                                ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else {

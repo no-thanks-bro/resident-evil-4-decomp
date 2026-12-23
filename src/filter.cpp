@@ -587,7 +587,7 @@ void FILTER::ClearStcl(u8 r, u8 g, u8 b, u8 a, BUFFTYPE dst)
 void ADJUSTSCREEN::Trans()
 {
     OTW otw;
-    otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 0);
+    otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 0);
 }
 
 /* Makes the picture a little greener and darker. */

@@ -88,7 +88,7 @@ static const AtEffInfo eff_info = {
 void R301Init()
 {
     pWork = (R301_WORK*)mem_calloc(sizeof(R301_WORK), NULL, 0, true, 13, 16);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)emTask0, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, RSF_WAITING_SET)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emTask5, NULL, 1);

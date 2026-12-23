@@ -669,8 +669,8 @@ static void r1_throw(cEmWep* em)
             }
             em->setFall(0, NULL, 20.0f);
             ctrl = GetCtrlCtrl12();
-            Ctrl12Set(ctrl, (CTRL12_ID)6, 30);
-            Ctrl12Set(ctrl, (CTRL12_ID)8, 120);
+            Ctrl12Set(ctrl, CTRL12_ID_6, 30);
+            Ctrl12Set(ctrl, CTRL12_ID_8, 120);
         }
     }
     PSVECSubtract(&em->pos, &em->old_pos, &d);
@@ -751,8 +751,8 @@ static void r1_throwScythe(cEmWep* em)
                 plHeadBreak();
             }
             ctrl = GetCtrlCtrl12();
-            Ctrl12Set(ctrl, (CTRL12_ID)6, 30);
-            Ctrl12Set(ctrl, (CTRL12_ID)8, 120);
+            Ctrl12Set(ctrl, CTRL12_ID_6, 30);
+            Ctrl12Set(ctrl, CTRL12_ID_8, 120);
         }
     }
     PSVECSubtract(&em->pos, &em->old_pos, &d);
@@ -887,8 +887,8 @@ static void r1_shot(cEmWep* em)
             EffectEspgenDelete(0, wk->esp_no, em);
             EffectEfmDelete(0, wk->esp_no, em);
             ctrl = GetCtrlCtrl12();
-            Ctrl12Set(ctrl, (CTRL12_ID)6, 30);
-            Ctrl12Set(ctrl, (CTRL12_ID)8, 120);
+            Ctrl12Set(ctrl, CTRL12_ID_6, 30);
+            Ctrl12Set(ctrl, CTRL12_ID_8, 120);
             return;
         }
         yarare = EmAtkLineHitCkSub(&em->old_pos, &em->pos, &hit_pos, &hit_dir);
@@ -1429,7 +1429,7 @@ static void r1_grenadeThrow(cEmWep* em)
         return;
     }
     if (wk->bomb_timer < 25 && em->pl_dist < 36000000.0f && wk->avoid == 0) {
-        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)pushAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_11, (void*)pushAvoid, em, 1, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
     }
     wk->speed.y -= 15.0f;
     PSVECAdd(&em->pos, &wk->speed, &em->pos);

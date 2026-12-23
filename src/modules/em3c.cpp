@@ -765,10 +765,10 @@ void Em3c_R1_01(cEm3c* em)
     if (wk->act_end == 0) {
         switch (wk->act_no) {
         case 1:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)Em3cActAvoid, em, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)Em3cActAvoid, em, 0x42, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         case 2:
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)Em3cActAvoid, em, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, (void*)Em3cActAvoid, em, 0x42, ActionButton::BTN_A_B, ACTION_FUNC_TYPE_CALL, NULL);
             break;
         }
     }

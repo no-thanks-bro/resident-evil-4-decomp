@@ -53,7 +53,7 @@ void R22aInit()
     if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtSetEnable(6, true);
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)R22A_Event, NULL, 1);
-        EvtMgr.EvtReadMram("event/evd/r22as00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r22as00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     } else {
         SceAtSetEnable(6, false);
     }
@@ -165,7 +165,7 @@ void R22A_Event()
     SceEventEnd(0);
     SCF_ON(SCENARIO_FLAG_2F);
     SceAtInitSaveItem();
-    SceSetChapterEnd((CHAPTER_NO)0xD, 1);
+    SceSetChapterEnd(CHAPTER_4_4, 1);
     SceExit();
 }
 

@@ -6,7 +6,17 @@
 struct TEXHeader;
 struct TEXPalette;
 
-enum TEX_OWNER { TEX_OWNER_0 };
+/* Who loaded a texture: TexRelease() frees all of one owner. */
+enum TEX_OWNER {
+    TEX_OWNER_0,                     /* the texture is not in use */
+    TEX_OWNER_COCKPIT = 4,
+    TEX_OWNER_6 = 6,                 /* 6, 7: screens that fill the picture: title, card, result ... */
+    TEX_OWNER_7,
+    TEX_OWNER_SS_COMMON,             /* what all sub screens need */
+    TEX_OWNER_SS,                    /* the sub screen that is shown */
+    TEX_OWNER_OPTION,
+    TEX_OWNER_SCOPE
+};
 
 /* Head of the pictures of an animation. */
 struct cAnm {

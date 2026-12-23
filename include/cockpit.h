@@ -79,7 +79,12 @@ public:
     u8 key_type;                     /* 0x03: SYSTEM_SAVE::key_type of the picture */
     /* size 0x4 */
 
-    enum DISP_FLAG { DISP_FLAG_0 };
+    /* Which buttons are shown, and with cActionButton::checkButton() which ones he has to press. For those with
+       a number only the picture is known: who shows them looks at the buttons himself. */
+    enum DISP_FLAG {
+        BTN_NONE, BTN_A, BTN_A_2, BTN_L_R, BTN_A_B, BTN_B, BTN_SUB, BTN_9 = 9, BTN_10, BTN_11, BTN_12, BTN_13, BTN_A_14,
+        BTN_15, BTN_16
+    };
 
     void roomInit();
     void move();

@@ -291,9 +291,9 @@ public:
     /* size 0x158 */
 
     enum AliveEvtType { ALIVE_EVT_RUN, ALIVE_EVT_ALL };
-    enum EvtReadBlockType { EvtReadBlockType_0 };
+    enum EvtReadBlockType { EvtReadBlockType_0, EvtReadBlockType_1 };
     enum EvtReadLoadType { EvtReadLoadType_0 };
-    enum EvtTsfFlag { EvtTsfFlag_0 };
+    enum EvtTsfFlag { EvtTsfFlag_0, EvtTsfFlag_1 };
 
     EventMgr();
     virtual ~EventMgr();

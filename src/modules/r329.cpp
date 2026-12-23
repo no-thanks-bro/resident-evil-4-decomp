@@ -100,7 +100,7 @@ static void eventS00()
     SCF_ON(SCENARIO_FLAG_41);
     STA_ON(STATUS_FLAG_65);
     SubCharInit(1, pPL->pos, pPL->ang.y);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     pSUB->setPos(-1890.0f, -922.0f, -662.0f);
     pSUB->setAng(0.0f, -1.5f, 0.0f);
     SndBgmTblSet(0x329, 1);

@@ -667,9 +667,9 @@ static void checkGonAt()
                 for (int j = 0; j < 3; j++) {
                     SceAtSetEnable(at[j], true);
                     if (STA_CK(STATUS_FLAG_1A)) {
-                        SceAtSetActType(at[j], 0x24);
+                        SceAtSetActType(at[j], ACTION_TYPE_GET_OFF);
                     } else {
-                        SceAtSetActType(at[j], 0x23);
+                        SceAtSetActType(at[j], ACTION_TYPE_GET_ON);
                     }
                 }
             }
@@ -2461,7 +2461,7 @@ static void fallEnd()
     FadeOut(1, 0);
     pG->em_list[32].flag &= ~2;
     pWork->em[EM_AFTER_FALL].setEm(32, -1, true, true, true);
-    FadeKill((FADE_NO)1);
+    FadeKill(FADE_NO_1);
     RSF_ON(pG->room_no, RSF_FALL_END);
     CamCtrl.Comeback(0);
     Vec pos;
@@ -2508,7 +2508,7 @@ static void atKey0()
     SceMesSet(0, 0, 1, 100, mesBottom());
     if (ItemMgr.num(0x31)) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -2548,7 +2548,7 @@ static void atKey1()
     SceMesSet(2, 0, 1, 100, mesBottom());
     if (ItemMgr.num(0x33)) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);

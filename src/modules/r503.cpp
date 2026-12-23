@@ -493,7 +493,7 @@ static void puzzleEnd(int solved)
         EvtMgr.EvtReadExec("event/evd/r503s00.evd", 0, 0x10);
         RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
         SceSetEventCancel(false, NULL, NULL, -1, true);
-        SceSetMissionEnd((CHAPTER_NO)20, 21);
+        SceSetMissionEnd(CHAPTER_ADA_1, 21);
         SceEventEnd(0);
     } else {
         SceEventEnd(0);

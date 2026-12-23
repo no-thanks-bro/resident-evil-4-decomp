@@ -193,7 +193,7 @@ int MercSysInitRoom(MercSysInitWork* init)
     pPL->setAng(init->ang);
     pPL->matUpdate();
     CamCtrl.Comeback(0);
-    SceExec(0x14, (void*)MercSysMoveMain, work, 4, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)MercSysMoveMain, work, 4, SCE_PRIORITY_2, NULL);
 
     int str_no[MERC_PLAYER_NUM] = { 63, 64, 65, 66, 61 };
     work->str_id = SndStrReq(0, str_no[work->player], 0x80000003, 0, 0, 0.0f);
@@ -929,13 +929,13 @@ void MercID::init(u32 num)
 
 void MercID::set()
 {
-    IdTexRelease((TEX_OWNER)6);
-    IdTexDataLoad(tex, (TEX_OWNER)6);
+    IdTexRelease(TEX_OWNER_6);
+    IdTexDataLoad(tex, TEX_OWNER_6);
 }
 
 void MercID::kill()
 {
-    IdTexRelease((TEX_OWNER)6);
+    IdTexRelease(TEX_OWNER_6);
     id_sys.kill(0xFF, (ID_CLASS)ID_MERC);
     id_sys.kill(0xFF, (ID_CLASS)ID_MERC_MES);
 }
@@ -964,7 +964,7 @@ int MercResult::init(MercSysWork* work)
     int id = DvdReadN(name, 0, 0, 0, 0, 5, SOURCE_FILE, 1949);
     Dvd.ReadCheck(id, NULL, NULL, &addr);
     data = (u32*)addr;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
     tex = DataAdr(data, 4);
     player_id[0] = (_ID_FILE_HEADER*)DataAdr(data, 5);
@@ -974,7 +974,7 @@ int MercResult::init(MercSysWork* work)
     player_id[4] = (_ID_FILE_HEADER*)DataAdr(data, 9);
     get_id = (_ID_FILE_HEADER*)DataAdr(data, 10);
     complete_id = (_ID_FILE_HEADER*)DataAdr(data, 11);
-    IdTexDataLoad(tex, (TEX_OWNER)7);
+    IdTexDataLoad(tex, TEX_OWNER_7);
     IdSys.set(player_id[work->result_player], 0xFF, (ID_CLASS)ID_MERC_RESULT, 13, 6, 0);
     r_no = 0;
     count = 0;
@@ -1136,11 +1136,11 @@ void AdaResult::init()
     int id_no = DvdReadN(name, 0, 0, 0, 0, 5, SOURCE_FILE, 2278);
     Dvd.ReadCheck(id_no, NULL, NULL, &addr);
     data = (u32*)addr;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
     tex = DataAdr(data, 4);
     id = (_ID_FILE_HEADER*)DataAdr(data, 5);
-    IdTexDataLoad(tex, (TEX_OWNER)7);
+    IdTexDataLoad(tex, TEX_OWNER_7);
     IdSys.set(id, 0xFF, (ID_CLASS)ID_MERC_RESULT, 13, 6, 0);
     r_no = 0;
     count = 0;

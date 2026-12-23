@@ -76,7 +76,7 @@ void R51cInit()
     SceAtDataSet_exec(0x21, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
     SceAtDataSet_exec(0x1F, SCE_LEVEL_ANY, 0, (void*)battleTask, NULL, 1);
     WireSetMot((WireIdEnum)6, DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 34));
-    SceAtSetActColor(0x21, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(0x21, SCEAT_ACT_COL_GREEN);
     EffSetRoomSeFunc(r51cSeFunc00, 0);
     EffSetRoomSeFunc(r51cSeFunc01, 1);
 }

@@ -947,7 +947,7 @@ static void eventTask()
     RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(2, false);
     SCF_ON(SCENARIO_FLAG_39);
-    SubCharCtrl((SCC_MODE)2, 0);
+    SubCharCtrl(SCC_MODE_DESTROY, 0);
     STA_OFF(STATUS_FLAG_65);
     EvtMgr.EvtReadExec("event/evd/r213s00.evd", 0, 0);
     EvtMgr.EvtPosSet(63.1873f, -0.00109f, -47515.3f, -1.76429f);

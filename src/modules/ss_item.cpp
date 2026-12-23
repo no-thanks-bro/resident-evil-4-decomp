@@ -174,7 +174,7 @@ static void itemCameraInit(SUB_SCREEN* wk, CAMERA* camera) { sscrnCameraInit(wk,
 
 void SsItemInit::init(SUB_SCREEN* wk)
 {
-    if (wk->open_flag == 0x80) {
+    if (wk->open_flag == SS_OPEN_ITEM) {
         step = 2;
     } else {
         step = 0;
@@ -207,16 +207,16 @@ void SsItemInit::move(SUB_SCREEN* wk)
         }
         break;
     case 2:
-        IdSys.dispSw((ID_CLASS)0x21, true);
-        IdSys.dispSw((ID_CLASS)0x32, true);
-        IdSub.dispSw((ID_CLASS)2, true);
-        IdSys.dispSw((ID_CLASS)0x34, true);
+        IdSys.dispSw(ID_LIFE_METER, true);
+        IdSys.dispSw(ID_WEAPON, true);
+        IdSub.dispSw(ID_SS_MONEY, true);
+        IdSys.dispSw(ID_LASER, true);
         sscrnDataFilename(wk, "ss_item.dat");
         read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0xD5);
         if (read_id <= 0) {
             break;
         }
-        if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
+        if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_ITEM) {
             sscrnModelFree(wk);
             generalModelAlloc(wk);
             playerModelInit();
@@ -241,13 +241,13 @@ void SsItemInit::move(SUB_SCREEN* wk)
         step++;
     }
     case 4:
-        if (wk->open_flag == 0x80) {
+        if (wk->open_flag == SS_OPEN_ITEM) {
             FadeSet(0, (_GXColor){ 0, 0, 0, 0xFF }, (_GXColor){ 0, 0, 0, 0 }, 5, 0, 0x80000000);
         }
         change(0, wk);
         break;
     }
-    if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
+    if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_ITEM) {
         if (g_pPl) {
             g_pPl->alpha2 = 0.0f;
         }
@@ -277,7 +277,7 @@ void SsItemMain::init(SUB_SCREEN* wk)
     now = select;
 
     itemCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->item_data, 5), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->item_data, 5), TEX_OWNER_SS);
     if (IdSub.setCk(ID_MENU) == 0) {
         IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MENU, 5, 2, 0);
     }
@@ -317,7 +317,7 @@ void SsItemMain::init(SUB_SCREEN* wk)
     IdSub.unitPtr(0x71, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
     IdSub.unitPtr(0x72, ID_COMMAND)->be_flag &= ~ID_BE_TRANS;
     sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
-    if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
+    if (wk->old_screen_no == 2 && wk->open_flag != SS_OPEN_ITEM) {
         wk->pl_fade_out = 0;
         wk->pl_fade_time = 10;
     }
@@ -360,7 +360,7 @@ void SsItemMain::move(SUB_SCREEN* wk)
                 change(5, wk);
                 break;
             default:
-                if (wk->open_flag != 0x80 && after == now && (Key.trg & KEY_NEXT_SCREEN)) {
+                if (wk->open_flag != SS_OPEN_ITEM && after == now && (Key.trg & KEY_NEXT_SCREEN)) {
                     wk->exit_flag = 0;
                     wk->old_screen_no = 0;
                     change(0, wk);
@@ -703,7 +703,7 @@ static int cursorMove(SUB_SCREEN* wk, int is_second)
     int ret = 0;
     int i;
 
-    if (wk->open_flag == 0x80) {
+    if (wk->open_flag == SS_OPEN_ITEM) {
         work->row = 0;
     } else if (is_second == 0) {
         s8 old_row = work->row;

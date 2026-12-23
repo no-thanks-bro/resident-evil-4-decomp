@@ -192,7 +192,7 @@ void R333EventS00()
     DPF_ON(DISP_FLAG_07);
     SceSleep(15);
     for (u32 i = 0; i < 150; i++) {
-        ActBtn.set((ACTION_TYPE)0x31, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0x10, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_ACCELERATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_16, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     SceExit();
@@ -267,7 +267,7 @@ static void setTexBlend()
         water->field_0x01 = 0;
         water->tex[0].no = 0xF7;
         water->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(7);
@@ -369,7 +369,7 @@ static void useKey()
 {
     if (CheckDoorJumpWithAshley() == 1) {
         if (ItemMgr.num(0x88)) {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
     } else {
         cMes.MesSet(0x76, 100, mesBottom(), 1, 0, 0, 4);
@@ -422,7 +422,7 @@ static void ending()
     SPF_OFF(STOP_FLAG_19);
     SceSleep(2);
     systemVISetBlack(1);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     ScreenReSize(512, 448);
     Bg_color_setting(true);
     Sofdec.Initialize("movie/r333s20.sfd", 0);
@@ -435,7 +435,7 @@ static void ending()
     systemVISetBlack(1);
     ScreenReSize(640, 448);
     systemVISetBlack(0);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     Bg_color_setting(true);
     SYS_ON(SYSTEM_FLAG_15);
     Cckpt.lifeMeterDisp(false);
@@ -606,6 +606,6 @@ static void setIdData()
 {
     u32* data = pWork->id_data;
 
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)0x28, 13, 6, 0);
 }

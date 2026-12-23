@@ -81,7 +81,7 @@ void R11bInit()
     Flg_off(pG->door_flag, 0x1E);
     Flg_off(pG->door_flag, 0x23);
     pWork = (R11B_WORK*)mem_calloc(sizeof(R11B_WORK), NULL, 0, true, 13, 16);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EvtMgr.SetFunc("evt_r11bs00_func", (u32)Evt_R11BS00_Func);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
@@ -184,8 +184,8 @@ void R11bInit()
         obj->setMotion(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35),
                        DataAdr(pG->room_data, 36));
     }
-    TexRenderInit(&pWork->tex_render[0], 0xE0, (RTX_REPTYPE)2);
-    TexRenderInit(&pWork->tex_render[1], 0xE0, (RTX_REPTYPE)2);
+    TexRenderInit(&pWork->tex_render[0], 0xE0, RTX_REPTYPE_2);
+    TexRenderInit(&pWork->tex_render[1], 0xE0, RTX_REPTYPE_2);
     FlrAtSetDefVal(0, 0, 3);
     pWork->em_shore[0].setPtr(0x53, -1, false);
     pWork->em_shore[1].setPtr(0x54, -1, false);

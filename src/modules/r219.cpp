@@ -58,7 +58,7 @@ void R219Init()
         SndRoomBgmStart(0, 0);
     }
     SceSetItemEvent(4, 0x84, RSF_BOX_OPEN, 3, (void*)boxOpened, (void*)boxOpen, NULL, false);
-    SceAtPtr(4)->act_type = 1;
+    SceAtPtr(4)->act_type = ACTION_TYPE_CHECK;
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0xC01, 0, NULL, NULL);
 }
 
@@ -91,7 +91,7 @@ static void doorPush(int no)
     pl->setRightHand(1);
     pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     if (pSUB) {
         pSUB->beginEvent(0);
     }
@@ -184,7 +184,7 @@ static void doorArrive(int no)
     PlSetHand(1, 0);
     SceSleep(1);
     SndStrReq(1, 0xE5, 0x80000003, 0, 0, 0.0f);
-    SubCharCtrl((SCC_MODE)5, 0);
+    SubCharCtrl(SCC_MODE_EVENT, 0);
     if (pSUB) {
         pSUB->beginEvent(0);
     }
@@ -248,7 +248,7 @@ static void doorArrive(int no)
             pSUB->setAng(0.0f, 0.3f, 0.0f);
         }
     }
-    SubCharCtrl(SCC_MODE_1, 1);
+    SubCharCtrl(SCC_MODE_FOLLOW, 1);
     SceExit();
 }
 

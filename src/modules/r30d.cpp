@@ -244,7 +244,7 @@ static void liftDoor()
     SceAtSetEnable(20, false);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)endLiftDoor, NULL, -1, true);
-    SceMesCamSndSet(5, -1, 1, (UP_CUT_ATTR)0);
+    SceMesCamSndSet(5, -1, 1, UP_CUT_ATTR_NONE);
     CamCtrl.CutCall(8);
     cEmBarred* door;
     getRoomEtcBarred(13, &door, 1);
@@ -262,7 +262,7 @@ static void liftDoor()
         }
         door->setPos(door->pos.x, 800.0f, door->pos.z);
     }
-    SceMesCamSndSet(6, -1, -1, (UP_CUT_ATTR)0);
+    SceMesCamSndSet(6, -1, -1, UP_CUT_ATTR_NONE);
     SceSetEventCancel(false, NULL, NULL, -1, true);
     endLiftDoor();
 }
@@ -283,20 +283,20 @@ static void endLiftDoor()
 static void ashleyTask()
 {
     if (!RSF_CK(pG->room_no, RSF_DOOR_LIFTED)) {
-        SceUpCut(9, -1, -1, (UP_CUT_ATTR)0);
+        SceUpCut(9, -1, -1, UP_CUT_ATTR_NONE);
         SceExit();
     }
     if (!RMF_CK(RMF_DOOR_LOOKED)) {
-        SceUpCut(10, -1, -1, (UP_CUT_ATTR)0);
+        SceUpCut(10, -1, -1, UP_CUT_ATTR_NONE);
         RMF_ON(RMF_DOOR_LOOKED);
         SCE_AT_DATA* at = SceAtPtr(24);
         if (at) {
-            at->act_type = 0x33;
+            at->act_type = ACTION_TYPE_SEND_ASHLEY;
         }
         SceExit();
     }
     if (!Flg_ck(pG->loop_flag, 11)) {
-        SceUpCut(11, -1, -1, (UP_CUT_ATTR)0);
+        SceUpCut(11, -1, -1, UP_CUT_ATTR_NONE);
         SceExit();
     }
     SceAtSetEnable(24, false);
@@ -316,7 +316,7 @@ static void ashleyTask()
         SceSleep(1);
     }
     pSUB->setRno(0, 0, 0, 0);
-    SubCharCtrl((SCC_MODE)0, 0);
+    SubCharCtrl(SCC_MODE_WAIT, 0);
     for (int i = 0; i < 40; i++) {
         SceSleep(1);
     }
@@ -338,7 +338,7 @@ static void ashleyTask()
     }
     pSUB->dmg_info.clear();
     pSUB->setRno(0, 0, 0, 0);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     SceExit();
 }
@@ -346,7 +346,7 @@ static void ashleyTask()
 static void lookGate()
 {
     if (!Flg_ck(pG->door_flag, 21)) {
-        SceUpCut(0, -1, 2, (UP_CUT_ATTR)0);
+        SceUpCut(0, -1, 2, UP_CUT_ATTR_NONE);
     } else {
         SceAtExecute(1);
     }
@@ -372,7 +372,7 @@ static void crankTask()
     }
     if (!(Flg_ck(pG->loop_flag, 7) && Flg_ck(pG->loop_flag, 10)) &&
         !(Flg_ck(pG->loop_flag, 8) && Flg_ck(pG->loop_flag, 9))) {
-        SceUpCut(1, -1, -1, (UP_CUT_ATTR)0);
+        SceUpCut(1, -1, -1, UP_CUT_ATTR_NONE);
         SceExit();
     }
     CamCtrl.CutCall(7);
@@ -404,7 +404,7 @@ static void crankTask()
     crank->mode = CRANK_WAIT;
     crank->step = 0;
     pWork->lamp_task = NULL;
-    SceUpCut(2, 6, -1, (UP_CUT_ATTR)0);
+    SceUpCut(2, 6, -1, UP_CUT_ATTR_NONE);
     CamCtrl.CutCall(7);
     crank->active = 1;
     do {
@@ -441,7 +441,7 @@ static void crankTask()
                     crank->mode = CRANK_MISS;
                     crank->step = 0;
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1,
+                    ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A,
                                ACTION_FUNC_TYPE_CALL, NULL);
                     if (Key.trg & 0x10000000000) {
                         pPL->cModel::motionSet(DataAdr(pG->room_data, 35), 5, 0, 1, 0);
@@ -480,7 +480,7 @@ static void crankTask()
                     }
                     Flg_on(pG->door_flag, 21);
                     Flg_on(pG->door_flag, 100);
-                    SceUpCut(3, 6, 4, (UP_CUT_ATTR)0);
+                    SceUpCut(3, 6, 4, UP_CUT_ATTR_NONE);
                     crank->active = 0;
                     break;
                 }
@@ -491,7 +491,7 @@ static void crankTask()
                 /* FAKE: `while` for `if`: the test stands behind the block */
                 while (MotionGetState(pPL)) {
                     killLampTask();
-                    SceUpCut(4, 6, -1, (UP_CUT_ATTR)0);
+                    SceUpCut(4, 6, -1, UP_CUT_ATTR_NONE);
                     crank->active = 0;
                     EffectEspDelete(1, 2, NULL, NULL);
                     EffectEspgenDelete(1, 2, NULL);
@@ -507,7 +507,7 @@ static void crankTask()
     CamCtrl.Comeback(0);
     pPL->endEvent(2);
     pSUB->setRno(0, 0, 0, 0);
-    SubCharCtrl((SCC_MODE)1, 0);
+    SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SceExit();
 }
 

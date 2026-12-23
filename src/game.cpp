@@ -73,6 +73,9 @@
 #include "stage.h"
 #include "view.h"
 
+#define ID_GAME_PICTURE ((ID_CLASS)0x2D)     /* fills the screen: while a room is loaded, and when the player is dead */
+#define ID_CONTINUE ((ID_CLASS)0x2E)         /* the question whether he goes on */
+
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/game.cpp"
 
 /* The shadows under the feet, by the kind of the model */
@@ -426,8 +429,8 @@ void roomInit()
     DPF_OFF(DISP_FLAG_12);
     DPF_ON(DISP_FLAG_0F);
     Cckpt.roomInit();
-    IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
-    IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 15), 0xFF, (ID_CLASS)0x2D, 15, 0, 0);
+    IdTexDataLoad(DataAdr(pG->option_data, 4), TEX_OWNER_OPTION);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 15), 0xFF, ID_GAME_PICTURE, 15, 0, 0);
     cMes.roomInit();
     DC.stop = true;
     SndReadAddrInit();
@@ -518,9 +521,9 @@ void roomInit()
     SatMgr.se_ck = 0;
     EatMgr.se_ck = 1;
     EatMgr.initEffInfo();
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eat_eff_water);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eat_eff_blood);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)5, &eat_eff_blood);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eat_eff_water);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eat_eff_blood);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_5, &eat_eff_blood);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)6, &eat_eff_blood);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)7, &eat_eff_blood);
     SCE_AT_HEADER* aev = (SCE_AT_HEADER*)GetDataExt(pG->room_data, "AEV", 0);
@@ -609,8 +612,8 @@ void roomInit()
     }
     STA_OFF(STATUS_FLAG_72);
     DPF_OFF(DISP_FLAG_0F);
-    IdTexRelease((TEX_OWNER)10);
-    IdSys.kill(0xFF, (ID_CLASS)0x2D);
+    IdTexRelease(TEX_OWNER_OPTION);
+    IdSys.kill(0xFF, ID_GAME_PICTURE);
     SYS_OFF(SYSTEM_FLAG_12);
     SYS_OFF(SYSTEM_FLAG_17);
     SYS_OFF(SYSTEM_FLAG_0C);
@@ -1018,7 +1021,7 @@ void DiedemoExec(int wait, u32 type)
     KeyStop(0x540EFCF1000);
     SPF_ON(STOP_FLAG_09);
     SPF_ON(STOP_FLAG_17);
-    IdSys.kill(0xFF, (ID_CLASS)0x20);
+    IdSys.kill(0xFF, ID_BUTTON);
     Cckpt.stopCountDown();
     PlEndCamera();
     cMes.DeleteAll();
@@ -1058,8 +1061,8 @@ static void diedemo(void* arg)
             }
             break;
         case 1: {
-            IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
-            IdSys.kill(0xFF, (ID_CLASS)0x21);
+            IdTexDataLoad(DataAdr(pG->option_data, 4), TEX_OWNER_OPTION);
+            IdSys.kill(0xFF, ID_LIFE_METER);
             int type = wk->type;
             if (type == 0) {
                 type = 1;
@@ -1071,17 +1074,17 @@ static void diedemo(void* arg)
             }
             switch (type) {
             case 1:
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 5), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 5), 0xFF, ID_GAME_PICTURE, 13, 6, 0);
                 break;
             case 2:
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 7), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 7), 0xFF, ID_GAME_PICTURE, 13, 6, 0);
                 break;
             }
             if (STA_CK(STATUS_FLAG_67)) {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag |= ID_BE_TRANS;
+                IdSys.unitPtr(0, ID_GAME_PICTURE)->be_flag |= ID_BE_TRANS;
                 FadeIn(2, 1);
             } else {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag &= ~ID_BE_TRANS;
+                IdSys.unitPtr(0, ID_GAME_PICTURE)->be_flag &= ~ID_BE_TRANS;
             }
             SndAllFadeOutDead();
             SndStrReq(0, 0, 0x80000003, 0, 0, 0.0f);
@@ -1090,11 +1093,11 @@ static void diedemo(void* arg)
         case 2:
             if (frame >= wk->wait + 270 || Key.trg & 0x80000000) {
                 SndSeStopDoor();
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 6), 0xFF, (ID_CLASS)0x2E, 13, 5, 0);
-                IdSys.beMove(IdSys.unitPtr(0x30, (ID_CLASS)0x2E), false);
-                IdSys.beMove(IdSys.unitPtr(0x40, (ID_CLASS)0x2E), false);
-                IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
-                IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 6), 0xFF, ID_CONTINUE, 13, 5, 0);
+                IdSys.beMove(IdSys.unitPtr(0x30, ID_CONTINUE), false);
+                IdSys.beMove(IdSys.unitPtr(0x40, ID_CONTINUE), false);
+                IdSys.unitPtr(0, ID_CONTINUE)->be_flag |= ID_BE_TRANS;
+                IdSys.unitPtr(1, ID_CONTINUE)->be_flag &= ~ID_BE_TRANS;
                 pG->stop_flag[0] = 0xFFFFFFFF;
                 SPF_OFF(STOP_FLAG_19);
                 continue_yes = 1;
@@ -1126,16 +1129,16 @@ static void diedemo(void* arg)
                     continue_yes = 0;
                 }
                 if (old != continue_yes) {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->color_frame = 0;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->color_frame = 0;
+                    IdSys.unitPtr(0, ID_CONTINUE)->color_frame = 0;
+                    IdSys.unitPtr(1, ID_CONTINUE)->color_frame = 0;
                     SndCall(0, 6, NULL, 0, 0, NULL);
                 }
                 if (continue_yes) {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
+                    IdSys.unitPtr(0, ID_CONTINUE)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(1, ID_CONTINUE)->be_flag &= ~ID_BE_TRANS;
                 } else {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(0, ID_CONTINUE)->be_flag &= ~ID_BE_TRANS;
+                    IdSys.unitPtr(1, ID_CONTINUE)->be_flag |= ID_BE_TRANS;
                 }
             }
             break;
@@ -1162,7 +1165,7 @@ static void diedemo(void* arg)
                 no = 0x30;
                 SndCall(0, 5, NULL, 0, 0, NULL);
             }
-            IdSys.beMove(IdSys.unitPtr(no, (ID_CLASS)0x2E), true);
+            IdSys.beMove(IdSys.unitPtr(no, ID_CONTINUE), true);
             DPF_ON(DISP_FLAG_01);
             DPF_ON(DISP_FLAG_03);
             step = 7;

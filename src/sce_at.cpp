@@ -433,12 +433,12 @@ static int atCheck(cModel* model, u32 who)
             u8 act_type = at->act_type;
 
             switch (at->act_color) {
-            case 0:
+            case SCEAT_ACT_COL_NORMAL:
                 break;
-            case 1:
+            case SCEAT_ACT_COL_GREEN:
                 disp = 0x80;
                 break;
-            case 2:
+            case SCEAT_ACT_COL_RED:
                 disp = 0x100;
                 break;
             }
@@ -474,7 +474,7 @@ static int atCheck(cModel* model, u32 who)
                     continue;
                 }
                 ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, 1,
-                           (ActionButton::DISP_FLAG)6, ACTION_FUNC_TYPE_SCE_AT, model);
+                           ActionButton::BTN_SUB, ACTION_FUNC_TYPE_SCE_AT, model);
                 continue;
             }
             case 3:
@@ -494,7 +494,7 @@ static int atCheck(cModel* model, u32 who)
                 break;
             }
             ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, disp,
-                       (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_SCE_AT, model);
+                       ActionButton::BTN_A, ACTION_FUNC_TYPE_SCE_AT, model);
         } else if ((at->type == 1 && at->func == NULL && at->hit_type & 2 && trigger & 4) || at->hit_type & trigger) {
             if (type < 22u) {
                 if (once && sce_at_func[type].once) {
@@ -1008,7 +1008,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         select = 1;
         break;
     case 10:
-        if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
+        if (!SubScreenOpen(SS_OPEN_FILE, SS_ATTR_NONE)) {
             SceSleep(1);
         }
         SubScreenWk.get_id = item->id;
@@ -1055,7 +1055,7 @@ static void itemGetTask(SCE_AT_DATA* at)
             if (cMes.mes[0].result == 1) {
                 ret = PutInCase(item->id, item->num, SubScreenWk.case_size);
                 if (ret != 1) {
-                    if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
+                    if (!SubScreenOpen(SS_OPEN_CASE_GET, SS_ATTR_NONE)) {
                         SceSleep(1);
                     }
                     SubScreenWk.get_id = item->id;
@@ -1267,7 +1267,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         select = 1;
         break;
     case 10:
-        if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
+        if (!SubScreenOpen(SS_OPEN_FILE, SS_ATTR_NONE)) {
             SceSleep(1);
         }
         SubScreenWk.get_id = item->id;
@@ -1294,7 +1294,7 @@ static void itemFullTask(SCE_AT_DATA* at)
             if (cMes.mes[0].result == 1) {
                 ret = PutInCase(item->id, item->num, SubScreenWk.case_size);
                 if (ret != 1) {
-                    if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
+                    if (!SubScreenOpen(SS_OPEN_CASE_GET, SS_ATTR_NONE)) {
                         SceSleep(1);
                     }
                     SubScreenWk.get_id = item->id;
@@ -1455,7 +1455,7 @@ void SceAtSetMes(SCE_AT_DATA_MES* mes)
         if (mes->mes_no >= 0) {
             SceMesWait();
         }
-        if (!(mes->flag & 4)) {
+        if (!(mes->flag & UP_CUT_ATTR_CAMERA_STAYS)) {
             CamCtrl.Comeback(0);
         }
         SceUpCutEnd();
@@ -1819,29 +1819,29 @@ void SceAtRoomSet()
         case 1:
             if (!(at->hit_type & 1) && !(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 0x10;
+                at->act_type = ACTION_TYPE_OPEN;
                 at->priority = 2;
-                at->act_color = 1;
+                at->act_color = SCEAT_ACT_COL_GREEN;
             }
             break;
         case 5:
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 1;
+                at->act_type = ACTION_TYPE_CHECK;
                 at->priority = 2;
             }
             break;
         case 14:
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 0x13;
+                at->act_type = ACTION_TYPE_CROUCH;
                 at->priority = 5;
             }
             break;
         case 8:
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 0x2F;
+                at->act_type = ACTION_TYPE_SAVE;
                 at->priority = 5;
             }
             break;
@@ -1849,9 +1849,9 @@ void SceAtRoomSet()
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
                 if (at->ladder.step > 0) {
-                                    at->act_type = 8;
+                                    at->act_type = ACTION_TYPE_CLIMB_UP;
                                 } else {
-                                    at->act_type = 9;
+                                    at->act_type = ACTION_TYPE_CLIMB_DOWN;
                                 }
                 at->priority = 5;
             }
@@ -1859,7 +1859,7 @@ void SceAtRoomSet()
         case 18:
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 0x20;
+                at->act_type = ACTION_TYPE_HIDE;
                 at->priority = 5;
             }
             break;
@@ -1869,7 +1869,7 @@ void SceAtRoomSet()
         case 21:
             if (!(at->hit_type & 8)) {
                 at->hit_type = (at->hit_type & 0x80) | 8;
-                at->act_type = 0x43;
+                at->act_type = ACTION_TYPE_GRAPPLE_GUN;
             }
             break;
         }
@@ -2861,7 +2861,7 @@ int SceAtCreateItemAt(const tagVec& pos, u16 id, u32 num, s8 eff_type, int save_
     at->who = 1;
     at->hit_type = 8;
     at->priority = 8;
-    at->act_type = 0x28;
+    at->act_type = ACTION_TYPE_TAKE;
     SceAtItemAutoArea(at->area, pos, 0.0f);
     at->item.id = id;
     at->item.flag_no = 0;
@@ -3585,7 +3585,7 @@ static void itemCreate(SCE_AT_DATA* at)
         if (!(item->flag & 0x80)) {
             if (!(at->hit_type & 8)) {
                 at->hit_type = 8;
-                at->act_type = 0x28;
+                at->act_type = ACTION_TYPE_TAKE;
             } else {
                 at->hit_type &= 0x7F;
             }

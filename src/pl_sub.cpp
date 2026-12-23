@@ -1134,7 +1134,7 @@ void PlGachaMove()
 {
     cPlayer* pl = pPL;
 
-    ActBtn.set((ACTION_TYPE)0x2B, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xB, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_SHAKE_OFF, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_11, ACTION_FUNC_TYPE_CALL, NULL);
     if (Key.trg & 0xF) {
         pl->gacha_num++;
     }
@@ -1474,39 +1474,39 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
 
     if (sub && sub->hp > 0 && sub->id != 2) {
         switch (mode) {
-        case 0:
-            sub->control((cSubChar::MODE)1);
+        case SCC_MODE_WAIT:
+            sub->control(cSubChar::MODE_WAIT);
             if (option & 1) {
                 sub->setRno(0, 0, 0, 1);
                 sub->move();
             }
             break;
-        case 1:
-            sub->control((cSubChar::MODE)2);
+        case SCC_MODE_FOLLOW:
+            sub->control(cSubChar::MODE_FOLLOW);
             if (option & 1) {
                 sub->setRno(0, 0, 0, 1);
                 sub->move();
             }
             break;
-        case 2:
+        case SCC_MODE_DESTROY:
             EmMgr.destroy(sub);
             pSUB = NULL;
             break;
-        case 3:
-            sub->control((cSubChar::MODE)0);
+        case SCC_MODE_STOP:
+            sub->control(cSubChar::MODE_STOP);
             break;
-        case 4:
-            sub->control((cSubChar::MODE)3);
+        case SCC_MODE_WARP:
+            sub->control(cSubChar::MODE_WARP);
             break;
-        case 5:
+        case SCC_MODE_EVENT:
             sub->dmg_info.flag = 0;
             sub->setRno(5, 0, 0, 0);
             break;
-        case 6:
-            sub->control((cSubChar::MODE)5);
+        case SCC_MODE_INIT:
+            sub->control(cSubChar::MODE_INIT);
             break;
-        case 7:
-            sub->control((cSubChar::MODE)6);
+        case SCC_MODE_STAY:
+            sub->control(cSubChar::MODE_STAY);
             break;
         }
         if (option & 2) {
@@ -1604,7 +1604,7 @@ void SubCharMoveTo(float x, float y, float z, float ang, u32 option)
             sub->go_pos.y = y;
             sub->go_pos.z = z;
             sub->go_ang = ang;
-            sub->control((cSubChar::MODE)4);
+            sub->control(cSubChar::MODE_GO);
             sub->analyze();
             sub->move();
             sub->state_flag &= ~0x40;

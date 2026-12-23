@@ -306,9 +306,9 @@ void R100Init()
         SeAtSetOnOff(2, 0);
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info0);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info1);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)5, &eff_info2);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info0);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_4, &eff_info1);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_5, &eff_info2);
     SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)radioTask, NULL, 1);
     SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)volumeUp, NULL, 1);
     SceAtDataSet_exec(0x23, SCE_LEVEL_ANY, 0, (void*)volumeReset, NULL, 1);
@@ -510,12 +510,12 @@ static void windowTask()
         SceExit();
     }
     while (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
-        window0->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
-        window1->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
+        window0->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
+        window1->SetEnableFence(false, cEmWindow::ENABLE_FENCE_ALL);
         SceSleep(1);
     }
-    window0->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
-    window1->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
+    window0->SetEnableFence(true, cEmWindow::ENABLE_FENCE_ALL);
+    window1->SetEnableFence(true, cEmWindow::ENABLE_FENCE_ALL);
     while (!RSF_CK(pG->room_no, RSF_HOUSE_LEFT)) {
         if (!Flg_ck(pG->loop_flag, 0)) {
             RSF_ON(pG->room_no, RSF_HOUSE_LEFT);
@@ -948,7 +948,7 @@ static void setTexBlend()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        pWork->tex_render->type = (RTX_REPTYPE)1;
+        pWork->tex_render->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
         TexRenderMng* render = pWork->tex_render;
         render->width = 64;
@@ -1009,7 +1009,7 @@ static void radioTask()
 {
     RMF_OFF(RMF_RADIO_END);
     SceExec(SCE_TASK_ANY, (void*)radioStrTask, NULL, 2, SCE_PRIORITY_2, NULL);
-    SceUpCut(0x2F, 11, -1, (UP_CUT_ATTR)0);
+    SceUpCut(0x2F, 11, -1, UP_CUT_ATTR_NONE);
     RMF_ON(RMF_RADIO_END);
     SceExit();
 }

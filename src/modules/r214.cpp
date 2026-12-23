@@ -346,7 +346,7 @@ static void setLight()
 
 static void lookDoor()
 {
-    SceUpCut(1, -1, 0, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, 0, UP_CUT_ATTR_NONE);
     SceExit();
 }
 
@@ -366,7 +366,7 @@ static void setLightObj(int on)
         SceAtSetEnable(0x19, false);
         SceAtSetEnable(0x1B, true);
         SceAtPtr(7)->mes.mes_no = 1;
-        SceAtSetActColor(3, (SCEAT_ACT_COL)0);
+        SceAtSetActColor(3, SCEAT_ACT_COL_NORMAL);
         SceAtPtr(3)->type = 2;
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lookDoor, NULL, 1);
     } else {

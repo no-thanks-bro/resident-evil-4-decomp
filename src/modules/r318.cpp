@@ -188,7 +188,7 @@ void R318Init()
     SceExec(SCE_TASK_ANY, (void*)doorTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)doorTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
     SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)SceElevator, &elevator_leave, 1);
-    SceAtSetActColor(1, (SCEAT_ACT_COL)1);
+    SceAtSetActColor(1, SCEAT_ACT_COL_GREEN);
     if (pG->room_no_old == 0x31A) {
         SceExec(SCE_TASK_ANY, (void*)SceElevator, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
     }
@@ -237,7 +237,7 @@ static void talkTask()
     while (!MotionGetState(pPL)) {
         SceSleep(1);
     }
-    SceMesCamSndSet(3, -1, -1, (UP_CUT_ATTR)4);
+    SceMesCamSndSet(3, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
     pWork->str = SndStrPlayBlock(1, 0xEC, 0.0f);
     MotionSetCore(pPL, &pPL->motion, ROOM_FILE(136), NULL, 0, 0x201, 0);
     MotionMove(pPL, NULL);
@@ -495,7 +495,7 @@ static void switchTask()
     }
     if (!RMF_CK(RMF_SWITCH_DONE)) {
         RMF_ON(RMF_SWITCH_DONE);
-        SceUpCut(2, 4, -1, (UP_CUT_ATTR)4);
+        SceUpCut(2, 4, -1, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
 
         void* pl_mot = ROOM_FILE(97);
@@ -850,7 +850,7 @@ static void laserTask(int no)
                                 }
                                 RMF_ON(RMF_ESCAPE_TIME);
                             }
-                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
                                 RMF_ON(RMF_LASER_MET);
                                 SetPlDamage(NULL, escapeMove3);
@@ -892,7 +892,7 @@ static void laserTask(int no)
                             range *= 1.2f;
                         }
                         if (fabsf(parts->world.x - pPL->pos.x) <= range) {
-                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
                                 RMF_ON(RMF_LASER_MET);
                                 switch (no) {
@@ -1067,7 +1067,7 @@ static void escapeMove3(cPlayer* pl)
         pl->dmg_info.time = 120;
         pWork->escape_count++;
         if (pWork->escape_count > 32) {
-            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+            ActBtn.set(ACTION_TYPE_DODGE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_L_R, ACTION_FUNC_TYPE_TASK, NULL);
             if (IS_ESCAPE_KEY()) {
                 pl->r_no[2]++;
                 break;

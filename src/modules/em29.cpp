@@ -113,11 +113,11 @@ static void Em29DamageCk(cEm29* em)
     }
     if ((em->be_flag & BE_TRANS) && em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
-        case 2:
-        case 6:
-        case 8:
+        case DMG_TYPE_2:
+        case DMG_TYPE_6:
+        case DMG_TYPE_8:
             em->hp = 0;
-            Ctrl12CntAdd(wk->ctrl12, (CTRL12_ID_CNT)2, 1);
+            Ctrl12CntAdd(wk->ctrl12, CTRL12_ID_CNT_2, 1);
             Ctrl11SetSe(wk->ctrl11, em, 1, 0x1C, 10);
             wk->flag |= 0x80;
             switch (state) {
@@ -226,7 +226,7 @@ static void Em29DamageCk(cEm29* em)
     if (em->hp <= 0) {
         EstSet(NULL, -1, &em->pos, &em->ang, 0x21, 0, 0, 0, NULL, NULL);
         em->setTrans(false);
-        Ctrl12CntAdd(wk->ctrl12, (CTRL12_ID_CNT)2, 1);
+        Ctrl12CntAdd(wk->ctrl12, CTRL12_ID_CNT_2, 1);
         Em29LastCk(em);
         switch (state) {
         case 0:
@@ -498,7 +498,7 @@ static void Em29_R1_02(cEm29* em)
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         Em29SpeedMove(em, 0.1f);
         MotionMove(em, NULL);
-        if (Ctrl12CntCk(wk->ctrl12, (CTRL12_ID_CNT)2, 10)) {
+        if (Ctrl12CntCk(wk->ctrl12, CTRL12_ID_CNT_2, 10)) {
             em->hp = 0;
             em->r_no[0] = 3;
             em->r_no[1] = 2;
@@ -554,7 +554,7 @@ static void Em29_R1_03(cEm29* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
-        if (Ctrl12CntCk(wk->ctrl12, (CTRL12_ID_CNT)2, 10)) {
+        if (Ctrl12CntCk(wk->ctrl12, CTRL12_ID_CNT_2, 10)) {
             em->hp = 0;
             em->r_no[0] = 3;
             em->r_no[1] = 2;
@@ -1187,7 +1187,7 @@ static bool Em29LastCk(cEm29* em)
 /* Is one of them still alive? */
 static bool Em29AliveCk(cEm29* em)
 {
-    if (Ctrl12CntCk(em->wk.ctrl12, (CTRL12_ID_CNT)2, 10)) {
+    if (Ctrl12CntCk(em->wk.ctrl12, CTRL12_ID_CNT_2, 10)) {
         return false;
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {

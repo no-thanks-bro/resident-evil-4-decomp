@@ -256,10 +256,10 @@ int cPlLeon::checkXbutton()
     }
     if (SubCharGetStatus() & 0x40000000) {
         SndCall(1, 0x37, &parts->world, 0, 0, NULL);
-        SubCharCtrl(SCC_MODE_1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     } else {
         SndCall(1, 0x36, &parts->world, 0, 0, NULL);
-        SubCharCtrl(SCC_MODE_0, 0);
+        SubCharCtrl(SCC_MODE_WAIT, 0);
     }
     call_time = 8;
     STA_ON(STATUS_FLAG_08);

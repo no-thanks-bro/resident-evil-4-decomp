@@ -180,7 +180,7 @@ static void (*espgen42_r0_tbl[1])(cEspgen*) = { espgen42_R0_Move };
 
 void Espgen42_Move(cEspgen* gen)
 {
-    if (!SPF_CK((STOP_FLAG)0xD)) {
+    if (!SPF_CK(STOP_FLAG_0D)) {
         espgen42_r0_tbl[gen->r_no](gen);
     }
 }

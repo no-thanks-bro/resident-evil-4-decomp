@@ -38,7 +38,7 @@ void R11aInit()
     pWork = (R11A_WORK*)mem_calloc(sizeof(R11A_WORK), NULL, 0, true, 13, 16);
     EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 3, 2, 0, 0, pPL, NULL);
     EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0, 0, pPL, NULL);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     if (pG->room_no_old == 0x119) {
         setEm(0x1C, -1, false, true, true);
         setEm(0x1D, -1, false, true, true);

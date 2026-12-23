@@ -632,7 +632,7 @@ int getAreaNo(u32 room)
         case 0x304:
         case 0x305:
             area = AREA_3B;
-            if (SubScreenWk.open_flag == 2 && SubScreenWk.attr && room == 0x304) {
+            if (SubScreenWk.open_flag == SS_OPEN_MAP && SubScreenWk.attr && room == 0x304) {
                 area = AREA_3C;
             }
             break;
@@ -3142,7 +3142,7 @@ static void setFocusPoint(SUB_SCREEN* wk, CAMERA_POINT* point)
     Vec size;
     float height;
 
-    if ((wk->open_flag == 2 && wk->attr & 1) || DBG_CK(DEBUG_FLAG_63)) {
+    if ((wk->open_flag == SS_OPEN_MAP && wk->attr & SS_ATTR_EVENT) || DBG_CK(DEBUG_FLAG_63)) {
         switch (wk->map->area) {
         case AREA_4A:
         case AREA_4B:
@@ -3358,7 +3358,7 @@ public:
 
 void SsMapInit::init(SUB_SCREEN* wk)
 {
-    if (wk->open_flag == 2) {
+    if (wk->open_flag == SS_OPEN_MAP) {
         step = 2;
     } else {
         step = 0;
@@ -3391,10 +3391,10 @@ void SsMapInit::move(SUB_SCREEN* wk)
         }
         break;
     case 2:
-        IdSys.dispSw((ID_CLASS)0x21, false);
-        IdSys.dispSw((ID_CLASS)0x32, false);
+        IdSys.dispSw(ID_LIFE_METER, false);
+        IdSys.dispSw(ID_WEAPON, false);
         sscrnDataFilename(wk, "ss_map.dat");
-        if (wk->open_flag == 2) {
+        if (wk->open_flag == SS_OPEN_MAP) {
             map_read_id = DvdReadN((char*)wk, (u32)wk->read_buff, 0, 0, 0, 1, SOURCE_FILE, 0x12BD);
         } else {
             map_read_id = DvdReadN((char*)wk, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x12C0);
@@ -3426,7 +3426,7 @@ void SsMapInit::move(SUB_SCREEN* wk)
         step++;
     }
     case 4:
-        if (wk->open_flag == 2) {
+        if (wk->open_flag == SS_OPEN_MAP) {
             FadeIn(0, 5);
         }
         change(0, wk);
@@ -3467,7 +3467,7 @@ void SsMapMain::init(SUB_SCREEN* wk)
     mode_select->setChild(1, read);
     now = focus;
 
-    IdTexDataLoad(DataAdr(wk->map_data, 4), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->map_data, 4), TEX_OWNER_SS);
     if (!IdSub.setCk(ID_MAP_FADE)) {
         IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
     }
@@ -3528,7 +3528,7 @@ static int checkPlayerMark()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->open_flag == 2 && wk->attr & 1) {
+    if (wk->open_flag == SS_OPEN_MAP && wk->attr & SS_ATTR_EVENT) {
         return wk->room_no != 0x304;
     }
     return 1;
@@ -3644,7 +3644,7 @@ void SsMapMain::move(SUB_SCREEN* wk)
     switch (state) {
     case 0:
         if (now == read) {
-            if (wk->open_flag == 2) {
+            if (wk->open_flag == SS_OPEN_MAP) {
                 if (Key.trg & 0x40200000) {
                     wk->exit_flag |= 4;
                     change(4, wk);

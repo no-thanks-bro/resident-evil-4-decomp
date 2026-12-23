@@ -1797,17 +1797,17 @@ void CardMainTask(cCard::access_mode mode)
     pCard = new cCard;
     pCardID = new CardID;
     cMes.setLanguage(pSys->language);
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
-    cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)3);
-    cMes.setLayout(2, (MessageControl::LAYOUT_TYPE)3);
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_SYSTEM);
+    cMes.setLayout(1, MessageControl::LAYOUT_TYPE_SYSTEM);
+    cMes.setLayout(2, MessageControl::LAYOUT_TYPE_SYSTEM);
     pCard->MainLoop(mode);
     delete pCard;
     pCard = NULL;
     delete pCardID;
     pCardID = NULL;
-    cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)0);
-    cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)0);
-    cMes.setLayout(2, (MessageControl::LAYOUT_TYPE)0);
+    cMes.setLayout(0, MessageControl::LAYOUT_TYPE_0);
+    cMes.setLayout(1, MessageControl::LAYOUT_TYPE_0);
+    cMes.setLayout(2, MessageControl::LAYOUT_TYPE_0);
     if (mode == cCard::ACCESS_SAVE) {
         DC.active = true;
     }
@@ -3126,16 +3126,16 @@ void CardID::init(int m, u32* data, cCard* card)
     ada_line_id = (_ID_FILE_HEADER*)FileAdr(data, 10);
     ids.gameInit(unit_num);
     IdTexRoomInit();
-    IdTexDataLoad(tex_data, (TEX_OWNER)6);
+    IdTexDataLoad(tex_data, TEX_OWNER_6);
     IdSys.kill(0xFF, (ID_CLASS)0x28);
     IdSys.kill(0xFF, (ID_CLASS)0x29);
-    IdSys.kill(0xFF, (ID_CLASS)0x21);
-    IdSys.kill(0xFF, (ID_CLASS)0x20);
-    IdSys.kill(0xFF, (ID_CLASS)0x23);
+    IdSys.kill(0xFF, ID_LIFE_METER);
+    IdSys.kill(0xFF, ID_BUTTON);
+    IdSys.kill(0xFF, ID_COUNT_DOWN);
     IdSys.kill(0xFF, (ID_CLASS)0x30);
     IdSys.kill(0xFF, (ID_CLASS)0x2B);
     IdSys.kill(0xFF, (ID_CLASS)0x2A);
-    IdSys.kill(0xFF, (ID_CLASS)0x33);
+    IdSys.kill(0xFF, ID_MEDALLION);
     ids.set(list_id, 0xFF, (ID_CLASS)ID_CARD_LIST, 3, 3, 0);
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ids.set(line_id, 0xFF, (ID_CLASS)(ID_CARD_LINE + i), 5, 6, 0);

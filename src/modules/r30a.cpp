@@ -58,7 +58,7 @@ void R30aInit()
     } else {
         if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
             SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambushEvent, NULL, 1);
-            EvtMgr.EvtReadMram("event/evd/r30as10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+            EvtMgr.EvtReadMram("event/evd/r30as10.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
         }
         initLift();
     }
@@ -133,7 +133,7 @@ static void moveLift(u32 no)
         } else {
             pSUB->setPos(37950.0f, 7741.0f, 27640.0f);
         }
-        SubCharCtrl((SCC_MODE)6, 0);
+        SubCharCtrl(SCC_MODE_INIT, 0);
         pSUB->atari_info.offSca();
         pSUB->atari_info.onOba();
         pPL->atari_info.onOba();
@@ -158,7 +158,7 @@ static void moveLift(u32 no)
     if (pSUB) {
         pSUB->setNoSuspend(0);
         pWork->lift.removeChild(pSUB);
-        SubCharCtrl((SCC_MODE)1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
         pSUB->atari_info.onSca();
     }
     CamCtrl.Comeback(0);
@@ -209,7 +209,7 @@ static void startEvent()
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { 12717.0f, 2000.0f, 7351.0f };
     Vec ang = { 0.0f, 1.466f, 0.0f };
-    SceAtExecRoomJump(0x316, pos, ang, 0, (DOOR_EFF_TYPE)2);
+    SceAtExecRoomJump(0x316, pos, ang, 0, DOOR_EFF_CUT);
     SceExit();
 }
 

@@ -310,7 +310,7 @@ void EffEm2d_setTexRender(cModel* model)
         tbl->tex[0].no = 0xF7;
         tbl->field_0x01 = 0;
         tbl->tex[0].render_no = g_pMgr->no;
-        g_pMgr->type = (RTX_REPTYPE)1;
+        g_pMgr->type = RTX_REPTYPE_1;
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x1F, g_pMgr->est_flag | 0x801, 0, NULL, NULL);
     }
     model->model_info->setTexBlendTbl(tbl);

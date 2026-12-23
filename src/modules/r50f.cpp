@@ -500,7 +500,7 @@ static void keyholeTask()
     SceMesSet(5, 0, 1, 100, mesBottom());
     if (RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         if (ItemMgr.num(0x1B)) {
-            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+            SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
     } else {
         RSF_ON(pG->room_no, RSF_LID_OPEN);

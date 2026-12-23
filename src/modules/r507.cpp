@@ -384,7 +384,7 @@ static void eventTask()
     SceEventEnd(0);
     FadeOut(1, 0);
     SCF_ON(SCENARIO_FLAG_C1);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     if (getRoomEtcDoor(8, &door, 1)) {
         door->setNormal();
     }

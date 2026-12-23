@@ -432,7 +432,7 @@ static void leaderEnd(int no)
 static void checkSlot(int no)
 {
     if (RSF_CK(pG->room_no, RSF_SLOTS_LOCKED)) {
-        SceUpCut(4, -1, -1, (UP_CUT_ATTR)0);
+        SceUpCut(4, -1, -1, UP_CUT_ATTR_NONE);
     } else if (!RSF_CK(pG->room_no, RSF_LOCK_SEEN)) {
         SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
@@ -566,7 +566,7 @@ static void ambushEnd(bool side)
 static void checkGate()
 {
     if (RSF_CK(pG->room_no, RSF_LOCK_SEEN)) {
-        SceUpCut(0, -1, 2, (UP_CUT_ATTR)0);
+        SceUpCut(0, -1, 2, UP_CUT_ATTR_NONE);
     } else {
         SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -656,12 +656,12 @@ static void routeTask()
 static void checkCardPlace()
 {
     if (RSF_CK(pG->room_no, RSF_SLOTS_LOCKED)) {
-        SceUpCut(6, 9, -1, (UP_CUT_ATTR)4);
+        SceUpCut(6, 9, -1, UP_CUT_ATTR_CAMERA_STAYS);
     } else {
-        SceUpCut(5, 9, -1, (UP_CUT_ATTR)4);
+        SceUpCut(5, 9, -1, UP_CUT_ATTR_CAMERA_STAYS);
     }
     if (ItemMgr.num(CARD_ITEM)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
     }
@@ -679,7 +679,7 @@ static void cardTask()
     EffectEspgenDelete(1, 4, NULL);
     EffectEfmDelete(1, 4, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 4, NULL, NULL);
-    SceUpCut(3, 9, 0x1D, (UP_CUT_ATTR)0);
+    SceUpCut(3, 9, 0x1D, UP_CUT_ATTR_NONE);
     SceAtSetEnable(0x18, false);
     SceExec(SCE_TASK_ANY, (void*)lampTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();

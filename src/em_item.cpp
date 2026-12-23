@@ -50,7 +50,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     }
     em->be_flag |= 0x4000;
     em->type = type;
-    EtcSetAddAmb(em, (ETC_AMB_KIND)4);
+    EtcSetAddAmb(em, ETC_AMB_KIND_ITEM);
     wk->eff = 0xFF;
     switch (em->type) {
     case 0:
@@ -125,10 +125,10 @@ static void checkDamage(cEmItem* em)
 
     if (em->hp > 0) {
         switch (DmgMgr.hitCheck(&em->pos, &hit)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             switch (em->type) {
             case 0:
             default:

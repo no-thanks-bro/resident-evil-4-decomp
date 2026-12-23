@@ -202,13 +202,13 @@ int Event::RunEvtCancel(u32 keep_movie)
     cMes.DeleteAll();
     mes_time = 0;
     DPF_OFF(DISP_FLAG_14);
-    EvtMgr.EvtSndStrStop(name, 1, (EventMgr::EvtTsfFlag)1);
+    EvtMgr.EvtSndStrStop(name, 1, EventMgr::EvtTsfFlag_1);
     if (!keep_movie) {
         Sofdec.PlayCancel();
     }
     ExeFunc((EvtFuncType)EVT_FUNC_CANCEL, 0);
     if (FlgCkStatus(EVT_STATUS_03)) {
-        FadeKill((FADE_NO)2);
+        FadeKill(FADE_NO_2);
         FadeIn(1, 10);
     }
     return 1;
@@ -820,11 +820,11 @@ int Event::ExePacket_Str(Event* event)
         event->next_str = 0;
     }
     if (ch == 0) {
-        EvtMgr.EvtSndStrPlay(evt_name, 0, str, (EventMgr::EvtTsfFlag)0, 0.0f);
+        EvtMgr.EvtSndStrPlay(evt_name, 0, str, EventMgr::EvtTsfFlag_0, 0.0f);
     } else if (!Flg_ck(p->flag, 2)) {
-        EvtMgr.EvtSndStrPlay(evt_name, ch, str, (EventMgr::EvtTsfFlag)1, 0.0f);
+        EvtMgr.EvtSndStrPlay(evt_name, ch, str, EventMgr::EvtTsfFlag_1, 0.0f);
     } else {
-        EvtMgr.EvtSndStrPlay(evt_name, ch, str, (EventMgr::EvtTsfFlag)0, 0.0f);
+        EvtMgr.EvtSndStrPlay(evt_name, ch, str, EventMgr::EvtTsfFlag_0, 0.0f);
     }
     return 1;
 }
@@ -957,7 +957,7 @@ void Event::ExeEndEvt(Event* event, u32 flag)
         pPL->zeroPartsPosInit(pos, ang);
     }
     if (!event->FlgCkStatus(EVT_STATUS_25)) {
-        SubCharCtrl((SCC_MODE)4, 0);
+        SubCharCtrl(SCC_MODE_WARP, 0);
     }
     int num = event->mod.GetNumDat();
     for (int i = 0; i < num; i++) {
@@ -1181,7 +1181,7 @@ void Event::SetDiedemoExec()
 {
     FlgOnStatus(EVT_STATUS_23);
     if (status[0] & 0x4000000) {
-        FadeKill((FADE_NO)2);
+        FadeKill(FADE_NO_2);
         FadeIn(1, 10);
     }
     if (status[0] & 8) {
@@ -1212,7 +1212,7 @@ void Event::ExecActBtn()
 {
     if (act_btn.on == 1) {
         ActBtnInit();
-        ActBtn.set(act_btn.type, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(act_btn.type, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_A_2, ACTION_FUNC_TYPE_CALL, NULL);
         SPF_OFF(STOP_FLAG_17);
         if (Key.trg & 0x10000000000) {
             act_btn.count++;
@@ -1563,10 +1563,10 @@ int EventMgr::EvtReadSub(const char* name, EvtReadLoadType load, u8 em_no, u32* 
                 if (out) {
                     *out = adr;
                 }
-                unit->setCommand((DATA_COMMAND)2, NULL, 1);
+                unit->setCommand(DATA_COMMAND_LOAD_TO_ARAM, NULL, 1);
             }
             if (!unit->waitLoadOk()) {
-                unit->setCommand((DATA_COMMAND)3, NULL, 0);
+                unit->setCommand(DATA_COMMAND_CLEAR, NULL, 0);
                 DelRead(name);
                 return 0;
             }
@@ -1580,9 +1580,9 @@ int EventMgr::EvtReadSub(const char* name, EvtReadLoadType load, u8 em_no, u32* 
             read_wk[no].swap = 1;
             adr = (u32)module->data;
         } else {
-            unit->setCommand((DATA_COMMAND)1, NULL, 1);
+            unit->setCommand(DATA_COMMAND_LOAD_TO_MRAM, NULL, 1);
             if (!unit->waitUseOk()) {
-                unit->setCommand((DATA_COMMAND)3, NULL, 0);
+                unit->setCommand(DATA_COMMAND_CLEAR, NULL, 0);
                 DelRead(name);
                 return 0;
             }
@@ -1605,9 +1605,9 @@ int EventMgr::EvtReadSub(const char* name, EvtReadLoadType load, u8 em_no, u32* 
             }
         }
         if (block == EvtReadBlockType_0) {
-            unit->setCommand((DATA_COMMAND)2, NULL, 0);
+            unit->setCommand(DATA_COMMAND_LOAD_TO_ARAM, NULL, 0);
         } else {
-            unit->setCommand((DATA_COMMAND)2, NULL, 1);
+            unit->setCommand(DATA_COMMAND_LOAD_TO_ARAM, NULL, 1);
         }
     }
     return 1;
@@ -1750,7 +1750,7 @@ int EventMgr::EvtFree(const char* name)
                 EspEmDataSwapPop(em_no);
             }
         }
-        unit->setCommand((DATA_COMMAND)3, NULL, 0);
+        unit->setCommand(DATA_COMMAND_CLEAR, NULL, 0);
     }
     return 1;
 }
@@ -1853,7 +1853,7 @@ int EventMgr::DelEvt(Event* event, bool wait)
     DelEvd(evt_name);
     strcpy(name, "");
     if (cancel) {
-        FadeKill((FADE_NO)2);
+        FadeKill(FADE_NO_2);
         FadeIn(1, 10);
     }
     return 1;

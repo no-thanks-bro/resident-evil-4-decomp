@@ -95,9 +95,9 @@ static inline void unlockTask()
 static inline void dispId(bool on)
 {
     Cckpt.lifeMeterDisp(on);
-    IdSys.dispSw((ID_CLASS)0x21, on);
-    IdSys.dispSw((ID_CLASS)0x32, on);
-    IdSys.dispSw((ID_CLASS)0x34, on);
+    IdSys.dispSw(ID_LIFE_METER, on);
+    IdSys.dispSw(ID_WEAPON, on);
+    IdSys.dispSw(ID_LASER, on);
 }
 
 /* keep: the enemies and things go on as they are */
@@ -297,12 +297,12 @@ void SceUpCut(int mes_no, int cut_no, int se_no, UP_CUT_ATTR attr)
 {
     SCE_AT_DATA_MES mes;
 
-    if (attr & 1) {
+    if (attr & UP_CUT_ATTR_ROOM_MES) {
         mes.room_mes = 1;
     } else {
         mes.room_mes = 0;
     }
-    if (attr & 2) {
+    if (attr & UP_CUT_ATTR_SE_BANK) {
         mes.se_bank = 1;
     } else {
         mes.se_bank = 0;
@@ -493,7 +493,7 @@ void SceSetItemEvent(int at_no, int item_no, u32 flag_no, int cut_no, void* func
     }
     if (SceAtPtr(at_no)) {
         SceAtPtr(at_no)->hit_type = 8;
-        SceAtPtr(at_no)->act_type = 0x10;
+        SceAtPtr(at_no)->act_type = ACTION_TYPE_OPEN;
         SceAtPtr(at_no)->priority = 5;
     }
     ITEM_EVENT* event = new ITEM_EVENT;
@@ -513,99 +513,99 @@ void SceSetItemEvent(int at_no, int item_no, u32 flag_no, int cut_no, void* func
 void getChapterSection(CHAPTER_NO no, int& chapter, int& section)
 {
     switch (no) {
-    case 1:
+    case CHAPTER_1_2:
         chapter = 1;
         section = 2;
         break;
-    case 2:
+    case CHAPTER_1_3:
         chapter = 1;
         section = 3;
         break;
-    case 3:
+    case CHAPTER_2_1:
         chapter = 2;
         section = 1;
         break;
-    case 4:
+    case CHAPTER_2_2:
         chapter = 2;
         section = 2;
         break;
-    case 5:
+    case CHAPTER_2_3:
         chapter = 2;
         section = 3;
         break;
-    case 6:
+    case CHAPTER_3_1:
         chapter = 3;
         section = 1;
         break;
-    case 7:
+    case CHAPTER_3_2:
         chapter = 3;
         section = 2;
         break;
-    case 8:
+    case CHAPTER_3_3:
         chapter = 3;
         section = 3;
         break;
-    case 9:
+    case CHAPTER_3_4:
         chapter = 3;
         section = 4;
         break;
-    case 10:
+    case CHAPTER_4_1:
         chapter = 4;
         section = 1;
         break;
-    case 11:
+    case CHAPTER_4_2:
         chapter = 4;
         section = 2;
         break;
-    case 12:
+    case CHAPTER_4_3:
         chapter = 4;
         section = 3;
         break;
-    case 13:
+    case CHAPTER_4_4:
         chapter = 4;
         section = 4;
         break;
-    case 14:
+    case CHAPTER_5_1:
         chapter = 5;
         section = 1;
         break;
-    case 15:
+    case CHAPTER_5_2:
         chapter = 5;
         section = 2;
         break;
-    case 16:
+    case CHAPTER_5_3:
         chapter = 5;
         section = 3;
         break;
-    case 17:
+    case CHAPTER_5_4:
         chapter = 5;
         section = 4;
         break;
-    case 18:
+    case CHAPTER_6_1:
         chapter = 6;
         section = 1;
         break;
-    case 20:
+    case CHAPTER_ADA_1:
         chapter = 7;
         section = 1;
         break;
-    case 21:
+    case CHAPTER_ADA_2:
         chapter = 7;
         section = 2;
         break;
-    case 22:
+    case CHAPTER_ADA_3:
         chapter = 7;
         section = 3;
         break;
-    case 23:
+    case CHAPTER_ADA_4:
         chapter = 7;
         section = 4;
         break;
-    case 24:
+    case CHAPTER_ADA_5:
         chapter = 7;
         section = 5;
         break;
-    case 0:
+    case CHAPTER_1_1:
     case 19:
     default:
         chapter = 1;
@@ -720,7 +720,7 @@ void SceChapterEnd()
     pG->disp_flag[0] = chapter_disp_flag;
     pG->stop_flag[0] = chapter_stop_flag;
     FadeOut(0, 0);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     if (SceSys.chapter_at_no >= 0) {
         pPL->pos = pos;
         pPL->ang = ang;
@@ -1182,7 +1182,7 @@ void SceElevator(ElevatorParam* param)
             }
         }
         STA_OFF(STATUS_FLAG_4E);
-        SceAtExecRoomJump(param->next_room, param->next_pos, param->next_ang, 0, (DOOR_EFF_TYPE)1);
+        SceAtExecRoomJump(param->next_room, param->next_pos, param->next_ang, 0, DOOR_EFF_FADE);
     }
     if (param->type == 0 || param->type == 2) {
         STA_OFF(STATUS_FLAG_23);
@@ -1392,7 +1392,7 @@ void SceMissionEnd()
     pG->disp_flag[0] = mission_disp_flag;
     pG->stop_flag[0] = mission_stop_flag;
     FadeOut(0, 0);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     if (SceSys.chapter_at_no >= 0) {
         pPL->pos = pos;
         pPL->ang = ang;

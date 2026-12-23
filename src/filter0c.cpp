@@ -43,7 +43,7 @@ void FILTER0C::Trans()
 
     if (free->type) {
         OTW otw;
-        otw.Append((void*)0xCDCDCDCD, Render, (OT_TYPE)12, 0);
+        otw.Append((void*)0xCDCDCDCD, Render, OT_TYPE_0C, 0);
     }
 }
 

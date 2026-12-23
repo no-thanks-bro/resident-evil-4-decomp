@@ -102,10 +102,10 @@ static void Em21DamageCk(cEm21* em)
 
     if (!em->dmg_info.isDamage()) {
         switch (DmgMgr.hitCheck(&em->pos, &pos)) {
-        case 1:
-        case 4:
-        case 5:
-        case 7:
+        case DMG_TYPE_FIRE:
+        case DMG_TYPE_FIRE_4:
+        case DMG_TYPE_FIRE_5:
+        case DMG_TYPE_FIRE_7:
             em->dmg_info.time = 30;
             if (em->set_no == 2) {
                 return;
@@ -578,7 +578,7 @@ static void Em21_R1_05(cEm21* em)
     if (em->pl_dist > 9000000.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)0x15, SCE_PRIORITY_5, (void*)Em21ActHelp, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_HELP, SCE_PRIORITY_5, (void*)Em21ActHelp, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 /* The player frees it. */

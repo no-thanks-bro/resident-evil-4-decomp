@@ -127,11 +127,11 @@ void cSubWep::scrAdjust()
 void cSubWep::dmgSet(u32 type)
 {
     switch (type) {
-    case 8:
-        DmgMgr.set((DMG_TYPE)2, 2, &pos, 3000.0f, 3000.0f);
-        DmgMgr.set((DMG_TYPE)8, 2, &pos, 15000.0f, 3000.0f);
+    case DMG_TYPE_8:
+        DmgMgr.set(DMG_TYPE_2, 2, &pos, 3000.0f, 3000.0f);
+        DmgMgr.set(DMG_TYPE_8, 2, &pos, 15000.0f, 3000.0f);
         break;
-    case 1:
+    case DMG_TYPE_FIRE:
         DmgMgr.set((DMG_TYPE)type, 75, &pos, 2500.0f, 1500.0f);
         break;
     }
@@ -172,7 +172,7 @@ void cSubWep::addSpeed()
     EatMgr.hitCheck(old, pos, &cross, NULL, 0, 0x4000);
     if (GetWaterHeight(pos, &water) && pos.y <= water && cross.y < water) {
         pos.y = water + 20.0f;
-        AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+        AtEffInfo* info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
         est_flag = info->flag;
         switch (type) {
         case 0:
@@ -582,7 +582,7 @@ void cObjGreFire::explode()
         }
         EstSet(NULL, -1, &pos, NULL, id, no, 0, 0, NULL, NULL);
         SndCall(1, 0x22, &pos, 0, 0, NULL);
-        dmgSet(1);
+        dmgSet(DMG_TYPE_FIRE);
     }
     STA_ON(STATUS_FLAG_08);
     STA_ON(STATUS_FLAG_22);

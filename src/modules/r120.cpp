@@ -33,7 +33,7 @@ void R120Init()
     EvtMgr.SetFunc("evt_r120s01_func", (u32)Evt_R120S01_Func);
     EvtMgr.SetFunc("evt_r120s99_func", (u32)Evt_R120S99_Func);
     SceExec(SCE_TASK_ANY, (void*)R120Event, NULL, 0, SCE_PRIORITY_2, NULL);
-    TexRenderInit(&pWork->tex_render, 0x100, (RTX_REPTYPE)1);
+    TexRenderInit(&pWork->tex_render, 0x100, RTX_REPTYPE_1);
 }
 
 void R120Main()
@@ -47,7 +47,7 @@ void R120Event()
     SceSleep(1);
     if (pG->clear_cnt != 0) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
+        SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
         SceSleep(1);
     }
     SceEventEnd(0);
@@ -73,7 +73,7 @@ void R120Event()
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { -109450.0f, -515.0f, 820.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    SceAtExecRoomJump(0x100, pos, ang, 0, (DOOR_EFF_TYPE)0);
+    SceAtExecRoomJump(0x100, pos, ang, 0, DOOR_EFF_BLUR);
     SceExit();
 }
 

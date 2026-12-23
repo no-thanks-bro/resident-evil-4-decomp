@@ -89,9 +89,9 @@ static void setNumber(int num, int digits, bool zero_off, u8 no, ID_CLASS id, bo
 void IDAdaMissionEnd::init(u32* _data)
 {
     data = _data;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
 }
 
@@ -147,9 +147,9 @@ void IDAdaMissionEnd::skip(u32 time)
 void IDAdaResult::init(u32* _data)
 {
     data = _data;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
     timer = 0;
 }
@@ -200,10 +200,10 @@ void IDAdaResult::quit()
 void IDAdaResult::omake_init(u32* _data, bool sw)
 {
     data = _data;
-    IdTexRelease((TEX_OWNER)4);
+    IdTexRelease(TEX_OWNER_COCKPIT);
     IdSys.roomInit();
-    IdTexRelease((TEX_OWNER)7);
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
+    IdTexRelease(TEX_OWNER_7);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
     if (sw == true) {
         IdSys.unitPtr(0x20, (ID_CLASS)ID_ADA_RESULT)->be_flag &= ~ID_BE_TRANS;
@@ -276,7 +276,7 @@ void AdasReport::init()
 {
     IdTexRoomInit();
     IdSys.roomInit();
-    IdTexDataLoad(DataAdr(data, 6), (TEX_OWNER)7);
+    IdTexDataLoad(DataAdr(data, 6), TEX_OWNER_7);
     IDSystem::m_wrap_mode = 1;
 }
 
@@ -517,7 +517,7 @@ static int moveMovie(AdasReport* report)
         if (Sofdec.flag & 1) {
             break;
         }
-        FadeKill((FADE_NO)2);
+        FadeKill(FADE_NO_2);
         ret = 1;
         break;
     case 6:
@@ -641,7 +641,7 @@ static int moveText(AdasReport* report)
         }
         MesData.adr[2] = report->mes;
         MesData.single[2] = 0;
-        cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)7);
+        cMes.setLayout(1, MessageControl::LAYOUT_TYPE_FILE_0);
         mes_attr = 0x1030054;
         page = -1;
         report->r_no[1]++;
@@ -695,7 +695,7 @@ void AdaMissionStart::init(CHAPTER_NO chapter)
 
     IdSys.roomInit();
     IdTexRoomInit();
-    IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)6);
+    IdTexDataLoad(DataAdr(data, 4), TEX_OWNER_6);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 5), 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
     u8 name_no[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
     u8 picture_no[] = { 0x11, 0x12, 0x13, 0x14, 0x15 };

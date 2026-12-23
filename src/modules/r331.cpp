@@ -65,12 +65,12 @@ static void eventS00()
     EvtMgr.EvtReadExec("event/evd/r331s00.evd", 0, 0);
     SceEventEnd(0);
     STA_ON(STATUS_FLAG_60);
-    SubCharCtrl((SCC_MODE)2, 0);
+    SubCharCtrl(SCC_MODE_DESTROY, 0);
     STA_OFF(STATUS_FLAG_65);
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { -42000.0f, 15800.0f, 46900.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    SceAtExecRoomJump(0x332, pos, ang, 0, (DOOR_EFF_TYPE)2);
+    SceAtExecRoomJump(0x332, pos, ang, 0, DOOR_EFF_CUT);
     SceExit();
 }
 
@@ -93,7 +93,7 @@ static void eventS10()
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { -646166.0f, -12718.0f, -588290.0f };
     Vec ang = { 0.0f, -1.78f, 0.0f };
-    SceAtExecRoomJump(0x333, pos, ang, 0, (DOOR_EFF_TYPE)1);
+    SceAtExecRoomJump(0x333, pos, ang, 0, DOOR_EFF_FADE);
     SceExit();
 }
 

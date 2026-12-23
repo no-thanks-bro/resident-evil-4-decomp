@@ -488,7 +488,7 @@ void SceElevator2End(ElevatorParam2* param)
     if (belt1 == NULL) {
         SceExit();
     }
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     obj->setPos(param->end);
     pPL->setPos(param->pl_end);
     belt0->model_info->tex_speed_v = 0.0f;
@@ -586,7 +586,7 @@ void Evt_R317S00_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S00)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S00) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton0, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton0, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -633,7 +633,7 @@ void Evt_R317S01_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S01)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S01) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton4, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton4, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -688,7 +688,7 @@ void Evt_R317S03_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S03)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S03) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton5, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton5, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -759,7 +759,7 @@ void Evt_R317S07_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S07)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S07) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton1, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton1, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -811,7 +811,7 @@ void Evt_R317S09_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S09)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S09) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton2, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton2, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -863,7 +863,7 @@ void Evt_R317S11_Func(Event* evt, u32)
             if (RMF_CK(RMF_MISSED_S11)) {
                 int disp = !RMF_CK(RMF_OTHER_BUTTON_S11) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton3, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, (void*)pushButton3, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -920,7 +920,7 @@ void Evt_R317S13_Func(Event* evt, u32)
                 disp = RMF_CK(RMF_OTHER_BUTTON_S13) ? 2 : 13;
             }
             evt->ActBtnInit();
-            ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)disp, ACTION_FUNC_TYPE_CALL,
+            ActBtn.set(ACTION_TYPE_NO_TEXT, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)disp, ACTION_FUNC_TYPE_CALL,
                        NULL);
             int level = pWork->level;
             int num = 17;

@@ -62,7 +62,7 @@ void R107Init()
     }
     SceSetItemEvent(3, 0x92, RSF_SHELF_OPEN_0, 0xB, (void*)openShelf, (void*)openedShelf, NULL, false);
     SceSetItemEvent(5, 0x93, RSF_SHELF_OPEN_1, 0xC, (void*)openShelf, (void*)openedShelf, (void*)1, false);
-    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)setWaterTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, RSF_EM_SET_0)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)setEmTask0, NULL, 1);

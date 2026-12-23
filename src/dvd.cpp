@@ -1517,7 +1517,7 @@ int cDvd::ErrCheck(int id, u32 mode)
                 if (pG->mes_ready == 1) {
                     MesData.adr[4] = DataAdr(pG->core_data, 27);
                     MesData.single[4] = 0;
-                    cMes.setLayout(15, (MessageControl::LAYOUT_TYPE)5);
+                    cMes.setLayout(15, MessageControl::LAYOUT_TYPE_DISC_ERROR);
                 }
                 systemVISetBlack(0);
                 GXSetCopyClear(disc_error_color, 0xFFFFFF);

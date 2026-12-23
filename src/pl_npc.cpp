@@ -1776,7 +1776,7 @@ void cSubChar::moveFallWait()
         && !SatMgr.hitCheck(p, pPL->parts->world, NULL, NULL, 0, 0)
         && !SatMgr.hitCheck(pPL->parts->world, p, NULL, NULL, 0, 0)
         && !EmHitCheck(NULL, NULL, &p, &pPL->parts->world, 1)) {
-        ActBtn.set((ACTION_TYPE)0x1C, (SCE_PRIORITY)6, (void*)subAction, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_CATCH, SCE_PRIORITY_6, (void*)subAction, NULL, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
         work3 = 1;
     }
     if (!SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0) || ABSF(p.y - pos.y) < 900.0f) {
@@ -3025,10 +3025,10 @@ void cSubChar::control(MODE mode)
     flag &= ~0x18;
     flag |= 0x40;
     switch (mode) {
-    case MODE_0:
+    case MODE_STOP:
         flag |= 1;
         break;
-    case MODE_1:
+    case MODE_WAIT:
         if (r_no[0] == 5) {
             setRno(0, 0, 0, 0);
         }
@@ -3037,7 +3037,7 @@ void cSubChar::control(MODE mode)
             flag |= 2;
         }
         break;
-    case MODE_3:
+    case MODE_WARP:
         if (r_no[0] == 5) {
             setRno(0, 0, 0, 0);
         }
@@ -3045,7 +3045,7 @@ void cSubChar::control(MODE mode)
             setPos(pPL->pos);
         }
         setRno(0, 0, 0, 1);
-    case MODE_2:
+    case MODE_FOLLOW:
         if (r_no[0] == 5) {
             setRno(0, 0, 0, 0);
         }
@@ -3053,7 +3053,7 @@ void cSubChar::control(MODE mode)
             flag &= ~3;
         }
         break;
-    case MODE_4:
+    case MODE_GO:
         flag &= ~2;
         flag |= 8;
         if (go_pos.x != 193.0f) {
@@ -3065,11 +3065,11 @@ void cSubChar::control(MODE mode)
             setRno(0, 0, 0, 0);
         }
         break;
-    case MODE_5:
+    case MODE_INIT:
         init();
         setRno(0, 0, 0, 0);
         break;
-    case MODE_6:
+    case MODE_STAY:
         if (r_no[0] == 0) {
             if (ckFlag(0x40)) {
                 flag |= 2;

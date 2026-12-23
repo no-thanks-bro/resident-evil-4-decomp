@@ -69,7 +69,7 @@ void cWepItem::move00()
                 EstSet(NULL, -1, &pos, NULL, w->est2.id, w->est2.no, 0, 0, NULL, NULL);
                 SndCall(1, 0x15, &pos, 0, 0, NULL);
                 SndCall(1, 0x16, &pos, 0, 0, NULL);
-                dmgSet(1);
+                dmgSet(DMG_TYPE_FIRE);
                 r_no[0] = 1;
                 return;
             }
@@ -161,11 +161,11 @@ void cWepItem::move01()
 void cWepItem::dmgSet(u32 type)
 {
     switch (type) {
-    case 8:
-        DmgMgr.set((DMG_TYPE)2, 2, &pos, 3000.0f, 3000.0f);
-        DmgMgr.set((DMG_TYPE)8, 2, &pos, 15000.0f, 3000.0f);
+    case DMG_TYPE_8:
+        DmgMgr.set(DMG_TYPE_2, 2, &pos, 3000.0f, 3000.0f);
+        DmgMgr.set(DMG_TYPE_8, 2, &pos, 15000.0f, 3000.0f);
         break;
-    case 1:
+    case DMG_TYPE_FIRE:
         DmgMgr.set((DMG_TYPE)type, 180, &pos, 1500.0f, 3000.0f);
         break;
     }
@@ -239,7 +239,7 @@ static int Obj10_Fall(cWepItem* obj)
             }
             break;
         case 2:
-            obj->dmgSet(1);
+            obj->dmgSet(DMG_TYPE_FIRE);
             EstSet(NULL, -1, &obj->pos, NULL, wk->est.id, wk->est.no, 0, 0, NULL, NULL);
             EstSet(NULL, -1, &obj->pos, NULL, wk->est2.id, wk->est2.no, 0, 0, NULL, NULL);
             SndCall(1, 0x15, &obj->pos, 0, 0, NULL);

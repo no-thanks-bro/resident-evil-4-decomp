@@ -39,6 +39,8 @@
 #include "ssprim.h"
 #include "view.h"
 
+#define ID_R22C_RELOAD ((ID_CLASS)0x2C)      /* of the shooting range */
+
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/sscrn.cpp"
 #define SS_DATA_ADR 0xDF0800  /* the pictures of the screens */
 #define SS_PRIM_ADR 0xC3F800  /* the primitives of the screens */
@@ -256,9 +258,9 @@ void SubScreenCall()
         }
         wk->wait_time = 0;
         if (Key.trg & 0x100000) {
-            SubScreenOpen((SS_OPEN_FLAG)1, SS_ATTR_FLAG_0);
+            SubScreenOpen(SS_OPEN_CASE, SS_ATTR_NONE);
         } else if ((Key.trg & 0x200000) && !STA_CK(STATUS_FLAG_4A)) {
-            SubScreenOpen((SS_OPEN_FLAG)2, SS_ATTR_FLAG_0);
+            SubScreenOpen(SS_OPEN_MAP, SS_ATTR_NONE);
         }
     }
     if (wk->open_flag) {
@@ -317,7 +319,7 @@ int SubScreenOpen(SS_OPEN_FLAG open, SS_ATTR_FLAG attr)
         SceEventStart(false);
     } else {
         if (STA_CK(STATUS_FLAG_2A)) {
-            wk->attr |= 2;
+            wk->attr |= SS_ATTR_IN_EVENT;
         }
         wk->old_stop_flag = pG->stop_flag[0];
         Flg_set(pG->stop_flag, 0xFFFFFFFF);
@@ -332,7 +334,7 @@ void subscreenClose()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->attr & 1) {
+    if (wk->attr & SS_ATTR_EVENT) {
         SceEventEnd(0);
         wk->attr = 0;
     } else {
@@ -347,10 +349,10 @@ int subscreenOpenSndCk()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->open_flag & 0x20) {
+    if (wk->open_flag & SS_OPEN_TERM) {
         return 0;
     }
-    if (wk->open_flag & 0x40) {
+    if (wk->open_flag & SS_OPEN_FILE) {
         switch (wk->get_id) {
         case 0x106:
         case 0x107:
@@ -413,13 +415,13 @@ void SubScreenExec()
             step++;
         case 2:
             g_r22c_disp = 0;
-            if (pG->room_no == 0x22C && IdSys.setCk((ID_CLASS)0x2C)) {
-                ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)0x2C);
+            if (pG->room_no == 0x22C && IdSys.setCk(ID_R22C_RELOAD)) {
+                ID_UNIT* unit = IdSys.unitPtr(0, ID_R22C_RELOAD);
 
                 g_r22c_disp = 1;
                 g_r22c_time = unit->path_frame;
-                IdTexRelease((TEX_OWNER)6);
-                IdSys.kill(0xFF, (ID_CLASS)0x2C);
+                IdTexRelease(TEX_OWNER_6);
+                IdSys.kill(0xFF, ID_R22C_RELOAD);
             }
             wep_no = WeaponId2WeaponNo(ItemMgr.weapon_id);
             pG->wep_no = wep_no;
@@ -473,19 +475,19 @@ void SubScreenExec()
             break;
         case 4:
             if (SYS_CK(SYSTEM_FLAG_01)) {
-                IdTexRelease((TEX_OWNER)6);
+                IdTexRelease(TEX_OWNER_6);
             }
-            if (wk->open_flag == 0x20) {
-                PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)8, (MPGSETTING)1);
+            if (wk->open_flag == SS_OPEN_TERM) {
+                PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_PARA2S, MPGSETTING_KEEP);
                 STA_ON(STATUS_FLAG_09);
             } else {
-                PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)13, (MPGSETTING)1);
+                PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_KEEP);
             }
             Cckpt.saveCountDown();
             systemVISetBlack(1);
             systemVISetBlack(0);
             DPF_ON(DISP_FLAG_15);
-            FadeKill((FADE_NO)1);
+            FadeKill(FADE_NO_1);
             switch (wk->open_flag) {
             case 0x02:
             case 0x10:
@@ -502,9 +504,9 @@ void SubScreenExec()
             TaskSuspend(0);
             wk->data_adr = SS_DATA_ADR;
             DC.active = false;
-            if (wk->open_flag & 0x10) {
+            if (wk->open_flag & SS_OPEN_SHOP) {
                 wk->heap_ofs = wk->data_size + 0x50000;
-            } else if (wk->open_flag & 0x20) {
+            } else if (wk->open_flag & SS_OPEN_TERM) {
                 wk->heap_ofs = wk->pzzl_ofs;
             } else {
                 wk->heap_ofs = wk->pzzl_ofs + 0xE8000;
@@ -524,66 +526,66 @@ void SubScreenExec()
             if (isJapanese()) {
                 cMes.setupFont(28, 28, (u8*)DataAdr(wk->cmmn_data, 4), 3);
             }
-            cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)2);
-            cMes.setLayout(7, (MessageControl::LAYOUT_TYPE)2);
-            if (wk->open_flag == 0x20) {
+            cMes.setLayout(1, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
+            cMes.setLayout(7, MessageControl::LAYOUT_TYPE_SUB_SCREEN);
+            if (wk->open_flag == SS_OPEN_TERM) {
                 IdSub.gameInit(0x80);
             } else {
                 IdSub.gameInit(0x200);
             }
-            IdTexDataLoad(DataAdr(wk->cmmn_data, 6), (TEX_OWNER)8);
-            if (wk->open_flag == 0x20) {
+            IdTexDataLoad(DataAdr(wk->cmmn_data, 6), TEX_OWNER_SS_COMMON);
+            if (wk->open_flag == SS_OPEN_TERM) {
                 IdNum.gameInit(0);
             } else {
                 IdNum.gameInit(0x1B2);
             }
             ssPrim.init(0x10000);
-            if (wk->open_flag != 0x20) {
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 7), 0xFF, (ID_CLASS)2, 13, 7, 0);
-                if (!(wk->open_flag & 0x10)) {
-                    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 11), 0xFF, (ID_CLASS)0, 8, 0, 0);
+            if (wk->open_flag != SS_OPEN_TERM) {
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 7), 0xFF, ID_SS_MONEY, 13, 7, 0);
+                if (!(wk->open_flag & SS_OPEN_SHOP)) {
+                    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 11), 0xFF, ID_SS_MENU, 8, 0, 0);
                 }
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 17), 0xFF, (ID_CLASS)4, 13, 9, 0);
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 9), 0xFF, (ID_CLASS)1, 3, 3, 0);
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 17), 0xFF, ID_SS_MARK, 13, 9, 0);
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 9), 0xFF, ID_SS_CASE, 3, 3, 0);
             }
             switch (wk->open_flag) {
             case 0x02:
-                IdSys.dispSw((ID_CLASS)0x21, false);
-                IdSys.dispSw((ID_CLASS)0x32, false);
+                IdSys.dispSw(ID_LIFE_METER, false);
+                IdSys.dispSw(ID_WEAPON, false);
             case 0x04:
             case 0x40:
             case 0x80:
-                IdSys.dispSw((ID_CLASS)0x21, true);
-                IdSys.dispSw((ID_CLASS)0x32, true);
-                IdSub.dispSw((ID_CLASS)0, false);
+                IdSys.dispSw(ID_LIFE_METER, true);
+                IdSys.dispSw(ID_WEAPON, true);
+                IdSub.dispSw(ID_SS_MENU, false);
                 break;
             case 0x10:
-                IdSub.dispSw((ID_CLASS)1, true);
-                IdSub.dispSw((ID_CLASS)2, true);
+                IdSub.dispSw(ID_SS_CASE, true);
+                IdSub.dispSw(ID_SS_MONEY, true);
                 break;
             case 0x20:
                 break;
             default:
-                IdSys.dispSw((ID_CLASS)0x21, true);
-                IdSys.dispSw((ID_CLASS)0x32, true);
-                IdSub.dispSw((ID_CLASS)0, true);
+                IdSys.dispSw(ID_LIFE_METER, true);
+                IdSys.dispSw(ID_WEAPON, true);
+                IdSub.dispSw(ID_SS_MENU, true);
                 break;
             }
             switch (wk->open_flag) {
             case 0x04:
             case 0x40:
             case 0x80:
-                IdSys.dispSw((ID_CLASS)0x34, true);
+                IdSys.dispSw(ID_LASER, true);
                 break;
             case 0x02:
-                IdSys.dispSw((ID_CLASS)0x34, false);
+                IdSys.dispSw(ID_LASER, false);
                 break;
             }
             Cckpt.life_meter.fix(0);
-            if (wk->open_flag != 0x20) {
+            if (wk->open_flag != SS_OPEN_TERM) {
                 wk->examine_buff = 0xBE0800;
             }
-            if (wk->open_flag == 2) {
+            if (wk->open_flag == SS_OPEN_MAP) {
                 wk->screen_no = wk->menu_cursor = 2;
             } else {
                 wk->screen_no = wk->menu_cursor = 1;
@@ -699,7 +701,7 @@ void SubScreenExit()
             }
             break;
         case 4: {
-            PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)13, (MPGSETTING)2);
+            PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_BACK);
             STA_OFF(STATUS_FLAG_09);
             int ashley = 1; /* FAKE: a variable, the number is loaded before pG */
             if (pG->pl_type != ashley) {
@@ -712,7 +714,7 @@ void SubScreenExit()
                     change = true;
                 }
                 if (change) {
-                    if (wk->attr & 2) {
+                    if (wk->attr & SS_ATTR_IN_EVENT) {
                         ItemMgr.arm(NULL);
                         wep_no = equipNo();
                         wep_type = equipType();
@@ -774,9 +776,9 @@ void SubScreenExit()
                     pPL->wep->obj->move();
                 }
             }
-            IdSys.dispSw((ID_CLASS)0x21, true);
-            IdSys.dispSw((ID_CLASS)0x32, true);
-            IdSys.dispSw((ID_CLASS)0x34, true);
+            IdSys.dispSw(ID_LIFE_METER, true);
+            IdSys.dispSw(ID_WEAPON, true);
+            IdSys.dispSw(ID_LASER, true);
             Cckpt.life_meter.fix(0);
             if (wk->scope) {
                 CamCtrl.startScope(NULL, NULL);
@@ -804,7 +806,7 @@ void SubScreenExit()
             STA_ON(STATUS_FLAG_17);
             STA_OFF(STATUS_FLAG_45);
             LightMgr.outSscrn(wk->scope == 2 ? 2 : CamCtrl.area_no != -1);
-            if (wk->attr & 1) {
+            if (wk->attr & SS_ATTR_EVENT) {
                 SceEventEnd(0);
                 wk->open_flag = 0;
             } else {
@@ -944,10 +946,10 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
         while (FadeCheck(2) == 1) {
             SceSleep(1);
         }
-        IdTexRelease((TEX_OWNER)7);
+        IdTexRelease(TEX_OWNER_7);
         IdSys.kill(0xFF, (ID_CLASS)0x28);
     }
-    SubScreenOpen((SS_OPEN_FLAG)0x20, SS_ATTR_FLAG_0);
+    SubScreenOpen(SS_OPEN_TERM, SS_ATTR_NONE);
     SubScreenWait(0);
     SceSleep(1);
 end:
@@ -979,7 +981,7 @@ void OpeSetOpenTermEnd()
     }
     PlSetEyeMode(0);
     FadeIn(0, 3);
-    FadeKill((FADE_NO)2);
+    FadeKill(FADE_NO_2);
     FadeIn(1, 10);
 }
 

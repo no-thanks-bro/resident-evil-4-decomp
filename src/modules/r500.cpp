@@ -341,7 +341,7 @@ static void startTask()
     SceSleep(1);
     if (pG->clear_cnt != 0) {
         FadeOut(1, 0);
-        SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
+        SubScreenOpen(SS_OPEN_SHOP, SS_ATTR_NONE);
         SceSleep(1);
     }
     SceEventEnd(0);
@@ -362,7 +362,7 @@ static void startTask()
     RMF_ON(RMF_RESET_ON);
     SceSleep(1);
     FadeOut(1, 0);
-    SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
+    SubScreenOpen(SS_OPEN_MAP, SS_ATTR_EVENT);
     SceSleep(1);
     SndBgmTblSet(0x500, 1);
     SndRoomBgmStart(0, 0);
@@ -1017,11 +1017,11 @@ static void itemTask()
 
 static void atItemUse()
 {
-    SceUpCut(1, 14, 40, (UP_CUT_ATTR)4);
+    SceUpCut(1, 14, 40, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0x3B) == 0) {
         CamCtrl.Comeback(0);
     } else {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
 }

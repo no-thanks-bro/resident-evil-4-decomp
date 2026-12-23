@@ -270,7 +270,7 @@ static void r1_fly(cEmMine* em)
         } else if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
             em->pos.y = water;
             wk->hit_wall = 0;
-            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 if (info->splash_file != 0xD6 || info->splash_no != 1) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
@@ -315,7 +315,7 @@ static void r1_fly(cEmMine* em)
         float water;
         if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
             em->pos.y = water;
-            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 if (info->splash_file != 0xD6 || info->splash_no != 1) {
                     EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
@@ -443,7 +443,7 @@ static void r1_flyArrow(cEmMine* em)
             }
         } else if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
             em->pos.y = water;
-            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 wk->est_id = info->mine_file;
@@ -496,7 +496,7 @@ static void r1_flyArrow(cEmMine* em)
         float water;
         if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
             em->pos.y = water;
-            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 wk->est_id = info->mine_file;

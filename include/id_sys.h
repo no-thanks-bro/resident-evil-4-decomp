@@ -10,7 +10,23 @@ struct HERMITE_1_PTR;
 struct FUNC_PATH_PTR;
 struct B_SPLINE_3_PTR;
 
-enum ID_CLASS { ID_CLASS_0 };
+/* The units of one picture on the screen. These numbers are the same in the whole game; the others mean something else
+   in each screen and are named in its file. */
+enum ID_CLASS {
+    ID_CLASS_0,
+    ID_BUTTON = 0x20,                /* the button and the text of an action */
+    ID_LIFE_METER,
+    ID_COUNT_DOWN = 0x23,
+    ID_BINOCULAR,
+    ID_SCOPE,
+    ID_EXAMINE,                      /* an item that the player looks at */
+    ID_EXAMINE_INFO,                 /* what is known of it: the power of a weapon ... */
+    ID_MSG_WINDOW = 0x2F,
+    ID_WEAPON = 0x32,
+    ID_MEDALLION,                    /* how many of the blue medallions are shot */
+    ID_LASER,
+    ID_BATTERY
+};
 
 /* ID_UNIT::be_flag */
 enum {

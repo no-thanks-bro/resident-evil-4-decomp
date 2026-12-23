@@ -39,7 +39,7 @@ void R321Init()
     pWork = (R321_WORK*)mem_calloc(sizeof(R321_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
-        EvtMgr.EvtReadMram("event/evd/r321s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        EvtMgr.EvtReadMram("event/evd/r321s00.evd", 0, NULL, EventMgr::EvtReadBlockType_0, 0);
     } else {
         SmdSetTrans(15, 0);
         setObj();

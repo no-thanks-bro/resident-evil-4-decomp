@@ -72,7 +72,7 @@ void st4_setCountDown()
             Cckpt.startCountDown(5, 0, 0);
         }
     } else {
-        int time = GetFree((SAVE_FREE_WORK)1);
+        int time = GetFree(SAVE_FREE_WORK_ST4_TIME);
         int sec = time / 100;
         int csec = time % 100;
         int min = sec / 60;
@@ -92,7 +92,7 @@ void st4_checkCountDown()
         int min, sec, csec;
 
         clock->getTime(min, sec, csec);
-        SetFree((SAVE_FREE_WORK)1, min * 6000 + sec * 100 + csec);
+        SetFree(SAVE_FREE_WORK_ST4_TIME, min * 6000 + sec * 100 + csec);
         if (clock->isEnd() == true) {
             SndRoomStrStop(0);
             DiedemoExec(0, 2);

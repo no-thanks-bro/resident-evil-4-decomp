@@ -374,10 +374,10 @@ static void checkAction(cEmSwitch* em)
         }
     }
     if (wk->status == 2) {
-        ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, (void*)openAct, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, (void*)openAct, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (wk->status == 1 && wk->mode != 1) {
-        ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, (void*)closeAct, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, (void*)closeAct, em, 0, ActionButton::BTN_A, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

@@ -379,7 +379,7 @@ void systemStart()
     View.gameInit(&pG->camera);
     SndInit2();
     if (PS2VIF1::pre == MPGSETTING_KEEP) {
-        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)13, MPGSETTING_BACK);
+        PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_BACK);
     }
     bio4_GXSetCopyClear(g_sysBgColor, 0xFFFFFF);
     GXCopyDisp(pCurrent_buff, true);

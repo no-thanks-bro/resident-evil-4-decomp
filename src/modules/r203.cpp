@@ -112,7 +112,7 @@ void R203Init()
         if (!STA_CK(STATUS_FLAG_65)) {
             STA_ON(STATUS_FLAG_65);
             SubCharInit(1, pPL->pos, pPL->ang.y);
-            SubCharCtrl(SCC_MODE_1, 0);
+            SubCharCtrl(SCC_MODE_FOLLOW, 0);
         }
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ashleyEvent, NULL, 1);
         EvtMgr.SetFunc("evt_r203s00_func", (u32)Evt_R203S00_Func);
@@ -128,9 +128,9 @@ void R203Main()
 
 static void lockLook()
 {
-    SceUpCut(0, -1, 3, (UP_CUT_ATTR)4);
+    SceUpCut(0, -1, 3, UP_CUT_ATTR_CAMERA_STAYS);
     if (ItemMgr.num(0xA7)) {
-        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);
     }
@@ -145,7 +145,7 @@ static void lockTask()
     }
     SceAtDataReset(1);
     Flg_on(pG->door_flag, 14);
-    SceUpCut(1, -1, 4, (UP_CUT_ATTR)0);
+    SceUpCut(1, -1, 4, UP_CUT_ATTR_NONE);
     SceExit();
 }
 
@@ -251,7 +251,7 @@ static void ashleyEvent()
     setPosAng(pPL, pos, -2.45f);
     if (pSUB) {
         setPosAng(pSUB, pPL->pos, -2.45f);
-        SubCharCtrl(SCC_MODE_1, 0);
+        SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);

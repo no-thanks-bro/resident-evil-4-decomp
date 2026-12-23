@@ -40,7 +40,7 @@ cEmHit* SetEmHit(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         return NULL;
     }
     em->type = type;
-    EtcSetAddAmb(em, (ETC_AMB_KIND)5);
+    EtcSetAddAmb(em, ETC_AMB_KIND_HIT);
     wk->eff = 0xFF;
     wk->w = 200.0f;
     wk->h = 200.0f;

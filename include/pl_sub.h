@@ -10,7 +10,17 @@ class cPlayer;
 class cSubChar;
 struct tagVec;
 
-enum SCC_MODE { SCC_MODE_0, SCC_MODE_1 };
+/* What the partner is told */
+enum SCC_MODE {
+    SCC_MODE_WAIT,
+    SCC_MODE_FOLLOW,
+    SCC_MODE_DESTROY,
+    SCC_MODE_STOP,                   /* does nothing at all */
+    SCC_MODE_WARP,                   /* to the player, and follows him */
+    SCC_MODE_EVENT,                  /* an event moves her */
+    SCC_MODE_INIT,
+    SCC_MODE_STAY                    /* waits, and the player can not call her */
+};
 
 /* The effects of the steps in a room: where each one is, and its number. */
 struct PlEffRoom {

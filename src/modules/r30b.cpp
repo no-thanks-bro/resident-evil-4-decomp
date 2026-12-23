@@ -283,11 +283,11 @@ static void endGateEvent()
 static void lever()
 {
     if (!RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
-        SceUpCut(6, -1, -1, (UP_CUT_ATTR)4);
+        SceUpCut(6, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
         SceExit();
     }
     SceEventStart(true);
-    SceMesCamSndSet(5, -1, -1, (UP_CUT_ATTR)4);
+    SceMesCamSndSet(5, -1, -1, UP_CUT_ATTR_CAMERA_STAYS);
     if (SceMesGetSelection() != 1) {
         CamCtrl.Comeback(0);
         SceEventEnd(0);
@@ -557,7 +557,7 @@ static void craneTask()
         crane->pos.z = hook->pos.z;
         switch (crane->step) {
         case 0:
-            ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)15,
+            ActBtn.set(ACTION_TYPE_OPERATE, SCE_PRIORITY_5, NULL, NULL, 2, ActionButton::BTN_15,
                        ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (Key.trg & 0x40000000) {
@@ -841,7 +841,7 @@ static void startEvent()
     SYS_ON(SYSTEM_FLAG_15);
     Vec pos = { -6200.0f, 0.0f, -26100.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    SceAtExecRoomJump(0x310, pos, ang, 0, (DOOR_EFF_TYPE)0);
+    SceAtExecRoomJump(0x310, pos, ang, 0, DOOR_EFF_BLUR);
     SceExit();
 }
 
