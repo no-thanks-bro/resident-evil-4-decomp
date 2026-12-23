@@ -66,10 +66,10 @@ struct cItem {
     void setSpeedLevel(s8 level) { speed_level = (u8)(level - 1); }
     void setReloadLevel(s8 level) { reload_level = (u8)(level - 1); }
     void setChargeLevel(s8 level) { charge_level = (u8)(level - 1); }
-    int powerLevel() { return power_level + 1; }
-    int speedLevel() { return speed_level + 1; }
-    int reloadLevel() { return reload_level + 1; }
-    int chargeLevel() { return charge_level + 1; }
+    s8 powerLevel() { return power_level + 1; }
+    s8 speedLevel() { return speed_level + 1; }
+    s8 reloadLevel() { return reload_level + 1; }
+    s8 chargeLevel() { return charge_level + 1; }
     u8 bulletType() { return bullet_type; }
 
     bool isFree()

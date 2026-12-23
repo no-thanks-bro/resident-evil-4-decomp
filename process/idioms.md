@@ -202,3 +202,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   condition: `} else if ((ang = ABSF(Muku(..))) < x) {`; as statements of their own the equal ends of two cases are not joined any more (Em21_R1_08).
 - [order] the address of a variable is made in front of the call whose result goes into it (`lui s0` before `jal f`, then `sw v0, lo(s0)`):
   the type of the variable is not the return type of `f` (`static int num = f();` with `u32 f()`; r40d). With equal types it comes behind the call.
+- [regs]/[code] only registers exchanged, or constants moved out of a loop that the game keeps inside, and a small accessor (bit field, `+ 1`) is used in that stretch -> its return type is
+  narrower (`s8`, `s16`) than `int`: the shifts disappear in combine but count for lengths and loops (`cItem::chargeLevel`). `u8` changes nothing.
+- [regs] a variable set to a constant twice (`int i = 0; ... for (i = 0; ...)`) has a priority that is too low: every such set doubles its length in `.lreg` -> `for (; i < n; i++)` (LvUpItemSelect::move)

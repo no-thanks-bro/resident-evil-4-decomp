@@ -1284,7 +1284,43 @@ int Merchant::buyupPrice(u16 id, int num)
     return price * 0.5f;
 }
 
-INCLUDE_ASM(buyupPrice__8MerchantP5cItemi);
+int Merchant::buyupPrice(cItem* item, int num)
+{
+    int price = buyupPrice(item->id, num);
+
+    if (item->id == 0x6D || item->id == 0x34) {
+        price = 500000;
+    } else if (item->id == 0x53) {
+        price = 150000;
+    } else if (itemType(item->id) == ITEM_TYPE_WEAPON && num == 1) {
+        if (item->id != 0x37 && item->id != 0x41) {
+            price += buyupPrice(WeaponId2BulletId(item->id, item->bulletType()), item->bullet_num);
+        }
+        if (!SYS_CK(SYSTEM_FLAG_13)) {
+            for (int type = 0; type < 4; type++) {
+                int level = 0;
+                switch (type) {
+                case 0:
+                    level = item->powerLevel();
+                    break;
+                case 1:
+                    level = item->speedLevel();
+                    break;
+                case 2:
+                    level = item->reloadLevel();
+                    break;
+                case 3:
+                    level = item->chargeLevel();
+                    break;
+                }
+                for (int i = 2; i <= level; i++) {
+                    price += (int)(levelupPrice(item, type, i) * 0.5f);
+                }
+            }
+        }
+    }
+    return price;
+}
 
 bool Merchant::buyup(cItem* item, int num, int* money)
 {

@@ -3,6 +3,7 @@
 #include "em.h"
 #include "examine.h"
 #include "fade.h"
+#include "fade_white.h"
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
@@ -14,7 +15,6 @@
 #include "map_obj.h"
 #include "math.h"
 #include "mes.h"
-#include "new.h"
 #include "model.h"
 #include "pad.h"
 #include "player.h"
@@ -856,7 +856,79 @@ static inline u16 itemNumMax(u16 id)
 }
 
 /* The items on the boards with their numbers */
-INCLUDE_ASM(pieceModelDisp__FP10SUB_SCREEN);
+void pieceModelDisp(SUB_SCREEN* wk)
+{
+    pzlPiece* hand;
+    int num = 0;
+    int i;
+
+    for (i = 0; i < PIECE_NUM_MAX; i++) {
+        numDisp((ID_CLASS)(i + ID_NUM), 0, NULL, 0);
+    }
+    hand = wk->field_0x330->hand;
+    for (int i = 0; i < wk->field_0x330->pieceNum(); i++) {
+        pzlPiece* piece = wk->field_0x330->piecePtr(i);
+        cModel* model = piece->model;
+
+        if (wk->field_0x330->side_board->search(piece)) {
+            model->field_0x157 = 1;
+        } else {
+            model->field_0x157 = 3;
+        }
+        if ((piece->state & 1) || (hand && hand == piece)) {
+            Vec world;
+            Vec scrn;
+            int id;
+            cItem* item;
+
+            model->be_flag |= 2;
+            id = num + ID_NUM + 1;
+            if (hand && piece == hand) {
+                model->pos.z = hand_height;
+                id = ID_NUM;
+                model->field_0x157 = 1;
+            } else {
+                model->pos.z = 0.0f;
+            }
+            pieceModelOrientation(wk, (itemPiece*)piece);
+            pieceCorner(piece, &world, CORNER_RD);
+            worldToScreen(&world, &scrn);
+            item = piece->item;
+            if (item->id != 0x52 && item->id != 0x10) {
+                if (itemType(item->id) == ITEM_TYPE_WEAPON || item->id == 0x6D) {
+                    int bullet;
+
+                    if (isInfinite(item)) {
+                        bullet = 0x8000;
+                    } else {
+                        bullet = item->bullet_num;
+                    }
+
+                    if (item->bulletType() == 1) {
+                        numDisp((ID_CLASS)id, bullet, &scrn, 3);
+                    } else {
+                        numDisp((ID_CLASS)id, bullet, &scrn, 1);
+                    }
+                    num++;
+                } else if (itemType(item->id) != ITEM_TYPE_PARTS) {
+                    int num_max = itemNumMax(item->id);
+
+                    if (num_max != 1 || item->num != num_max) {
+                        numDisp((ID_CLASS)id, item->num, &scrn, 1);
+                        num++;
+                    }
+                }
+            }
+            if (hand && hand == piece) {
+                modelFieldDisp(model, 0, FIELD_HAND);
+            } else {
+                modelFieldDisp(model, 0, FIELD_CORNER);
+            }
+        } else {
+            model->be_flag &= ~2;
+        }
+    }
+}
 
 void pieceModelInit(SUB_SCREEN* wk)
 {
