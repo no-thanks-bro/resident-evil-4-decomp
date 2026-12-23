@@ -640,7 +640,38 @@ void cEsp::Destruct()
 {
 }
 
-INCLUDE_ASM(EspEstSetSelect__FUiUcUiPP4cEspi);
+/* Makes one effect of a file: 1 when it was made. mark: sets the first bit in the core. */
+int EspEstSetSelect(u32 file, u8 id, u32 no, cEsp** esp, int mark)
+{
+    cEffectCore core;
+    Mtx m;
+    u32 seed;
+    int ret;
+    cEspSeqHead* head = EspGetEstAddr(file, id, 0);
+
+    if (!head) {
+        return 0;
+    }
+    if (no >= head->num) {
+    fail:
+        return 0;
+    }
+    seed = 0x12345678;
+    cEspSeqTbl* tbl = &head->tbl[no];
+    if (tbl->is_gen) {
+        goto fail; /* FAKE: a plain "return 0;" here takes the place of the one above */
+    }
+    PSMTXIdentity(m);
+    memset(&core, 0, sizeof(core));
+    if (mark == 1) {
+        core.field_0x00 |= 1;
+    }
+    ret = 1;
+    if (EspSeqSet(tbl, &core, &seed, NULL, &m, 0, 0.0f, esp, NULL, NULL) != 1) {
+        ret = 0;
+    }
+    return ret;
+}
 
 /* An angle in an effect file is in degrees. */
 #define ANG_RATE (3.14f / 180.0f)

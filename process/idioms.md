@@ -305,3 +305,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs]/[code] `li v0,10; sw v0,0(sp)` near the top and `lw a0,0(sp)` at a comparison far below: a variable without a register, but ours makes its constant anew at the use -> the constant has lost its
   note: `combine` made it from a conditional move with two equal arms, `if (x) { margin = 10; } else { margin = 10; }` (the test vanishes). Its place among other constants in front of a call is its place in
   the source: `i = 0;` in front of it, not in the `for`. Leave the variable without any value first: if all else falls into place, this is it (PadRead, FAKE).
+- [flow] one `nop` too many in the slot of a branch, whose next instruction (`lhu v0`) the game has in the slot, near the end of a function that returns `$v0`: an unconditional jump to the end stands behind the
+  branch, so `$v0` counts as used there. Look for the block that makes the jump necessary: in the game it is joined with an earlier one (EspEstSetSelect).
