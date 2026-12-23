@@ -192,3 +192,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [data order] A `static const` position is 16 further than in the game, or lands at the end of the file -> `static const tagVec` (aligned 8, `Vec` is 16); a file-wide constant used in two functions is `&(Vec){ 0.0f, 0.0f, 0.0f }` in both (pl_luis).
 - [code] A byte is read again right after its test, `if (flag & 8) { flag &= ~8; }`, ours reads it once -> an inline member for the test (`cFlag8` in `pl_class.h`); for `em->r_no[1]` before `case 0:` an empty `case 1: break;` in the `switch` (cRoutine::moveFootwork).
 - An inline member written in a class whose table of virtual functions is in the unit is always in the object, even unused: one that the game does not have must stand elsewhere (cSubLuis).
+- [code] `li x, 2; sltiu c, r, 8; movz x, 3`, ours has `li 3; li 7; sltu; movz` -> no `?:` and no `else`: `n = 2; if (r >= 8) n = 3;` (GetDropBullet).
+- [regs] A constant that is only stored sits in a saved register over a call -> one variable for the whole function that is set at many places (`item`, `n` in GetDropBullet), not one in each block.
+- [flow] A block that stands twice is joined only from its last store on, the game joins all of it -> the short arm first: `if (a < 2) { x = 10; } else { long }` (GetDropBullet).
+- [code] `a + b % 6 + c % 6` with the constant added to the second rest -> the constant is written first: `20 + Rnd() % 6 + Rnd() % 6` (RandomItemCk).

@@ -29,7 +29,10 @@ Vec adjust_add;
 
 YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, u16 wep);
 
-INCLUDE_ASM(Em_R0_Scenario__FP3cEm);
+void Em_R0_Scenario(cEm* em)
+{
+    MotionMove(em, NULL);
+}
 
 INCLUDE_ASM(EmGetDmPos__FP3cEmP6tagVecT1);
 
