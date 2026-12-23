@@ -101,7 +101,7 @@ relatives; the next agent goes on where the last one stopped.
 | D6 | done | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
-| D9 | lane 3 | enemy parts: `em_door` `em_wep` `em_atck` |
+| D9 | lane 3, 2nd session (`em_wep` whole, `em_door` but for `SetDoor` 90%, `em_atck` 30 of 50) | enemy parts: the 19 untried functions of `em_atck`, `EmGetDmPos` to `EmYarareContactCk` (18 KB); then the parked `LifeDownSet2` 97% and `SetDoor`; 32 bytes at 0x3a87b0 counted to `em_wep` belong to `eye_of_ada` |
 | D10 | done (`pl_class` `player` `pl_sub` complete; for the tail: `PlWepHitCheck2` `searchEm` `PlSetLockPitch` of `pl_wep`, the data of `pl_sub`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | done | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
