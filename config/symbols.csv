@@ -589,3 +589,9 @@ main,0x1db110,r1_shock__FP7cEmRack
 main,0x1db290,setAt__FP7cEmRack
 main,0x1db4d0,clearAt__FP7cEmRack
 main,0x1db538,initYarare__FP7cEmRack
+main,0x19e3c8,yarareSet__FP11YARARE_INFOfffffsUs
+main,0x19e8a0,priorityCk__FP6cModelT0
+main,0x19e910,modelHitCheck__FP6cModelT0
+main,0x19ecd0,rectCrossCk__FP6cModelT0
+main,0x19f348,rectSphereOut__FP10cAtariInfoP6tagVecf
+main,0x31c100,box_side

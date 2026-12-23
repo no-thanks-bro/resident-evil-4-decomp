@@ -1,67 +1,969 @@
 #include "at_check.h"
+#include "atari.h"
+#include "atari_info.h"
+#include "em.h"
+#include "em_atck.h"
 #include "include_asm.h"
+#include "math.h"
+#include "motion.h"
+#include "obj.h"
+#include "player.h"
+#include "ps2mtx.h"
+#include "sub.h"
+#include "vu0math.h"
 
-INCLUDE_ASM(func_0019E3C8);
+static void yarareSet(YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag);
+static int priorityCk(cModel* a, cModel* b);
+static void modelHitCheck(cModel* a, cModel* b);
+static int rectCrossCk(cModel* a, cModel* b);
+static int rectSphereOut(cAtariInfo* rect, Vec* pos, float r);
+inline float At_surface_point_rel(const tagVec* surface, const tagVec* normal, const tagVec* pos);
 
-INCLUDE_ASM(YarareInit__FP3cEmfffffsUs);
+static void yarareSet(YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag)
+{
+    info->field_0x00.x = x;
+    info->field_0x00.y = y;
+    info->field_0x00.z = z;
+    info->field_0x20 = r;
+    info->field_0x24 = h;
+    info->field_0x2e = parts;
+    info->field_0x2c = flag;
+    info->next = NULL;
+}
 
-INCLUDE_ASM(YarareInitCube__FP3cEmffffffsUs);
+void YarareInit(cEm* em, float x, float y, float z, float r, float h, short parts, u16 flag)
+{
+    yarareSet(&em->yarare, x, y, z, r, h, parts, flag);
+}
 
-INCLUDE_ASM(YarareAdd__FP3cEmP11YARARE_INFOfffffsUs);
+void YarareInitCube(cEm* em, float x, float y, float z, float w, float h, float d, short parts, u16 flag)
+{
+    yarareSet(&em->yarare, x, y, z, w, h, parts, flag);
+    em->yarare.field_0x28 = d;
+    em->yarare.field_0x2c |= 8;
+}
 
-INCLUDE_ASM(YarareAddCube__FP3cEmP11YARARE_INFOffffffsUs);
+void YarareAdd(cEm* em, YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag)
+{
+    YARARE_INFO* p = &em->yarare;
 
-INCLUDE_ASM(EmAtCheck__FP6cModel);
+    yarareSet(info, x, y, z, r, h, parts, flag);
+    while (p->next) {
+        if (p == info) {
+            return;
+        }
+        p = p->next;
+    }
+    if (p != info) {
+        p->next = info;
+    }
+}
 
-INCLUDE_ASM(func_0019E8A0);
+void YarareAddCube(cEm* em, YARARE_INFO* info, float x, float y, float z, float w, float h, float d, short parts, u16 flag)
+{
+    YARARE_INFO* p = &em->yarare;
 
-INCLUDE_ASM(func_0019E910);
+    yarareSet(info, x, y, z, w, h, parts, flag);
+    info->field_0x28 = d;
+    info->field_0x2c |= 8;
+    while (p->next) {
+        p = p->next;
+    }
+    if (p->next != info) {
+        p->next = info;
+    }
+}
 
-INCLUDE_ASM(At_em_rect_rect_ck__FP6cModelT0);
+/* A model against all the enemies and things */
+void EmAtCheck(cModel* model)
+{
+    cEm* em;
+    cObj* obj;
 
-INCLUDE_ASM(func_0019ECD0);
+    if (!(model->atari_info.flag & 0x200) || model->atari_info.field_0x14 == 0.0f) {
+        model->atari_info.field_0x2a |= 1;
+        return;
+    }
+    model->atari_info.getPos(model, model->atari_info.pos);
 
-INCLUDE_ASM(At_em_sphere_rect_ck__FP6cModelT0);
+    for (em = EmMgr.getActiveWork(); em; em = EmMgr.getNext(em)) {
+        if (!(em->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (em->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        em->atari_info.getPos(em, em->atari_info.pos);
+    }
+    for (em = EmMgr.getActiveWork(); em; em = EmMgr.getNext(em)) {
+        if (!(em->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (em == model) {
+            continue;
+        }
+        if (model == pSUB && em == pPL) {
+            continue;
+        }
+        if (em->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        modelHitCheck(model, em);
+    }
+    for (em = EmMgr.getActiveWork(); em; em = EmMgr.getNext(em)) {
+        if (!(em->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (em->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        em->atari_info.old_pos = em->atari_info.pos;
+    }
 
-INCLUDE_ASM(func_0019F348);
+    for (obj = ObjMgr.getActiveWork(); obj; obj = ObjMgr.getNext(obj)) {
+        if (!(obj->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (obj->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        obj->atari_info.getPos(obj, obj->atari_info.pos);
+    }
+    for (obj = ObjMgr.getActiveWork(); obj; obj = ObjMgr.getNext(obj)) {
+        if (!(obj->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (obj == model) {
+            continue;
+        }
+        if (obj->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        modelHitCheck(model, obj);
+    }
+    for (obj = ObjMgr.getActiveWork(); obj; obj = ObjMgr.getNext(obj)) {
+        if (!(obj->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (obj->atari_info.field_0x14 == 0.0f) {
+            continue;
+        }
+        obj->atari_info.old_pos = obj->atari_info.pos;
+    }
+
+    PartsWorldPosCalc(model);
+    if (model->atari_info.field_0x2a & 1) {
+        model->atari_info.old_pos = model->atari_info.pos;
+    }
+    model->atari_info.field_0x2a &= ~1;
+}
+
+/* a does not give way to b */
+static int priorityCk(cModel* a, cModel* b)
+{
+    u32 pa;
+    u32 pb;
+
+    if (a->atari_info.flag & 0x10) {
+        pa = 3;
+    } else if (a->atari_info.flag & 0x8) {
+        pa = 2;
+    } else if (a->atari_info.flag & 0x4) {
+        pa = 1;
+    } else {
+        pa = 0;
+    }
+    if (b->atari_info.flag & 0x10) {
+        pb = 3;
+    } else if (b->atari_info.flag & 0x8) {
+        pb = 2;
+    } else if (b->atari_info.flag & 0x4) {
+        pb = 1;
+    } else {
+        pb = 0;
+    }
+    if (pa != 0 && pa >= pb) {
+        return 1;
+    }
+    return 0;
+}
+
+static void modelHitCheck(cModel* a, cModel* b)
+{
+    if (priorityCk(a, b) == 1) {
+        return;
+    }
+    if (a->atari_info.flag & 2) {
+        if (b->atari_info.flag & 2) {
+            At_em_rect_rect_ck(a, b);
+        } else {
+            At_em_sphere_rect_ck(b, a);
+        }
+    } else {
+        if (b->atari_info.flag & 2) {
+            At_em_sphere_rect_ck(a, b);
+        } else {
+            At_em_sphere_sphere_ck(a, b);
+        }
+    }
+}
+
+int At_em_rect_rect_ck(cModel* a, cModel* b)
+{
+    Vec ofs_a;
+    Vec ofs_b;
+    Vec old;
+    float wa, da;
+    float wb, db;
+
+    int hit = rectCrossCk(a, b);
+    if (hit) {
+        old = a->pos;
+
+        if (!(Get_ang_dir(a->ang.y) & 1)) {
+            wa = a->atari_info.field_0x10;
+            da = a->atari_info.field_0x14;
+        } else {
+            wa = a->atari_info.field_0x14;
+            da = a->atari_info.field_0x10;
+        }
+        RotVector(&a->atari_info.field_0x00, &a->ang, &ofs_a);
+        if (!(Get_ang_dir(b->ang.y) & 1)) {
+            wb = b->atari_info.field_0x10;
+            db = b->atari_info.field_0x14;
+        } else {
+            wb = b->atari_info.field_0x14;
+            db = b->atari_info.field_0x10;
+        }
+        RotVector(&b->atari_info.field_0x00, &b->ang, &ofs_b);
+
+        u8 pa = a->atari_info.flag & 0x1C;
+        u8 pb = b->atari_info.flag & 0x1C;
+        if (pa > pb || (pa == 0 && pb == 0)) {
+            if (a->pos.x != a->old_pos.x) {
+                if (a->pos.x + ofs_a.x < b->pos.x + ofs_b.x) {
+                    b->pos.x = a->pos.x + ofs_a.x + wa + wb + 1.0f - ofs_b.x;
+                } else {
+                    b->pos.x = a->pos.x + ofs_a.x - wa - wb - 1.0f - ofs_b.x;
+                }
+            } else if (a->pos.z != a->old_pos.z) {
+                if (a->pos.z + ofs_a.z > b->pos.z + ofs_b.z) {
+                    b->pos.z = a->pos.z + ofs_b.z + da + db + 1.0f - ofs_b.z;
+                } else {
+                    b->pos.z = a->pos.z + ofs_b.z - da - db - 1.0f - ofs_b.z;
+                }
+            }
+        } else if (pa != pb) {
+            if (a->pos.x != a->old_pos.x) {
+                if (a->pos.x + ofs_a.x > b->pos.x + ofs_b.x) {
+                    a->pos.x = b->pos.x + ofs_b.x + wb + wa + 1.0f - ofs_a.x;
+                } else {
+                    a->pos.x = b->pos.x + ofs_b.x - wb - wa - 1.0f - ofs_a.x;
+                }
+            } else if (a->pos.z != a->old_pos.z) {
+                if (a->pos.z + ofs_a.z > b->pos.z + ofs_b.z) {
+                    a->pos.z = b->pos.z + ofs_b.z + db + da + 1.0f - ofs_a.z;
+                } else {
+                    a->pos.z = b->pos.z + ofs_b.z - db - da - 1.0f - ofs_a.z;
+                }
+            }
+        }
+        if (ABSF(a->pos.x - old.x) >= 1.0f || ABSF(a->pos.z - old.z) >= 1.0f) {
+            hit = 1;
+        } else {
+            hit = 0;
+        }
+    }
+    return hit;
+}
+
+/* Two boxes seen from above */
+static int rectCrossCk(cModel* a, cModel* b)
+{
+    Vec v;
+    Vec rect_a[4];
+    Vec rect_b[4];
+    cAtariInfo* info_a = &a->atari_info;
+    cAtariInfo* info_b = &b->atari_info;
+    float w;
+    float d;
+    float nw;
+    float nd;
+
+    w = info_a->field_0x10;
+    d = info_a->field_0x14;
+    nw = -w;
+    nd = -d;
+    v.x = w;
+    v.y = 0.0f;
+    v.z = d;
+    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    RotVector(&v, &a->ang, &v);
+    PSVECAdd(&v, &a->pos, &rect_a[0]);
+    v.x = w;
+    v.y = 0.0f;
+    v.z = nd;
+    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    RotVector(&v, &a->ang, &v);
+    PSVECAdd(&v, &a->pos, &rect_a[1]);
+    v.x = nw;
+    v.y = 0.0f;
+    v.z = nd;
+    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    RotVector(&v, &a->ang, &v);
+    PSVECAdd(&v, &a->pos, &rect_a[2]);
+    v.x = nw;
+    v.y = 0.0f;
+    v.z = d;
+    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    RotVector(&v, &a->ang, &v);
+    PSVECAdd(&v, &a->pos, &rect_a[3]);
+
+    w = info_b->field_0x10;
+    d = info_b->field_0x14;
+    nw = -w;
+    nd = -d;
+    v.x = w;
+    v.y = 0.0f;
+    v.z = d;
+    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    RotVector(&v, &b->ang, &v);
+    PSVECAdd(&v, &b->pos, &rect_b[0]);
+    v.x = w;
+    v.y = 0.0f;
+    v.z = nd;
+    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    RotVector(&v, &b->ang, &v);
+    PSVECAdd(&v, &b->pos, &rect_b[1]);
+    v.x = nw;
+    v.y = 0.0f;
+    v.z = nd;
+    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    RotVector(&v, &b->ang, &v);
+    PSVECAdd(&v, &b->pos, &rect_b[2]);
+    v.x = nw;
+    v.y = 0.0f;
+    v.z = d;
+    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    RotVector(&v, &b->ang, &v);
+    PSVECAdd(&v, &b->pos, &rect_b[3]);
+
+    int hit;
+    if (ABSF(rect_a[0].y - rect_b[0].y) > info_a->field_0x18 + info_b->field_0x18) {
+        hit = 0;
+    } else {
+        hit = At_rect_rect_ck(rect_a, rect_b) != 0;
+    }
+    return hit;
+}
+
+int At_em_sphere_rect_ck(cModel* a, cModel* b)
+{
+    Vec pos_a = a->atari_info.pos;
+    Vec pos_b = b->atari_info.pos;
+    float ha = a->atari_info.field_0x18;
+    float hb = b->atari_info.field_0x18;
+
+    if (pos_a.y + ha < pos_b.y - hb) {
+        return 0;
+    }
+    if (pos_a.y - ha > pos_b.y + hb) {
+        return 0;
+    }
+
+    Mtx mat;
+    Mtx inv;
+    Vec ofs;
+    cAtariInfo* rect = &b->atari_info;
+
+    if (rect->field_0x1c) {
+        PSMTXRotRad(mat, 'y', b->getPartsPtr(rect->field_0x1c - 1)->ang.y);
+        PSMTXMultVecSR(mat, &rect->field_0x00, &ofs);
+        PSVECAdd(&ofs, &pos_b, &ofs);
+        TransMatrix(mat, ofs);
+    } else {
+        PSMTXRotRad(mat, 'y', b->ang.y);
+        TransMatrix(mat, b->pos);
+        PSMTXMultVec(mat, &rect->field_0x00, &ofs);
+        mat[3][0] = ofs.x;
+        mat[3][1] = ofs.y;
+        mat[3][2] = ofs.z;
+    }
+    PSMTXInverse(mat, inv);
+
+    float r = a->atari_info.field_0x10;
+    Vec step;
+    Vec pos;
+    int num;
+    ofs = a->atari_info.pos;
+    if (!(a->atari_info.field_0x2a & 1)) {
+        PSMTXMultVec(inv, &a->atari_info.pos, &step);
+        PSMTXMultVec(inv, &a->atari_info.old_pos, &pos);
+        if (r >= 200.0f) {
+            num = (int)(GetDistance3(&step, &pos) / r) + 1;
+        } else {
+            num = 1;
+        }
+        PSVECSubtract(&step, &pos, &step);
+        PSVECScale(&step, &step, 1.0f / num);
+    } else {
+        PSMTXMultVec(inv, &a->atari_info.pos, &pos);
+        step.x = 0.0f;
+        step.y = 0.0f;
+        step.z = 0.0f;
+        num = 1;
+    }
+
+    int hit = 0;
+    for (int i = 0; i < num; i++) {
+        PSVECAdd(&pos, &step, &pos);
+        hit = rectSphereOut(rect, &pos, r);
+        if (hit) {
+            break;
+        }
+    }
+    if (hit) {
+        Vec move;
+        pos.y = ofs.y;
+        PSMTXMultVec(mat, &pos, &move);
+        PSVECSubtract(&move, &ofs, &move);
+        move.y = 0.0f;
+        PSVECAdd(&a->pos, &move, &a->pos);
+        a->atari_info.getPos(a, a->atari_info.pos);
+    }
+    return hit;
+}
+
+/* Puts a sphere that is in a box out of it, in the coordinates of the box */
+static int rectSphereOut(cAtariInfo* rect, Vec* pos, float r)
+{
+    int hit = 0;
+    float w = rect->field_0x10;
+    float d = rect->field_0x14;
+    float limit;
+    Vec corner;
+    Vec v;
+
+    if (-d < pos->z && pos->z < d) {
+        if (pos->x > 0.0f) {
+            limit = w + r;
+            if (pos->x < limit) {
+                pos->x = limit;
+                hit = 1;
+            }
+        } else {
+            limit = -(w + r);
+            if (pos->x > limit) {
+                pos->x = limit;
+                hit = 1;
+            }
+        }
+    }
+    if (-w < pos->x && pos->x < w) {
+        if (pos->z > 0.0f) {
+            limit = d + r;
+            if (pos->z < limit) {
+                pos->z = limit;
+                hit = 1;
+            }
+        } else {
+            limit = -(d + r);
+            if (pos->z > limit) {
+                pos->z = limit;
+                hit = 1;
+            }
+        }
+    }
+    if (!hit) {
+        float rr = r * r;
+        pos->y = 0.0f;
+        corner.x = w;
+        corner.y = 0.0f;
+        corner.z = d;
+        if (GetDistance(&corner, pos) < rr) {
+            PSVECSubtract(pos, &corner, &v);
+            VECNormalize(&v, &v);
+            PSVECScale(&v, &v, r);
+            PSVECAdd(&corner, &v, pos);
+            hit = 1;
+        } else {
+            corner.x = -w;
+            corner.y = 0.0f;
+            corner.z = d;
+            if (GetDistance(&corner, pos) < rr) {
+                PSVECSubtract(pos, &corner, &v);
+                VECNormalize(&v, &v);
+                PSVECScale(&v, &v, r);
+                PSVECAdd(&corner, &v, pos);
+                hit = 1;
+            } else {
+                corner.x = w;
+                corner.y = 0.0f;
+                corner.z = -d;
+                if (GetDistance(&corner, pos) < rr) {
+                    PSVECSubtract(pos, &corner, &v);
+                    VECNormalize(&v, &v);
+                    PSVECScale(&v, &v, r);
+                    PSVECAdd(&corner, &v, pos);
+                    hit = 1;
+                } else {
+                    corner.x = -w;
+                    corner.y = 0.0f;
+                    corner.z = -d;
+                    if (GetDistance(&corner, pos) < rr) {
+                        PSVECSubtract(pos, &corner, &v);
+                        VECNormalize(&v, &v);
+                        PSVECScale(&v, &v, r);
+                        PSVECAdd(&corner, &v, pos);
+                        hit = 1;
+                    }
+                }
+            }
+        }
+    }
+    return hit;
+}
 
 INCLUDE_ASM(At_em_sphere_sphere_ck__FP6cModelT0);
 
-INCLUDE_ASM(EmHitCheck__FP6tagVecN30Ui);
+/* The nearest enemy that a line goes through. attr: 0x1 = boxes, 0x2 = capsules, 0x4 = the player too */
+int EmHitCheck(tagVec* hit, tagVec* normal, tagVec* from, tagVec* to, u32 attr)
+{
+    Vec pos;
+    Vec dir;
+    float min = 100000.0f;
+    int ret = 0;
 
-INCLUDE_ASM(ObjHitCheck__FP6tagVecN30Ui);
+    if (hit) {
+        *hit = *to;
+    }
+    for (cEm* em = EmMgr.getActiveWork(); em; em = EmMgr.getNext(em)) {
+        if (!(em->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (!(attr & 4) && em == pPL) {
+            continue;
+        }
+        if (ComnHitCheck(&pos, &dir, em, from, to, attr)) {
+            float dist = GetDistance3(from, &pos);
+            if (dist < min) {
+                min = dist;
+                if (hit) {
+                    *hit = pos;
+                }
+                if (normal) {
+                    *normal = dir;
+                }
+                ret = 1;
+            }
+        }
+    }
+    return ret;
+}
 
-INCLUDE_ASM(ComnHitCheck__FP6tagVecT0P6cModelT0T0Ui);
+/* The same with the things of the room */
+int ObjHitCheck(tagVec* hit, tagVec* normal, tagVec* from, tagVec* to, u32 attr)
+{
+    Vec pos;
+    Vec dir;
+    float min = 10000000000.0f;
+    int ret = 0;
 
+    if (hit) {
+        *hit = *to;
+    }
+    for (cObj* obj = ObjMgr.getActiveWork(); obj; obj = ObjMgr.getNext(obj)) {
+        if (!(obj->atari_info.flag & 0x200)) {
+            continue;
+        }
+        if (obj->id == 2) {
+            continue;
+        }
+        if (ComnHitCheck(&pos, &dir, obj, from, to, attr)) {
+            float dist = SQ_DIST(from, &pos);
+            if (dist < min) {
+                min = dist;
+                if (hit) {
+                    *hit = pos;
+                }
+                if (normal) {
+                    *normal = dir;
+                }
+                ret = 1;
+            }
+        }
+    }
+    return ret;
+}
+
+/* normal is not set */
+int ComnHitCheck(tagVec* hit, tagVec* normal, cModel* model, tagVec* from, tagVec* to, u32 attr)
+{
+    if (model->atari_info.flag & 2) {
+        Mtx mat;
+        Vec pos;
+
+        if (!(attr & 1)) {
+            return 0;
+        }
+        if (model->atari_info.field_0x1c > 0) {
+            mat = model->getPartsPtr(model->atari_info.field_0x1c - 1)->field_0x10;
+        } else {
+            mat = model->field_0x10;
+        }
+        pos.x = model->atari_info.field_0x00.x;
+        pos.y = model->atari_info.field_0x00.y - model->atari_info.field_0x18;
+        pos.z = model->atari_info.field_0x00.z;
+        if (emLineCubeCrossCk(from, to, mat, &pos, hit, model->atari_info.field_0x10,
+                              model->atari_info.field_0x18 + model->atari_info.field_0x18, model->atari_info.field_0x14)) {
+            return 1;
+        }
+    } else if (attr & 2) {
+        Vec top;
+
+        top.x = model->pos.x;
+        top.y = model->pos.y + model->atari_info.field_0x18;
+        top.z = model->pos.z;
+        if (emLineCapsuleCrossCk(from, to, &top, &model->pos, hit, model->atari_info.field_0x14)) {
+            return 1;
+        }
+    }
+    if (hit) {
+        *hit = *to;
+    }
+    return 0;
+}
+
+/* A line against the capsule of a model: the nearest points of the two lines */
 INCLUDE_ASM(ObaLineHitChk__FP6cModelP10cAtariInfoRC6tagVecT2R6tagVecT4);
 
-INCLUDE_ASM(At_surface_line_ck__FP6tagVecN40);
+int At_surface_line_ck(tagVec* hit, tagVec* surface, tagVec* normal, tagVec* from, tagVec* to)
+{
+    float a = At_surface_point_rel(surface, normal, from);
+    float b = At_surface_point_rel(surface, normal, to);
 
-INCLUDE_ASM(At_poly_point_rel__FP6tagVecG6tagVecT1);
+    if (a * b < 0.0f) {
+        a = ABSF(a);
+        b = ABSF(b);
+        InterVectorXYZ(hit, from, to, b / (a + b));
+        return 1;
+    }
+    if (hit) {
+        *hit = *to;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(At_box_sphere_ck__FP6tagVecT0f);
+/* The distance of a point from a surface: over 0 = in front of it */
+inline float At_surface_point_rel(const tagVec* surface, const tagVec* normal, const tagVec* pos)
+{
+    return PSVECDotProduct((Vec*)normal, (Vec*)pos) - PSVECDotProduct((Vec*)normal, (Vec*)surface);
+}
 
-INCLUDE_ASM(Get_normal__FP6tagVecT0);
+/* The point is over the triangle */
+int At_poly_point_rel(tagVec* poly, Vec normal, Vec pos)
+{
+    int next[3] = { 1, 2, 0 };
+    Vec cross;
+    Vec v;
+    Vec edge;
 
-INCLUDE_ASM(AtBoxCapsuleCk3__FP6tagVecN20f);
+    for (u32 i = 0; i < 3; i++) {
+        PSVECSubtract((Vec*)&poly[next[i]], (Vec*)&poly[i], &edge);
+        PSVECSubtract(&pos, (Vec*)&poly[i], &v);
+        PSVECCrossProduct(&edge, &v, &cross);
+        if (PSVECDotProduct(&cross, &normal) < 0.0f) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
-INCLUDE_ASM(AtSphereCapsuleCk__FP6tagVecfT0T0f);
+/* The corners of one triangle for each side of a box */
+static int box_side[6][3] = {
+    { 0, 2, 1 }, { 4, 5, 6 }, { 2, 6, 3 }, { 0, 1, 4 }, { 1, 3, 5 }, { 2, 0, 6 },
+};
+
+int At_box_sphere_ck(tagVec* box, tagVec* pos, float r)
+{
+    Vec tri[3];
+    Vec normal;
+
+    for (int i = 0; i < 6; i++) {
+        tri[0] = box[box_side[i][0]];
+        tri[1] = box[box_side[i][1]];
+        tri[2] = box[box_side[i][2]];
+        Get_normal(tri, &normal);
+        if (PSVECDotProduct(&normal, (Vec*)pos) - PSVECDotProduct(&normal, &tri[0]) > r) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void Get_normal(tagVec* tri, tagVec* normal)
+{
+    Vec a;
+    Vec b;
+
+    PSVECSubtract((Vec*)&tri[2], (Vec*)&tri[0], &a);
+    PSVECSubtract((Vec*)&tri[1], (Vec*)&tri[0], &b);
+    PSVECCrossProduct(&a, &b, (Vec*)normal);
+    PSVECNormalize((Vec*)normal, (Vec*)normal);
+}
+
+int AtBoxCapsuleCk3(tagVec* box, tagVec* from, tagVec* to, float r)
+{
+    Vec step;
+    Vec pos;
+
+    if (At_box_sphere_ck(box, from, r)) {
+        return 1;
+    }
+    if (At_box_sphere_ck(box, to, r)) {
+        return 1;
+    }
+    PSVECSubtract((Vec*)from, (Vec*)to, &step);
+    float len = RootSumSquare3(&step);
+    u32 num = (u32)(len / (r + r)) + 2;
+    len /= num;
+    if (len < 0.01f) {
+        return 0;
+    }
+    VECNormalize(&step, &step);
+    PSVECScale(&step, &step, len);
+    pos = *to;
+    num--;
+    while (num--) {
+        PSVECAdd(&pos, &step, &pos);
+        if (At_box_sphere_ck(box, &pos, r)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int AtSphereCapsuleCk(tagVec* pos, float r, tagVec* from, tagVec* to, float capsule_r)
+{
+    Vec step;
+    Vec p;
+    float rr = (r + capsule_r) * (r + capsule_r);
+
+    if (SQ_DIST(pos, from) < rr) {
+        return 1;
+    }
+    if (SQ_DIST(pos, to) < rr) {
+        return 1;
+    }
+    PSVECSubtract((Vec*)from, (Vec*)to, &step);
+    float len = RootSumSquare3(&step);
+    u32 num = (u32)(len / (capsule_r + capsule_r)) + 2;
+    len /= num;
+    if (len < 0.01f) {
+        return 0;
+    }
+    VECNormalize(&step, &step);
+    PSVECScale(&step, &step, len);
+    if (capsule_r < 0.01f) {
+        num = 2;
+    }
+    p = *to;
+    num--;
+    while (num--) {
+        PSVECAdd(&p, &step, &p);
+        if (SQ_DIST(pos, &p) < rr) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM(At_poly_line_ck__FPC4cSatP6tagVecPCUsPC6tagVecT3UiUi);
 
-INCLUDE_ASM(At_poly_sphere_ck__FP4cSatPUsP6tagVecT2fUiUi);
+int At_poly_sphere_ck(cSat* sat, u16* p, tagVec* from, tagVec* to, float r, u32 attr, u32 mask)
+{
+    SAT_POLY* poly = (SAT_POLY*)p;
+    Vec vertex[3];
+    Vec normal;
 
-INCLUDE_ASM(At_poly_sphere_ck2__FP6tagVecT0UiT0T0fUiUi);
+    vertex[0].x = sat->vertex[poly->vertex[0]].x;
+    vertex[0].y = sat->vertex[poly->vertex[0]].y;
+    vertex[0].z = sat->vertex[poly->vertex[0]].z;
+    vertex[1].x = sat->vertex[poly->vertex[1]].x;
+    vertex[1].y = sat->vertex[poly->vertex[1]].y;
+    vertex[1].z = sat->vertex[poly->vertex[1]].z;
+    vertex[2].x = sat->vertex[poly->vertex[2]].x;
+    vertex[2].y = sat->vertex[poly->vertex[2]].y;
+    vertex[2].z = sat->vertex[poly->vertex[2]].z;
+    normal.x = sat->normal[poly->normal].x;
+    normal.y = sat->normal[poly->normal].y;
+    normal.z = sat->normal[poly->normal].z;
+    return At_poly_sphere_ck2(vertex, &normal, poly->attr, from, to, r, attr, mask);
+}
 
+/* 1 = the sphere touches the triangle, 2 = one of its edges; to is then moved out of it */
+int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from, tagVec* to, float r, u32 attr, u32 mask)
+{
+    Vec pos;
+    Vec ofs;
+    Vec v;
+    Vec edge;
+
+    if (At_surface_point_rel(poly, normal, from) < 0.0f) {
+        return 0;
+    }
+    int hit = 99;
+    float dist = At_surface_point_rel(poly, normal, to);
+    if (ABSF(dist) > r) {
+        if (At_surface_line_ck(&pos, poly, normal, from, to)) {
+            ofs = *normal;
+            hit = At_poly_point_rel(poly, ofs, pos) != 0;
+        } else {
+            hit = 0;
+        }
+    } else {
+        PSVECScale((Vec*)normal, &pos, dist);
+        PSVECSubtract((Vec*)to, &pos, &pos);
+        ofs = *normal;
+        if (At_poly_point_rel(poly, ofs, pos)) {
+            hit = 1;
+        } else if (attr & 0x20) {
+            hit = 0;
+        } else {
+            u32 i;
+            for (i = 0; i < 3; i++) {
+                if (poly_attr & (1 << (i + 29))) {
+                    continue;
+                }
+                PSVECSubtract((Vec*)&poly[(i + 1) % 3], (Vec*)&poly[i], &edge);
+                PSVECSubtract((Vec*)to, (Vec*)&poly[i], &v);
+                float dot = PSVECDotProduct(&v, &edge);
+                float len = PSVECSquareMag(&edge);
+                if (dot < 0.01f) {
+                    continue;
+                }
+                if (dot > len) {
+                    continue;
+                }
+                PSVECScale(&edge, &pos, dot / len);
+                PSVECAdd(&pos, (Vec*)&poly[i], &pos);
+                if (PSVECSquareDistance((Vec*)to, &pos) < r * r) {
+                    hit = 2;
+                    break;
+                }
+            }
+            if (i == 3) {
+                hit = 0;
+            }
+        }
+    }
+
+    if (hit) {
+        if (SEck == 0) {
+            if (attr & 0x1000 && poly_attr & 0x400000) {
+                hit = 0;
+            } else if (attr & 0x2000 && poly_attr & 0x4000) {
+                hit = 0;
+            } else if (attr & 0x4000 && poly_attr & 0x40) {
+                hit = 0;
+            } else if (poly_attr & 0x400 && !(attr & 0x8000)) {
+                hit = 0;
+            } else if (attr & 0x8000 && poly_attr & 0x800000) {
+                hit = 0;
+            } else if (attr & 0x800 && poly_attr & 0x8000) {
+                hit = 0;
+            }
+        } else {
+            if (attr & 0x400 && poly_attr & 0x4000) {
+                hit = 0;
+            } else if (attr & 0x800 && poly_attr & 0x400000) {
+                hit = 0;
+            }
+        }
+        if (mask & poly_attr) {
+            hit = 0;
+        }
+    }
+
+    switch (hit) {
+    case 1:
+        PSVECScale((Vec*)normal, &ofs, r);
+        PSVECAdd(&pos, &ofs, (Vec*)to);
+        break;
+    case 2:
+        PSVECSubtract((Vec*)to, &pos, &ofs);
+        if (PSVECDotProduct(&ofs, (Vec*)normal) > 0.0f) {
+            PSVECNormalize(&ofs, &ofs);
+            PSVECScale(&ofs, &ofs, r * 0.99f);
+            PSVECAdd(&pos, &ofs, (Vec*)to);
+        }
+        break;
+    }
+    return hit;
+}
+
+/* A point in a rectangle, seen from above */
 INCLUDE_ASM(At_rect_point_ck__FP6tagVecT0);
 
-INCLUDE_ASM(At_rect_rect_ck__FP6tagVecT0);
+int At_rect_rect_ck(tagVec* a, tagVec* b)
+{
+    int i;
 
-INCLUDE_ASM(Get_ang_dir__Ff);
+    for (i = 0; i < 4; i++) {
+        if (At_rect_point_ck(a, &b[i])) {
+            return 1;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (At_rect_point_ck(b, &a[i])) {
+            return 1;
+        }
+    }
 
-INCLUDE_ASM(InterVectorXYZ__FP6tagVecPC6tagVecT1f);
+    Vec center;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
+    for (i = 0; i < 4; i++) {
+        PSVECAdd(&center, (Vec*)a, &center);
+    }
+    PSVECScale(&center, &center, 0.25f);
+    return At_rect_point_ck(b, &center) != 0;
+}
 
-INCLUDE_ASM(EatGetEffectType__FUi);
+/* The nearest of the four directions: 0 = ahead, 1 and 3 = to the sides, 2 = back */
+int Get_ang_dir(float ang)
+{
+    if (ang > 2.3561945f || ang < -2.3561945f) {
+        return 2;
+    }
+    if (ang > 0.7853982f) {
+        return 1;
+    }
+    return ang < -0.7853982f ? 3 : 0;
+}
 
-/* inline functions */
-INCLUDE_ASM(At_surface_point_rel__FPC6tagVecN20);
+void InterVectorXYZ(tagVec* out, const tagVec* a, const tagVec* b, float t)
+{
+    Vec v;
+
+    PSVECScale((Vec*)a, &v, t);
+    PSVECScale((Vec*)b, (Vec*)out, 1.0f - t);
+    PSVECAdd((Vec*)out, &v, (Vec*)out);
+}
+
+int EatGetEffectType(u32 attr)
+{
+    int type = 0;
+
+    if (attr & 0x800000) {
+        type = 1;
+    }
+    if (attr & 0x8000) {
+        type += 2;
+    }
+    if (attr & 0x80) {
+        type += 4;
+    }
+    return type;
+}
