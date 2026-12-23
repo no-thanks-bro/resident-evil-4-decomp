@@ -13676,15 +13676,402 @@ void Em10_R1_Dm_14(cEm10* em)
     Em10DmgAreaSet(em, 800.0f);
 }
 
-INCLUDE_ASM(Em10_R1_Dm_15__FP5cEm10);
+void Em10_R1_Dm_15(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int end;
+    cParts* parts;
 
-INCLUDE_ASM(Em10_R1_Dm_12__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 698), EmMotion(em, 699), 0, 1, 0);
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x90, 0, 0, em, NULL);
+        EmCatchPLSet(em, 0.0f, 2, -75.21f, 0.0f, 1076.1f, Em10PlAct_02);
+        Em10DownEffSet(em, 1);
+        SndStop(wk->field_0x324, 0);
+        em->hp = 0;
+        wk->flag &= ~0x20;
+        wk->timer = 30;
+        em->r_no[2]++;
+    case 1:
+        em->dmg_info.set(0, 2);
+        if (em->motion.field_0xcc & 0x80) {
+            wk->flag |= 0x10;
+            wk->flag |= 0x1000000;
+            em->setStatus(EM_STATUS_3);
+        } else {
+            em->pos.y = pPL->pos.y;
+            wk->flag |= 0x80000;
+        }
+        if (em->motion.field_0xcc & 2) {
+            Em10DownEffSet(em, 1);
+        }
+        if (wk->timer) {
+            wk->timer--;
+            end = EmCatchMotionMove(em, 1.0f, 1.0f);
+        } else {
+            end = MotionMove(em, NULL);
+        }
+        if (end) {
+            em->pos.y = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
+            em->r_no[0] = 3;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 1;
+            break;
+        }
+        if (em->motion.field_0xcc & 1) {
+            parts = em->getPartsPtr(4);
+            SndCall(1, 0x4C, &parts->world, 0, 0, em);
+            Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
+            em->setWeaponFall();
+            if (wk->shield) {
+                wk->shield->setFall(NULL, 20.0f);
+                wk->shield = NULL;
+            }
+            Em10MercPointSet(em);
+        }
+        break;
+    }
+    em->field_0x460 = em->pos;
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 1500.0f);
+}
 
-INCLUDE_ASM(Em10_R1_Dm_13__FP5cEm10);
+void Em10_R1_Dm_12(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Vec v;
+    float floor;
 
-INCLUDE_ASM(Em10_R1_Dm_02__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 693), NULL, 3, 1, 2);
+        em->ang.y = pPL->ang.y + PI;
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
+        em->setWeaponFall();
+        if (wk->shield) {
+            wk->shield->setFall(NULL, 20.0f);
+            wk->shield = NULL;
+        }
+        Em10DownEffSet(em, 1);
+        wk->flag |= 0x20;
+        SndStop(wk->field_0x324, 0);
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        wk->timer = 12;
+        wk->field_0x100 = 0;
+        wk->field_0x3f2 = 0;
+        em->r_no[2]++;
+    case 1:
+        if (MotionMove(em, NULL)) {
+            em->hp = 0;
+            em->r_no[2]++;
+            break;
+        }
+        em->atari_info.flag |= 4;
+        wk->field_0x3f1 = 2;
+        wk->field_0xec++;
+        em->dmg_info.set(0, 2);
+        wk->flag |= 0x80000;
+        em->setStatus(EM_STATUS_3);
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0)) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        {
+            Vec from = em->old_pos;
+            Vec to = em->pos;
+            from.y += 400.0f;
+            to.y = from.y;
+            SatMgr.adjust(NULL, &from, &to, 400.0f, 0x2081, 0x1C2810);
+            em->pos.x = to.x;
+            em->pos.z = to.z;
+        }
+        if (wk->timer) {
+            wk->timer--;
+            v = em->pos;
+            v.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y < floor + 50.0f) {
+                em->pos.y = floor;
+            }
+        } else {
+            v = em->pos;
+            v.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+            v.x += 10.0f;
+            if (em->pos.y < floor) {
+                em->pos.y = floor;
+                wk->field_0x90.y = 0.0f;
+                em->r_no[2]++;
+                MotionMove(em, NULL);
+                if (wk->field_0xec > 30) {
+                    em->hp = 0;
+                } else {
+                    SndCall(8, 0x77, &em->pos, em->id, 0, em);
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x31, 0, 0, NULL, NULL);
+                    } else {
+                        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x17, 0, 0, NULL, NULL);
+                    }
+                }
+                wk->flag &= ~0x80000;
+                break;
+            }
+        }
+        DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, 800.0f);
+        break;
+    case 2:
+        MotionSetCore(em, &em->motion, EmMotion(em, 694), NULL, 3, 1, 0);
+        {
+            int damage = wk->field_0xec * 50;
+            if (em->field_0x11d == 6) {
+                damage = 0;
+            }
+            LifeDownSet2(em, damage, 0, 0);
+        }
+        if (em->pos.y < -99000.0f) {
+            em->hp = 0;
+        }
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x10;
+        wk->flag |= 0x1000000;
+        em->setStatus(EM_STATUS_3);
+        if (MotionMove(em, NULL)) {
+            if (em->hp <= 0) {
+                em->r_no[0] = 3;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                break;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 800.0f);
+}
 
-INCLUDE_ASM(Em10_R1_Dm_03__FP5cEm10);
+void Em10_R1_Dm_13(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+
+    switch (em->r_no[2]) {
+    case 0:
+        yarare = em->dmg_info.yarare;
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 695), EmMotion(em, 696), 3, 1, 0);
+        wk->flag &= ~0x20;
+        if (em->hp <= 0) {
+            Em10HeadBreak(em, 1, 0);
+            em->setWeaponFall();
+            if (wk->shield) {
+                wk->shield->setFall(NULL, 20.0f);
+                wk->shield = NULL;
+            }
+        }
+        if (!(wk->flag & 0x80)) {
+            Em10CallVoice(em, wk->field_0x406, 8);
+        }
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        Em10DownEffSet(em, 0);
+        SndStop(wk->field_0x324, 0);
+        GameAddPoint(LVADD_9);
+        wk->field_0xf0 = 10;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 0x80) {
+            wk->flag |= 0x10;
+            wk->flag |= 0x1000000;
+            em->setStatus(EM_STATUS_3);
+        }
+        if (MotionMove(em, NULL)) {
+            if (em->hp <= 0) {
+                em->r_no[0] = 3;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+void Em10_R1_Dm_02(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    s32 flag;
+    YARARE_INFO* yarare;
+
+    switch (em->r_no[2]) {
+    case 0:
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        yarare = em->dmg_info.yarare;
+        if (Rnd() & 1) {
+            flag = 1;
+        } else {
+            flag = 0x41;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 87), EmMotion(em, 88), 6, flag, 0);
+        Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
+        Em10DownEffSet(em, 0);
+        SndStop(wk->field_0x324, 0);
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        em->r_no[2]++;
+    case 1:
+        if (MotionMove(em, NULL)) {
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+void Em10_R1_Dm_03(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    s32 flag;
+    YARARE_INFO* yarare;
+
+    switch (em->r_no[2]) {
+    case 0:
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        yarare = em->dmg_info.yarare;
+        flag = 1;
+        if (yarare->field_0x2e == 0x13) {
+            flag = 0x41;
+        }
+        if (yarare->field_0x2e == 0x14) {
+            flag = 0x41;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 89), EmMotion(em, 90), 3, flag, 0);
+        wk->flag &= ~0x20;
+        Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
+        Em10DownEffSet(em, 0);
+        SndStop(wk->field_0x324, 0);
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 0x80) {
+            wk->flag |= 0x10;
+            wk->flag |= 0x1000000;
+            em->setStatus(EM_STATUS_3);
+        }
+        if (em->motion.field_0xcc & 1) {
+            if (ChkWaterEffectEnable(em->pos)) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x32, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1A, 0, 0, em, NULL);
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            if (em->hp <= 0) {
+                em->r_no[0] = 3;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                break;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
 INCLUDE_ASM(Em10_R1_Dm_04__FP5cEm10);
 
