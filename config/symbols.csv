@@ -1329,3 +1329,8 @@ main,0x21db28,moveColor__FP7ID_UNIT
 main,0x21dfc0,moveMatrix__FP7ID_UNIT
 main,0x1bee78,yarareShotCk__FP3cEmP6tagVecT1Us
 main,0x1c04d8,yarareBombCk__FP3cEmP6tagVecT1ffUs
+main,0x1bb1d8,checkBattle__FP3cEm
+main,0x1bb218,destroyEm__FP3cEm
+main,0x1bb3c0,moveEm__FP3cEm
+main,0x1eaa70,chkInBox__FP6tagVecf
+main,0x21c620,__tcf_0

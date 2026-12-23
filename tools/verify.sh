@@ -53,7 +53,7 @@ lap build
 files="$(python3 tools/check_files.py)" || { echo "$files"; fail "a rebuilt file differs from the game's or is missing"; }
 files="$(echo "$files" | tail -1)"
 lap hashes
-python3 tools/progress.py || fail "tools/progress.py (a function counted as C does not match, or the count is broken)"
+python3 tools/progress.py || fail "tools/progress.py (a function that is C does not match, or is not compared: the lines above say what to add where; or the count is broken)"
 lap functions; t1=$t0; sum="$took"; took=""; lap all
 echo "timing in tenths of a second:$took =$sum"
 python3 tools/store.py --summary build/store_count

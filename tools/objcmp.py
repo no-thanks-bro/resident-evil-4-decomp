@@ -144,6 +144,7 @@ def trim(ws):
 class Original:
     """One image with the names known for its addresses: its own symbols, its functions, and the
     names the project gave (config/functions.csv and, if there, config/symbols.csv: image,addr,name).
+    several: the static functions of different files that have the same name, name -> addresses.
     auto=False: names like func_0001F2B8 are not read as addresses (a source written for em10
     compared with its near-copy em11)."""
 
@@ -163,10 +164,13 @@ class Original:
                 self.at.setdefault(f.addr, f.name)
             elif auto:
                 self.addr.setdefault(f.name, f.addr)
+        given = collections.defaultdict(set)
         for a, n in project_names().get(name, ()):
+            given[n].add(a)
             if not AUTO.search(n):
                 self.addr[n] = a
                 self.at.setdefault(a, n)
+        self.several = {n: sorted(a) for n, a in given.items() if len(a) > 1 and not AUTO.search(n)}
         self.sorted = sorted(self.at)
 
     def func(self, name):
@@ -369,7 +373,7 @@ def compare(obj, name, org, func, fmap=None):
             if r.sec in {s for s, _, _ in obj.funcs.values()}:      # inside our own code
                 fn = next((n for n, (s, v, z) in obj.funcs.items() if s == r.sec and v <= off < v + z), None)
                 if fn not in fmap:
-                    notes.append("%s is not compared: no original known for it" % fn)
+                    notes.append("%s is not compared: no original known for it (its line is missing in config/symbols.csv)" % fn)
                     return ""
                 return "" if t[1] == fmap[fn] + off - obj.funcs[fn][1] else \
                     "%s+0x%X, the original has %s" % (fn, off - obj.funcs[fn][1], want)

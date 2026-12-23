@@ -258,11 +258,15 @@ def pick(obj, org, spec, at={}):
         cand[0], " ".join(have[:6]) or "no function", " ..." if len(have) > 6 else ""))
 
 
-def originals(obj, org):
+def originals(obj, org, src):
     """{our function name: original address} for every function of the object the image knows."""
     out = {}
     for n in obj.funcs:
         a = org.resolve(n)
+        if n in org.several and org.name == "main":     # static, in more than one file: the one of this file
+            import progress
+            x, y = progress.unit_range(cc.rel(src))
+            a = next((z for z in org.several[n] if x <= z < y), a)
         if a is not None and org.img.func(a):
             out[n] = a
     return out
@@ -320,7 +324,7 @@ def evaluate(src, specs, image, every=False, data=False, profile=None, flags=Non
     unit = cc.config().get("units", {}).get(cc.rel(src), {}).get("images") or module_file(src) or [image]
     at = places(home or src, image, profile, flags, image, add, obj=None if home else whole)
     org = original(image, next(iter(unit)) == image if auto is None else auto)
-    fmap, res, errs, todo = at or originals(obj, org), [], [], []
+    fmap, res, errs, todo = at or originals(obj, org, home or src), [], [], []
     for s in specs:
         try:
             todo.append(pick(obj, org, s, at))

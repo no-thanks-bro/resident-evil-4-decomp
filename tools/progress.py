@@ -24,10 +24,15 @@ Every function of such a unit's object counts, except those still included as as
 leaves them out), and except copies of inline functions whose place in
 main is in another unit. Assembly sources never count.
 
+And the other way round: every function that the game has in such a unit must be compared or be an INCLUDE_ASM. The
+game's table does not name static functions, so each needs a line in config/symbols.csv; without it nothing would
+compare the function, and in a source that is not complete not even the hash of the whole file would show a wrong
+literal in it (tools/deadstrip.py takes its addresses from the game). The message is the line to add.
+
 A result is kept (build/progress_cache.json and the store of tools/store.py) under a hash of all that it depends on, see inputs(). A comparison
 that reads any other file of the repo says so and is not kept.
 
-Exit 1 when a function that is C does not match (named on stderr) or a table is missing.
+Exit 1 when a function that is C does not match or is not compared (named on stderr) or a table is missing.
 """
 import collections
 import concurrent.futures as cf
@@ -114,7 +119,7 @@ def loaded(path):
 
 
 def unit_result(job):
-    """One source for one image -> [[ref, matches, text]], [names without an original]; from the store or compared now."""
+    """One source for one image -> [[ref, matches, text]], [texts of the functions not compared]; from the store or compared now."""
     k, job = job
     kept = []
 
@@ -130,7 +135,7 @@ def unit_result(job):
 
 
 def comparison(job):
-    """-> [[ref, matches, text]], [names without an original], [what it depends on that is not in the key]"""
+    """-> [[ref, matches, text]], [texts of the functions not compared], [what it depends on that is not in the key]"""
     src, image, names, key, obj = job
     if watch not in HOOKS:
         HOOKS.append(watch)
@@ -149,12 +154,14 @@ def comparison(job):
     if not ready[1].clean():
         OTHER.add("the source in another form")
     known = {r.name for r in res}
-    lost = [n for n in ready[1].funcs if n not in known]
+    lost = ["%s: no function of %s is known for it" % (n, image) for n in ready[1].funcs if n not in known]
     if image == "main":
         # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
         # removes it, and checks that the unit has all its functions and no other
         a, e = unit_range(src)
-        res, lost = [r for r in res if a <= r.addr < e], []
+        res = [r for r in res if a <= r.addr < e]
+        if e < 1 << 32:
+            lost = not_compared(ready[1], T.original(image), res, a, e)
     out = [[ref(image, r.addr), r.match, "" if r.match else T.head(r)] for r in res]
     out += [[src, False, e] for e in errs]
     return out, lost, sorted(OTHER)
@@ -163,8 +170,35 @@ def comparison(job):
 HOOKS = []
 
 
+def not_compared(obj, org, res, a, e):
+    """What to do about each function that the game has from a to e and that is neither in res nor an INCLUDE_ASM.
+    The object has its functions in the game's order, so the neighbours tell which static function it is."""
+    at = {r.name: r.addr for r in res}
+    at.update({n: org.resolve(n) for n in obj.marks})
+    have = {x: n for n, x in at.items()}
+    static = {s[0] for s in obj.syms if s[4] == 0}
+    place = {n: f[:2] for n, f in {**obj.funcs, **obj.marks}.items()}
+    ours = [n for n in sorted(place, key=place.get) if n in at or n in static]
+    every, out, group = [n for n in ours if n not in at], [], []
+    for f in [f for f in org.img.funcs if a <= f.addr < e] + [None]:
+        if f and f.addr not in have:
+            group.append(f)
+            continue
+        cut = len(ours) if not f else ours.index(have[f.addr]) if have[f.addr] in ours else 0
+        names = [n for n in ours[:cut] if n not in at]
+        for k, g in enumerate(group):
+            what = "the game's function main:0x%x (%d bytes) is " % (g.addr, g.size)
+            if len(names) == len(group):
+                out.append(what + "%s of the source; add this line to config/symbols.csv:  main,0x%x,%s" % (names[k], g.addr, names[k]))
+            else:
+                out.append(what + "one of these static functions of the source: %s; add the line  main,0x%x,<its name>  to config/symbols.csv" % (
+                    " ".join(names or every) or "(it has none)", g.addr))
+        ours, group = ours[cut + 1:], []
+    return out
+
+
 def collect(manifest, count_asm=False, memo_path=MEMO):
-    """-> ({ref: unit source} of the matching C functions, [texts of misses], [functions without original])."""
+    """-> ({ref: unit source} of the matching C functions, [texts of misses], [texts of the functions not compared])."""
     import cc
     try:
         with open(memo_path) as f:
@@ -278,9 +312,9 @@ def main():
         print(apart(count(vector, done)[0]))
     for t in bad:
         print("C, but not matching: " + t, file=sys.stderr)
-    for t in lost[:20]:
-        print("no original known for " + t, file=sys.stderr)
-    return 1 if bad else 0
+    for t in lost:
+        print("C, but not compared: " + t, file=sys.stderr)
+    return 1 if bad or lost else 0
 
 
 if __name__ == "__main__":

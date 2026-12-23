@@ -987,6 +987,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         write("broken.s", HEAD + self.src[main[0][0]][2] + [l if "jal" not in l else "    nop" for l in self.src[main[1][0]][2]])
         done, bad, lost = P.collect(man, True, memo)
         check("progress.py: a C function that does not match is an error", len(bad) == 1 and main[1][0] in bad[0] and len(done) == 6, bad)
+        self.not_compared(P, rows, main[1])
         old, P.VECTOR = P.VECTOR, write("vector.csv", ["image,addr,unit,name", "main,%s,u,x" % rows[0]["addr"]])
         c, v = P.split_vector(rows)
         P.VECTOR = old
@@ -997,6 +998,72 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         import progress_svg as S
         check("progress_svg.py: reads both lines of progress.py", S.parse(P.line(n)) == list(n) and S.parse_apart(P.apart(m)) == [m[2], m[3], m[0], m[1]],
               (P.line(n), P.apart(m)))
+
+    def not_compared(self, P, rows, one):
+        """A static function that config/symbols.csv does not name is an error that says which line to add."""
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        name, f = one
+        src = "build/selftest/static.s"
+        text = [re.sub(r"\b%s\b" % re.escape(name), "hidden", l) for l in self.src[name][2] if not l.startswith(".globl")]
+        write("static.s", HEAD + text)
+        write("manifest.json", [json.dumps({"units": [{"src": src, "images": ["main"]}]})])
+        objcmp, unit_range, memo = self.objcmp, P.unit_range, os.path.join(WORK, "static.json")
+        names = objcmp.project_names()
+        given = names["main"][:]
+        line_ = "main,0x%x,hidden" % f.addr
+
+        def count(*more):
+            """-> (the result of collect(), the exit code of the script, what it prints)"""
+            names["main"][:] = given + list(more)
+            self.T._ORG.clear()
+            if os.path.exists(memo):
+                os.remove(memo)
+            shutil.rmtree(os.environ["RESULT_STORE"], ignore_errors=True)
+            got = P.collect({"units": [{"src": src, "images": ["main"]}]}, True, memo)
+            keep, argv, out = (P.MANIFEST, P.collect), sys.argv, io.StringIO()
+            P.MANIFEST, P.collect, sys.argv = os.path.join(WORK, "manifest.json"), lambda m: got, ["progress.py"]
+            try:
+                with redirect_stderr(out), redirect_stdout(out):
+                    code = P.main()
+            finally:
+                (P.MANIFEST, P.collect), sys.argv = keep, argv
+            return got, code, out.getvalue()
+        P.unit_range = lambda s: (f.addr, f.addr + f.size) if s == src else unit_range(s)
+        try:
+            (done, bad, lost), code, out = count()
+            check("progress.py: a static function that is not compared", not done and not bad and len(lost) == 1 and lost[0].endswith("config/symbols.csv:  " + line_), (done, bad, lost))
+            check("progress.py: that is an error", code == 1 and "C, but not compared: " in out and line_ in out, (code, out))
+            (done, bad, lost), code, out = count((f.addr, "hidden"))
+            check("progress.py: with its line it is compared", list(done) == [P.ref("main", f.addr)] and not bad and not lost and code == 0, (done, bad, lost, code))
+            (done, bad, lost), code, out = count((f.addr, "hidden"), (f.addr + 0x10000, "hidden"))
+            check("progress.py: two files with a static function of the same name", list(done) == [P.ref("main", f.addr)] and not bad and not lost, (done, bad, lost))
+            k = next(k for k, l in enumerate(text) if re.search(r"\bjal\b", l))
+            write("static.s", HEAD + text[:k] + ["    nop"] + text[k + 1:])
+            (done, bad, lost), code, out = count((f.addr, "hidden"))
+            check("progress.py: a wrong static function", not done and len(bad) == 1 and "hidden" in bad[0] and code == 1, (done, bad, lost, code))
+        finally:
+            P.unit_range = unit_range
+            names["main"][:] = given
+            self.T._ORG.clear()
+
+        # which function it is: by the neighbours, or all that it can be
+        class Game:
+            def resolve(self, n):
+                return {"a": 0x100, "asm": 0x140, "z": 0x200}.get(n)
+        import types
+        org = Game()
+        org.img = types.SimpleNamespace(funcs=[types.SimpleNamespace(addr=x, size=16) for x in (0xF0, 0x100, 0x120, 0x130, 0x140, 0x150, 0x200, 0x300)])
+        res = [types.SimpleNamespace(name=n, addr=x) for n, x in (("a", 0x100), ("z", 0x200))]
+
+        def names_for(order, static):
+            at = {n: (1, 16 * k, 16) for k, n in enumerate(order)}
+            obj = types.SimpleNamespace(marks={"asm": at.pop("asm")}, funcs=at, syms=[(n, 0, 16, 2, int(n not in static), 1) for n in order])
+            return P.not_compared(obj, org, res, 0x100, 0x300)
+        got = names_for(["a", "s1", "inline", "s2", "asm", "s3", "z"], ("s1", "s2", "s3"))
+        check("progress.py: static functions by their neighbours", len(got) == 3 and all(g.endswith("  main,%s" % w) for g, w in zip(got, ("0x120,s1", "0x130,s2", "0x150,s3"))), got)
+        got = names_for(["a", "s1", "s2", "s4", "asm", "z"], ("s1", "s2", "s4"))
+        check("progress.py: static functions that cannot be told apart", len(got) == 3 and all("one of these" in g and "s1 s2 s4" in g for g in got), got)
 
     # ---- where asm may stand
     def rules(self):
