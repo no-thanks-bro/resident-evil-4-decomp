@@ -57,7 +57,7 @@ struct cEspgen {
 void EspgenDummyMove(cEspgen*);
 void EspgenInit();
 int EspgenRoomInit();
-u32 GetEspgenIdMax();
+u8 GetEspgenIdMax();
 int EspgenArrayAlloc(u32);
 int EspgenArrayFree();
 int PullEspgen(cEspgen**);

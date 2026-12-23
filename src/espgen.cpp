@@ -94,7 +94,7 @@ int EspgenRoomInit()
     return 1;
 }
 
-u32 GetEspgenIdMax()
+u8 GetEspgenIdMax()
 {
     return 0x46;
 }
@@ -142,7 +142,25 @@ int PullEspgen(cEspgen** out)
     return *out != &g_DmyEspgen;
 }
 
-INCLUDE_ASM(PushEspgen__FP7cEspgen);
+void PushEspgen(cEspgen* gen)
+{
+    if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
+        gen->be_flag |= 2;
+        if (GetEspgenIdMax() > gen->id) {
+            if (gen->id < 0x40) {
+                ESPGEN_FUNC func = EspgenDestructTbl[gen->id];
+                if (func) {
+                    func(gen);
+                }
+            } else {
+                ESPGEN_FUNC func = EspgenDestructTblApp[gen->id - 0x40];
+                if (func) {
+                    func(gen);
+                }
+            }
+        }
+    }
+}
 
 /* A free one, searched from the start: it moves before the others. */
 int PullEspgenFront(cEspgen** out)
@@ -171,9 +189,58 @@ void EspgenArrayClear()
     }
 }
 
-INCLUDE_ASM(EspgenMove__Fv);
+int EspgenMove()
+{
+    cEspgen* gen = espgen_array;
+    bool stop = STA_CK(STATUS_FLAG_3E) != 0;
 
-INCLUDE_ASM(EspgenTrans__Fv);
+    for (u32 i = 0; i < espgen_num; i++, gen++) {
+        gen->moved = 0;
+        if (gen->be_flag & 2) {
+            gen->be_flag &= ~3;
+            continue;
+        }
+        if (!ESPGEN_IsActive(gen)) {
+            continue;
+        }
+        if (GetEspgenIdMax() > gen->id) {
+            if (stop && !(gen->core.field_0x00 & 0x8000)) {
+                continue;
+            }
+            if (gen->id < 0x40) {
+                EspgenMoveTbl[gen->id](gen);
+            } else {
+                EspgenMoveTblApp[gen->id - 0x40](gen);
+            }
+            if (!(gen->be_flag & 2)) {
+                gen->moved = 1;
+            }
+        }
+    }
+    return 1;
+}
+
+int EspgenTrans()
+{
+    cEspgen* gen = espgen_array;
+
+    for (u32 i = 0; i < espgen_num; i++, gen++) {
+        if (gen->moved && GetEspgenIdMax() > gen->id) {
+            if (gen->id < 0x40) {
+                ESPGEN_FUNC func = EspgenTransTbl[gen->id];
+                if (func) {
+                    func(gen);
+                }
+            } else {
+                ESPGEN_FUNC func = EspgenTransTblApp[gen->id - 0x40];
+                if (func) {
+                    func(gen);
+                }
+            }
+        }
+    }
+    return 1;
+}
 
 /* Removes those of an owner; 0 = any. */
 void EspgenDelete(u16 flag, u8 kind, void* owner)
@@ -233,6 +300,25 @@ int EspgenApplyFunc(void (*func)(cEspgen*))
     return 1;
 }
 
-INCLUDE_ASM(EspgenSetFreeWork__FP7cEspgenP10cEspSeqTblP11cEspSeqHeadP6cModelUiPA3_A3_fP6tagVecT6P14ESPSEQ_CONTROLi);
+int EspgenSetFreeWork(cEspgen* gen, cEspSeqTbl* tbl, cEspSeqHead* head, cModel* model, u32 parts_no, float ((*mat)[4])[4], tagVec* pos,
+                      tagVec* ang, ESPSEQ_CONTROL* ctrl, int use_pos)
+{
+    int ret = 1;
+
+    if (GetEspgenIdMax() > gen->id) {
+        if (gen->id < 0x40) {
+            ESPGEN_SET_FUNC func = EspgenSetFreeWorkTbl[gen->id];
+            if (func) {
+                ret = func(gen, tbl, head, model, parts_no, mat, pos, ang, ctrl, use_pos);
+            }
+        } else {
+            ESPGEN_SET_FUNC_APP func = EspgenSetFreeWorkTblApp[gen->id - 0x40];
+            if (func) {
+                ret = func(gen, tbl, head, model, parts_no, mat, pos, ang, ctrl);
+            }
+        }
+    }
+    return ret;
+}
 
 INCLUDE_ASM(EspgenSeqSet__FP11cEspSeqHeadUiP11cEffectCoreP6cModelUiPA3_A3_fP6tagVecT6P14ESPSEQ_CONTROLi);
