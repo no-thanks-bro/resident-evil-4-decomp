@@ -41,6 +41,9 @@ of all 345 objects are byte-identical with both compilers. So in all matching co
 A function whose game code had one could not match with the copy; none turned up, among the parked ones neither (24 of the 96
 parked texts do not compile alone and were not tested).
 
+The same check again an hour later, after 65 landings of all lanes: 6,717 distinct functions, 22,864 with copies, 65.104%, all match with
+the changed copy too. The 1,412 new ones were matched with the present compiler by lanes that did not know of this test.
+
 **3. Ordinary explanations do not work.** `Em3fSeMove`, the smallest case, with the present compiler: 19 more source forms (types of the compare and
 of the store, enum, switch, inline setters, pointer, order; the older 50 are in `process/leads.md`) and 17 compiler flags: none matches.
 
