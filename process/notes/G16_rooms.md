@@ -127,3 +127,6 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A value of a table of answers is read in front of the inner loop = a pointer to the element in the loop, `const X* p = &tbl[i].lamp[j];` (r307).
 - `switch` over four values with a jump table although two or three ranges would do: a `case 0: break;` is missing.
 - The enemy of a room by its number: `((cEm10*)em.getPtr())->ckR305BomberEnable()`, `((cEm36*)em.getPtr())->setR307Appear()`: the table entry names the class.
+- r224: `atari_info.on()`, `off()` (both bits, 0x300). A speed or a limit that stands in an `f2x` register over a loop is a `float` variable at the top.
+  A loop that ends with stores (`ang.x = end;`): when only two registers are swapped, put the stores in front of the `break`.
+  `pPL->cModel::motionSet(..)` where the game calls the one of `cModel` with five arguments.
