@@ -55,7 +55,7 @@ static SCISSOR_POINT cut_buf2[CUT_MAX];
 static SCISSOR_POINT* cut_src;
 static Vec* cut_dst;
 
-void EspTransType(cEsp* esp, u8 no, u8 type);
+void EspTransType(cEsp* esp, u8 no, int type);
 void EspTransDivided(cEsp* esp);
 void EspTransScr(cEsp* esp);
 void EspTransCommon(cEsp* esp);
@@ -121,7 +121,223 @@ inline void LimitColor(_GXColor& color, u8 max)
 
 INCLUDE_ASM(EspCommonTrans__FP4cEsp);
 
-INCLUDE_ASM(EspTransType__FP4cEspUcUc);
+/* Draws an effect that bends the picture behind it, stronger the nearer it is. */
+void EspTransType(cEsp* esp, u8 no, int type)
+{
+    _GXColor color;
+    cAnm* anm;
+    float scale = no / 32.0f + 1.0f;
+
+    if (!esp->ColorSet(color)) {
+        return;
+    }
+    if (!EspGetAnmAddr(esp->tex_id, &anm)) {
+        return;
+    }
+
+    if (IS_SCREEN_PARTS(esp->parts_no)) {
+        PSMTXRotRad(esp->mat, 'z', esp->ang.z);
+        TransMatrix(esp->mat, esp->pos);
+        esp->field_0x13 = ESP_POS_SCREEN;
+    } else {
+        CameraCurrentProjection();
+        if (!(esp->flag & 1) && !(esp->flag & 0x80000)) {
+            Vec pos;
+            Mtx view;
+
+            PSMTXRotRad(esp->mat, 'z', esp->ang.z);
+            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXMultVec(view, &esp->pos, &pos);
+            esp->mat[3][0] = pos.x;
+            esp->mat[3][1] = pos.y;
+            esp->mat[3][2] = pos.z;
+            esp->field_0x13 = ESP_POS_2D;
+        } else if (esp->flag & 0x80000) {
+            Mtx pan;
+
+            low_RotMatrix(esp->mat, esp->ang);
+            PSMTXRotRad(pan, 'y', RAD(EspGetCameraPan()));
+            PSMTXConcat(pan, esp->mat, esp->mat);
+            esp->mat[3][0] += esp->pos.x;
+            esp->mat[3][1] += esp->pos.y;
+            esp->mat[3][2] += esp->pos.z;
+            PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
+            PSMTXConcat(esp->parent->field_0x10, esp->mat, esp->mat);
+            esp->field_0x13 = ESP_POS_3D;
+        } else {
+            Mtx view;
+
+            low_RotMatrix(esp->mat, esp->ang);
+            TransMatrix(esp->mat, esp->pos);
+            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(view, esp->mat, esp->mat);
+            esp->field_0x13 = ESP_POS_3D;
+        }
+    }
+
+    float s0, t0, s1, t1;
+    float s = 0.0f;
+    float t = 0.0f;
+    float sw = 1.0f;
+    float th = 1.0f;
+    float w = esp->width * esp->scale;
+    float h = esp->height * esp->scale;
+    float px = anm->ofs_x ? -anm->ofs_x : -anm->width * 0.5f;
+    float py = anm->ofs_y ? anm->ofs_y : anm->height * 0.5f;
+    float x = px * w / anm->width;
+    float y = py * h / anm->height;
+    float z = 1.0f;
+    if (esp->flag & 2) {
+        if ((IS_SCREEN_PARTS(esp->parts_no) && !(esp->flag & 4)) || (!IS_SCREEN_PARTS(esp->parts_no) && (esp->flag & 4))) {
+            s0 = s + sw;
+            s1 = s;
+            t0 = t + th;
+            t1 = t;
+        } else {
+            s0 = s + sw;
+            s1 = s;
+            t0 = t;
+            t1 = t + th;
+        }
+    } else {
+        if ((IS_SCREEN_PARTS(esp->parts_no) && !(esp->flag & 4)) || (!IS_SCREEN_PARTS(esp->parts_no) && (esp->flag & 4))) {
+            s0 = s;
+            s1 = s + sw;
+            t0 = t + th;
+            t1 = t;
+        } else {
+            s0 = s;
+            s1 = s + sw;
+            t0 = t;
+            t1 = t + th;
+        }
+    }
+
+
+    float dist;
+    if (esp->field_0x13 == ESP_POS_SCREEN) {
+        dist = 2500.0f;
+    } else {
+        Vec world, dir, view;
+
+        if (esp->parent != pEffParentWorld) {
+            PSMTXMultVec(esp->parent->field_0x10, &esp->pos, &world);
+        } else {
+            world = esp->pos;
+        }
+        dir = g_pEspSys->camera_dir;
+        PSVECSubtract(&world, &pG->camera.pos, &view);
+        dist = PSVECDotProduct(&dir, &view);
+        if (dist < 1500.0f) {
+            dist = 1500.0f;
+        }
+    }
+
+    int i;
+    Vec v;
+    Vec center = { 0.0f, 0.0f, 0.0f, 1.0f };
+    Vec poly[4];
+    Vec st[4];
+    int scr[4][4];
+    int cut = 0;
+
+    scale *= esp->a * (1.0f / 255.0f) * 0.04f * 1000.0f / dist;
+    poly[0].x = x;
+    poly[0].y = y;
+    poly[1].x = x + w;
+    poly[1].y = y;
+    poly[2].x = x + w;
+    poly[2].y = y - h;
+    poly[3].x = x;
+    poly[3].y = y - h;
+    poly[0].z = poly[1].z = poly[2].z = poly[3].z = z;
+    poly[0].w = poly[1].w = poly[2].w = poly[3].w = 1.0f;
+    if (esp->field_0x13 == ESP_POS_2D) {
+        st[0].x = 1.0f - s0;
+        st[0].y = 1.0f - t0;
+        st[1].x = 1.0f - s1;
+        st[1].y = 1.0f - t0;
+        st[2].x = 1.0f - s1;
+        st[2].y = 1.0f - t1;
+        st[3].x = 1.0f - s0;
+        st[3].y = 1.0f - t1;
+    } else {
+        st[0].x = s0;
+        st[0].y = t0;
+        st[1].x = s1;
+        st[1].y = t0;
+        st[2].x = s1;
+        st[2].y = t1;
+        st[3].x = s0;
+        st[3].y = t1;
+    }
+    st[0].z = st[1].z = st[2].z = st[3].z = 0.0f;
+    st[0].w = st[1].w = st[2].w = st[3].w = 1.0f;
+
+    if (esp->field_0x13 == ESP_POS_SCREEN) {
+        u32 fix = esp->flag2 & 0x100;
+        EspCalcVertexScr(scr, poly, &esp->mat, 4, fix == 0);
+    } else if (esp->flag & 0x4000) {
+        if (esp->field_0x13 == ESP_POS_3D) {
+            ST4 keep = *(ST4*)st;
+
+            if (!EspCalcVertex3D(scr, poly, st, &esp->mat, 4)) {
+                *(ST4*)st = keep;
+                cut = EspCalcVertexScissor(poly, st, &esp->mat, 4);
+                if (cut < 3) {
+                    return;
+                }
+            }
+        } else {
+            if (!EspCalcVertex2D(scr, poly, &esp->mat, 4)) {
+                cut = EspCalcVertexScissor(poly, st, &esp->mat, 4);
+                if (cut < 3) {
+                    return;
+                }
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            PSMTXMultVec(esp->mat, &poly[i], &v);
+            PSMTXMultVec(ps2gl.proj, &v, &v);
+            PSVECScale(&v, &v, 1.0f / v.w);
+            sceVu0FTOI4Vector(scr[i], (float*)&v);
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            PSMTXMultVec(esp->mat, &poly[i], &v);
+            PSMTXMultVec(ps2gl.proj, &v, &v);
+            PSVECScale(&v, &v, 1.0f / v.w);
+            sceVu0FTOI4Vector(scr[i], (float*)&v);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        int* q = scr[i];
+
+        v.x = ((u16)q[0] >> 4) - 1792.0f;
+        v.y = ((u16)q[1] >> 4) - 1824.0f;
+        float half = 0.5f;
+        center.x += v.x / 512.0f;
+        center.y += v.y / 448.0f;
+        if (esp->flag & 0x4000) {
+            v.x = v.x * half + 1792.0f;
+            v.y = v.y * half + 1824.0f;
+            sceVu0FTOI4Vector(q, (float*)&v);
+        }
+    }
+    center.x *= 0.25f;
+    center.y *= 0.25f;
+    if (esp->flag & 0x4000) {
+        EspTexSetShimmer(esp->mask_tex_id, esp->mask_no, esp, scr, st, cut);
+    } else {
+        EspTexSetShimmer(0, 0, esp, NULL, NULL, 0);
+    }
+    if (EspCalcVertexSimmer(esp, poly, center, &esp->mat, scale, color, type)) {
+        EspTransMesh(esp, 4, 4, color, 0);
+        if (esp->flag & 0x10000) {
+            SetScissorState();
+        }
+    }
+}
 
 void cEsp::move()
 {
