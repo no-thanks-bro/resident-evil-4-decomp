@@ -22,7 +22,7 @@ struct cEspSeqTbl {
     u8 id;                  /* 0x01: kind of effect */
     u8 tex_id;              /* 0x02 */
     u8 field_0x03;          /* 0x03 */
-    u8 field_0x04[2];       /* 0x04 */
+    u16 start;              /* 0x04: frame of the file in which it is made */
     u8 model_no;            /* 0x06: a model of the room, 0 = none */
     u8 parts_no;            /* 0x07 */
     u32 flag;               /* 0x08 */
@@ -69,7 +69,24 @@ struct cEspSeqTbl {
     int prm_int[3];         /* 0xCC */
     ESP_VECTOR prm_vec[3];  /* 0xD8 */
     u8 prm_sub[4];          /* 0xFC */
-    u8 field_0x100[0x2C];   /* 0x100: at least this long */
+    u8 field_0x100[8];      /* 0x100 */
+    /* For a line that is a generator. */
+    u8 is_gen;              /* 0x108 */
+    u8 gen_id;              /* 0x109: its kind, 0xFF = the file is repeated */
+    u8 field_0x10a;         /* 0x10A */
+    u8 gen_flag;            /* 0x10B */
+    u8 gen_wait;            /* 0x10C: frames between two effects */
+    u8 gen_num;             /* 0x10D: how many more at once */
+    s8 gen_rnd;             /* 0x10E */
+    u8 field_0x10f;         /* 0x10F */
+    s16 gen_life;           /* 0x110 */
+    u8 field_0x112[0x12];   /* 0x112 */
+    u8 gen_size;            /* 0x124: how these change until the end */
+    u8 gen_speed;           /* 0x125 */
+    u8 gen_alpha;           /* 0x126 */
+    s8 gen_wait_change;     /* 0x127 */
+    u8 gen_wait_rand;       /* 0x128 */
+    u8 field_0x129[3];      /* 0x129 */
 };
 
 void EspCommonTrans(cEsp*);

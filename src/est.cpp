@@ -65,7 +65,7 @@ void EstSet(cModel* model, u32 parts, tagVec* pos, tagVec* ang, cEspSeqHead* hea
     EspgenIncCallNo();
     gen->id = 0x10;
 
-    ESPGEN10_WORK* wk = (ESPGEN10_WORK*)&gen->field_0x20;
+    ESPGEN10_WORK* wk = (ESPGEN10_WORK*)gen->work;
     wk->head = head;
     wk->model = model;
     if (model) {
@@ -74,7 +74,7 @@ void EstSet(cModel* model, u32 parts, tagVec* pos, tagVec* ang, cEspSeqHead* hea
         wk->model_no = 0;
     }
     wk->time = 0;
-    wk->field_0x0e = 0;
+    wk->no = 0;
     if (parts == 0xFFFFFFFF) {
         wk->parts_no = head->parts_no;
     } else {

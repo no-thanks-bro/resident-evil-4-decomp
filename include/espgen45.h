@@ -25,10 +25,12 @@ struct tagESP4C_WK {
     u8 mask_tex_id;   /* 0x21 */
 };
 
+extern cEspgen* g_pWater45;
+
 void Espgen45_static_init();
 void Espgen45_Move(cEspgen*);
 void Espgen45_Trans(cEspgen*);
-int SetWaterWork45(cEspgen*, tagVec&, tagVec&, u32, u32, float, float);
+cEspgen* SetWaterWork45(cEspgen*, tagVec&, tagVec&, u32, u32, float, float);
 void Espgen45_Destruct(cEspgen*);
 int Espgen45_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[4])[4], tagVec*, tagVec*, ESPSEQ_CONTROL*);
 void Estgen45SetTargetCamera(int);

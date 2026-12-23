@@ -122,6 +122,7 @@ extern cEsp g_DmyEsp;
 extern cCoord g_EffParentWorld;
 extern cCoord* pEffParentWorld; /* the parent of an effect without a model */
 extern cEspSystem* g_pEspSys;
+extern cModel* EspEvModList[0x80]; /* the models of an event */
 
 void EspInit();
 void EspRoomInit();

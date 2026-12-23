@@ -19,7 +19,6 @@ struct tagVEC {
     float x;
     float y;
     float z;
-    float w;
 };
 
 #endif

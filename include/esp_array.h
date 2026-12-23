@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "gx.h"
+#include "espgen.h"
 #include "ps2otw.h"
 #include "vec.h"
 
@@ -11,15 +12,6 @@ class cEsp;
 class cModel;
 struct cEspSeqTbl;
 struct tagGEOM_HEXAHEDRON;
-
-/* Who made an effect: to find it again when it has to be removed. */
-struct cEffectCore {
-    u16 field_0x00; /* 0x00 */
-    u8 field_0x02;  /* 0x02 */
-    u8 field_0x03;  /* 0x03 */
-    u8 field_0x04;  /* 0x04 */
-    void* owner;    /* 0x08 */
-};
 
 /* A sprite. Every kind has a class of its own, with its work behind these members. */
 class cEsp {

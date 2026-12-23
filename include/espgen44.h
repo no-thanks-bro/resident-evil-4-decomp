@@ -10,6 +10,10 @@ struct cEspgen;
 class cModel;
 struct tagVec;
 
+struct ESPGEN44_WORK {
+    u8 type; /* 0x00: 0 = filter05, 1 = filter06 */
+};
+
 void Espgen44_Move(cEspgen*);
 void Espgen44_Trans(cEspgen*);
 void Espgen44_Destruct(cEspgen*);
