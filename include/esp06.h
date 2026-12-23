@@ -31,6 +31,14 @@ public:
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
+
+    bool isEnd()
+    {
+        if (work.flag & 4) {
+            return true;
+        }
+        return false;
+    }
 };
 
 cEsp* Esp06_Create();

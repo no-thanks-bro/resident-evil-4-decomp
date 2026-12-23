@@ -127,6 +127,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A constant that stays in the loop (`jal f; li v1, 1; bne v0, v1`) and ours goes to an `s` register in front of it: the original loop had more text, equal ends that the
   compiler joined: `SceSleep(1); continue;` in one branch and `SceSleep(1);` again behind it (r510 `doorMesTask`).
 
+- A constant that ours keeps in an `s` register over a call because a `case` compares with it again: the call with its question is a small inline function
+  (`mesSelect(no)` = `cMes.MesSet(...)`, `return SceMesGetSelection();`, r503).
+- `& 4; movz 0` on byte 0x151 of an effect: `((cEsp06*)esp)->isEnd()`.
+
 ## Found with the island
 
 - `.rodata` of a file with a jump table (or a table of 16 bytes) starts on 16 bytes: 8 zero bytes in front of such a room are the gap, not `noname.h`.
