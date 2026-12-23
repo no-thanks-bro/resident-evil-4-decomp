@@ -34,8 +34,7 @@ struct TEXBLEND_TBL {
     u8 field_0x04;                   /* 0x04 */
     u8 field_0x05;                   /* 0x05 */
     u8 field_0x06;                   /* 0x06 ? */
-    u8 field_0x07[0x1];              /* 0x07 */
-    /* size 0x8 or more */
+    u8 field_0x07[0x19];             /* 0x07 */
 };
 
 struct cBoundingBox {

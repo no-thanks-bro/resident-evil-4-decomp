@@ -51,7 +51,8 @@ struct SST_AREA {
     u8 field_0x00[2];
     u8 no;               /* 0x02: SST_TABLE::area */
     AREA_HIT_DATA hit;   /* 0x04 */
-    u8 field_0x34[0x64];
+    u32 flag;            /* 0x34: 0x1 = inside a house */
+    u8 field_0x38[0x60];
 };
 
 struct SST_AREA_DATA {
@@ -85,30 +86,30 @@ public:
     SST_AREA_DATA* sst_area;         /* 0x9314 */
     u8 field_0x9318[0x7d0];          /* 0x9318 */
     u8 field_0x9ae8[68];             /* 0x9AE8 */
-    s32 field_0x9b2c;                /* 0x9B2C */
+    u32 esp_use_num;                 /* 0x9B2C: how many are in use */
     u8* esp_array;                   /* 0x9B30 */
     u8 field_0x9b34[0x4];            /* 0x9B34 */
     u32 esp_num;                     /* 0x9B38 */
     u8 field_0x9b3c[0x4];            /* 0x9B3C */
-    cEsp* field_0x9b40;              /* 0x9B40 ? */
+    cEsp* dmy_esp;                   /* 0x9B40: given out when none is free */
     u8 field_0x9b44;                 /* 0x9B44 ? */
     u8 field_0x9b45;                 /* 0x9B45 */
     u8 field_0x9b46;                 /* 0x9B46 */
     u8 field_0x9b47[0x1];            /* 0x9B47 */
     s32 field_0x9b48;                /* 0x9B48 */
-    ESP_LIGHT_ENV field_0x9b4c;      /* 0x9B4C */
+    ESP_LIGHT_ENV light_env;         /* 0x9B4C */
     u8 field_0x9b70[0x4];            /* 0x9B70 */
     s32 field_0x9b74;                /* 0x9B74 */
     u8 field_0x9b78;                 /* 0x9B78 ? */
     u8 field_0x9b79;                 /* 0x9B79 */
     u8 field_0x9b7a;                 /* 0x9B7A */
     u8 field_0x9b7b;                 /* 0x9B7B */
-    float field_0x9b7c;              /* 0x9B7C */
-    float field_0x9b80;              /* 0x9B80 */
+    float camera_pan;                /* 0x9B7C: of camera_dir, in degrees */
+    float camera_pan2;               /* 0x9B80: up and down */
     u32 sst_disp_flag;               /* 0x9B84 */
     u32 sst_add_area_flag;           /* 0x9B88 */
     u8 field_0x9b8c[36];             /* 0x9B8C */
-    Vec field_0x9bb0;                /* 0x9BB0 */
+    Vec camera_dir;                  /* 0x9BB0: where it looks */
     s32 field_0x9bc0[8];             /* 0x9BC0 */
     s32 field_0x9be0;                /* 0x9BE0 */
     /* size 0x9BF0 or more */

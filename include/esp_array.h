@@ -10,6 +10,7 @@ class cCoord;
 class cEsp;
 class cModel;
 struct cEspSeqTbl;
+struct tagGEOM_HEXAHEDRON;
 
 /* Who made an effect: to find it again when it has to be removed. */
 struct cEffectCore {
@@ -103,6 +104,9 @@ public:
     void ApplyMatrix(float ((*parent)[4])[4]);
 };
 
+/* What the camera sees, in its own space and in the world */
+extern tagGEOM_HEXAHEDRON _esp_l_box;
+extern tagGEOM_HEXAHEDRON _esp_box;
 /* By the kind of the effect. */
 extern void (*EspTransTbl[0x100])(cEsp*);
 extern cEsp* (*EspCreateTbl[0x100])();

@@ -2,11 +2,11 @@
 #define ESP_CALL_H
 
 #include "types.h"
+#include "vec.h"
 
 class cModel;
-struct tagVec;
 
-enum ESP_FOOT_TYPE { ESP_FOOT_TYPE_0 };
+enum ESP_FOOT_TYPE { ESP_FOOT_TYPE_0, ESP_FOOT_TYPE_1 };
 
 void EffSetId();
 void EspCallSeType(u8, tagVec*);
@@ -19,8 +19,8 @@ void EffAreaUpdate();
 int EffAreaCheckInRoom(const tagVec&);
 int EffAreaCheckNo(const tagVec&, u32);
 void EffEm2d_setTexRender(cModel*);
-void EspDrawLaserLine(tagVec, tagVec, float);
-void EspSetGatling(tagVec, tagVec);
+void EspDrawLaserLine(Vec pos, Vec end, float range);
+void EspSetGatling(Vec pos, Vec dir);
 void setPlWaterOtType();
 
 #endif

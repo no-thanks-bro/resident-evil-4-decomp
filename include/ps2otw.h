@@ -8,7 +8,10 @@
 struct TEXHeader;
 struct tagVec;
 
-enum OT_TYPE { OT_TYPE_0, OT_TYPE_0B = 0x0B, OT_TYPE_0C = 0x0C };
+enum OT_TYPE {
+    OT_TYPE_0, OT_TYPE_01, OT_TYPE_02, OT_TYPE_03, OT_TYPE_04,
+    OT_TYPE_09 = 0x09, OT_TYPE_0B = 0x0B, OT_TYPE_0C = 0x0C, OT_TYPE_0E = 0x0E
+};
 
 class OTW : public PS2VIF1, public PS2GIF {
 public:

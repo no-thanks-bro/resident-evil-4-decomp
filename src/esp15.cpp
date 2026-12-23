@@ -55,7 +55,7 @@ void cEsp15::move()
     sys = g_pEspSys;
     range = wk->range;
     half = range * 0.6f;
-    axis = sys->field_0x9bb0;
+    axis = sys->camera_dir;
     PSVECCrossProduct(&axis, &pG->camera.up, &axis);
     VECNormalize(&axis, &axis);
     PSVECSubtract(&pos, &pG->camera.pos, &to_cam);
@@ -81,7 +81,7 @@ void cEsp15::move()
         PSVECScale(&axis, &add, -(half * 2.0f * n));
         PSVECAdd(&pos, &add, &pos);
     }
-    axis = sys->field_0x9bb0;
+    axis = sys->camera_dir;
     PSVECSubtract(&pos, &pG->camera.pos, &to_cam);
     d = PSVECDotProduct(&to_cam, &axis);
     if (d >= 0.0f) {
