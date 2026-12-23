@@ -106,7 +106,7 @@ MercSysWork MercSysWk;
 MercID mercId;
 
 /* The height at which a message of one line stands. */
-#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->getHeight() - 1)
+#define mesBottom() (336 - cMes.getLineSpace(0) - cMes.getFontHeight(0) - 1)
 
 static inline void setMes(u32 mes, u32 attr)
 {
@@ -232,18 +232,10 @@ int MercSysMoveStart(MercSysWork* work)
             if (!Flg_ck(pSys->extra_flag, ext_flag)) {
                 setMes(work->room.extra_mes, 0x20);
             } else {
+                /* Read, but nothing here looks at it */
                 MercSysSaveWork save;
 
                 MercSysGetSaveWork(&save);
-                /* FAKE: the game reads the best results here and uses nothing of them. The code that did left no instructions;
-                   what it counted is not known, this count is made up. */
-                u8 cnt = 0;
-                if (save.rank[work->player][work->stage] >= RANK_NUM - 1) {
-                    cnt++;
-                }
-                if (save.best[work->stage].is_new) {
-                    cnt++;
-                }
                 if (!Flg_ck(pSys->extra_flag, SYS_FLAG_COMPLETE)) {
                     setMes(work->room.all_extra_mes, 0x20);
                 }
@@ -1168,7 +1160,7 @@ int AdaResult::move(u32 mes)
         }
         bool two_lines = pSys->language == 4;
         if (two_lines) {
-            SceMesSet(mes, 0xF0, 1, 100, mesBottom() - cMes.getMes(0)->getLineSpace());
+            SceMesSet(mes, 0xF0, 1, 100, mesBottom() - cMes.getLineSpace(0));
         } else {
             SceMesSet(mes, 0xF0, 1, 100, mesBottom());
         }

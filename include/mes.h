@@ -238,7 +238,8 @@ public:
     /* The choice the cursor stands on, counted from 1 like getSelect() */
     int getCursor(int no) { return getMes(no)->getCursor(); }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
-    int getFontHeight(int no) { return getMes(no)->getHeight(); }
+    s16 getFontHeight(int no) { return getMes(no)->getHeight(); }
+    s16 getLineSpace(int no) { return getMes(no)->getLineSpace(); }
     void setSpeaker(int no, s8 speaker) { getMes(no)->speaker = speaker; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
