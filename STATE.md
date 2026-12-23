@@ -12,15 +12,9 @@
 5. `tools/verify.sh --clean` stopped once after 3 seconds ("did not come to its end") in the third session; keep the whole output if it happens again.
 6. A unit with an `INCLUDE_ASM` left takes its data from the game too: its own data is only checked when the last function matches.
 
-## Open questions for the user (none is allowed before a yes)
+## Open questions for the user
 
-| what | what it brings | asked |
-| --- | --- | --- |
-| `PutClt`, 21 instructions, exact text in `process/parked/ps2otw/PutClt.cpp` | `InsCLT`, `InsCLTNonTexture` (452 bytes): both match in a try | 2026-12-23 (fourth session) |
-| `AddST` / `AppendST`: the register number as the last operand in the list (`"0"(p), "r"(&s), "r"(&t), "r"(reg)`), the six instructions unchanged | `Esp04_Trans` (1,876 bytes) matches in a try; all 12 units that use the helper keep their matches | 2026-12-23 (fourth session) |
-| `lwl/lwr` x4, `sw` x4 (not written out yet) | `getKeyFF` | no |
-
-Show the exact text of each helper when asking.
+None. Small assembly helpers are decided by the main session since 2026-12-23 (bar: `CLAUDE.md` §4); the user does not want to be asked about them again.
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -99,6 +93,7 @@ Show the exact text of each helper when asking.
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | `AddST` / `AppendST` with the register number as a parameter (`"r"(reg)`); the matrix copy `lq` x4, `sq` x4, `addiu 64` (`PutMatrix`, text in `process/parked/ps2trans/`); the pose copy `lq` x3, `sq` x3 and pose clear `sq $0` x3 (texts in `process/parked/motion/MotionMove.cpp`) | yes, 2026-12-23 (part A4) |
 | The second compiler rule (one constant of two widths in a loop) switched off in the build's copy, disclosed in the README (`process/notes/S3_widths.md`) | yes, 2026-12-23, fourth session (part S4) |
+| `PutClt` (`process/parked/ps2otw/PutClt.cpp`); `AddST` / `AppendST` with the register number as the last operand; further small helpers at the main session's judgement | yes, 2026-12-23, fourth session |
 | `SetLength2` and `ScreenPoints` in two forms, exact texts in `process/parked/esp_sub/` | yes, 2026-12-23, fourth session (part H8) |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 

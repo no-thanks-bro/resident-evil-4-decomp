@@ -61,7 +61,9 @@ teach that changes the next one? Is there a better tool, order or instruction?
   Later on 2026-12-23 (third session) the user allowed three more: the ninth with its register number as a parameter; the matrix copy into a packet
   (`lq` x4, `sq` x4, `addiu 64`); saving and clearing the pose of a part (`lq` x3, `sq` x3; `sq $0` x3), for `MotionMove`.
   In the fourth session (2026-12-23) the user allowed three vector helpers of the effects: `SetLength2` (one `sw $8`) and `ScreenPoints` in two forms, with and without
-  texture coordinates (the loop: `addiu`, `add`, `and`, `addi`, `bnez`), exact texts in `process/parked/esp_sub/`. Any further one of ordinary instructions needs a new yes from the user.
+  texture coordinates (the loop: `addiu`, `add`, `and`, `addi`, `bnez`), exact texts in `process/parked/esp_sub/`. Then (2026-12-23) `PutClt`, a new operand order for `AddST` / `AppendST`,
+  and a standing yes: **the main session decides on further small assembly helpers itself and does not ask.** Its bar: the compiler cannot make the code from any C++ form that was
+  honestly tried, the evidence that the original was assembly is written down, the exact text is fixed in the checker, and `README.md` counts it. It tells the user in a line. A change to a compiler still needs a yes.
 - **Compiler:** SN GCC 2.95.3 build 1.36 in a copy with one alias rule switched off (3 bytes), allowed by the user on
   2026-12-23 on the condition that `README.md` says so openly. In the fourth session (2026-12-23) the user allowed a second rule to be switched off
   in the build's copy too (2 more bytes): the one that joins one constant of two widths in a loop; `README.md` must say so as well. No other change to a compiler without a new yes.
