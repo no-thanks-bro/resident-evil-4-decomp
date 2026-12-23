@@ -445,3 +445,10 @@ main,0x138f80,Spear_Fall__FP9cObjSpear
 main,0x139828,Spear_Throw__FP9cObjSpear
 main,0x139b20,Spear_HitCk__FP9cObjSpear
 main,0x2f27e0,Spear_move_tbl
+main,0x238b10,Obj09_AddForce__FP6cObj09P6tagVecT1
+main,0x238b70,Obj09_Euler__FP6tagVecN30
+main,0x238c08,Obj09_SpeedUpdate__FP6cObj09f
+main,0x238e38,Obj09_Update__FP6cObj09f
+main,0x239a20,LU3__FPA2_fPi
+main,0x239c58,Solve3__FPA2_fPfPiT1
+main,0x239de8,Obj09_HitSat__FP6cObj09P10OBJ09_WORKP6tagVecN42
