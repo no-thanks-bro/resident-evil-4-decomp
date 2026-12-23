@@ -1,9 +1,9 @@
+#include "noname.h"
 #include "obj18.h"
 #include "em.h"
 #include "em_cloth.h"
 #include "event.h"
 #include "global.h"
-#include "include_asm.h"
 #include "math.h"
 #include "motion.h"
 #include "obj1d.h"
@@ -432,5 +432,3 @@ u32 Obj18CmfGet(cObj* obj)
     }
     return ((cObj18*)obj)->wk.cmf;
 }
-
-INCLUDE_DATA

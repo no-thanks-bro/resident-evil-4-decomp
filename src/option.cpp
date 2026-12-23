@@ -1,14 +1,13 @@
+#include "fade_white.h"
 #include "option.h"
 #include "card.h"
 #include "cockpit.h"
 #include "dvd.h"
-#include "fade.h"
 #include "game.h"
 #include "global.h"
 #include "hermite.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main_sub.h"
 #include "mes.h"
@@ -1602,5 +1601,3 @@ void omakeGet::quit()
     Cckpt.roomInit();
     Cckpt.move();
 }
-
-INCLUDE_DATA

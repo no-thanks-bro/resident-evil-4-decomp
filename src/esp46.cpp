@@ -1,8 +1,8 @@
+#include "new.h"
+#include "filter.h"
 #include "esp46.h"
 #include "esp_sub.h"
 #include "filter03.h"
-#include "include_asm.h"
-#include "new.h"
 
 cEsp* Esp46_Create()
 {
@@ -36,5 +36,3 @@ int cEsp46::SetFreeWork(cEspSeqTbl* tbl, u32*)
     parts_no = 0xF8;
     return 1;
 }
-
-INCLUDE_DATA

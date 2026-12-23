@@ -1,13 +1,13 @@
+#include "new.h"
+#include "filter.h"
 #include "esp45.h"
 #include "eff_sys.h"
 #include "esp_sub.h"
 #include "espgen01.h"
 #include "filter00.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main_sub.h"
 #include "model.h"
-#include "new.h"
 #include "ps2mtx.h"
 #include "vu0math.h"
 
@@ -106,5 +106,3 @@ int cEsp45::SetFreeWork(cEspSeqTbl* tbl, u32*)
     wk->speed = 0.0f;
     return 1;
 }
-
-INCLUDE_DATA

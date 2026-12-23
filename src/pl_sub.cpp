@@ -1,3 +1,4 @@
+#include "fade_white.h"
 #include "pl_sub.h"
 #include "act_btn.h"
 #include "atari.h"
@@ -6,7 +7,6 @@
 #include "espgen42.h"
 #include "est.h"
 #include "global.h"
-#include "include_asm.h"
 #include "item.h"
 #include "math.h"
 #include "new.h"
@@ -2106,5 +2106,3 @@ void SubCharIgnorePants(int on)
         sub->ignorePants(on);
     }
 }
-
-INCLUDE_DATA

@@ -1,12 +1,12 @@
+#include "noname.h"
+#include "fade_white.h"
 #include "sce_sys.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
 #include "em_set.h"
 #include "event.h"
-#include "fade.h"
 #include "global.h"
 #include "gx.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libgpu.h"
 #include "main_mem.h"
@@ -496,5 +496,3 @@ static int checkEventCancel()
     SubScreenWait(20);
     return 1;
 }
-
-INCLUDE_DATA

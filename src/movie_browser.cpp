@@ -1,9 +1,8 @@
+#include "fade_white.h"
 #include "movie_browser.h"
 #include "datactrl.h"
 #include "event.h"
-#include "fade.h"
 #include "global.h"
-#include "include_asm.h"
 #include "ps2snd.h"
 #include "sce_com.h"
 
@@ -360,5 +359,3 @@ void MovieBrowser_Evt_R320S01_Func(Event* event, u32)
         break;
     }
 }
-
-INCLUDE_DATA
