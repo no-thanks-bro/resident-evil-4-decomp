@@ -12,7 +12,8 @@ struct tagVec;
 struct ROBO_WORK {
     s8 mode;           /* 0x00: the number of its function R0... */
     s8 step;           /* 0x01 */
-    u8 field_0x02[0xA]; /* 0x02 */
+    u8 field_0x02[6]; /* 0x02 */
+    u32 button;        /* 0x08: what the player has to press at the next pillar */
     cSat* sat[2];      /* 0x0C: the hit models of its two hands, on which one can stand, */
     cSat* eat[2];      /* 0x14: and the same for shots */
     cEmHit* hit[14];   /* 0x1C: what can be shot at; the last two are the switches */

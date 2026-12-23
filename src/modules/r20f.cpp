@@ -53,17 +53,6 @@ static Vec patrol_pos0[4] = { { 58000.0f, 0.0f, 13000.0f }, { 58000.0f, 0.0f, 16
 static Vec patrol_pos1[2] = { { 74000.0f, 3600.0f, 21300.0f }, { 74000.0f, 2000.0f, 14000.0f } };
 static Vec patrol_pos2[4] = { { 65700.0f, 0.0f, 22700.0f }, { 71700.0f, 0.0f, 22700.0f }, { 65700.0f, 0.0f, 22700.0f }, { 59000.0f, 0.0f, 22700.0f } };
 
-inline void setSat(cSat* sat, bool on)
-{
-    if (sat) {
-        if (on) {
-            sat->flag |= 0x4;
-        } else {
-            sat->flag &= ~0x4;
-        }
-    }
-}
-
 void R20fInit()
 {
     pWork = (R20F_WORK*)mem_calloc(sizeof(R20F_WORK), NULL, 0, true, 13, 16);

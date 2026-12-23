@@ -262,6 +262,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
   `case 1: ...; break; case -1: case 0: case 2: break;`, not an `if` (r221).
 - `sq; swc1; lq; sq` for a `Vec v = { 0.0f, y, 0.0f }` (made in one place, copied to another) = one of the values is read through memory or an address;
   without the copy although ours has it: `Vec v = { 0.0f, 0.0f, 0.0f }; v.y = LIMIT_ANGLE(y);` (r221).
+- `lui; lwc1; cvt.s.w` of a number that nobody else reads = a `static int` of the room, not a constant (r226, behind the tables).
+- An argument that is loaded between two others (`a1; f12; a2; a3`): that is the order of the parameters, the `float` stands second (r226).
+- The block with the longer text stands first although the flag is on for it: `if (!RMF_CK(2)) { short } else { long }` (r226).
+- `pPL` loaded once for the first and the last of four stores and anew for those between: `cPlayer* pl = pPL;` is used for those two (r226).
+- `setSat(sat, on)` stands in `room_sub.h`; `pl->motion` through a second register = `cModel* model = pl;` (r226, r332).
 - `addiu v0, pG, 0xA0; lw 0x7F70(v0)` = `ckEmDie(list, no)` of `room_sub.h`, with the number of the list as a parameter.
 - `beq x, 1; beqz x; beq x, 2` (no `slti`) = a `switch` over an unsigned variable (`u32 step`); with an `int` there is `slti 2` between (r31c).
 - `lui sN, %hi(pG)` far in front of its only use = an earlier use of `pG` that came to nothing (`if (RMF_CK(0)) { }`, marked FAKE in r31c).

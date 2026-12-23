@@ -2,6 +2,7 @@
 #ifndef ROOM_SUB_H
 #define ROOM_SUB_H
 
+#include "atari.h"
 #include "em_wrap.h"
 #include "global.h"
 #include "mes.h"
@@ -12,6 +13,18 @@
 
 /* Is this enemy of a list dead? */
 inline u32 ckEmDie(int list, u32 no) { return Flg_ck(pG->em_die_flag[list], no); }
+
+/* A hit model is in use or not. */
+inline void setSat(cSat* sat, bool on)
+{
+    if (sat) {
+        if (on) {
+            sat->flag |= 0x4;
+        } else {
+            sat->flag &= ~0x4;
+        }
+    }
+}
 
 /* Puts a model at a place, looking into a direction. */
 inline void setPosAng(cModel* model, const Vec& pos, float ang_y)
