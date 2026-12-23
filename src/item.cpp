@@ -171,7 +171,33 @@ int lifeLevel(int step, int life_max, int base)
     return (int)((float)(step * (life_max - base)) / (float)base + 0.5f);
 }
 
-INCLUDE_ASM(getPowerRatio__FUsi);
+float getPowerRatio(u16 id, int level)
+{
+    if (itemType(id) != ITEM_TYPE_WEAPON) {
+        return 0.0f;
+    }
+    if (id == 0x36 || id == 0xAB) {
+        float ratio;
+
+        switch (level) {
+        case 1:
+            ratio = 2.0f;
+            break;
+        case 2:
+            ratio = 4.0f;
+            break;
+        case 3:
+        case 4:
+            ratio = 6.0f;
+            break;
+        default:
+            ratio = 0.0f;
+            break;
+        }
+        return ratio;
+    }
+    return WeaponLevelTbl[WeaponId2WeaponNo(id)][level - 1] / WeaponLevelTbl[2][0];
+}
 
 /* In seconds. */
 float getSpeedRatio(u16 id, int level)
@@ -310,7 +336,29 @@ int cItemMgr::setUp(int no)
     return ret;
 }
 
-INCLUDE_ASM(gameInit__8cItemMgr);
+void cItemMgr::gameInit()
+{
+    clear();
+    roomInit();
+    if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_13)) {
+        set_game(0);
+        pG->money = pG->other_money = 0;
+        get(0xAC, 1);
+        get(0xAD, 1);
+        if (pG->field_0x7eea == 1) {
+            chara = 1;
+            arm(NULL);
+        }
+    } else if (SYS_CK(SYSTEM_FLAG_00)) {
+        set_ada(2, 0);
+    } else if (SYS_CK(SYSTEM_FLAG_01)) {
+        set_char(pG->field_0x7eea);
+    } else if (SYS_CK(SYSTEM_FLAG_13)) {
+        set_ada(2, 1);
+    }
+    pG->field_0x7ee2 = WeaponId2WeaponNo(ItemMgr.weapon_id);
+    pG->field_0x7ee3 = WeaponId2WeaponType(ItemMgr.weapon_id);
+}
 
 void cItemMgr::roomInit()
 {
@@ -323,11 +371,285 @@ void cItemMgr::roomInit()
     }
 }
 
-INCLUDE_ASM(init__8cItemMgr);
+int cItemMgr::init()
+{
+    int flag_num = 9;
 
-INCLUDE_ASM(itemInfo__FUsP9ITEM_INFO);
+    item_num = ITEM_NUM;
+    item = (cItem*)mem_alloc(sizeof(cItem) * ITEM_NUM, NULL, 0, true, 13, 16);
+    order = (ITEM_ORDER*)mem_alloc(sizeof(ITEM_ORDER) * item_num, NULL, 0, true, 13, 16);
+    if (item != NULL) {
+        cItem* p = item;
+        for (int i = 0; i < item_num; i++, p++) {
+            p->flag = 0;
+        }
+        available_flag_num = flag_num;
+        available_flag = (u32*)mem_alloc(sizeof(u32) * flag_num, NULL, 0, true, 13, 16);
+        if (available_flag != NULL) {
+            flagclear();
+            use_id = 0xFFFF;
+            return 1;
+        }
+        Mem_free(item);
+        Mem_free(order);
+    }
+    return 0;
+}
 
-INCLUDE_ASM(construct__8cItemMgrP5cItemUs);
+void itemInfo(u16 id, ITEM_INFO* info)
+{
+    switch (id) {
+    case 0x03: case 0x10: case 0x21: case 0x23: case 0x24: case 0x25:
+    case 0x26: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2C:
+    case 0x2D: case 0x2E: case 0x2F: case 0x30: case 0x32: case 0x34:
+    case 0x36: case 0x37: case 0x3E: case 0x40: case 0x41: case 0x47:
+    case 0x51: case 0x52: case 0x53: case 0x6B: case 0x6C: case 0x94:
+    case 0x99: case 0xAB:
+        info->type = ITEM_TYPE_WEAPON;
+        info->num = 0;
+        info->num_max = 0;
+        break;
+    case 0x01: case 0x02: case 0x0E: case 0x17: case 0x35: case 0x38:
+    case 0x6D:
+        info->type = ITEM_TYPE_GRENADE;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x04:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 10;
+        info->num_max = 50;
+        break;
+    case 0x00:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 5;
+        info->num_max = 10;
+        break;
+    case 0x18:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 10;
+        if (pG->field_0x7ec5 < 4) {
+            info->num_max = 25;
+        } else {
+            info->num_max = 15;
+        }
+        break;
+    case 0x07:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 5;
+        if (pG->field_0x7ec5 < 4) {
+            info->num_max = 20;
+        } else {
+            info->num_max = 10;
+        }
+        break;
+    case 0x20: case 0x6A:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 50;
+        info->num_max = 100;
+        break;
+    case 0x1A:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 10;
+        info->num_max = 10;
+        break;
+    case 0x46:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 1;
+        if (pG->field_0x7ec5 < 4) {
+            info->num_max = 10;
+        } else {
+            info->num_max = 5;
+        }
+        break;
+    case 0x72:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 5;
+        info->num_max = 20;
+        break;
+    case 0x11:
+        info->type = ITEM_TYPE_BULLET;
+        info->num = 5;
+        info->num_max = 20;
+        break;
+    case 0x22: case 0x3F: case 0x42: case 0x43: case 0x44: case 0x45:
+    case 0xAA: case 0xC5:
+        info->type = ITEM_TYPE_PARTS;
+        info->num = 0;
+        info->num_max = 0;
+        break;
+    case 0x05: case 0x08: case 0x09: case 0x0A:
+        info->type = ITEM_TYPE_RECOVER;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x06: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16:
+    case 0x19: case 0x1C: case 0x95: case 0x97: case 0xA8:
+        info->type = ITEM_TYPE_RECOVER;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x56: case 0x57: case 0x5F: case 0x60: case 0x61: case 0x77:
+    case 0xA1: case 0xB9: case 0xBA: case 0xBB: case 0xC7: case 0xC8:
+    case 0xC9: case 0xD2: case 0xD3: case 0xD4:
+        info->type = ITEM_TYPE_12;
+        info->num = 1;
+        info->num_max = 999;
+        break;
+    case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D:
+    case 0x5E: case 0x62: case 0x63: case 0x64: case 0x65: case 0x66:
+    case 0x67: case 0x68: case 0x70: case 0x89: case 0x8A: case 0x8F:
+    case 0x90: case 0x91: case 0x93: case 0x96: case 0x98: case 0x9A:
+    case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F: case 0xB8:
+    case 0xBC: case 0xBD: case 0xBE: case 0xBF: case 0xC0: case 0xC1:
+    case 0xC2: case 0xC6: case 0xCA: case 0xCB: case 0xCC: case 0xCD:
+    case 0xCE: case 0xCF: case 0xD0: case 0xD1: case 0xD5: case 0xD6:
+    case 0xD7: case 0xD8: case 0xD9: case 0xDA: case 0xDB:
+        info->type = ITEM_TYPE_TREASURE;
+        info->num = 1;
+        info->num_max = 999;
+        break;
+    case 0xA2:
+        info->type = ITEM_TYPE_TREASURE;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x78:
+        info->type = ITEM_TYPE_8;
+        info->num = 30;
+        info->num_max = 999;
+        break;
+    case 0x79:
+        info->type = ITEM_TYPE_8;
+        info->num = 30;
+        info->num_max = 999;
+        break;
+    case 0x71:
+        info->type = ITEM_TYPE_8;
+        info->num = 5;
+        info->num_max = 999;
+        break;
+    case 0x73:
+        info->type = ITEM_TYPE_8;
+        info->num = 30;
+        info->num_max = 999;
+        break;
+    case 0x75:
+        info->type = ITEM_TYPE_8;
+        info->num = 30;
+        info->num_max = 999;
+        break;
+    case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D:
+    case 0x4E: case 0x4F: case 0x50: case 0xAC: case 0xAD: case 0xAE:
+    case 0xAF: case 0xB0: case 0xB1: case 0xB2: case 0xB3: case 0xB4:
+    case 0xB5: case 0xB6: case 0xB7: case 0xF4: case 0xF5: case 0xF6:
+    case 0xF7: case 0xF8: case 0xF9: case 0xFA: case 0xFB: case 0xFC:
+    case 0xFD: case 0x106: case 0x107: case 0x108: case 0x109: case 0x10A:
+        info->type = ITEM_TYPE_FILE;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x54: case 0x55: case 0x7C: case 0x7D: case 0x7E: case 0x7F:
+    case 0xA9: case 0xFE: case 0x10B: case 0x10C: case 0x10D: case 0x10E:
+    case 0x10F:
+        info->type = ITEM_TYPE_11;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0xDC: case 0xDD: case 0xDE: case 0xDF: case 0xE0: case 0xE1:
+    case 0xE2: case 0xE3: case 0xE4: case 0xE5: case 0xE6: case 0xE7:
+    case 0xE8: case 0xE9: case 0xEA: case 0xEB: case 0xEC: case 0xED:
+    case 0xEE: case 0xEF: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
+        info->type = ITEM_TYPE_13;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    case 0x0C:
+        info->type = ITEM_TYPE_14;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    default:
+        info->type = ITEM_TYPE_7;
+        info->num = 1;
+        info->num_max = 1;
+        break;
+    }
+}
+
+void cItemMgr::construct(cItem* p, u16 id)
+{
+    int no;
+
+    p->id = id;
+    p->flag = 1;
+    p->num = 0;
+    p->board = 0;
+    p->x = 0;
+    p->y = 0;
+    p->rot = 0;
+    p->chara = chara;
+    if (itemType(id) == ITEM_TYPE_WEAPON) {
+        switch (id) {
+        case 0x40:
+            p->id = 0x21;
+            if (SCF_CK(SCENARIO_FLAG_30)) {
+                p->power_level = 1;
+            } else {
+                p->power_level = 0;
+            }
+            p->speed_level = 0;
+            p->reload_level = 0;
+            p->charge_level = 0;
+            break;
+        case 0x34:
+            p->level = 0x6006;
+            break;
+        default:
+            p->level = 0;
+            break;
+        }
+        if (SYS_CK(SYSTEM_FLAG_13)) {
+            switch (id) {
+            case 0x30:
+                no = 1;
+                break;
+            case 0x2F:
+                no = 2;
+                break;
+            case 0x47:
+                no = 3;
+                break;
+            case 0x53:
+                no = 5;
+                break;
+            case 0x27:
+                no = 6;
+                break;
+            default:
+                no = 0;
+                break;
+            }
+            p->setPowerLevel(ada_weapon_level[no].power);
+            p->setSpeedLevel(ada_weapon_level[no].speed);
+            p->setReloadLevel(ada_weapon_level[no].reload);
+            p->setChargeLevel(ada_weapon_level[no].charge);
+        }
+        p->bullet_type = 0;
+        if (WeaponId2ChargeNum(id, p->chargeLevel()) == 0x8000) {
+            p->bullet_num = WeaponId2ChargeNum(id, 1);
+        } else {
+            p->bullet_num = WeaponId2ChargeNum(id, p->chargeLevel());
+        }
+    }
+    if (itemType(id) == ITEM_TYPE_PARTS) {
+        p->attached = 0;
+        p->weapon_no = 0xFFFF;
+    }
+    if (itemType(id) == ITEM_TYPE_FILE) {
+        p->file_no = countFiles();
+    }
+}
 
 cItem* cItemMgr::at(int no)
 {
@@ -628,7 +950,52 @@ static bool itemCombine(u16 id0, u16 id1, u16* id)
 
 INCLUDE_ASM(combine__8cItemMgrP5cItemT1Ui);
 
-INCLUDE_ASM(partsCombine__8cItemMgrP5cItemT1);
+int cItemMgr::partsCombine(cItem* weapon, cItem* parts)
+{
+    cItem* list[2];
+    u16 id;
+    int ret = itemCombine(weapon->id, parts->id, &id);
+
+    if (ret) {
+        if (parts->attached) {
+            parts->attached = 0;
+            if (equip != NULL && equip == at(parts->weapon_no)) {
+                weapon_id = weaponId(equip);
+            }
+            parts->weapon_no = 0xFFFF;
+        }
+        cItem* p = item;
+        int no = searchAt(weapon);
+        int num = 0;
+
+        list[0] = NULL;
+        list[1] = NULL;
+        for (int i = 0; i < item_num; i++, p++) {
+            if (p->isOwner(chara) && itemType(p->id) == ITEM_TYPE_PARTS && p->attached == 1 && no == p->weapon_no) {
+                list[num] = p;
+                num++;
+            }
+        }
+        for (int i = 0; i < num; i++) {
+            if (list[i]->id == parts->id) {
+                list[i]->attached = 0;
+                list[i]->weapon_no = 0xFFFF;
+                list[i] = NULL;
+            }
+        }
+        if (num == 1 && list[0] != NULL) {
+            list[0]->attached = 0;
+            list[0]->weapon_no = 0xFFFF;
+            list[0] = NULL;
+        }
+        parts->weapon_no = searchAt(weapon);
+        parts->attached = 1;
+        if (equip != NULL && equip == weapon) {
+            weapon_id = weaponId(weapon);
+        }
+    }
+    return ret;
+}
 
 void cItemMgr::available(u16 id)
 {
@@ -657,27 +1024,181 @@ static u16 noWeaponId()
     return 0x800;
 }
 
-INCLUDE_ASM(arm__8cItemMgrP5cItem);
+int cItemMgr::arm(cItem* p)
+{
+    if (p == NULL) {
+        equip = NULL;
+        weapon_id = noWeaponId();
+        return 1;
+    }
+    if (chara == 1) {
+        return 0;
+    }
+    if (p->num == 0) {
+        return 0;
+    }
+    if (itemType(p->id) == ITEM_TYPE_WEAPON || itemType(p->id) == ITEM_TYPE_GRENADE
+        || itemType(p->id) == ITEM_TYPE_RECOVER) {
+        equip = p;
+        weapon_id = weaponId(equip);
+        equip->bullet_type = 0;
+        if (itemType(p->id) == ITEM_TYPE_WEAPON) {
+            pG->field_0x7ee5 = p->powerLevel() - 1;
+            pG->field_0x7ee6 = p->speedLevel() - 1;
+            pG->field_0x7eec = p->reloadLevel() - 1;
+            pG->field_0x7ee7 = p->chargeLevel() - 1;
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
 
 int cItemMgr::reloadable()
 {
     return reloadable(equip, 0);
 }
 
-INCLUDE_ASM(reloadable__8cItemMgrP5cItemUi);
+int cItemMgr::reloadable(cItem* p, u32 change)
+{
+    int ret = 0;
+    u16 id;
+
+    if (p == NULL) {
+        return 0;
+    }
+    id = weaponId(p);
+    if (id == 0x52) {
+        return 0;
+    }
+    if (id == 0x10) {
+        return 0;
+    }
+    if (WeaponId2ChargeNum(id, p->chargeLevel()) == 0x8000) {
+        return 1;
+    }
+    if (p->bullet_num < WeaponId2ChargeNum(id, p->chargeLevel())) {
+        if (search(WeaponId2BulletId(id, p->bullet_type))) {
+            ret = 1;
+        } else if (change && (p->id == 0x36 || p->id == 0xAB)) {
+            if (search(WeaponId2BulletId(p->id, p->bulletType() == 0))) {
+                ret = 1;
+            }
+        }
+    }
+    return ret;
+}
 
 int cItemMgr::reload()
 {
     return reload(equip, 0);
 }
 
-INCLUDE_ASM(reload__8cItemMgrP5cItemUi);
+int cItemMgr::reload(cItem* p, u32 change)
+{
+    int ret = 0;
+    u16 id;
 
-INCLUDE_ASM(bulletCharge__FP5cItemT0i);
+    if (STA_CK(STATUS_FLAG_0D) || p == NULL) {
+        return 0;
+    }
+    id = weaponId(p);
+    if (itemType(id) == ITEM_TYPE_WEAPON) {
+        if (WeaponId2ChargeNum(id, p->chargeLevel()) == 0x8000) {
+            return 1;
+        }
+        id = WeaponId2BulletId(id, p->bullet_type);
+        if (change && (p->id == 0x36 || p->id == 0xAB) && ItemMgr.bulletNum() == 0 && ItemMgr.num(id) == 0) {
+            p->bullet_type = p->bulletType() == 0;
+            id = WeaponId2BulletId(p->id, p->bullet_type);
+            if (p == equip) {
+                pG->field_0x7ee4 = p->bulletType();
+            }
+        }
+        ordering(id);
+        while (reloadable(p, change) && num(id) != 0) {
+            combine(p, minimumSearch(id), 1);
+            ret = 1;
+        }
+    }
+    return ret;
+}
 
-INCLUDE_ASM(trigger__8cItemMgr);
+int bulletCharge(cItem* weapon, cItem* bullet, int num_max)
+{
+    int num = num_max - weapon->bullet_num;
 
-INCLUDE_ASM(trigger__8cItemMgrP5cItem);
+    if (num == 0) {
+        return 0;
+    }
+    if (bullet->num < num_max) {
+        num_max = bullet->num;
+    }
+    int add = num < num_max ? num : num_max;
+    weapon->bullet_num += add;
+    bullet->num -= add;
+    return 1;
+}
+
+int cItemMgr::trigger()
+{
+    int ret;
+
+    switch (itemType(weapon_id)) {
+    case ITEM_TYPE_WEAPON:
+        ret = trigger(equip);
+        break;
+    case ITEM_TYPE_GRENADE:
+    case ITEM_TYPE_RECOVER:
+        if (equip != NULL && equip->flag && weapon_id == equip->id) {
+            ret = trigger(equip);
+            if (equip != NULL && equip->id != 0x6D) {
+                equip = NULL;
+            }
+        } else {
+            ret = trigger(minimumSearch(weapon_id));
+        }
+        break;
+    default:
+        ret = 0;
+        break;
+    }
+    return ret;
+}
+
+int cItemMgr::trigger(cItem* p)
+{
+    if (p == NULL) {
+        return 0;
+    }
+    if (p->id == 0x6D) {
+        return 1;
+    }
+    if (WeaponId2ChargeNum(p->id, p->chargeLevel()) == 0x8000) {
+        return 1;
+    }
+    switch (itemType(p->id)) {
+    case ITEM_TYPE_WEAPON:
+        if (p->id == 0x52) {
+            return dump(0x72);
+        }
+        if (p->id == 0x10) {
+            return dump(0x11);
+        }
+        if (p->bullet_num != 0) {
+            p->bullet_num--;
+            return 1;
+        }
+        return 0;
+    case ITEM_TYPE_GRENADE:
+    case ITEM_TYPE_RECOVER:
+        if (p->id == 0x17 || p->id == 0x35) {
+            ItemMgr.arm(NULL);
+        }
+        return dump(p);
+    }
+    return 0;
+}
 
 /* What a weapon is together with the parts on it. */
 u16 cItemMgr::weaponId(cItem* weapon)
@@ -735,7 +1256,27 @@ u32 cItemMgr::bulletNum()
     return bulletNumCurrent();
 }
 
-INCLUDE_ASM(bulletNumCurrent__8cItemMgr);
+u32 cItemMgr::bulletNumCurrent()
+{
+    if (chara == 1) {
+        return 0;
+    }
+    u32 ret;
+
+    switch (itemType(weapon_id)) {
+    case ITEM_TYPE_WEAPON:
+        ret = bulletNum(equip);
+        break;
+    case ITEM_TYPE_GRENADE:
+    case ITEM_TYPE_RECOVER:
+        ret = bulletNum(weapon_id);
+        break;
+    default:
+        ret = 0;
+        break;
+    }
+    return ret;
+}
 
 int cItemMgr::bulletNum(u16 id)
 {
@@ -836,7 +1377,68 @@ int cItemMgr::offboardDump(cItem* keep)
     return 1;
 }
 
-INCLUDE_ASM(takeOver__8cItemMgr);
+/* Leon takes what Ashley has. */
+int cItemMgr::takeOver()
+{
+    int ret = 0;
+
+    for (int i = 0; i < ItemMgr.item_num; i++) {
+        cItem* p = ItemMgr.at(i);
+
+        if (p->isOwner(1)) {
+            switch (itemType(p->id)) {
+            case ITEM_TYPE_WEAPON:
+            case ITEM_TYPE_BULLET:
+            case ITEM_TYPE_GRENADE:
+            case ITEM_TYPE_4:
+            case ITEM_TYPE_RECOVER: {
+                ret = 1;
+                float x = p->x * 0.5f;
+                float y = p->y * 0.5f;
+
+                p->x = (int)((5.0f - y) * 2.0f);
+                p->y = (int)(x * 2.0f);
+                s8 rot = p->rot;
+
+                if (rot >= 0) {
+                    if (rot < 4) {
+                        p->rot++;
+                        if (p->rot >= 4) {
+                            p->rot -= 4;
+                        }
+                    } else if (rot < 8) {
+                        p->rot++;
+                        if (p->rot >= 8) {
+                            p->rot -= 4;
+                        }
+                    }
+                }
+                p->board = 0;
+                break;
+            }
+            case ITEM_TYPE_TREASURE:
+            case ITEM_TYPE_12: {
+                cItem* own = ItemMgr.search(p->id);
+
+                if (own != NULL) {
+                    own->num += p->num;
+                    if (own->num > itemNumMax(own->id)) {
+                        own->num = itemNumMax(own->id);
+                    }
+                    p->flag = 0;
+                }
+                break;
+            }
+            }
+            p->chara = 0;
+            if (itemType(p->id) == ITEM_TYPE_FILE) {
+                p->chara = 1;
+                get(p->id, 0);
+            }
+        }
+    }
+    return ret;
+}
 
 int cItemMgr::countFiles()
 {
@@ -900,7 +1502,7 @@ u16 WeaponId2BulletId(u16 id, u8 bullet_type)
     return 0xFFFF;
 }
 
-int WeaponId2ChargeNum(u16 id, int level)
+u16 WeaponId2ChargeNum(u16 id, int level)
 {
     static int tbl_num = WEAPON_TBL_NUM;
 

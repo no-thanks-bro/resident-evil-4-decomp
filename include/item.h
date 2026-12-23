@@ -39,7 +39,7 @@ struct cItem {
     union {
         u16 level;                   /* 0x06: of a weapon, each from 0 */
         struct {
-            u16 power_level : 4;
+            u8 power_level : 4;
             u16 speed_level : 4;
             u16 reload_level : 4;
             u16 charge_level : 4;
@@ -50,7 +50,7 @@ struct cItem {
     union {
         u16 bullet;                  /* 0x08: of a weapon: what is loaded */
         struct {
-            u16 bullet_type : 3;
+            u8 bullet_type : 3;
             u16 bullet_num : 13;
         };
         u16 weapon_no;               /* 0x08: of a part: the place of the weapon in the list, 0xFFFF = none */
@@ -60,6 +60,16 @@ struct cItem {
     s8 rot;                          /* 0x0C */
     u8 board;                        /* 0x0D: 1 = lies in the case */
     /* size 0xE */
+
+    void setPowerLevel(int level) { power_level = (u8)(level - 1); }
+    void setSpeedLevel(int level) { speed_level = (u8)(level - 1); }
+    void setReloadLevel(int level) { reload_level = (u8)(level - 1); }
+    void setChargeLevel(int level) { charge_level = (u8)(level - 1); }
+    int powerLevel() { return power_level + 1; }
+    int speedLevel() { return speed_level + 1; }
+    int reloadLevel() { return reload_level + 1; }
+    int chargeLevel() { return charge_level + 1; }
+    u8 bulletType() { return bullet_type; }
 
     bool isFree()
     {
@@ -207,7 +217,7 @@ int WeaponNo2WeaponId(u8, u8);
 int WeaponId2WeaponNo(u16);
 int WeaponId2WeaponType(u16);
 u16 WeaponId2BulletId(u16, u8);
-int WeaponId2ChargeNum(u16, int);
+u16 WeaponId2ChargeNum(u16, int);
 int WeaponId2MaxLevel(u16, int);
 
 #endif
