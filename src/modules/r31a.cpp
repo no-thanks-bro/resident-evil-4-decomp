@@ -1,6 +1,5 @@
 #include "new.h"
 #include "flag_rsf.h"
-#include "fade_white.h"
 #include "espgen42.h"
 #include "global.h"
 #include "light.h"

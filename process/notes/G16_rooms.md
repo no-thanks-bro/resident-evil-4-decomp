@@ -167,3 +167,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Registers of the block behind a `break` are not taken out of the loop (`lui v0, pPL` stands in it): the block was moved behind the loop; the same with
   `for (;;) { if (ok) { ...; break; } SceSleep(1); }` instead of `while (!ok) { SceSleep(1); } ...` (r301).
 - `getRoomSavePtr` called before the constructors of `cEmWrap`: `RSF_ON` stands above the declarations (r301).
+- `li v0, 12; sll v0, v0, 2` in front of a second use, the first one is folded (`0x30(v0)`): the number is a local variable of the block,
+  `int sat = 12;`, handed to the inline function; written as a number in the call it is folded in both. At the top of the function it takes an
+  `s` register (`li s1, 0x1F` for `RSF_CK` + `RSF_ON`: `int flag = 31;`). `li a1, 0x13; andi a1, a1, 0xFF` = the same with a `u8` parameter (r31b).
+- Loops over a fixed table with `slt i, s2`: `int num = 25; for (int i = 0; i < num; i++)`, one `num` for the loops of the function (r31b).
+- A `u8` of the stack that is loaded where it is used (`lbu t1, 0x108(sp)`) = the parameter is `int` (r31b). `abs.s f0, f0` = `fabsf`.
+- `ff ff ff ff 0 0 0 0` (`fade_white.h`) at the end of a room belongs to the next one: a start of `.rodata` at an address with 8 at the end is suspicious (r31a, r31b).
