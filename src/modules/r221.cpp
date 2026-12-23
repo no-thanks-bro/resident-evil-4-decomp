@@ -253,9 +253,7 @@ static void initShutter()
 
     if (shutter) {
         float height = 4386.0f - shutter->pos.y;
-        /* FAKE: the height is read through its address, and a second vector is there that nobody uses */
-        Vec move = { 0.0f, *&height, 0.0f };
-        Vec unused;
+        const Vec move = { 0.0f, height, 0.0f };
 
         pWork->shutter_open.initMove1_pos(shutter, 90, move, 0.0f, 0.0f);
         pWork->shutter_open.setEndPos();
