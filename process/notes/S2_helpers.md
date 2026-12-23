@@ -7,8 +7,8 @@ the texts are fixed in `tools/check_rules.py`, and only the user can allow anoth
 | helper | today | text tried | lost | files the same | parked drafts that become MATCH |
 | --- | --- | --- | --- | --- | --- |
 | `LIMIT_ANGLE` | `: "$8", "$9", "$10", "$f6", "$f7", "$f8"` | also `"$f4"` | 0 | 136 of 136 | 6: `Em10_R1_01`, `15`, `1B`, `33` (`-O1`; `-O0` matched before and still does), `rotate` (em_item), `cEsp0e::SetFreeWork` |
-| `ABSF` | `asm volatile(... : "=&f"(x) : "f"(x))` | without `volatile` | 0 | 136 of 136 | 2: `r1_beetle` (em_hit), `cObj05::move` (written with `ABSF` for `fabsf`); `checkAction` 78%, `cEsp14::SetFreeWork` falls from 94% to 87% |
-| `ABSF` | the same | without `volatile`, with `"memory"` | 0 | 136 of 136 | 5: the two above, `checkAction` (em_switch), `cEsp14::SetFreeWork`, `Em10JumpCk` (`-O1`; a member is loaded again behind the helper) |
+| `ABSF` | `asm volatile(... : "=&f"(x) : "f"(x))` | without `volatile` | 0 | 136 of 136 | 2 of 5: `r1_beetle` (em_hit), `cObj05::move` (written with `ABSF` for `fabsf`); `checkAction` 78%, `cEsp14::SetFreeWork` falls from 94% to 87% |
+| `ABSF` | the same | without `volatile`, with `"memory"` | 0 | 136 of 136 | 6 of 6: the two above, `checkAction` (em_switch), `cEsp14::SetFreeWork`, `Em10ActBtnCk` (function 301, both levels), `Em10JumpCk` (`-O1`; a member is loaded again behind the helper) |
 | packet, texture coordinates | not allowed | `lw $8, 0(s); lw $9, 0(t); sw; sw; sd; addiu 16` | - | - | not tried in functions; see below |
 
 - One text for each explains everything that was tried: no difference by file, level or macro against function.
@@ -30,3 +30,20 @@ Exactly this sequence stands 90 times in 21 functions, all in the main program, 
 Ten plain C++ forms at `-O1` and `-O2` (members as float, as u32 through a pointer or a reference, a union, a struct of two floats, a
 quadword built on the stack, `volatile` parameters, `memcpy`, a struct of one word): none gives it. The values stay in registers
 (`swc1` or `mfc1; sw`), the pointer is loaded again before each store, and `$8` / `$9` never come up.
+
+## The four texts of `ABSF` against all its users
+
+Repeated the same day on a newer main (2,025 finished functions instead of 1,532), every user compiled again for each text. None of the
+four loses a finished function and all 136 files stay the same, so only the parked ones tell the texts apart:
+
+| parked function | `volatile` (today) | plain | `volatile` + `"memory"` | `"memory"` |
+| --- | --- | --- | --- | --- |
+| `Em10ActBtnCk` (301) | 94.28% | 94.28% | MATCH | MATCH |
+| `r1_beetle` (em_hit) | 96.15% | MATCH | 96.15% | MATCH |
+| `checkAction` (em_switch) | 75.83% | 78.15% | 93.39% | MATCH |
+| `SetFreeWork` (esp14) | 93.65% | 87.10% | 93.65% | MATCH |
+| `move` (obj05, with `ABSF`) | 99.88% | MATCH | 99.88% | MATCH |
+
+So one text explains today's matches and all five: `asm("abs.s %0, %1" : "=&f"(x) : "f"(x) : "memory")`. 301 at `-O0` matches with each.
+`Em10JumpCk` (`-O1`) came up later in another place: a match with this text, not tried with the two in the middle.
+`LIMIT_ANGLE` with `"$f4"` alone, repeated on the same main: again nothing lost, 136 of 136 files the same.
