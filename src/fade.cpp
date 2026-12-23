@@ -104,11 +104,6 @@ void FadeControl(u32 behind)
     }
 }
 
-/* The place where the next tag goes. FAKE: a plain pointer gets another register. */
-struct TAG_PTR {
-    u64* p;
-};
-
 static inline void setFlag(u32& flag, u32 value)
 {
     flag = value;
@@ -153,11 +148,8 @@ static void draw(void* data)
 
     u32 num = ((u32)otw.vif1_ptr - (u32)gif_tag) >> 4;
     u32 eop = 1;
-    TAG_PTR next;
-    next.p = gif_tag;
-    AddQuad(next.p, SCE_GIF_SET_TAG(num - 1, eop, 0, 0, 0, 1), 0xE);
-    next.p = dma_tag;
-    AddTag(next.p, DMA_TAG(num, 1), VIF_FLUSHE, VIF_DIRECT(num));
+    AddQuad(gif_tag, SCE_GIF_SET_TAG(num - 1, eop, 0, 0, 0, 1), 0xE);
+    AddTag(dma_tag, DMA_TAG(num, 1), VIF_FLUSHE, VIF_DIRECT(num));
     otw.Close();
     SetScissorState();
 }

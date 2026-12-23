@@ -501,9 +501,14 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `Message` directly; try it through `MessageControl` (`getFontHeight(0)` is there, a `getLineSpace(int no)` is not), all combinations of `s8` `s16` `int` for the two levels.
 - `MercSysMoveStart`: `cMes.getLineSpace(0)` and `cMes.getFontHeight(0)`, both `s16`, over the `s8` getters of `Message`; no FAKE left. The rooms and other units still go through `getMes(0)` in `mesBottom()`: when a function
   there needs a few instructions more in a loop, try these two.
+- The marks of the last functions, tried once more (H6e). `draw` (fade): `TAG_PTR` was needed no more once the test in front stood there (try each old mark alone again after another cause is found); the test itself: 750 forms
+  (one inline function or class for the mask, tests of constants, tags by reference as in `drawFrame`, every helper for the first packet) without a match, a `PUT_FRAME` with a constant folds too early.
+  `main`: 440 forms (outer loop, `do while`, `switch`, result in a variable of each type, ways to write `SYS_OFF`): the block needs one local value more or a border behind `SYS_OFF`; `== 1` is certain (`li 1`).
+  `PlWepHitCheck2`: `start` 14 / 201 against the constant 3 with 10 / 142 (`lreg.py --flags -O2`): the loop needs 2 instructions more when the registers are given. 930 forms: pointer or reference to the entry, `em` in a
+  variable, cases apart. Calls that stand twice are not joined, so only the `|=` can be the double piece.
+  `roomInit`: only an empty loop directly behind `DoorSeCall(1)` and inside the `if` matches (`while (0)`, `for` too); around the call, in front of it or behind the `if` it does not. No other call of that kind shows what it was.
 - `tvModeWide` (tv_mode): with the `getMes()` that checks its number all instructions are right, `$s7` / `$fp` swapped; the call of choice 2 stands twice behind a test that is not known, see the parked text.
   `getCursor` (`sel_no + 1` belongs inside the inner one). Each leaves shifts that combine removes, so the loop pass counts about 10 more.
-  Not the cause in `MercSysMoveStart`: the same getters for `getLineSpace` and `getHeight`, 81 forms, change nothing there.
 - Forced places of the module files, third round (H6d; `initShutter` of r221, `barredTask` of r206 and `bridgeTask` of r209 are solved, see the last three entries of `process/idioms.md`). What failed besides the forms named above:
   `em10`: `return` in place of or beside `break`, a block or `do { } while (0)` around it: only two jumps in a row to the end of the `switch` give the code without optimisation. `Em31DamageCk2`: 3,600 permutations; with `yarare`
   loaded in both arms of the test of `kind` 87.8%. `Em3fNextAct`: 27 forms (tail in both arms, `return ret`, results of `Em3fSetMode` kept) and 1,600 permutations; `bool ret` 96.4%, but it adds a `sltu`. `Em21DamageCk`: 3,400 permutations.
