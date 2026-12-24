@@ -17,7 +17,6 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `deadstrip.py` | removes unused functions as the original linker did |
 | `modbuild.py`, `mkrel.py` | the modules: link, and write the `.rel` file |
 | `check_files.py`, `progress.py`, `check_rules.py` | hashes of the 136 files; every function against the original; rules for the source |
-| `progress_svg.py` | the progress display in `README.md` |
 | `selftest.py`, `test_image.py`, `test_cppforms.py` | tests of the tools themselves |
 
 ## Look something up

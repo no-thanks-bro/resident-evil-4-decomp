@@ -1007,9 +1007,6 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         n, m = P.count(c, done)[0], P.count(v, done)[0]
         check("progress.py: a function of the vector list counts apart only", len(v) == 1 and [a + b for a, b in zip(n, m)] == P.count(rows, done)[0]
               and P.apart(m).startswith("apart: 1 / 1 "), (n, m))
-        import progress_svg as S
-        check("progress_svg.py: reads both lines of progress.py", S.parse(P.line(n)) == list(n) and S.parse_apart(P.apart(m)) == [m[2], m[3], m[0], m[1]],
-              (P.line(n), P.apart(m)))
 
     def not_compared(self, P, rows, one):
         """A static function that config/symbols.csv does not name is an error that says which line to add."""
