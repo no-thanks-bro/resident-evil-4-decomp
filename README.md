@@ -13,10 +13,6 @@ screens.
   <img src="docs/images/numbers.webp" alt="100% matching C and C++ code, 10,194 functions, 4,816,676 bytes of machine code, 136 identical game files" width="100%">
 </p>
 
-<p align="center">
-  <img src="docs/images/village.webp" alt="Leon fights the villagers with the laser sight of his handgun" width="100%">
-</p>
-
 ## What you can do with it
 
 With the game in C++, anything in it can be changed. For these pictures seven functions got a few
@@ -43,7 +39,7 @@ weapons fire live hens. In the white world time only moves when Leon does.
   <img src="docs/images/ada.jpg" alt="Ada in the village, unmodified game" width="32%">
 </p>
 
-The last row and the first clip show the unmodified game, exactly as this repository builds it.
+The last row shows the unmodified game, exactly as this repository builds it.
 The modified versions are not part of the repository. Everything was captured in the PCSX2 emulator,
 at a higher resolution than on the console, and in most scenes the enemies were moved into view.
 
